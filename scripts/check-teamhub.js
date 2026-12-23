@@ -204,8 +204,8 @@ window.supabase={createClient:function(){
     const inSubj = (window.GR_SUBJ || []).some(g => (g.items || g.list || g.it || []).some(x => (x && (x.go || x.id || x[0])) === t));
     return { t, host: (typeof csgHostOf === 'function') ? csgHostOf(t) : '', inSubj };
   }), ['mycoach', 'academy']);
-  way.forEach(w => ok(nav.indexOf(w.t) >= 0 || (w.host === 'edu' && nav.indexOf('edu') >= 0 && w.inSubj),
-    w.t + ' 을 열 길이 있다 — ' + (nav.indexOf(w.t) >= 0 ? '사이드바' : ('🌱 성장 로드맵 전체 과목 · 띠 ' + (w.host || '없음') + (w.inSubj ? '' : ' · 과목 표에 없음')))));
+  way.forEach(w => ok(nav.indexOf(w.t) >= 0 || (w.host === 'sinip' && nav.indexOf('sinip') >= 0 && w.inSubj),
+    w.t + ' 을 열 길이 있다 — ' + (nav.indexOf(w.t) >= 0 ? '사이드바' : ('🎓 정착 4주 교과서 맨 아래 전체 과목 · 띠 ' + (w.host || '없음') + (w.inSubj ? '' : ' · 과목 표에 없음')))));
   const still = await page.evaluate(() =>
     ['ckboard', 'mycoach', 'academy', 'growboard'].map(t => t + ':' + osTabAllowed(t)));
   ok(still.every(x => /:true$/.test(x)), '사라졌어도 여전히 열 수 있다 — ' + still.join(' '));

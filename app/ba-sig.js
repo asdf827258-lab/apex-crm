@@ -53,7 +53,7 @@
   }
 
   /* ── 8칸 ── */
-  function tiles(F, D) {
+  function tiles(F, D, noId) {
     var R = {}; F.rows.forEach(function (r) { R[r.k] = r; });
     var anyIn = function (mid, side) {
       return D.rows.some(function (o) { return o.gp.mid === mid && o[side] !== undefined && o[side] > 0; }); };
@@ -64,7 +64,7 @@
     });
     T.push({ k: 'sil', t: '실손', b: F.have.sil ? 'y' : 'x', a: F.have.silA ? 'y' : 'x' });
     T.push({ k: 'car', t: '운전자 · 배상', b: anyIn('배상 · 운전자', 'b') ? 'y' : 'x', a: anyIn('배상 · 운전자', 'a') ? 'y' : 'x' });
-    return '<div class="bsg-tiles" id="bsgTiles">' + T.map(function (t) {
+    return '<div class="bsg-tiles"' + (noId ? '' : ' id="bsgTiles"') + '>' + T.map(function (t) {
       var up = RK[t.a] > RK[t.b], dn = RK[t.a] < RK[t.b];
       return '<div class="bsg-t' + (up ? ' up' : (dn ? ' dn' : '')) + '" data-k="' + t.k + '" data-b="' + t.b + '" data-a="' + t.a + '">' +
         '<span class="tn">' + t.t + '</span>' +
@@ -74,7 +74,7 @@
   }
 
   /* ── 나비 막대 — 왼쪽 지금 · 오른쪽 바꾸면 · 세로선 = 필요한 만큼 ── */
-  function bars(F) {
+  function bars(F, noId) {
     var h = '', n = 0;
     F.rows.forEach(function (r) {
       var b = r.now || 0, a = r.aft || 0, f = r.fit > 0 ? r.fit : 0, mx = Math.max(b, a, f);
@@ -88,7 +88,7 @@
         '<small>' + (f ? '필요한 만큼 ' + g.man(f) : '필요액 기준 없음') + '</small></div>';
     });
     if (!n) return '';
-    return '<div class="bsg-bars" id="bsgBars"><div class="bsg-bh"><span></span><span>지금</span><span>바꾸면</span></div>' + h +
+    return '<div class="bsg-bars"' + (noId ? '' : ' id="bsgBars"') + '><div class="bsg-bh"><span></span><span>지금</span><span>바꾸면</span></div>' + h +
       '<p class="bsg-fine">막대 = 진단 · 사망 같은 <b>목돈</b> 합계(만원) · 세로선 = 이 고객에게 <b>필요한 만큼</b>(치료비 + 그 기간 생활비 · 사내 상담 기준).</p></div>';
   }
 
@@ -97,13 +97,13 @@
      ★ 단계는 담보 열쇠(STD 의 k)로만 가릅니다 — 이름을 다시 읽어 짐작하지 않습니다.
      ★ 순환계 담보(circD · circT · circS · icuC · cvTx)는 뇌 · 심장 둘 다에 열리므로 「뇌 · 심장」 한 탭에서 읽습니다.
      ★ 혈전용해 · 색전제거 치료비(circT)는 한 담보가 둘 다 줍니다 — 「혈전용해」 단계에 한 번만 세우고 이름이 그것을 말합니다(두 번 세우면 두 번 받는 줄 압니다).
-     ★ 주요치료비(급여 cantx · 비급여 cantxN)는 수술 · 약물 · 방사선 어느 것을 받아도 나오는 담보라 <b>제 단계</b>에 각각 한 줄씩 둡니다.
+     ★ 주요치료비(둘 다 cantx · 급여만 cantxG · 비급여만 cantxN — 판 X1011)는 수술 · 약물 · 방사선 어느 것을 받아도 나오는 담보라 <b>제 단계</b>에 각각 한 줄씩 둡니다.
      ★ 단계에 적힌 담보가 없으면 「지금도 바꾼 뒤도 없음」 이라고 그대로 말합니다 — 빈 단계가 곧 빈 곳입니다(숫자는 만들지 않습니다). */
   var TABS = [
     { k: 'daily', t: '일상에서', gp: ['실손의료비', '수술비', '골절 · 화상', '배상 · 운전자'] },
     { k: 'cancer', t: '암 치료', st: [
       ['진단', '', ['cancer', 'cancerI', 'cancerH', 'cancerR', 'cancerM']],
-      ['주요치료비', '수술 · 약물 · 방사선 어느 것을 받아도 — 급여 · 비급여 따로', ['cantx', 'cantxN']],
+      ['주요치료비', '수술 · 약물 · 방사선 어느 것을 받아도 — 그냥 「암주요치료비」 는 급여 · 비급여 둘 다, 「비급여」 가 적힌 것은 비급여만', ['cantx', 'cantxG', 'cantxN']],
       ['약물', '항암약물 · 표적 · 면역', ['anticanD', 'target', 'immuno']],
       ['수술', '', ['canSurg', 'robotS']],
       ['방사선', '', ['antican', 'radIM', 'proton']],
@@ -188,7 +188,9 @@
   }
   function sentence(P, F) {
     var d = P.monD, a = '', b = '';
-    if (d === null) a = '보험료를 다 알지 못해 <b>견주지 않아요</b>';
+    /* 판 X1097 — 지금 보험 0건(제안서만): 「더 내고」 가 아니라 새로 드는 보험료 그대로 */
+    if (P.noneB && d !== null) a = '지금 넣은 보험이 없어 <b>새로 드는 보험료 월 ' + g.fee(P.monA) + '</b>을 내고';
+    else if (d === null) a = '보험료를 다 알지 못해 <b>견주지 않아요</b>';
     else if (d === 0) a = '매달 내는 돈은 <b>그대로</b>이고';
     else a = '매달 <b>' + g.fee(Math.abs(d)) + '</b> ' + (d > 0 ? '더 내고' : '덜 내고');
     if (F.score !== null && F.scoreA !== null) b = ' 보장 점수는 <b>' + F.score + '점<i class="ta" aria-hidden="true"></i>' + F.scoreA + '점</b>이 돼요';
@@ -204,7 +206,11 @@
     var hint = (F.score === null) ? '<p class="bsg-fine">월 소득 · 생활비를 넣으시면 <b>보장 점수</b>와 <b>필요한 만큼</b>이 섭니다 — 그 전에는 「있음 · 없음」 만 말합니다.</p>' : '';
     return '<section class="bsg' + (big ? ' big' : '') + '" id="' + (big ? 'bsgBigBoard' : 'bsgBoard') + '">' +
       '<div class="bsg-hd"><h3>전 · 후 한눈에</h3><span class="sub">지금 보험과 바꾼 뒤를 나란히</span>' +
-      (big ? '<button class="bsg-x" onclick="bsgBigClose()" aria-label="닫기">✕</button>' : '<button class="bsg-big" onclick="bsgBig()">⤢ 고객에게 크게</button>') + '</div>' +
+      (big ? '<button class="bsg-x" onclick="bsgBigClose()" aria-label="닫기">✕</button>' :
+        /* 판 X951 — 이 판 그대로 고객용 한 장(A4 · 카톡 그림)으로 — ba-rep.js */
+        /* 판 X966 — 보내는 것은 「📤 고객에게 보내기」 한 창(ba-send.js) — A4 · 카톡 한 장도 그 안에 */
+        (typeof g.bsdOpen === 'function' ? '<button class="bsg-one" onclick="bsdOpen()">📤 고객에게 보내기</button>' : (typeof g.brpOpen === 'function' ? '<button class="bsg-one" onclick="brpOpen()">📄 A4 · 카톡 한 장</button>' : '')) +
+        '<button class="bsg-big" onclick="bsgBig()">⤢ 고객에게 크게</button>') + '</div>' +
       '<div class="bsg-pair">' + card('now', '지금', D.nB, P.monB, F.score, F.grade) +
       '<div class="bsg-mid" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
       card('aft', '바꾸면', D.nA, P.monA, F.scoreA, F.gradeA) + '</div>' +
@@ -257,6 +263,7 @@
     '.bsg{background:#fff;border-radius:24px;padding:22px 24px;margin:0 0 14px;color:#141824;letter-spacing:-.02em;box-shadow:0 1px 2px rgba(20,24,36,.04)}',
     '.bsg-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}.bsg-hd h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.04em}',
     '.bsg-hd .sub{color:#8B90A0;font-size:14px;font-weight:600}',
+    '.bsg-one{margin-left:auto;appearance:none;border:0;min-height:44px;padding:0 16px;border-radius:12px;background:#EAF3FF;color:#1B64DA;font:inherit;font-weight:800;font-size:14px;cursor:pointer}.bsg-one+.bsg-big{margin-left:0}',
     '.bsg-big,.bsg-x{margin-left:auto;appearance:none;border:0;min-height:44px;padding:0 16px;border-radius:12px;background:#F2EEFF;color:#5025FF;font:inherit;font-weight:800;font-size:14px;cursor:pointer}',
     '.bsg-pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:stretch;gap:6px}.bsg-pair>*{min-width:0}',
     '.bsg-c{border-radius:20px;padding:16px 18px;background:#FFF1F0}.bsg-c.aft{background:#EAF3FF}',   /* 판 X832 — 사장님 말씀 「전은 빨간색, 후는 파란색」 */
@@ -335,7 +342,7 @@
     '@media (max-width:760px){.bsg{padding:18px 16px}.bsg-pair{grid-template-columns:1fr 1fr;gap:8px}.bsg-mid{display:none}.bsg-c{padding:13px}.bsg-c{position:relative}.bsg-c .cv b{font-size:17px}.bsg-c .cv em{white-space:nowrap}.bsg-ring{position:absolute;top:8px;right:8px}.bsg-ring,.bsg-ring svg{width:42px;height:42px}.bsg-ring circle{stroke-width:6}.bsg-ring b{font-size:12.5px}.bsg-ring b small{display:none}',
     ' .bsg-tiles{grid-template-columns:repeat(2,1fr)}.bsg-bh,.bsg-bar{grid-template-columns:56px 1fr 1fr}',
     ' .bsg-th,.bsg-r{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 12px minmax(0,1fr) 58px;font-size:13.5px}.bsg-cols{grid-template-columns:minmax(0,1fr)}}',
-    '@media print{.bsg-big,.bsg-x{display:none!important}.bsg{break-inside:avoid}}'
+    '@media print{.bsg-big,.bsg-x,.bsg-one{display:none!important}.bsg{break-inside:avoid}}'
   ].join('\n');
   function css() {
     if (document.getElementById('bsgCss')) return;
@@ -346,5 +353,7 @@
 
   /* 기호 · 판정 · 점수 원은 여기 한 곳 — 📄 채우면 고객용(ba-fill.js)이 그대로 빌려 씁니다(다시 만들지 않습니다 · 5번) */
   g.bsgSym = sym; g.bsgRs = rs; g.BSG_LB = LB; g.bsgRing = ring;
+  /* 판 X951 — 📄 고객용 한 장(ba-rep.js)이 이 판의 두 카드 · 한 줄 말 · 8칸 · 막대를 그대로 빌려 씁니다(다시 만들지 않습니다 · 5번) */
+  g.bsgCard = card; g.bsgSay = sentence; g.bsgTiles = tiles; g.bsgBars = bars;
   g.bsgBoard = bsgBoard; g.bsgTab = bsgTab; g.bsgBig = bsgBig; g.bsgBigClose = bsgBigClose; g.bsgKeepRows = bsgKeepRows;
 })();

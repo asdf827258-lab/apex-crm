@@ -3,7 +3,7 @@
      「처음에 보장분석 전후 비교자료로 할 때, 좌우로 해서 전과 후의 보험이 어떻게 차이나는지까지 보여줄 수 있도록 해줘 만들기에서」
      「전후 입력하는 것도 좌우로 비교되게끔 하고, 글씨, 테마 등은 그대로 복사해서 쓸 수 있도록 해. 우리도 다 보여줄 수 있도록」
 
-   [1] 판이 맨 위에 선다 — 지금 | 바꾸면 두 카드 · 계약 수 · 월 보험료가 premCalc() 와 같다(한 화면 두 답 0 · 5번)
+   [1] 전·후 입력(제안서 넣는 곳)이 고객 줄 바로 밑 · 판은 그 아래 (판 X937 「제안서 전후 입력하는 부분을 맨 위로 올려줘 고객정보 밑에」) — 지금 | 바꾸면 두 카드 · 계약 수 · 월 보험료가 premCalc() 와 같다(한 화면 두 답 0 · 5번)
    [2] 한 줄 말 — 보험료 차이 · 점수가 fitCalc() 와 같다 · 화살표 글자가 그림으로 갈려 비지 않는다
    [3] 8칸 판정 — fitCalc() 등급 그대로(○ 충분 · △ 부족 · ✕ 없음) · 좋아진 칸만 테두리 ·
        소득 · 생활비가 없으면 「충분」 이라 하지 않고 「있음 · 없음」 만(지어내지 않음 · 1번)
@@ -13,7 +13,7 @@
        뇌심 / 혈전용해/제거/수술/중환자실 (순환계에서 읽어내고)」) · 빈 단계는 「없어요」 · 한 담보를 두 번 세우지 않음 ·
        새로 든 담보는 「새로」 · 적힌 것이 없으면 숫자를 안 만든다
    [6] 입력도 좌우 — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면이 나란히 · 오른쪽에 남는 계약이 서고 해지하면 그 자리에서 빠진다 ·
-       ✏️ 로 펴면 위아래 · 폰은 위아래
+       ✏️ 를 눌러도 좌우 그대로(고치기는 팝업 · 판 X943) · 폰은 위아래
    [7] 빈 곳은 접지 않는다 — 판 X773 「접는 칸 없이 전부다」 그대로(계획에는 접는다고 적었으나 그 말씀이 먼저 섰습니다)
    [8] ⤢ 고객에게 크게 — 같은 숫자 · Esc 로 닫힌다
    [9] 옷 — 회색 바탕 · 보라 강조 · Pretendard (시그널플래너 화면에서 재어 온 값) · 「전은 빨간색, 후는 파란색」
@@ -53,17 +53,20 @@ const head = (t) => console.log('\n' + t);
   });
   await pg.waitForTimeout(300);
 
-  head('[1] 판이 맨 위 — 지금 | 바꾸면 두 카드');
+  head('[1] 입력이 고객 줄 바로 밑 · 판은 그 아래 — 지금 | 바꾸면 두 카드');
   const r1 = await pg.evaluate(() => {
     const b = document.getElementById('bsgBoard'), c = document.getElementById('bsgCols');
     if (!b) return { has: false, now: '', aft: '' };
     const P = premCalc(), D = bmkData();
     const card = (k) => { const e = b.querySelector('.bsg-c.' + k); return e ? e.querySelector('.cv').innerText.replace(/\s+/g, ' ') : ''; };
-    return { has: !!b, order: !!(b && c && (b.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    const pv = c && c.previousElementSibling;
+    return { has: !!b, order: !!(b && c && (c.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      under: !!(pv && /bwk-who/.test(pv.className + ' ' + (pv.querySelector('.bwk-who') ? 'bwk-who' : ''))), prev: pv ? pv.className : '',
       now: card('now'), aft: card('aft'), monB: fee(P.monB), monA: fee(P.monA), nB: D.nB, nA: D.nA,
       sideBySide: (() => { const a = b.querySelector('.bsg-c.now').getBoundingClientRect(), z = b.querySelector('.bsg-c.aft').getBoundingClientRect(); return Math.abs(a.top - z.top) < 2 && a.right <= z.left; })() };
   });
-  is(r1.has && r1.order, '「전 · 후 한눈에」 판이 입력 칸보다 위에 선다');
+  is(r1.has && r1.order, '전·후 입력 칸(① 지금 · ② 바꾸면 · 제안서)이 「전 · 후 한눈에」 판보다 위에 선다');
+  is(r1.under, '입력 칸이 고객 줄 바로 밑에 선다 (바로 앞: ' + r1.prev + ')');
   if (!r1.has) { console.log('\n✗ 판이 없어 뒤는 재지 않습니다'); await br.close(); srv.close(); process.exit(1); }
   is(r1.sideBySide, '지금 | 바꾸면 두 카드가 좌우로 나란히');
   is(r1.now.indexOf('보험 ' + r1.nB + '건') >= 0 && r1.now.indexOf('월 ' + r1.monB) >= 0, '지금 카드 = 계약 ' + r1.nB + '건 · 월 ' + r1.monB + ' (premCalc 그대로) — 「' + r1.now + '」');
@@ -180,7 +183,7 @@ const head = (t) => console.log('\n' + t);
     return { C, V, twoRows, nw, none: /아무 숫자도 만들지 않습니다/.test(none), nNone };
   });
   is(r5.C.st.join('>') === '진단>주요치료비>약물>수술>방사선>입원 · 생활비', '암 치료 — 진단 → 주요치료비 → 약물 → 수술 → 방사선 → 입원 · 생활비 (' + r5.C.st.join(' > ') + ')');
-  is(r5.C.at.cantx === '주요치료비' && r5.C.at.cantxN === '주요치료비', '급여 암주요치료비 · 비급여 암주요치료비가 각각 한 줄씩 「주요치료비」 에');
+  is(r5.C.at.cantx === '주요치료비' && r5.C.at.cantxN === '주요치료비', '암주요치료비 · 비급여 암주요치료비가 각각 한 줄씩 「주요치료비」 에');
   is(r5.C.at.anticanD === '약물' && r5.C.at.canSurg === '수술' && r5.C.at.radIM === '방사선', '항암약물 → 약물 · 암수술 → 수술 · 세기조절 → 방사선');
   is(r5.C.empty.indexOf('입원 · 생활비') >= 0, '빈 단계는 「지금도 바꾼 뒤도 없어요」 로 그대로 선다 — 빈 곳이 곧 보인다 (' + (r5.C.empty.join(',') || '없음') + ')');
   is(r5.V.st.join('>') === '진단>주요치료비>혈전용해>혈전제거 · 혈관중재>수술>중환자실', '뇌 · 심장 — 진단 → 주요치료비 → 혈전용해 → 혈전제거 · 중재 → 수술 → 중환자실');
@@ -198,10 +201,12 @@ const head = (t) => console.log('\n' + t);
     setAct(0, 'cancel');
     const k1 = keepN(), w1 = S.before.filter(p => p.act !== 'cancel').length;
     setAct(0, 'keep');
+    /* 판 X943 — 고치기가 팝업이라 ✏️ 를 눌러도 좌우 두 칸이 그대로(예전에는 위아래로 무너졌습니다) */
     const key = S.before[0].id || 'before0'; polFold(key);
-    const one = document.getElementById('bsgCols').classList.contains('one');
-    polFold(key);
-    const back = !document.getElementById('bsgCols').classList.contains('one');
+    const cs = document.getElementById('bsgCols').children;
+    const one = !!document.getElementById('bwkPop') && Math.abs(cs[0].getBoundingClientRect().top - cs[1].getBoundingClientRect().top) < 2;
+    bwkPopClose();
+    const back = !document.getElementById('bwkPop') && Math.abs(cs[0].getBoundingClientRect().top - cs[1].getBoundingClientRect().top) < 2;
     return { side: Math.abs(L.top - R.top) < 2 && L.right <= R.left, want, k0, cut0, k1, w1, one, back,
       leftRows: document.querySelectorAll('#bwkHave .bwk-row').length, nB: S.before.length };
   });
@@ -209,7 +214,7 @@ const head = (t) => console.log('\n' + t);
   is(r6.k0 === r6.want && /해지한 1건/.test(r6.cut0), '오른쪽에 남는 계약 ' + r6.k0 + '건(유지 · 배서) · 「해지한 1건은 … 빠집니다」');
   is(r6.k1 === r6.w1 && r6.k1 === r6.k0 - 1, '왼쪽에서 해지를 누르면 오른쪽에서 그 자리에서 빠진다 (' + r6.k0 + ' → ' + r6.k1 + ')');
   is(r6.leftRows === r6.nB, '누르는 곳은 왼쪽 한 곳 — 유지 · 배서 · 해지 줄 ' + r6.leftRows + '개(오른쪽은 옮겨 적기)');
-  is(r6.one && r6.back, '✏️ 로 펴면 위아래 · 접으면 다시 좌우');
+  is(r6.one && r6.back, '✏️ 를 눌러도 좌우 그대로(고치기는 팝업 · 판 X943) · 닫아도 좌우');
 
   head('[7] 빈 곳은 접지 않는다 (판 X773 「접는 칸 없이 전부」 그대로)');
   const r7 = await pg.evaluate(() => {

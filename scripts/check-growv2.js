@@ -89,8 +89,15 @@ is(/GB\.callDay=\{\};calls\.forEach\(function\(c\)\{var k=c\.created_by,d=gbD\(c
 
 console.log('\n[3] 아래 탭 띠는 그대로');
 const TBs = IX.slice(IX.indexOf('var TB=['), IX.indexOf('function tbOnOf('));
-is((TBs.match(/\{id:'/g) || []).length === 5 && /\{id:'content',e:'✍️',t:'콘텐츠',w:\['grow'\],pin:\['content'\]\}/.test(TBs) && !/team|grow-v2|알리기/.test(TBs),
-  '다섯 칸(오늘 · 고객 · 도구 · 콘텐츠 · 달력) · 「콘텐츠」 이름 그대로 — 「팀」 칸을 안 더함');
+/* 판 X955 — 사장님 결정 (2026-12-16) 「오늘·고객·도구·배움·달력」 — 콘텐츠 칸 자리에 배움.
+   ★ 판 X1116 — 걸개를 「지금 몇 칸인가」 에서 <b>지키려던 것</b>으로 옮겼습니다 (CLAUDE.md 8번).
+     X955 가 못 박아 둔 것은 셋입니다 — ① 「팀(알리기)」 칸을 아래 띠에 안 더한다 ② 🌱 배움 칸이 그대로 선다
+     ③ ✍️ 콘텐츠로 <b>가는 길</b>이 띠에 있다. 「다섯 칸」 과 「pin:['tools','content']」 는 그때의 <b>꼴</b>일 뿐이고,
+     사장님이 2026-12-21 에 「콘텐츠 하단 메뉴 고정에 넣어줘」 로 그 꼴을 바꾸셨습니다 — 길은 그대로 있습니다. */
+const tbIds = (TBs.match(/\{id:'[\w-]+'/g) || []).map(s => s.slice(5, -1));
+const cWay = /pin:\[[^\]]*'content'/.test(TBs) || tbIds.indexOf('content') >= 0;   /* ✍️ 콘텐츠로 가는 길 — 제 칸이든 핀이든 */
+is(tbIds.length >= 5 && tbIds.length <= 6 && /t:'배움'/.test(TBs) && cWay && !/team|grow-v2|알리기/.test(TBs),
+  '아래 띠 — 🌱 배움 칸이 서고 · ✍️ 콘텐츠로 가는 길이 있고 · 「팀(알리기)」 칸은 안 더함 ← ' + JSON.stringify(tbIds));
 
 console.log('\n[4] 알리기 — 시안 rGrow 차례');
 {

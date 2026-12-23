@@ -84,8 +84,7 @@
   /* ── 계약 한 줄 ── */
   function polRow(p, sd, i) {
     var isB = sd === 'before', key = p.id || (sd + i);
-    /* 펴면 예전 편집판을 그대로 — 담보 칸을 두 벌로 만들지 않습니다 (5번) */
-    if (g.S.polOpen && g.S.polOpen[key]) return '<div class="bwk-edit">' + g.polHtml(p, sd, i) + '</div>';
+    /* 판 X943 — 고치기는 그 자리에서 펴지 않고 <b>팝업</b>(popHtml)으로 — 편집판은 예전 것(polHtml) 그대로 (5번) */
     var act = isB ? (p.act || 'keep') : 'new';
     var pc = g.payCalc(p, isB ? 'before' : 'after'), pa = isB && act === 'endo' ? g.payCalc(p, 'after') : null;
     var prem = pc.prem === null ? '<span class="mt">월 모름</span>' : ('월 <b>' + g.fee(pc.prem) + '</b>');
@@ -106,7 +105,7 @@
         return '<button class="' + a + (act === a ? ' on' : '') + '" aria-pressed="' + (act === a) + '" onclick="setAct(' + i + ',\'' + a + '\')">' + lb + '</button>'; };
       h += '<div class="bwk-seg" role="group" aria-label="이 계약을 어떻게">' + bt('keep', '유지') + bt('endo', '배서') + bt('cancel', '해지') + '</div>';
     }
-    h += '<div class="ed"><button class="bwk-ic" title="펼쳐서 고치기 — 상품명 · 보험료 · 담보" onclick="polFold(\'' + E(key) + '\')">✏️<span class="lb">고치기</span></button>' +
+    h += '<div class="ed"><button class="bwk-ic" title="팝업으로 고치기 — 상품명 · 보험료 · 담보" onclick="polFold(\'' + E(key) + '\')">✏️<span class="lb">고치기</span></button>' +
       '<button class="bwk-ic del" title="목록에서 빼기" onclick="delPol(\'' + sd + '\',' + i + ')">🗑<span class="lb">빼기</span></button></div>';
     /* 판 X807 — 해지 · 배서를 누르면 <b>빠지는 담보</b>를 그 줄 바로 밑에 (app/ba-cut.js) */
     if (isB && typeof g.bctRow === 'function') h += g.bctRow(p, i);
@@ -164,7 +163,8 @@
       '<div class="bwk-prem"><div><span>🔵 월 보험료 · 지금</span><b>' + g.fee(P.monB) + '</b></div>' +
       '<div class="ar" aria-hidden="true">→</div>' +
       '<div><span>🟢 바꾸면</span><b class="' + (d > 0 ? 'up' : (d < 0 ? 'dn' : '')) + '">' + g.fee(P.monA) + '</b></div></div>' +
-      '<div class="bwk-dl">' + (d === null ? '보험료를 다 알지 못해 <b>견주지 않습니다</b>' :
+      '<div class="bwk-dl">' + (P.noneB && d !== null ? '지금 넣은 보험이 없어 <b>새로 드는 보험료만</b> — 매달 <b>' + g.fee(P.monA) + '</b>' :   /* 판 X1097 */
+        d === null ? '보험료를 다 알지 못해 <b>견주지 않습니다</b>' :
         (d === 0 ? '매달 내는 돈은 <b>그대로</b>' : ('매달 <b>' + g.fee(Math.abs(d)) + '</b> ' + (d > 0 ? '더 냅니다' : '덜 냅니다')))) + '</div>' +
       ((P.noPremB || P.noPremA) ? '<div class="bwk-warn">보험료를 안 적은 계약은 합계에서 뺐습니다 (지금 ' + P.noPremB + '건 · 바꾸면 ' + P.noPremA + '건)</div>' : '') +
       '<div class="bwk-cnt"><div class="up"><b>' + D.gain.length + '</b><span>늘어나는 담보</span></div>' +
@@ -193,12 +193,80 @@
       /* 판 X773 — 고객 정보 칸(whoHtml)이 늘 펴져 있으니 이름 · 나이 · 성별을 여기 <b>또</b> 세우지 않습니다(한 화면에 같은 칸 두 벌) */
       '<span class="lg">🧑 ' + (w.name ? E(w.name) + ' 님' : '고객') + (w.age ? ' <small>' + E(w.age) + '세</small>' : '') + '</span>' +
       '<span class="sp"></span>' +
+      /* 판 X943 — 폰에서는 고객 칸(1,900px)이 입력보다 먼저 서서 몇 번을 내려야 제안서에 닿았습니다.
+         폰만 <b>한 줄</b>로 적고, 고치기는 팝업 — 접는 칸이 아니라 누르면 뜨는 창입니다(판 X773 「접는 칸 없이」 를 지킵니다) */
+      '<span class="bwk-whosum">' + whoSum(w) + '</span>' +
+      '<button class="bwk-b bwk-whobtn" onclick="bwkWhoPop()">✏️ 고객 정보</button>' +
       '</div>';
-    h += '<div class="bwk-whofull">' + g.whoHtml() + '</div>';   /* 판 X773 — 늘 펴짐 */
+    if (!WHO_POP) h += '<div class="bwk-whofull">' + g.whoHtml() + '</div>';   /* 판 X773 — 늘 펴짐 · 팝업에 떠 있을 때는 한 벌만(같은 칸 두 벌 · 같은 id 두 개) */
     void f; void WHO_OPEN;
     return h;
   }
-  function bwkWho() { WHO_OPEN = true; g.render(); }   /* 판 X773 — 접지 않습니다(예전 부름이 남아 있어도 펴기만) */
+  function bwkWho() { WHO_OPEN = true; g.render(); }
+  /* 판 X943 — 폰 한 줄: 무엇이 적혔는지만 (금액은 man() 한 곳 — 만원을 받습니다 · 4번) */
+  function whoSum(w) {
+    var a = [];
+    if (w.sex) a.push(E(w.sex));
+    if (w.retire) a.push('은퇴 ' + E(w.retire) + '세');
+    var inc = parseFloat(w.incMan), exp = parseFloat(w.expMan);
+    if (inc > 0) a.push('소득 ' + g.man(inc) + '원'); 
+    if (exp > 0) a.push('생활비 ' + g.man(exp) + '원');
+    if (g.S.fam && g.S.fam.length) a.push('가족 ' + g.S.fam.length + '명');
+    return a.length ? a.join(' · ') : '나이 · 소득 · 생활비를 적어 주세요';
+  }
+
+  /* ══ ✏️ 고치기 팝업 (판 X943) ══════════════════════════════════════════
+     사장님 말씀 (2026-12-15) 「기존 보험, 새로운 보험 수정하는 화면은 팝업을 띄워서 수정할수 있도록 만들고」.
+     예전에는 ✏️ 를 누르면 그 줄이 그 자리에서 펴져(편집판 1,000px 남짓) 좌우 두 칸이 위아래로 무너졌습니다.
+     ■ 무엇이 열렸나는 <b>S.polOpen 한 곳</b>이 압니다 — 손으로 새로 넣기(addPol) · 옛 화면의 「고치기」 도 그대로 팝업이 됩니다.
+     ■ 편집판은 예전 것(polHtml) 그대로 — 담보 칸을 두 벌로 만들지 않습니다 (5번).
+     ■ 적는 칸은 그 자리에서 저장(setPol · setCov) — 「다 고쳤어요」 는 닫기일 뿐 잃는 것이 없습니다.
+     ■ 닫으면 열린 것을 <b>전부</b> 닫습니다 — 하나 닫았는데 다음 것이 또 뜨면 끝나지 않는 창이 됩니다. */
+  var WHO_POP = false, POP_SC = { k: '', t: 0 }, POP_LAST = '';
+  function popCur() {
+    var o = g.S.polOpen || {}, r = null;
+    ['before', 'after'].forEach(function (sd) {
+      (g.S[sd] || []).forEach(function (p, i) { var k = p.id || (sd + i); if (!r && o[k]) r = { p: p, sd: sd, i: i, k: k }; });
+    });
+    return r;
+  }
+  function popHtml() {
+    var x = WHO_POP ? null : popCur(), ttl, sub = '', body, k;
+    /* 다시 그리기 직전 — 아직 옛 창이 있으니 보던 자리를 지금 잽니다(굴림 알림을 기다리지 않습니다) */
+    var ob = document.getElementById('bwkPopBd'), op = document.getElementById('bwkPop');
+    if (ob && op && ob.getAttribute('data-ok') === '1') POP_SC = { k: op.getAttribute('data-k'), t: ob.scrollTop };   /* 자리를 되돌리기 전에 또 그리면 0 을 잡지 않게 */
+    if (WHO_POP) { k = 'who'; ttl = '🧑 고객 정보 고치기'; sub = '적는 대로 바로 저장됩니다'; body = g.whoHtml(); }
+    else if (x) {
+      k = x.k; ttl = x.sd === 'before' ? '① 지금 보험 고치기' : '② 바꾼 뒤 보험 고치기';
+      sub = E(x.p.nm || (x.sd === 'before' ? '계약 ' + (x.i + 1) : '새 제안 ' + (x.i + 1))) + (x.p.co ? ' · ' + E(x.p.co) : '');
+      /* 담보판은 예전처럼 — 적힌 담보가 있으면 병별 「보장내용」 칩(판 X872)으로 먼저 보이고 「펴기」 로 고칩니다.
+         새로 만든 계약(＋ 손으로)은 addPol 이 이미 펴 둡니다. */
+      POP_LAST = x.k;
+      body = g.polHtml(x.p, x.sd, x.i);
+    } else { POP_LAST = ''; return ''; }
+    return '<div class="bwk-pop" id="bwkPop" data-k="' + E(k) + '" role="dialog" aria-modal="true" aria-label="' + ttl + '" onmousedown="if(event.target===this)bwkPopClose()">' +
+      '<div class="bwk-popbox"><div class="bwk-pophd"><div><b>' + ttl + '</b><small>' + sub + '</small></div>' +
+      '<button class="bwk-popx" onclick="bwkPopClose()" aria-label="닫기">✕</button></div>' +
+      '<div class="bwk-popbd" id="bwkPopBd">' + body + '</div>' +
+      '<div class="bwk-popft"><span>적는 대로 바로 저장되고, 결과도 바로 바뀝니다</span><button class="bwk-popok" onclick="bwkPopClose()">✓ 다 고쳤어요</button></div>' +
+      '</div></div>';
+  }
+  /* 그린 뒤 — 뒤 화면은 안 굴러가게 · 다시 그려도 보던 자리 그대로 */
+  function popAfter() {
+    var pop = document.getElementById('bwkPop'), bd = document.getElementById('bwkPopBd');
+    document.documentElement.classList.toggle('bwk-popon', !!pop);
+    if (!pop || !bd) { POP_SC = { k: '', t: 0 }; return; }
+    var k = pop.getAttribute('data-k');
+    if (POP_SC.k === k) bd.scrollTop = POP_SC.t; else POP_SC = { k: k, t: 0 };
+    bd.setAttribute('data-ok', '1');
+    bd.onscroll = function () { if (bd.isConnected) POP_SC = { k: k, t: bd.scrollTop }; };   /* 떼어 낸 옛 창은 0 으로 굴러 알림을 보냅니다 — 그건 안 받습니다 */
+  }
+  function bwkWhoPop() { WHO_POP = true; g.render(); }
+  function bwkPopClose() {
+    var had = WHO_POP || !!popCur();
+    WHO_POP = false; g.S.polOpen = {};
+    if (had) { g.save(); g.render(); }
+  }   /* 판 X773 — 접지 않습니다(예전 부름이 남아 있어도 펴기만) */
 
   /* ── 처음 — 할 일 셋만 ── */
   function emptyHtml() {
@@ -221,20 +289,21 @@
     var S = g.S;
     /* 판 X781 — 처음(계약 0건)에도 오른쪽 줄이 섭니다: 🧭 이렇게 쓰세요 + 🧰 쓸 수 있는 것 전부 */
     if (!S.before.length && !S.after.length) {
-      setTimeout(bwkDockWatch, 0);
-      return '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + whoLine() + emptyHtml() + '</div>' +
-        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div></div>';   /* 판 X795 — 아래 ④ ⑤ 칸 걷음(🧰 메뉴 한 곳) */
+      setTimeout(bwkDockWatch, 0); setTimeout(popAfter, 0);
+      return '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + (typeof g.bfwBand === 'function' ? g.bfwBand() : '') + whoLine() + emptyHtml() + '</div>' +
+        '<aside class="bwk-side">' + guideHtml() + railTools() + '</aside></div>' + popHtml() + '</div>';   /* 판 X795 — 아래 ④ ⑤ 칸 걷음(🧰 메뉴 한 곳) */
     }
     var C = g.calc(), P = g.premCalc();
     var sumB = 0, nB = 0; S.before.forEach(function (p) { var c = g.payCalc(p, 'before'); if (c.prem !== null && !c.done) { sumB += c.prem; nB++; } });
     var sumA = 0, nA = 0; S.after.forEach(function (p) { var c = g.payCalc(p, 'after'); if (c.prem !== null) { sumA += c.prem; nA++; } });
-    var h = '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + whoLine();
+    var h = '<div class="bwk"><div class="bwk-grid"><div class="bwk-main">' + (typeof g.bfwBand === 'function' ? g.bfwBand() : '') + whoLine();   /* 판 X966 — 🧭 따라하기 띠(ba-walk.js) */
     /* 판 X832 — 사장님 말씀 (2026-12-12) 「좌우로 해서 전과 후의 보험이 어떻게 차이나는지까지 … 전후 입력하는 것도 좌우로」.
-       맨 위에 🟣 전 · 후 한눈에 판(ba-sig.js), 그 아래 입력도 <b>좌우</b> — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면.
+       🟣 전 · 후 한눈에 판(ba-sig.js — 판 X937 부터 입력 밑), 입력도 <b>좌우</b> — 왼쪽 ① 지금 · 오른쪽 ② 바꾸면.
        계약 하나를 펴서 고칠 때(✏️)는 칸이 넓어야 하니 그때만 위아래로 섭니다. */
-    if (typeof g.bsgBoard === 'function') h += g.bsgBoard();
-    var opn = false; if (S.polOpen) for (var ok in S.polOpen) if (S.polOpen.hasOwnProperty(ok) && S.polOpen[ok]) opn = true;
-    h += '<div class="bsg-cols' + (opn ? ' one' : '') + '" id="bsgCols">';
+    /* 판 X937 — 사장님 말씀 (2026-12-15) 「제안서 전후 입력하는 부분을 맨 위로 올려줘 고객정보 밑에」.
+       입력(① 지금 · ② 바꾸면 — 제안서 넣는 곳)이 고객 줄 바로 밑, 🟣 전 · 후 한눈에 판은 그 아래로 내립니다. */
+    /* 판 X943 — 고치기가 팝업이라 좌우 두 칸은 무너지지 않습니다(예전에는 펴면 위아래 한 칸으로) */
+    h += '<div class="bsg-cols" id="bsgCols">';
     /* ① 지금 보험 */
     h += '<section class="bwk-card" id="bwkHave"><span class="colh">지금</span><div class="hd"><h3><span class="no">1</span>지금 가진 보험 <em>' + S.before.length + '건</em></h3>' +
       '<span class="r"><button class="bwk-b" onclick="kbPick()">📄 KB PDF</button><button class="bwk-b" onclick="addPol(\'before\')">＋ 손으로</button></span></div>' +
@@ -245,13 +314,14 @@
       (nB ? '<div class="bwk-sum">매달 나가는 돈(납입 중 ' + nB + '건) <b>' + g.fee(sumB) + '</b></div>' : '') + '</section>';
     /* ② 새로 넣을 것 */
     h += '<section class="bwk-card" id="bwkNew"><span class="colh">바꾸면</span><div class="hd"><h3><span class="no">2</span>바꾼 뒤 보험 <em>새로 ' + S.after.length + '건</em></h3>' +
-      '<span class="r"><button class="bwk-b" onclick="ppPick()" title="여러 개를 한 번에 골라도 됩니다 — 하나씩 차례로 읽습니다">📄 제안서 PDF · 사진 (여러 개)</button><button class="bwk-b" onclick="addPol(\'after\')">＋ 손으로</button></span></div>' +
+      '<span class="r"><button class="bwk-b" onclick="ppPick()" title="여러 개를 한 번에 골라도 됩니다 — 한 표에 나란히 섭니다">📄 제안서 PDF · 사진 (여러 개)</button><button class="bwk-b" onclick="addPol(\'after\')">＋ 손으로</button></span></div>' +
       '<p class="hint">제안서를 올리면 회사 · 상품 · 보험료 · 담보를 읽어 표로 띄웁니다 — 틀린 칸은 고쳐서 넣으세요. 여럿이면 <b>순위</b>가 붙습니다.</p>' +
       '<div id="ppBox"></div>' +
       (typeof g.bsgKeepRows === 'function' ? g.bsgKeepRows() : '') +   /* 판 X832 — 남는 계약(유지 · 배서)을 오른쪽에도 — 누르는 곳은 왼쪽 한 곳 */
       (S.after.length ? S.after.map(function (p, i) { return polRow(p, 'after', i); }).join('') :
         '<div class="bwk-none">새 보험이 없어도 됩니다 — <b>유지 · 배서 · 해지만 눌러도</b> 전 · 후 비교는 나옵니다.</div>') +
       (nA ? '<div class="bwk-sum">새로 더하는 돈 <b>' + g.fee(sumA) + '</b></div>' : '') + '</section></div>';
+    if (typeof g.bsgBoard === 'function') h += g.bsgBoard();   /* 판 X937 — 입력 밑으로 */
     /* ③ 빈 곳 */
     h += '<section class="bwk-card" id="bwkGap"><div class="hd"><h3><span class="no">3</span>빈 곳 — 바꾼 뒤에도 모자란 담보</h3>' +
       '<span class="r"><button class="bwk-b" onclick="bkGo(\'fit\')">📋 자동 보장분석 자세히</button></span></div>' + gapBox(C) + '</section>';
@@ -266,8 +336,8 @@
     h += '<div class="bwk-dock"><div class="v"><span>월 보험료</span><b>' + g.fee(P.monB) + '<i class="to">' + g.fee(P.monA) + '</i></b>' +
       (d ? '<em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '−') + g.fee(Math.abs(d)) + '</em>' : '') + '</div>' +
       '<button onclick="baXlGo(0)" aria-label="엑셀 미리보기">📊</button><button class="pri" onclick="go(\'show\')">👤 보여주기</button></div>';
-    setTimeout(bwkDockWatch, 0);
-    return h + '</div>';
+    setTimeout(bwkDockWatch, 0); setTimeout(popAfter, 0);
+    return h + popHtml() + '</div>';   /* 판 X943 — ✏️ 고치기 팝업 */
   }
 
   /* 판 X781 — 단추 목록은 <b>여기 한 곳</b>. 오른쪽 「🧰 메뉴」 가 이 목록을 그립니다 (5번)
@@ -285,9 +355,16 @@
     return [
       ['🧠', '윤시현의 두뇌 · 이 고객 읽기', '고를 것 없이 — 이 고객 상황 · 보험 · 방향 · 화법을 풀어 줍니다', 'baParentSub(\'bapd:brain\')', '윤시현의 두뇌'],
       /* 판 X830 — 「빠진 보장 → 보험료 비교」 는 결과 칸 ✂️ 상자의 큰 단추 하나로(따라가기) — 여기 두면 두 벌 */
-      ['💬', '카톡 정리 — 글 + 한 장 그림', '보험료 · 해지/유지 · 전체 변화 · 설명글', 'btkOpen()', '카톡 정리'],
+      /* 판 X966 — 💬 카톡 정리 · 📱 카톡 한 장 · 📄 A4 보고서 · 📚 최종 보고서 · 🖨 가로 인쇄 · 📊 엑셀을 「📤 고객에게 보내기」 한 창으로(ba-send.js).
+         신입이 「무엇을 보내야 하나」 를 단추 여섯 앞에서 고르지 않게 — 그 창이 <b>언제 쓰는지</b>와 함께 고르게 합니다 */
+      ['📤', '고객에게 보내기 — 카톡 · 종이 · 엑셀', '카톡 정리 · 카톡 그림 · A4 보고서 · 최종 보고서 · 가로 인쇄 · 엑셀을 한 창에서', 'bsdOpen()', '고객에게 보내기'],
       ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
-      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
+      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료'],
+      /* 🩺 판 X1115 — 사장님 말씀 (2026-12-21) 「알릴의무/보험금찾아줌/예외질환을 … 오른쪽 메뉴칸에다가 넣어줘」.
+         이 화면을 떠나지 않고 <b>이 안 칸</b>에서 엽니다(ba-pd.js 의 BA_IN 한 표 · baSubOpen) — 적던 고객 · 보험은 그대로 */
+      ['🩺', '알릴의무 — 고지 · 가입 경로', '병력 · 투약을 넣으면 알릴 것 · 가입 길까지', 'baParentSub(\'med_disclosure\')', '알릴의무'],
+      ['💰', '보험금 찾아줌 — 숨은 보험금', '미청구 · 휴면 보험금 조회', 'baParentSub(\'ref_hidden\')', '보험금 찾아줌'],
+      ['⚠️', '예외질환 인수확인', '질환 · 상황을 넣으면 인수 가능성 · 고지 포인트', 'baParentSub(\'ref_underwrite\')', '예외질환']];
   }
   function tools() {
     /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고 · 판 X818 — 📸 은 앞 여섯으로 */
@@ -299,14 +376,17 @@
       ['💰', '납입내역', '낸 돈 · 앞으로 낼 돈 · 계약별', 'showPanel(\'pay\')']]);
     return [
       { k: 'doc', h: '📚 자료 · 요약', items: doc },
-      { k: 'out', h: '📤 내보내기', items: [
+      { k: 'out', h: '🖨 그 밖에 뽑을 것', items: [
         /* 판 X827 — 엑셀은 하나: 미리보기 안에 「실명으로 다시 보기」 가 있습니다. 가로 인쇄 · 최종 보고서는 결과 칸에서 이리로 */
-        ['📊', '엑셀', '미리보기 — 실명은 그 안에서 한 번 더 눌러', 'baXlGo(0)', '엑셀'],
-        ['🖨', '가로 인쇄 · PDF', '고객에게 보여주기 그대로 한 장씩', 'baPrintLand()', '가로 인쇄'],
-        ['📄', '최종 보고서', '전·후 보고서 한 벌', 'frPrint()', '최종 보고서'],
+        /* 판 X966 — 엑셀 · 가로 인쇄 · 최종 보고서는 「📤 고객에게 보내기」 창으로 옮겼습니다(앞 넷의 둘째 칸) — 여기 또 두면 두 벌 */
         ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
         ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],
         ['🖨', '이 화면 인쇄 · PDF', '만들기 칸 전부', 'window.print()', '인쇄 · PDF']] },
+      /* 판 X1115 — 「🛡 보장분석」 묶음(도구)에서 걷은 셋 — 지우지 않고 여기로 (index.html HUB_MAP.an_hub) */
+      { k: 'more', h: '🔎 다른 보장분석 화면', items: [
+        ['🧩', '보험추천 · 가족 한 장', '빈칸마다 이번 달 상품 · 약관 원문 · 여쭐 말', 'baParentGo(\'reco\')', '보험추천'],
+        ['📊', '제안서 비교', '여러 보험사 제안서의 담보 · 보험료를 한눈에', 'baParentGo(\'compare\')', '제안서 비교'],
+        ['🧭', '보험 해석 — 가이드 상담', '첫 목표에 맞춰 무엇을 · 왜 물을지', 'baParentGo(\'interpret\')', '보험 해석']] },
       { k: 'save', h: '💾 저장 · 불러오기', items: [
         ['💾', '파일로 저장', '이 기기에 .json', 'doSave()'],
         ['📂', '불러오기', '저장해 둔 .json', 'document.getElementById(\'loadFile\').click()'],
@@ -319,24 +399,59 @@
         ['🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험(숨은 보험금) ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')', '예전 화면']].filter(Boolean) }];
   }
 
-  /* ── 오른쪽 줄 ① 🧭 이렇게 쓰세요 — 지금 어디까지 했는지 보고 「지금 할 일」 을 하나 짚습니다 ──
-     걸음을 새로 세지 않습니다 — 계약 수(S.before · S.after)와 유지·배서·해지를 눌렀는지(p.act)만 봅니다 */
+  /* ── 🧭 지금 어디까지 했나 — <b>여기 한 곳</b>에서만 셉니다 (5번 · 「지금 됐나」 를 두 곳에서 따로 세지 않는다) ──
+     판 X966 — 사장님 말씀 (2026-12-16) 「신입 입장에서 사용해도 되게 편리한거지?」 → 「응 해보자」.
+     오른쪽 「🧭 이렇게 쓰세요」 목록과 위 「따라하기」 띠(ba-walk.js)가 <b>둘 다 이것을</b> 읽습니다.
+     ⚠ 예전에는 「유지 · 배서 · 해지를 눌렀나」 를 p.act 가 있나로 봤는데, act 는 처음부터 'keep' 이라
+       계약만 넣으면 늘 ✓ 였습니다(신입이 아무것도 안 골라도 「다 했다」). 이제 해지 · 배서가 하나라도 있거나
+       「다 유지예요」 를 눌렀을 때만 ✓ 입니다. 손으로 넘긴 걸음은 그 고객 자료(S.flow)에 남습니다. */
+  function bwkFlow() {
+    var S = g.S, nb = S.before.length, na = S.after.length, F = S.flow || {};
+    var cut = S.before.some(function (p) { return p.act === 'cancel' || p.act === 'endo'; });
+    var W = typeof g.bctWho === 'function' ? g.bctWho() : { age: null, sex: '' };
+    /* ④ 빠진 보장 — 빠지는 것이 없거나 한장비교에 견줄 담보가 없으면 저절로 넘어갑니다.
+       받았는지는 ✂️ 상자 · 📄 채우면 자료가 쓰는 그 물음(bflGot)을 그대로 씁니다 */
+    var gap = '', gapN = 0, gapC = 0;
+    if (nb && !cut) gap = 'none';
+    else if (nb) {
+      try {
+        var X = g.bctAll(); gapN = X.ks.length; gapC = X.ks.length ? g.bctNeeds(X.keys).n : 0;
+        if (!X.ks.length || !gapC) gap = 'none';
+        else {
+          var a = g.bflGot('pick', g.bctNeeds(g.bctLostOf('pick')).sig), b = g.bflGot('fill', g.bflPlan().nd.sig);
+          gap = (a.ok || b.ok) ? 'got' : (a.wait || b.wait ? 'wait' : '');
+        }
+      } catch (e) { gap = ''; }
+    }
+    var st = [
+      { n: 1, t: '지금 보험 넣기', how: 'KB 보장분석 PDF 한 부 — 없으면 「손으로 적기」', to: nb ? 'bwkHave' : 'bwkHero', done: nb > 0 },
+      { n: 2, t: '계약마다 유지 · 배서 · 해지', how: '해지를 누르면 빠지는 담보가 그 계약 밑에 바로 뜹니다', to: 'bwkHave', done: nb > 0 && (cut || !!F[2]) },
+      { n: 3, t: '새 보험 더하기', how: '제안서 PDF · 사진 — 없으면 건너뛰어도 됩니다', to: 'bwkNew', done: na > 0 || !!F[3], skip: !na && !!F[3] },
+      /* ② 를 정하기 전에는 ④ 가 「빠지는 것 없음」 으로 먼저 ✓ 되지 않게 — 해지를 아직 안 눌렀을 뿐입니다 */
+      { n: 4, t: '빠진 보장 → 보험료 비교', how: '빠지는 담보를 지금 얼마면 다시 채우나', to: 'bwkRes', done: nb > 0 && (cut || !!F[2]) && (gap === 'none' || gap === 'got' || !!F[4]), auto: gap === 'none' },
+      { n: 5, t: '고객에게 보여 드리고 보내기', how: '한 장씩 보여 드리고 → 카톡 · 종이로 남기기', to: 'bwkRes', done: !!F[5] }];
+    var cur = 0; st.forEach(function (x) { if (!cur && !x.done) cur = x.n; });
+    return { st: st, cur: cur, nb: nb, na: na, cut: cut, gap: gap, gapN: gapN, gapC: gapC, age: W.age, sex: W.sex };
+  }
+  /* 걸음을 손으로 넘기기 · 되돌리기 — 그 고객 자료에 남습니다 */
+  function bwkFlowMark(n, on) {
+    var S = g.S; S.flow = S.flow || {};
+    if (on === false) delete S.flow[n]; else S.flow[n] = 1;
+    g.save(); g.render();
+  }
+  /* ── 오른쪽 줄 ① 🧭 이렇게 쓰세요 — 다섯 걸음 지도. 누르면 위 「따라하기」 띠가 그 걸음을 펴고 그 자리로 갑니다 ── */
   function guideHtml() {
-    var S = g.S, nb = S.before.length, na = S.after.length;
-    var acted = na > 0 || S.before.some(function (p) { return !!p.act; });
-    var cur = !nb ? 1 : (!acted ? 2 : 5);
-    var st = function (n, t, how, done, fn, tag) {
-      var lock = !nb && n > 1, cls = n === cur ? 'now' : (lock ? 'lock' : (done ? 'done' : ''));
-      return '<li class="' + cls + '"><button onclick="' + (lock ? 'bwkTo(\'bwkHero\')' : fn) + '"' + (lock ? ' title="① 지금 보험을 넣으면 열립니다"' : '') + '>' +
-        '<span class="n">' + (cls === 'done' ? '' : n) + '</span><span class="tx"><b>' + t + '</b><small>' + how + '</small></span>' +
-        (n === cur ? '<em>지금 할 일</em>' : (tag && !done && !lock ? '<em class="o">' + tag + '</em>' : '')) + '</button></li>'; };
-    return '<section class="bwk-gd" id="bwkGuide"><div class="hh">🧭 이렇게 쓰세요 <small>위에서부터 차례로 · 누르면 그 자리로</small></div><ol>' +
-      st(1, '지금 보험 넣기', 'KB 보장분석 PDF 한 부 — 없으면 「손으로 적기」', nb > 0, nb ? 'bwkTo(\'bwkHave\')' : 'kbPick()') +
-      st(2, '계약마다 유지 · 배서 · 해지', '누르면 결과(월 보험료 · 늘고 준 담보)가 바로 바뀝니다', acted, 'bwkTo(\'bwkHave\')') +
-      st(3, '새 보험 더하기', '제안서 PDF · 사진을 올리면 표로 읽습니다', na > 0, 'bwkTo(\'bwkNew\')', '있으면') +
-      st(4, '빈 곳 · 한눈에 표 보기', '바꾼 뒤에도 모자란 담보 · 담보 한 줄씩 전과 후', false, 'bwkTo(\'bwkGap\')', '확인') +
-      st(5, '고객에게 보여 드리기', '한 장씩 넘기는 보고서 → 엑셀 · 종이 · 카톡으로 남기기', false, 'go(\'show\')') +
-      '</ol><p class="bwk-gdn">고객 정보(나이 · 은퇴 · 소득 · 연금)는 아무 때나 — 맨 위 고객 칸. 적으면 경제활동 그래프가 섭니다.</p></section>';
+    var Fw = bwkFlow(), cur = Fw.cur;
+    var li = function (x) {
+      var lock = !Fw.nb && x.n > 1, cls = x.n === cur ? 'now' : (lock ? 'lock' : (x.done ? 'done' : ''));
+      var fn = typeof g.bfwSel === 'function' ? 'bfwSel(' + x.n + ',1)' : (lock ? 'bwkTo(\'bwkHero\')' : 'bwkTo(\'' + x.to + '\')');
+      return '<li class="' + cls + '"><button onclick="' + fn + '"' + (lock ? ' title="① 지금 보험을 넣으면 열립니다"' : '') + '>' +
+        '<span class="n">' + (cls === 'done' ? '' : x.n) + '</span><span class="tx"><b>' + x.t + (x.skip ? ' <i class="sk">건너뜀</i>' : '') + (x.auto && x.done ? ' <i class="sk">' + (Fw.cut ? '견줄 담보 없음' : '해지 · 배서 없음') + '</i>' : '') + '</b><small>' + x.how + '</small></span>' +
+        (x.n === cur ? '<em>지금 할 일</em>' : '') + '</button></li>'; };
+    return '<section class="bwk-gd" id="bwkGuide"><div class="hh">🧭 이렇게 쓰세요 <small>위에서부터 차례로 · 누르면 위 따라하기 띠가 그 걸음을 알려 줍니다</small></div><ol>' +
+      Fw.st.map(li).join('') +
+      '</ol>' + (cur ? '' : '<p class="bwk-gdn bwk-gdk">🎉 다섯 걸음을 다 했습니다.</p>') +
+      '<p class="bwk-gdn">고객 정보(나이 · 은퇴 · 소득 · 연금)는 아무 때나 — 맨 위 고객 칸. 나이 · 성별은 ④ 보험료 비교에 꼭 필요합니다.</p></section>';
   }
   /* ── 오른쪽 줄 ② 🧰 메뉴 — 판 X818: 자주 쓰는 여섯(큰 칸 두 줄씩) + 「🗂 더 보기」(누르면 나머지 · 묶음마다 색) ── */
   var BWK_MORE = false;
@@ -391,10 +506,37 @@
     g.BA_UI = 'pro';
     if (typeof g.bsGo === 'function') g.bsGo(n); else g.render();
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') bwkClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { bwkClose(); if (document.getElementById('bwkPop')) bwkPopClose(); } });   /* 판 X943 — Esc 로 팝업도 닫힘 */
 
   var CSS = [
-    'body.bwk-on #bsSteps,body.bwk-on #baGrp,body.bwk-on #baDocBar,body.bwk-on .bar .bm{display:none!important}',
+    /* 🙋 판 X823 — ★★ <b>말풍선은 여기서도 섭니다.</b> 사장님 말씀 2026-12-11
+       「지금 이 부분이 <b>다른걸 누르면 사라지는데</b>, <b>절대 안 사라지게</b> 고정값으로 만들어」.
+       재어 보니 말풍선은 예전 네 걸음 · 보여주기 · 요청서 · 자료 패널 · 한 장씩 넘기기에서
+       모두 서는데 <b>여기(작업대)에서만</b> 이 줄이 숨기고 있었습니다. 띠는 이미 붙박이라
+       내려도 그 자리에 섭니다 — 뺄 것은 이 한 자리뿐이었습니다.
+       ⚠ 걸음 띠(#bsSteps)·단추 묶음(#baGrp)·자료 띠(#baDocBar)는 <b>그대로 숨깁니다</b> —
+         작업대가 그 일을 제 판에서 하므로 두 벌이 됩니다 (5번). 말풍선만 뺍니다. */
+    'body.bwk-on #bsSteps,body.bwk-on #baGrp,body.bwk-on #baDocBar{display:none!important}',
+    /* 작업대 띠는 한 줄이라 말풍선이 <b>옆에 나란히</b> 섭니다.
+       ★★ <b>한 줄로 접어 세웁니다.</b> 처음엔 안 접고 세웠더니 말풍선이 <b>154px</b> 이 되어
+         띠가 50px → <b>174px</b> 로 부풀었고, 그 바람에 따라하기 띠의 「묻기」 줄이
+         y324 → <b>y447</b> 로 내려가 <b>자비스 띠(아래 520px)에 가려</b> 눌리지 않았습니다
+         — <code>check-bmask</code> 가 그 자리에서 울었습니다(클릭 30초 시간 끊김).
+         말풍선은 <b>그대로 서 있고</b>(사장님 말씀) 글만 한 줄로 접습니다 (6번 — 눌리는
+         자리를 가리지 않습니다). 되돌리려면 이 줄을 빼 보십시오 — 다시 울립니다. */
+    'body.bwk-on .bar .bm{flex:1 1 auto;margin:0 0 0 6px;min-width:0;align-items:center}',
+    'body.bwk-on .bar .bm .bm-b{padding:6px 10px}',
+    /* ★ 말풍선 속 <b>묻기 줄은 여기서 뺍니다</b> — 따라하기 띠(#bfwBand)에 이미
+       한 줄이 서 있어 두 벌이 됩니다 (5번). 그 90px 이 띠를 부풀려 「묻기」 를
+       자비스 띠 밑으로 밀어 넣던 장본인입니다. 묻는 길은 그대로 있습니다 (6번). */
+    'body.bwk-on .bar .bm .bm-ask{display:none}',
+    'body.bwk-on .bar .bm .bm-n{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}',
+    /* 📱 ★★ <b>폰에서는 한 줄로</b> 세웁니다 — 두 줄짜리를 그대로 두면 띠가 166px 이 되어
+       🧰 메뉴가 맨 위에서 182px 로 밀립니다([8-7] 이 재는 자리 · 사장님 말씀 2026-12-11
+       「메뉴가 너무 …」 · 판 X818). <b>두 말씀을 다 지킵니다</b> — 말풍선은 안 사라지고,
+       메뉴도 맨 위에 그대로입니다. 「그다음 →」 줄은 넓은 화면과 다른 모든 화면에서
+       여전히 섭니다 (6번 — 길을 지우지 않습니다). */
+    '@media(max-width:899px){body.bwk-on .bar .bm .bm-x{display:none}}',
     '.bwk{--bk-ok:#0E7C4A;--bk-endo:#9A5B13;--bk-no:#C2410C;--bk-bad:#D92D20;max-width:1320px;margin:0 auto;padding-bottom:24px}',
     '.bwk button{font:inherit;cursor:pointer}',
     '.bwk-who{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:12px 16px;margin:0 0 14px}',
@@ -440,7 +582,22 @@
     '.bwk-row .ed{display:flex;gap:4px}',
     '.bwk-ic{appearance:none;border:1px solid var(--e-line,#E5E8EB);background:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--e-sub,#4E5968)}',
     '.bwk-ic.del:hover{border-color:var(--bk-bad);color:var(--bk-bad)}',
-    '.bwk-edit{margin-bottom:8px}',
+    /* 판 X943 — ✏️ 고치기 팝업 · 폰 고객 한 줄 */
+    '.bwk-pop{position:fixed;inset:0;z-index:9000;background:rgba(25,31,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}',
+    '.bwk-popbox{background:#fff;border-radius:18px;width:min(920px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}',
+    '.bwk-pophd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--e-line,#E5E8EB)}.bwk-pophd>div{flex:1;min-width:0}',
+    '.bwk-pophd b{display:block;font-size:18px;color:var(--e-ink,#191F28)}.bwk-pophd small{display:block;font-size:13px;color:var(--e-sub,#4E5968);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.bwk-popx{appearance:none;border:0;background:#F2F4F6;border-radius:12px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer}',
+    '.bwk-popbd{flex:1;overflow:auto;padding:14px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+    '.bwk-popbd .pol{margin:0;border:0;box-shadow:none}.bwk-popbd .pol>.ph .pcar{display:none}.bwk-popbd .pol>.ph b{pointer-events:none}',
+    '.bwk-popbd .jb-who,body.bwk-on .bwk-popbd .card.jb-who{margin:0;border:0!important;box-shadow:none!important;padding:0;background:none}',
+    '.bwk-popft{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--e-line,#E5E8EB);background:#FAFBFC}.bwk-popft span{flex:1;font-size:13px;color:var(--e-sub,#4E5968)}',
+    '.bwk-popok{appearance:none;border:0;background:var(--bsg-pu,#5025FF);color:#fff;font-weight:700;font-size:15px;border-radius:12px;min-height:46px;padding:0 20px;cursor:pointer}',
+    'html.bwk-popon,html.bwk-popon body{overflow:hidden}',
+    '.bwk-whosum,.bwk-whobtn{display:none}',
+    '@media (max-width:640px){.bwk-whofull{display:none}.bwk-whosum{display:block;flex:1 1 100%;font-size:13px;color:var(--e-sub,#4E5968)}.bwk-whobtn{display:inline-flex;flex:1 1 100%;justify-content:center;align-items:center;min-height:48px}',
+    ' .bwk-pop{padding:0;align-items:stretch}.bwk-popbox{border-radius:0;max-height:none;height:100%;width:100%}.bwk-popft span{display:none}.bwk-popok{flex:1}}',
+    '@media print{.bwk-pop{display:none!important}}',
     '.bwk-none{padding:14px;border:1px dashed var(--e-line,#E5E8EB);border-radius:12px;color:var(--e-sub,#4E5968);font-size:14px}',
     '.bwk-sum{text-align:right;font-size:14px;color:var(--e-sub,#4E5968);margin-top:4px}.bwk-sum b{color:var(--e-ink,#191F28);font-size:16px;margin-left:6px}',
     '.bwk-gapk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}',
@@ -494,6 +651,12 @@
     '.bwk-gd li.done button{min-height:44px;padding-top:5px;padding-bottom:5px}.bwk-gd li.done .tx small{display:none}',   /* 판 X795 — 끝낸 걸음은 한 줄 */
     '.bwk-gd li.lock button{background:#FAFBFC}.bwk-gd li.lock .tx b,.bwk-gd li.lock .tx small{color:var(--e-mute,#6B7684)}',
     '.bwk-gdn{margin:10px 2px 0;font-size:12px;color:var(--e-sub,#4E5968);line-height:1.5}',
+    /* 판 X966 — 건너뛴 걸음 · 다 한 줄 */
+    '.bwk-gd i.sk{font-style:normal;font-size:11px;font-weight:700;color:var(--e-sub,#4E5968);background:#F2F4F6;border-radius:999px;padding:1px 6px;margin-left:4px}.bwk-gdk{font-weight:800;color:var(--e-ink,#191F28)}',
+    /* 판 X966 — 폰 · 태블릿은 오른쪽 줄이 위로 쌓여 지도와 띠가 둘 다 맨 위에 섭니다(같은 것 두 벌) → 띠(🧭 따라하기)만 */
+    '@media (max-width:1080px){.bwk-gd{display:none}}',
+    /* 판 X966 — 폰 · 태블릿은 띠가 <b>맨 위</b>(메뉴보다 먼저 — 무엇부터 할지가 먼저). 본문 칸을 풀어 띠만 앞으로 */
+    '@media (max-width:1080px){.bwk-main{display:contents}.bwk-main>.bfw{order:-2}.bwk-main>.bfw-sen{order:-3}}',
     /* 판 X781 → X795 — 오른쪽 줄 🧰 메뉴: 묶음 이름 한 줄 + 작은 칸 세 개씩(긴 이름은 title) — 한눈에 다 보이게 */
     '.bwk-rth{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--gc,#4E5968);margin:12px 0 5px;scroll-margin-top:calc(var(--barh,64px) + 12px)}.bwk-rth:first-of-type{margin-top:0}',
     '.bwk-rth:before{content:"";flex:none;width:4px;height:13px;border-radius:2px;background:var(--gc,#8B95A1)}',
@@ -501,7 +664,7 @@
     '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--gl,#E5E8EB);border-left:3px solid var(--gc,#8B95A1);background:var(--gb,#fff);border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
     '.bwk-rtg button:hover{border-color:var(--gc,#5025FF);background:#fff}',
     /* 판 X795 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
-    '.g-deep{--gc:#5025FF;--gb:#F2EEFF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
+    '.g-deep{--gc:#5025FF;--gb:#F2EEFF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-more{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
     /* 판 X818 — 자주 쓰는 여섯: 큰 칸 두 개씩(이름 + 한 줄 설명) · 「더 보기」 는 누르면 */
     '.bwk-rtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
@@ -593,7 +756,7 @@
     ' body.bwk-on .bwk-gd li.done .n{background:#5025FF}',
     /* 🧰 메뉴 — 앞 여섯도 · 더 보기 묶음도 한 옷(흰 칸 · 파랑 글자 하나) */
     ' body.bwk-on .bwk-rtop button{background:#fff;border-color:#E5E8EB}body.bwk-on .bwk-rtop button:hover{border-color:#5025FF}',
-    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-view{--gc:#5025FF;--gb:#fff;--gl:#E5E8EB}',
+    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-more,body.bwk-on .bwk-rt .g-view{--gc:#5025FF;--gb:#fff;--gl:#E5E8EB}',
     ' body.bwk-on .bwk-rtg button{border-left-width:1px}',
     '}',
     '@media print{.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'
@@ -605,6 +768,7 @@
   }
 
   g.bwkUi = bwkUi; g.bwkOn = bwkOn; g.bwkSet = bwkSet; g.bwkPaint = bwkPaint; g.bwkHtml = bwkHtml;
-  g.bwkWho = bwkWho; g.bwkSheet = bwkSheet; g.bwkClose = bwkClose; g.bwkPro = bwkPro; g.bwkTo = bwkTo; g.bwkMore = bwkMore;
+  g.bwkFlow = bwkFlow; g.bwkFlowMark = bwkFlowMark;
+  g.bwkWho = bwkWho; g.bwkWhoPop = bwkWhoPop; g.bwkPopClose = bwkPopClose; g.bwkSheet = bwkSheet; g.bwkClose = bwkClose; g.bwkPro = bwkPro; g.bwkTo = bwkTo; g.bwkMore = bwkMore;
   bwkCssOn();
 })(window);

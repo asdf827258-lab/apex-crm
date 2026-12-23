@@ -66,7 +66,10 @@ const 폰 = { width: 390, height: 844 };
   const TRK = fs.existsSync(path.join(ROOT, 'apex-track.js'))
     ? fs.readFileSync(path.join(ROOT, 'apex-track.js'), 'utf8') : '';
 
-  head('[1] ★ 계산기 머리줄의 <b>▶️ 발표 덱</b> — 폰에서도 보인다');
+  /* 판 X975 — 사장님 카드 「시안 그대로」(2026-12-16): 머리줄 ▶️ 발표 덱 단추는 뺐습니다. 그 자리를 메뉴 위 「컨 설 팅」 칸(판 X962)이
+   맡습니다 — 덱 다섯이 저마다 큰 단추로 서 있어 고르개를 한 번 더 거치지 않습니다. 지키는 것은 그대로 「카테고리를 안 펴도
+   폰 첫 화면에서 발표 덱으로 바로 간다」 입니다. 단추는 「컨 설 팅」 칸의 맨 앞(연금)을 잽니다. */
+  head('[1] ★ 계산기 「컨 설 팅」 칸의 발표 덱 단추 — 폰에서도 보인다');
   for (const vp of [폰, { width: 1440, height: 900 }]) {
     const ctx = await br.newContext({ viewport: vp });
     /* 🔌 바깥을 막습니다 — 점검이 사장님 진짜 서버를 읽지 않습니다 (7번) */
@@ -77,7 +80,7 @@ const 폰 = { width: 390, height: 844 };
     await pg.goto('http://127.0.0.1:' + PORT + '/app/finance.html', { waitUntil: 'load' });
     await pg.waitForTimeout(2200);
     const r = await pg.evaluate(() => {
-      const b = document.getElementById('dkmBtn');
+      const b = document.querySelector('#cslBox .csl-go');
       const cs = b ? getComputedStyle(b) : null, rr = b ? b.getBoundingClientRect() : null;
       const grid = document.querySelector('.top-tab-grid');
       return { 있나:!!b, 보이나: cs ? cs.display !== 'none' : false,
@@ -98,12 +101,13 @@ const 폰 = { width: 390, height: 844 };
     is(r.표, '  ' + 이름 + ' — 트랙 표(apex-track.js)를 읽었다');
     /* 눌러서 고르개가 뜨나 */
     if (r.있나 && r.보이나) {
-      await pg.click('#dkmBtn'); await pg.waitForTimeout(450);
+      await pg.click('#cslBox .csl-go'); await pg.waitForTimeout(450);
       const t = await pg.evaluate(() => {
-        const sh = document.getElementById('apexTrackSheet');
-        return { 뜸:!!sh, 줄: sh ? sh.querySelectorAll('.tk[data-tk]').length : 0 };
+        const f = document.getElementById('apexDeckFrame'), src = f ? f.getAttribute('src') || '' : '';
+        return { src, 칸: document.querySelectorAll('#cslBox .csl-go').length };
       });
-      is(t.뜸 && t.줄 >= 5, '  ' + 이름 + ' — 눌러서 고르개가 뜨고 트랙 <b>' + t.줄 + '개</b>가 선다');
+      is(/[?&]present=1/.test(t.src) && /[?&]track=w\b/.test(t.src) && t.칸 >= 5,
+         '  ' + 이름 + ' — 눌러서 연금 덱이 발표 모드로 열리고, 덱 단추가 <b>' + t.칸 + '개</b> 선다');
     }
     is(errs.length === 0, '  ' + 이름 + ' — 조용하다' + (errs.length ? (' — ' + errs[0]) : ''));
     await ctx.close();
@@ -159,7 +163,7 @@ const 폰 = { width: 390, height: 844 };
     await ctx.close();
   }
 
-  head('[3] ★ 「오늘」 의 <b>AP(만남·제안)</b> 에 트랙 다섯 — 눌러서 그 트랙 덱으로 (판 X858 — PC 는 청약)');
+  head('[3] ★ 「오늘」 의 <b>AP(만남·보장분석)</b> · <b>PC(제안·청약)</b> 에 트랙 다섯 — 눌러서 그 트랙 덱으로 (판 X950)');
   const ctx2 = await br.newContext({ viewport: 폰 });
   await ctx2.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0
                                   ? r.continue() : r.abort());
@@ -179,16 +183,16 @@ const 폰 = { width: 390, height: 844 };
   is(K.표, '  본체가 트랙 표를 읽었다');
   is(K.길, '  트랙으로 가는 자(osDeckGo)가 <b>있다</b>');
   const 다 = 열쇠;
-  /* 🪜 판 X858 — 사장님 말씀 「pc가 청약」: 제안(옛 PC)은 AP 안으로 들어왔습니다. 덱은 <b>AP</b> 에 다섯,
-     청약 자리(PC · 옛 「CS」)에는 안 넣습니다 — 아래 4 그대로입니다. */
-  ['AP'].forEach(k => {
+  /* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약」: 제안(걸리는 것을 덱으로 푸는 자리)이 다시 PC 안입니다.
+     덱은 AP(펴 놓는 자리) 와 PC(푸는 자리) 에 다섯씩 · 옛 「CS」(이미 청약 중)는 청약 말만 읽습니다. */
+  ['AP', 'PC'].forEach(k => {
     const got = K[k] || [];
     const 빠짐 = 다.filter(t => got.indexOf(t) < 0);
     is(빠짐.length === 0, '  <b>' + k + '</b> 에 트랙 ' + got.length + '개 — ' +
        (빠짐.length ? ('빠진 것: ' + 빠짐.join(' ')) : '다 있다 (' + got.join(' ') + ')'));
   });
-  is((K.CS || []).length === 0 && (K.PC || []).length === 0, '  <b>PC(청약) · 옛 CS</b> 에는 트랙을 <b>안 넣었다</b> — 청약 자리는 설명을 다시 하지 않는 자리입니다');
-  ['AP'].forEach(k => {
+  is((K.CS || []).length === 0, '  <b>옛 CS</b>(이미 청약 중)에는 트랙을 안 넣었다 — 청약 자리는 설명을 다시 하지 않는 자리입니다');
+  ['AP', 'PC'].forEach(k => {
     const h = K[k === 'AP' ? 'apH' : 'pcH'] || '';
     const 줄 = (h.match(/osDeckGo\('[a-z]'\)/g) || []).length;
     const 이름있나 = 다.every(t => true) && /발표 덱/.test(h);
@@ -209,7 +213,7 @@ const 폰 = { width: 390, height: 844 };
   head('[5] 조용한가');
   console.log('\n──────────────────────────────');
   console.log(bad ? ('✗ ' + bad + '가지 빨간불')
-                  : '발표 덱 길 점검 통과 — 계산기에서도, 「오늘」 의 AP(만남·제안)에서도 바로 보입니다.');
+                  : '발표 덱 길 점검 통과 — 계산기에서도, 「오늘」 의 AP(만남·보장분석) · PC(제안·청약)에서도 바로 보입니다.');
   await br.close(); srv.close();
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); srv.close(); process.exit(1); });

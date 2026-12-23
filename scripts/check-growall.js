@@ -33,8 +33,9 @@ ctx.window = ctx; vm.createContext(ctx);
 try { vm.runInContext(G, ctx); } catch (e) { console.log('    ' + e.message); }
 
 console.log('📚 성장 로드맵 「전체 과목」 (판 X644)');
-console.log('\n[1] 성장 과정 맨 아래 — 접힌 📚 전체 과목 (판 X888 · 한 길 · 매번 · 고객 앞 장은 걷음)');
-is(/<details class="t-card gr-all"/.test(G) && /<summary>📚 전체 과목/.test(G) && /\+grAllHtml\(\)\+'<\/details>'/.test(G), '📚 전체 과목이 성장 과정 맨 아래 접힌 칸으로 선다');
+console.log('\n[1] 🎓 정착 4주 교과서 맨 아래 — 접힌 📚 전체 과목 (판 X939 · 🌱 성장 과정 화면은 걷음)');
+is(/<details class="t-card gr-all"/.test(G) && /<summary>📚 전체 과목/.test(G) && /\+grAllHtml\(\)\+'<\/details>'/.test(G), '📚 전체 과목이 접힌 칸으로 선다');
+is(/function renderSinipPage\(\)\{[\s\S]{0,1600}?grAllPane\(\)/.test(IX) && !/function renderGrow\(/.test(G), '그 칸은 <b>교과서 화면 맨 아래</b>에 서고, 성장 과정 화면(renderGrow)은 없다');
 is(!/var GR_LV=|var GR_KNOW=|var GR_CUST=/.test(G), '옛 로드맵 표(레벨 · 매번 · 고객 앞)가 남지 않음');
 
 console.log('\n[2] 과목 일곱');
@@ -49,7 +50,7 @@ is(acad.length >= 11 && !noAcad.length, '교재 장 ' + acad.length + '개가 GR
 is(S.every(x => (x.it || []).every(i => i[1] && !/\d\s*(%|원|만|억|배)/.test(i[1]))), '줄마다 한 줄 설명 · 금액 · 비율 숫자 없음');
 
 console.log('\n[3] 빠짐 없이');
-const cover = grow.filter(x => x !== 'edu' && all.indexOf(x) < 0);
+const cover = grow.filter(x => x !== 'sinip' && all.indexOf(x) < 0);   /* 판 X939 — 대표 칸(교과서)은 이 목록의 주인 */
 is(grow.length > 5 && !cover.length, '성장 묶음 메뉴 ' + (grow.length - 1) + '칸이 전체 과목에 다 섬' + (cover.length ? ' ← 빠짐: ' + cover.join(', ') : ''));
 
 console.log('\n[4] 체크는 한 길과 같은 자리');
@@ -59,11 +60,11 @@ is(/grTick\('go:talkbook'\)/.test(h) && /grTick\('acad:L3'\)/.test(h), '✓ 단�
 is(!/localStorage\.setItem\('apex_(?!grow_v1)/.test(G) && (G.match(/var GR_KEY='([^']+)'/) || [])[1] === 'apex_grow_v1', '새 저장 열쇠 없음 — 이 기기 apex_grow_v1 하나');
 is(/📚 공부할 수 있는 것 전부/.test(h) && /class="gr-pill">0 \/ \d+/.test(h), '맨 위에 전체 진도(끝낸 수 / 전부)');
 
-console.log('\n[5] 길 둘 — 🎓 신입 4주 → 📈 변액 과정 (판 X888)');
+console.log('\n[5] 한 길 — 🎓 정착 4주 → 🎓 전문가 2주 (판 X1038 · 처음 X888 · X963 은 셋이었음 — 변액 · 리스크 매니저는 그 7 · 8일차를 더 깊게)');
 const P = ctx.GR_PATH || [];
-is(P.length === 2 && P[0].k === 'sinip' && /grOpen\('go','sinip'\)/.test(P[0].open) && P[1].k === 'var' && /grOpen\('acad','VAR'\)/.test(P[1].open),
-   '① 신입 4주 교과서(go sinip) → ② 변액 과정(아카데미 #VAR) ← ' + P.map(x => x.k).join(' → '));
-is(all.indexOf('sinip') >= 0, '신입 4주 교과서는 전체 과목(💬 화법 · 세일즈)에도 그대로 — 띠가 길을 잃지 않음');
+is(P.length === 2 && P[0].k === 'sinip' && /grOpen\('go','sinip'\)/.test(P[0].open) && P[1].k === 'ex' && /grOpen\('acad','EX'\)/.test(P[1].open),
+   '① 정착 4주 교과서(go sinip) → ② 전문가 2주(아카데미 #EX) ← ' + P.map(x => x.k).join(' → '));
+is(all.indexOf('sinip') < 0 && /'sinip':'';\}/.test(IX.match(/function csgHostOf[^\n]*/)[0] || ''), '정착 4주 교과서는 전체 과목의 <b>주인</b> — 목록에 또 안 서고, 숨긴 형제 화면의 띠가 교과서로 돌아간다');
 
-console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 성장 과정 = 신입 4주 → 변액 과정 · 공부할 수 있는 것 전부는 맨 아래 과목 일곱으로');
+console.log(bad ? ('\n✗ ' + bad + '건 어긋남') : '\n✓ 🎓 정착 4주 교과서가 대표 칸 · 공부할 수 있는 것 전부는 그 맨 아래 과목 일곱으로');
 process.exit(bad ? 1 : 0);

@@ -18,7 +18,8 @@
   # 앱(my-promise.js)도 <b>같은 파일</b>을 읽습니다 — 지점장 알람이 팀원 화면과 같은 수를 말합니다.
   included_files = ["config/**", "app/day-rank.js", "app/alm-slots.js",
                     "apex-pex.js", "apex-won.js", "app/promise-rule.js",
-                    "app/todo-rule.js"]
+                    "app/todo-rule.js", "app/naver-rule.js"]
+  # naver-rule.js — 🟢 네이버 일정(판 X1015). 팀원 몫 나누기 · 8시 · 30분 전 알람 글 한 벌.
 
 # 야간 자동 근무 — 매일 새벽 5시(KST, UTC 20:00) 서버에서 스스로 실행
 # 앱을 켜두지 않아도 AI 부서들이 데이터를 읽고 회의록·보고서를 만들어 둔다.
@@ -95,6 +96,13 @@
 
 [functions."promise-cron"]
   schedule = "0,30 * * * *"
+
+# 📣 알림톡 저절로 보내기 — 매일 KST 18:00(UTC 09:00) (판 X898). 켠 설계사의 고객 중 <b>내일 약속</b>인 분께
+#    「내일 약속 안내」 한 통. 누구에게 무엇을 보낼지는 scripts/alim-core.js 한 곳, 틀 글은 config/alimtalk.json.
+#    채널 번호 · 검수 통과 틀 번호 · 솔라피 열쇠 · 보낸 장부 표(migration_91) 중 하나라도 없으면 한 통도 안 보낸다.
+#    예약 전용(HTTP 403) — 600클럽 화면이 묻는 상태는 alimtalk(보내지 않음)가 답한다.
+[functions."alimtalk-cron"]
+  schedule = "0 9 * * *"
 
 # 광고비 받아 오기 — 매일 KST 09:50(UTC 00:50)에 메타에서 하루×광고 단위로
 # 받아 ad_spend 에 upsert 한다. 사장님이 10시에 보실 때 이미 채워져 있도록

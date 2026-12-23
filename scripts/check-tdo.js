@@ -377,12 +377,12 @@ let bad=0; const is=(ok,m)=>{console.log((ok?'  ✓ ':'  ✗ ')+m); if(!ok)bad++
      check-hmsheet 가 <b>그 자리에서 지어지는지</b>를 따로 봅니다.        */
   const BOSS={
     '미접촉' :['biz_news','cs_assist'],
-    'AP'    :['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','finance'],
-    /* 🪜 판 X858 — 사장님 말씀 「pc가 청약」: 옛 PC(제안) 줄에 정해 주신 frmake · finance 는 이제 AP(만남·제안) 줄에 섭니다 */
+    'AP'    :['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake'],
+    /* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약」: 옛 PC(제안) 줄에 정해 주신 frmake · finance 는 다시 PC 줄 앞에 섭니다(frmake 는 AP 에도) */
     /* 2026-09-20 — 사장님 말씀대로 <b>비포&애프터를 빼고</b> 「보장분석
        전&후 만들기」 로 바꿨다. 전·후를 만드는 화면이 둘이면 만든 자료가
        두 자리로 갈린다 (5번). */
-    'PC'    :['med_disclosure','ref_underwrite'],   /* 청약 — 걸릴 것을 먼저 (옛 CS 줄에 더해 주신 것) */
+    'PC'    :['frmake','finance','med_disclosure','ref_underwrite'],   /* 제안 · 청약 — 제안 도구 + 걸릴 것을 먼저 (옛 CS 줄에 더해 주신 것) */
     '계약완료':['pdel'],
     '증권전달':['pdel'],
     '거절'   :['news_live'],

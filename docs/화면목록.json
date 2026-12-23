@@ -1,8 +1,8 @@
 {
   "설명": "app/index.html 의 var TABS 에서 그대로 뽑은 것입니다. 손으로 고치지 마십시오 — node scripts/mkscreens.js --write 로 다시 뽑습니다.",
-  "뽑은판": "2026-12-14 13:15",
+  "뽑은판": "2026-12-22 09:40",
   "갈래수": 16,
-  "화면수": 134,
+  "화면수": 138,
   "메뉴에서는수": 31,
   "hide란": "메뉴 목록에만 안 섭니다. 찾기·음성·?go= 주소로는 그대로 열립니다.",
   "갈래": [
@@ -30,7 +30,7 @@
           "id": "med_disclosure",
           "icon": "🩺",
           "title": "알릴의무/보험금찾아줌",
-          "hide": false
+          "hide": true
         },
         {
           "id": "c600",
@@ -123,13 +123,13 @@
         {
           "id": "bojang",
           "icon": "📑",
-          "title": "전&후 만들기 · AI 리포트",
+          "title": "보장분석 AI 리포트",
           "hide": true
         },
         {
           "id": "bapd",
           "icon": "🧠",
-          "title": "전&후 만들기 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
+          "title": "컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
           "hide": true
         },
         {
@@ -141,7 +141,13 @@
         {
           "id": "frmake",
           "icon": "🔀",
-          "title": "보장분석 전&후 만들기",
+          "title": "보장분석 컨설팅 자료",
+          "hide": true
+        },
+        {
+          "id": "reco",
+          "icon": "🧩",
+          "title": "보험추천 · 가족 한 장",
           "hide": true
         },
         {
@@ -317,9 +323,9 @@
       "group": "성장",
       "items": [
         {
-          "id": "edu",
-          "icon": "🌱",
-          "title": "성장 과정",
+          "id": "sinip",
+          "icon": "🎓",
+          "title": "정착 4주 교과서",
           "hide": false
         },
         {
@@ -344,12 +350,6 @@
           "id": "bohum",
           "icon": "📕",
           "title": "보험 마스터 아카데미",
-          "hide": true
-        },
-        {
-          "id": "sinip",
-          "icon": "🎓",
-          "title": "신입 4주 교과서",
           "hide": true
         },
         {
@@ -380,6 +380,12 @@
           "id": "talkbook",
           "icon": "📖",
           "title": "화법 한 권",
+          "hide": true
+        },
+        {
+          "id": "db_guide",
+          "icon": "🧭",
+          "title": "DB 영업 행동 가이드북",
           "hide": true
         },
         {
@@ -517,6 +523,12 @@
     {
       "group": "자료 조회",
       "items": [
+        {
+          "id": "fee_find",
+          "icon": "💰",
+          "title": "수수료·시책 찾기",
+          "hide": false
+        },
         {
           "id": "ref_find",
           "icon": "🔎",
@@ -769,6 +781,18 @@
           "id": "banner3w",
           "icon": "🏆",
           "title": "3W 축하 배너",
+          "hide": true
+        },
+        {
+          "id": "awards_ppt",
+          "icon": "🏅",
+          "title": "시상식 PPT",
+          "hide": true
+        },
+        {
+          "id": "award_hub",
+          "icon": "🏆",
+          "title": "회사 시상",
           "hide": true
         },
         {
