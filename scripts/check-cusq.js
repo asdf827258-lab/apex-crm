@@ -40,6 +40,24 @@ const NAME = { d1: '홍길동', d2: '홍길순', d3: '김견본', d4: '이견본
 
 const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ERR_BLOCKED|ERR_FAILED/i.test(x));
 
+/* 🧭 판 X1118 — <b>띠에서 「다음 분」 으로 가는 길은 여기 한 곳</b> (걸개를 흩어 놓지 않습니다 · 8번).
+   판 X1116 부터 「✅ 이분 끝」 은 오늘 적힌 것이 없으면 <b>「무엇을 하셨나요?」 를 먼저 묻습니다</b>
+   (적을 곳이 있는 분께만 — 고객 줄이 없는 배정 분은 그냥 넘어갑니다).
+   그래서 <b>사람이 보는 대로</b> 따라갑니다 — 단추를 누르고, 물음이 서면 결과를 하나 고릅니다.
+   ⚠ 「단추가 하나 더 생겼나」 를 재지 않습니다. 재는 것은 <b>다음 분으로 갔는가</b> 입니다. */
+const BAR = { btn: '#cusQ .cusq-b', ask: '#cusQ .cusq-ask .t-chip', skip: '그냥 넘기기' };
+const barNext = async (page) => {
+  await page.$eval(BAR.btn, e => e.click());
+  await page.waitForTimeout(260);
+  return page.evaluate((s) => {
+    const cs = Array.prototype.slice.call(document.querySelectorAll(s.ask));
+    if (!cs.length) return '';
+    const real = cs.filter(c => (c.textContent || '').trim() !== s.skip);
+    const c = real[0] || cs[0], t = (c.textContent || '').trim();
+    c.click(); return t;
+  }, BAR);
+};
+
 (async () => {
   const server = http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]);
@@ -87,8 +105,8 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     const seen = [r.who]; let steps = 0, okInc = true, okNew = true;
     while (r.btn && steps < 10) {
       const before = r;
-      await page.$eval('#cusQ .cusq-b', e => e.click());
-      await page.waitForTimeout(700);
+      await barNext(page);                      /* 단추 → (물음이 서면) 결과 한 칸 — 걸개는 맨 위 BAR 한 곳 */
+      await page.waitForTimeout(900);
       await page.evaluate(() => { const b = document.getElementById('hmBlankBox'); if (b) { b.classList.remove('on'); b.innerHTML = ''; } });
       r = await read(); steps++;
       if (!(r.done > before.done)) okInc = false;

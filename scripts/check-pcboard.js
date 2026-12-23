@@ -7,7 +7,7 @@
      → 목각 docs/mokgak/단계월별_PC컨셉.html · docs/mokgak/고객창_할일모드.html 「응 목각대로 하고, 디자인은 다듬고」.
 
    진짜 앱(app/index.html · home-v2.js · cus-v2.js)을 견본 서버(check-crmsave 의 것 · 가짜 이름 다섯 분)로 띄워 <b>눌러서</b> 잽니다.
-     [1] 단계 표 — 다섯 칸(TA · AP · PC · 증권전달 · CS) · 칸마다 「N월 n」 = 그 달 영업활동 (판 X1058 부터 칸 안)
+     [1] 단계 표 — 「지금」·「12월」 두 줄이 갈라 서고 다섯 칸(TA · AP · PC · 증권전달 · CS) 같은 차례 · 12월 수 = 그 달 영업활동(actData 한 곳) (판 X1103 부터 갈라 섬)
      [2] ★ 표 바로 밑 📝 PC 띠 — 「PC N분」 의 N 이 12월 영업활동 PC 칸과 같은 자(actData().pc) · 목표업적 합 · 컨셉 a/N
      [3] ★ PC 띠를 누르면 PC 한 판 — 「지금 PC 전부」 줄 수 = N · 줄마다 🎯 컨셉 · 💰 목표업적 단추
      [4] ★★ 컨셉 칩 + 목표업적 만원 → 저장 → 서버 문 pipeline_save 하나에 {concept, expect_premium(원)} · 손의 줄도 바뀜 · 띠 글도 바뀜
@@ -86,18 +86,23 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await page.waitForTimeout(300);
     const pcN = await page.evaluate(() => HOME_V2.actData().pc.length);
 
-    /* [1] 🧭 판 X1058 — 사장님 고름 「B · 카드 다섯 · 두 층」 을 한 줄로: 칸 하나에 오늘 수 · 그 밑 「N월 n」(따로 서던 이번 달 줄은 칸 안으로) */
+    /* [1] 🧭 판 X1103 — 사장님 말씀 (2026-12-21) 「총 현재현황 / 이번달현황 그냥 분리해」.
+           판 X1058 은 「N월 n」 을 칸 안에 넣었는데(두 층), 그 뒤에 사장님이 갈라 세우라 하셨습니다.
+           ★ 이 자가 지키는 것은 「꼴」 이 아니라 — 다섯 칸이 같은 차례로 서고 · 그 달 수를 actData 한 곳에서만 가져오고 ·
+             같은 수를 두 번 안 적는 것입니다 (5번 · 8번). 그래서 어느 줄에 섫든 그 줄에서 잽니다. */
     const T1 = await page.evaluate(() => {
       const s = document.querySelector('.hv2 .stm'); if (!s) return null;
-      const r1 = s.querySelector('.stm-r'), bs = r1 ? [...r1.querySelectorAll('button')] : [];
+      const ky = b => ((b.getAttribute('onclick') || '').match(/'(\w+)'/) || [0, ''])[1];
+      const r1 = s.querySelector('.stm-r.stm1'), bs = r1 ? [...r1.querySelectorAll('button')] : [];
+      const mr = s.querySelector('.act.stmmon .act-r'), ms = mr ? [...mr.querySelectorAll('button')] : [];
       const D = HOME_V2.actData(), M = { ta: D.taN, ap: D.ap.length, pc: D.pc.length, pdel: D.pdel.length, cs: D.cs.length };
-      return { n1: bs.length, o1: bs.map(b => (b.getAttribute('onclick') || '').match(/'(\w+)'/)[1]).join(','),
-        mo: bs.map(b => ((b.querySelector('small.mo') || {}).textContent || '').replace(/\s+/g, ' ')),
-        same: bs.every(b => { const k = (b.getAttribute('onclick') || '').match(/'(\w+)'/)[1], m = ((b.querySelector('small.mo') || {}).textContent || '').match(/(\d+)월 (\d+)/); return m && +m[2] === M[k]; }),
-        act: !!s.querySelector('.act-r'), grid: r1 ? getComputedStyle(r1).gridTemplateColumns.split(' ').length : 0 };
+      return { n1: bs.length, o1: bs.map(ky).join(','), n2: ms.length, o2: ms.map(ky).join(','),
+        same: ms.length === 5 && ms.every(b => +(((b.querySelector('b') || {}).textContent || '').trim()) === M[ky(b)]),
+        twice: bs.some(b => /\d+\uc6d4\s*\d/.test(b.innerText || '')),
+        grid: r1 ? getComputedStyle(r1).gridTemplateColumns.split(' ').length : 0 };
     });
-    is(T1 && T1.n1 === 5 && T1.o1 === 'ta,ap,pc,pdel,cs' && T1.same && !T1.act && T1.grid === 5,
-      '[1] 단계 표 — 다섯 칸 같은 차례 · 칸마다 「N월 n」 = 그 달 영업활동(actData 같은 자) · 따로 줄 없음 ← ' + JSON.stringify(T1));
+    is(T1 && T1.n1 === 5 && T1.o1 === 'ta,ap,pc,pdel,cs' && T1.n2 === 5 && T1.o2 === T1.o1 && T1.same && !T1.twice && T1.grid === 5,
+      '[1] 단계 표 — 「지금」·「12월」 두 줄이 갈라 서고 다섯 칸 같은 차례 · 12월 수 = 그 달 영업활동(actData 같은 자) · 같은 수를 칸 안에 또 안 적음 ← ' + JSON.stringify(T1));
 
     /* [2] */
     const bar = await page.evaluate(() => { const b = document.querySelector('.hv2 .stm .pcbar'); return b ? b.innerText.replace(/\s+/g, ' ') : ''; });

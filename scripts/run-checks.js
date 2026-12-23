@@ -13,7 +13,8 @@
 
    쓰는 법
      node scripts/run-checks.js --group fast      브라우저 없는 것만
-     node scripts/run-checks.js --shard 2/6       web 점검을 여섯으로 나눈 2번째
+     node scripts/run-checks.js --plan            갈래가 몇 개여야 하나 (CI 가 이것을 읽습니다)
+     node scripts/run-checks.js --shard 2/14      web 점검을 열넷으로 나눈 2번째
      node scripts/run-checks.js --list            무엇이 어디로 가는지만 본다
      node scripts/run-checks.js --only twins,nav  이름에 그 글자가 든 것만 (내 컴퓨터용)
 
@@ -45,11 +46,29 @@ function readList() {
   return out;
 }
 
+/* ⏱ <b>한 갈래에 브라우저 점검 몇 개까지</b> — 이 한 줄이 갈래 수를 정합니다 (판 X1131).
+   여태 갈래가 <b>여섯으로 못 박혀</b> 있었습니다. 점검이 133가지일 때 정한 수인데 556가지가 되자
+   한 갈래에 93개가 몰려 <b>24분</b>이 걸렸고, job 제한(25분)에 닿아 「취소됨」 이 났습니다
+   (2026-12-22 · main 과 #1229 의 화면 점검 1번 갈래가 둘 다 92/93 에서 잘림).
+   이제 CI 가 <b>--plan</b> 으로 갈래 수를 물어 그만큼 띄웁니다 — 점검이 늘면 갈래도 저절로 늡니다.
+   한 개에 평균 15초쯤이라 40개면 10분 남짓 · 준비 2분을 더해도 25분 제한의 절반입니다. */
+const PER_SHARD = 40;
+
 const argv = process.argv.slice(2);
 const argOf = (k) => { const i = argv.indexOf(k); return i >= 0 ? (argv[i + 1] || '') : ''; };
 
 const all = readList();
 let pick = all, label = '전부';
+
+if (argv.indexOf('--plan') >= 0) {
+  /* CI 가 갈래 수를 묻는 자리 — check.yml 은 수를 적지 않고 이것을 읽습니다 (5번 · 한 곳만 안다) */
+  const web = all.filter(x => x.kind === 'web').length;
+  const n = Math.max(1, Math.ceil(web / PER_SHARD));
+  const shards = Array.from({ length: n }, (_, k) => k + 1);
+  console.log('브라우저 점검 ' + web + '가지 → ' + n + '갈래 (한 갈래 ' + PER_SHARD + '개까지)');
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'n=' + n + '\nshards=' + JSON.stringify(shards) + '\n');
+  process.exit(0);
+}
 
 if (argv.indexOf('--group') >= 0) {
   const g = argOf('--group');

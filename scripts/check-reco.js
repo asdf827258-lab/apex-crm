@@ -31,7 +31,10 @@ is(/var RECO_URL='insight-reco\.html';/.test(APP) && /function openReco\(q\)\{va
 is(/<a class="bk" href="insight\/index\.html">← 상품전략기<\/a>/.test(H), '「← 상품전략기」 로 돌아간다');
 /* 🧩 판 X967 — 「🛡 보장분석」 분류판에도 한 줄 (사장님 말씀 2026-12-16 「보장분석 분류판에 넣어줘」) · 메뉴 줄은 안 늘린다 */
 { const an = (APP.match(/\n an_hub:\{band:1[\s\S]*?\]\}\]\},/) || [''])[0], tab = (APP.match(/\{id:'reco',[^}]*\}/) || [''])[0];
-  is(/\{id:'reco',d:'/.test(an), '「🛡 보장분석」 분류판(HUB_MAP.an_hub)에 「🧩 보험추천 · 가족 한 장」 줄');
+  /* 판 X1115 — 사장님 말씀 (2026-12-21) 「도구에서 그거(보장분석 컨설팅 자료) 외에는 다 안 보이게 해, 이 안에서도 충분해」 —
+     🧩 줄은 분류판에서 걷고 컨설팅 자료 안 오른쪽 메뉴(ba-work.js)로 옮겼습니다. 길이 끊기지 않았는지를 잽니다 */
+  const BW = fs.readFileSync(path.join(__dirname, '..', 'app/ba-work.js'), 'utf8');
+  is(!/\{id:'reco',d:'/.test(an) && /baParentGo\(\\'reco\\'\)/.test(BW), '「🧩 보험추천 · 가족 한 장」 은 보장분석 컨설팅 자료 안 오른쪽 메뉴에서 열린다 (분류판에는 컨설팅 자료 한 줄)');
   is(/hide:true/.test(tab) && /ak:'상품전략기 /.test(tab), '메뉴 줄은 늘리지 않는다(hide) · 문은 상품전략기와 같은 열쇠');
   is(/if\(tab==='reco'\)\{[^]*?openReco\('\?from='\+\(RECO_FROM\|\|'an'\)\);[^]*?osFullMode\('insight-mode'\)/.test(APP), "go('reco') 가 같은 틀(insightFrame)에서 연다 — 한장비교 금액이 그대로 들어온다");
   /* 🧩 판 X972 — 오늘 약속 옆 「🧩 보험추천」 (사장님 말씀 2026-12-16 「오늘 만날 분 옆 빈칸 버튼 만들어 보험추천 이렇게 이름 지으면」) */
