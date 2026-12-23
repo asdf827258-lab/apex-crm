@@ -217,10 +217,15 @@ h3{font-size:19px;margin:26px 0 10px}h3 small{font-size:14px}
   .crm .aim .w,.crm .aim .q{font-size:12px;margin-top:0}.crm details{margin-top:0}
   .ch{padding:0}.how th,.how td{font-size:13px;padding:1.6mm 2.4mm}.foot{font-size:11.5px}
 }
+/* ▶ 그대로 따라하기 (판 X946) — 「이거를 그대로 따라만가면 할수 있도록 만들어줘」 */
+.gobig{display:block;margin:16px 0 4px;padding:16px 18px;border-radius:18px;background:var(--pt);color:#fff;text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.03em}
+.gobig small{display:block;font-weight:600;font-size:15px;opacity:.92;margin-top:2px}
+.bar a.btn.go{background:var(--pt);color:#fff;border-color:var(--pt)}
+@media print{.gobig{display:none}}
 </style>
 </head>
 <body>
-<div class="bar"><b>🧭 DB 영업 행동 가이드북</b><a class="btn" href="db-guide-art.html" title="단계마다 A4 한 장 — 삽화 요약판">🖼 삽화판</a><a class="btn" href="db-guide-cards.html" title="고객에게 카톡으로 보내는 세로 카드 — 단계마다 한 장">💌 카톡 카드</a><a class="btn" href="db-guide-sheet.html" title="고객 한 명에 한 장 — 손으로 체크하는 A4">✅ 체크시트</a><button onclick="goApp('talkbook')" title="화법 한 권">📖 화법</button><button class="pri" onclick="window.print()">🖨 A4 인쇄</button></div>
+<div class="bar"><b>🧭 DB 영업 행동 가이드북</b><a class="btn go" href="db-guide-go.html" title="한 화면에 할 일 하나 — 누르며 따라가기">▶ 따라하기</a><a class="btn" href="db-guide-art.html" title="단계마다 A4 한 장 — 삽화 요약판">🖼 삽화판</a><a class="btn" href="db-guide-cards.html" title="고객에게 카톡으로 보내는 세로 카드 — 단계마다 한 장">💌 카톡 카드</a><a class="btn" href="db-guide-sheet.html" title="고객 한 명에 한 장 — 손으로 체크하는 A4">✅ 체크시트</a><button onclick="goApp('talkbook')" title="화법 한 권">📖 화법</button><button class="pri" onclick="window.print()">🖨 A4 인쇄</button></div>
 <div class="wrap">
 
 <!-- ═════════════ 표지 ═════════════ -->
@@ -228,6 +233,7 @@ h3{font-size:19px;margin:26px 0 10px}h3 small{font-size:14px}
   <div class="brand"><i>A</i>APEX YUN PRO · 현장 표준</div>
   <h1>DB 영업<br><em>행동 가이드북</em></h1>
   <div class="route">TA 약속 → AP 첫 만남 → PC 두 번째 만남 → 청약 → 소개 → 고객관리</div>
+  <a class="gobig" href="db-guide-go.html">▶ 그대로 따라하기<small>한 화면에 할 일 하나 · 「했어요 · 다음」 만 누르면 TA 직후부터 소개 · 관리까지</small></a>
   <div class="art" aria-hidden="true">
     <svg viewBox="0 0 640 150"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#3182F6"/><stop offset="1" stop-color="#6BA8FF"/></linearGradient></defs>
       <path d="M40 110 C150 110 150 40 260 40 S380 110 480 70 S580 30 610 34" fill="none" stroke="url(#cg)" stroke-width="6" stroke-linecap="round"/>
@@ -828,6 +834,7 @@ APEX YUN PRO <span class="ph">○○○</span> · <span class="ph">연락처</sp
 <script src="../apex-stage.js"></script>
 <script src="../ta-open.js"></script>
 <script src="../ta-msg.js"></script>
+<script src="db-guide-crm.js"></script>
 <script>
 /* ═══ 📂 장마다 「우리 CRM 자료」 (판 X923) ═══════════════════════════════════════
    사장님 말씀 「아니 내 CRM에 있는 내용으로 자료를 보태라고」.
@@ -850,39 +857,12 @@ var DG_CRM={
  c11:[['say','부재'],['say','거절'],['msg','hold'],['msg','miss'],['msg','soft']]
 };
 (function(){
-var S=window.APEX_STAGE||null, M=window.TA_MSG||null;
-function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function B(x){return E(x).replace(/&lt;(\/?)b&gt;/g,'<$1b>').replace(/&lt;span&gt;|&lt;\/span&gt;/g,'')}
-/* 자리표 — 이름 · 날짜는 지어 넣지 않고 빈 칸(○)으로 */
-var PH={'나':'(제 소속 · 이름)','이름':'(제 이름)','서명':'(내 서명)','소개줄':'(내 소개 한 줄)','일시':'○월 ○일(○) ○시','장소':'○○','자리':'보장 점검','kw':'보장 점검'};
-function fill(t){var x=String(t||'');try{if(S&&S.objFill)x=S.objFill(x,'','')}catch(e){}
-  return x.replace(/\{([^}]+)\}/g,function(m,k){return PH[k]||'○○'}).replace(/\[고객\]/g,'○○○').replace(/\[나\]/g,'(제 이름)')}
-function tx(lb,t){return '<div class="tx"><b class="lb">'+E(lb)+'</b>'+B(fill(t))+'<button class="cp" type="button">📋 복사</button></div>'}
-function det(ch,t,inner){return '<details><summary><span class="kd">'+E(ch)+'</span>'+B(t)+'</summary><div class="bd">'+inner+'</div></details>'}
-var miss=function(w){return '<div class="miss">「'+E(w)+'」 을 앱에서 못 찾았어요 — 지어내지 않습니다.</div>'};
-var R={
- stage:function(st){var m=S&&S.of?S.of(st):null;if(!m||!m.aim)return miss('단계 '+st);
-   return '<div class="aim"><span class="st">CRM '+E(st)+'</span>'+B(m.aim)+(m.way?'<span class="w">'+B(m.way)+'</span>':'')+(m.q&&m.q.length?'<span class="q">스스로 물어볼 것 — '+m.q.map(E).join(' · ')+'</span>':'')+'</div>'},
- appt:function(k){var a=null;(S&&S.appt||[]).forEach(function(x){if(x.k===k)a=x});if(!a)return miss('약속 문자 '+k);
-   return det('약속 문자',a.t,tx(a.t,a.text))},
- msg:function(k){var m=null;(M&&M.MSG||[]).forEach(function(x){if(x.k===k)m=x});if(!m)return miss('TA 문자 '+k);
-   var t='';try{t=M.textFor(k,{},'kakao')}catch(e){}if(!t)return miss('TA 문자 '+k);
-   return det('TA 문자',m.t,(m.note?'<p>'+B(m.note)+'</p>':'')+tx(m.t,t))},
- touch:function(g,k){var L=(S&&S.touch&&S.touch[g])||[],o=null;L.forEach(function(x){if(x.k===k)o=x});if(!o)return miss('터치 '+g+' · '+k);
-   var h=(o.when?'<p><b>언제</b> — '+B(o.when)+'</p>':'')+(o.how?'<p><b>어떻게</b> — '+B(o.how)+'</p>':'');
-   (o.msg||[]).forEach(function(m){h+=tx(m.ch+' · '+m.t,m.text)});
-   if(o.call&&o.call.length)h+='<div class="cl">'+o.call.map(function(c){return '<i>📞 '+E(c.t)+'</i><span>'+B(fill(c.say))+'</span>'+(c.tip?'<small>'+B(c.tip)+'</small>':'')}).join('')+'</div>';
-   return det('터치 · '+(o.ch||g),o.t,h)},
- say:function(k){var o=S&&S.say&&S.say[k];if(!o)return miss('대본 '+k);
-   return det('그대로 말할 것',o.t,tx('이렇게 말해요',o.say)+(o.next?'<p><b>그다음</b> — '+B(fill(o.next))+'</p>':'')+(o.avoid?'<p class="no">🚫 '+B(o.avoid)+'</p>':'')+(o.stop?'<p><b>멈출 때</b> — '+B(o.stop)+'</p>':''))},
- pdel:function(){var L=S&&S.pdel||[];if(!L.length)return miss('증권 전달 차례');
-   return det('증권 전달','증권 전달 자리 — 말하는 차례 '+L.length+'걸음',L.map(function(p){return '<p><b>'+E(p.n)+'. '+B(p.t)+'</b></p>'+(p.why?'<p>'+B(p.why)+'</p>':'')+(p.say?tx('이렇게 말해요',p.say):'')+(p.no?'<p class="no">🚫 '+B(p.no)+'</p>':'')}).join(''))}
-};
+var C=window.DGCRM;
 var box=document.querySelectorAll('.crm[data-crm]');
 for(var i=0;i<box.length;i++){(function(b){
   var L=DG_CRM[b.getAttribute('data-crm')]||[],h='';
-  L.forEach(function(it){try{h+=R[it[0]].apply(null,it.slice(1))}catch(e){h+=miss(it.join(' '))}});
-  if(!S||!M)h='<div class="miss">앱 자료 파일을 못 읽었어요 — APEX 앱 안에서 열어 주세요.</div>';
+  L.forEach(function(it){h+=C?C.render(it):''});
+  if(!C||!C.ok)h='<div class="miss">앱 자료 파일을 못 읽었어요 — APEX 앱 안에서 열어 주세요.</div>';
   if(b.getAttribute('data-crm')==='c00')h='<div class="aim" style="background:#FFF4E5;border-color:#FFE2B8">우리 CRM 의 단계 이름은 이 책과 한 칸 다릅니다 — CRM 은 <b>AP</b> 안에 「첫 만남 + 제안」 이 있고, <b>PC</b> 가 「청약」, <b>CS</b> 가 「증권 전달 · 소개 · 관리」 입니다. 이 책의 PC(두 번째 만남)는 CRM 의 「AP 제안 → PC 청약」 에 해당합니다.</div>'+h;
   b.innerHTML='<div class="h">📂 우리 CRM 자료 <small>앱에 있는 글 그대로 · '+L.length+'가지</small></div>'+h;
 })(box[i])}
