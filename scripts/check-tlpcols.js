@@ -118,6 +118,21 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
       /* 이름 글자만 — 딱지와 개수는 뺍니다 */
       const first = [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');
       return first && t.getBoundingClientRect().width < 10; }).length;
+    /* 🎨 판 X1143 — 색이 <b>읽히는가</b>. WCAG 대비(진한 글 : 그 카드 바탕)를 잽니다. */
+    const rgb = v => (String(v).match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    const lum = c => { const a = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+      return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
+    const ratio = (f, b) => { const L1 = lum(rgb(f)), L2 = lum(rgb(b));
+      return Math.round(((Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05)) * 100) / 100; };
+    const 색 = cs.map(c => { const g = c.getAttribute('data-g') || '', st = getComputedStyle(c);
+      const b = c.querySelector(S.cnt), ch = c.querySelector(S.chip);
+      const bg = st.backgroundColor;
+      return { g, bg,
+        deep: b ? getComputedStyle(b).color : '',
+        개수대비: b ? ratio(getComputedStyle(b).color, bg) : 0,
+        딱지대비: ch ? ratio(getComputedStyle(ch).color, getComputedStyle(ch).backgroundColor) : 0,
+        이름대비: ratio(getComputedStyle(c.querySelector(S.t)).color, bg) };
+    });
     const one = cs[0];
     return { n: cs.length,
       키: one ? Math.round(one.getBoundingClientRect().height) : 0,
@@ -127,7 +142,7 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
       딱지글씨: Math.min.apply(null, [...document.querySelectorAll(S.chip)].map(e => px(e)).concat([99])),
       개수글씨: px(one && one.querySelector(S.cnt)),
       딱지: cs.map(c => [...c.querySelectorAll(S.chip)].map(e => tx(e))),
-      겹침, 두줄이름,
+      겹침, 두줄이름, 색,
       줄별키: Object.keys(rows).map(k => rows[k]) };
   }, SEL);
 
@@ -173,6 +188,16 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
     '세운 것 ' + CD.딱지.map(a => a.join('/')).join(' | ') +
     '  ↔  바란 것 ' + (바란딱지 ? 바란딱지.map(a => a.join('/')).join(' | ') : '-'));
   ok('⑪ 이름과 ▼ 가 안 겹친다 (PC)', CD.겹침 === 0, '겹친 카드 ' + CD.겹침 + '개');
+  /* ── 판 X1143 · 묶음마다 제 색 (사장님 말씀 2026-12-23 「칸의 색상과 디자인을 다시 짜봐」) ── */
+  ok('⑬ 묶음마다 <b>제 이름표</b>가 붙는다 (색을 고르는 걸개)', CD.색.every(x => x.g),
+    CD.색.map(x => x.g || '(없음)').join(' '));
+  ok('⑬ 여섯이 <b>저마다 다른 색</b>이다 (한 벌로 뭉치지 않았다)',
+    new Set(CD.색.map(x => x.deep)).size === CD.색.length,
+    CD.색.map(x => x.g + ':' + x.deep).join(' '));
+  /* ★ 예쁜 것보다 <b>읽히는 것</b>이 먼저입니다 — 15px 글씨라 4.5:1 을 바닥으로 둡니다. */
+  ok('⑬ 이름 · 개수 · 딱지가 바탕에서 <b>읽힌다</b> (대비 4.5:1 위)',
+    CD.색.every(x => x.이름대비 >= 4.5 && x.개수대비 >= 4.5 && x.딱지대비 >= 4.5),
+    CD.색.map(x => x.g + ' 이름' + x.이름대비 + '/개수' + x.개수대비 + '/딱지' + x.딱지대비).join(' · '));
   ok('⑪ 한 줄에 선 카드는 키가 같다', CD.줄별키.every(r => Math.max.apply(null, r) - Math.min.apply(null, r) <= 2),
     CD.줄별키.map(r => r.join('·')).join(' | '));
   /* ⚠ 위에서 묶음을 <b>닫고</b> 쟀으므로 다시 폅니다 — 안 그러면 아래 ⑥ 이 빈손이 됩니다 */

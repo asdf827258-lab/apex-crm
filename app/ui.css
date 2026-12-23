@@ -826,3 +826,20 @@
   color:var(--t-sub);border-radius:10px;width:34px;height:34px;font-size:13.5px;
   cursor:pointer;line-height:1}
 .cm-nxx:hover{color:var(--t-neg-d);border-color:var(--t-neg-l)}
+
+/* 🎨 🧰 도구 묶음 여섯 색 — 판 X1143 (사장님 말씀 2026-12-23
+   「칸의 색상과 디자인을 다시 짜봐 이쁠거 같아」).
+   ★ 색 값은 <b>여기 여섯 줄이 전부</b>입니다. app/index.html 의 .tlp-* 규칙들은
+     --g-bg / --g-tint / --g-deep 만 쓰고 색 이름을 모릅니다 (5번).
+   ★ 모르는 묶음은 첫 줄의 중립 회색이 그대로 섭니다 (1번 — 지어내지 않습니다).
+   ★ 토스 팔레트(--t-point #1A56DB)와 같은 결. 모두 진한 글 : 연한 바탕 대비
+     4.5:1 위입니다 — check-tlpcols [13] 이 브라우저에서 잽니다.
+   ⚠ --t-seal / --t-sealk 는 광고심의가 정한 색이라 쓰지 않았습니다. */
+.tlp-grid .tlp-c{--g-bg:#FAFBFC;--g-tint:#EEF1F5;--g-deep:#475467}
+.tlp-grid .tlp-c[data-g=today]{--g-bg:#FFFBF3;--g-tint:#FFEFD6;--g-deep:#A85B06}
+.tlp-grid .tlp-c[data-g=meet]{--g-bg:#F7FAFF;--g-tint:#E3EDFF;--g-deep:#1A56DB}
+.tlp-grid .tlp-c[data-g=after]{--g-bg:#F5FBF7;--g-tint:#DDF2E5;--g-deep:#0B6B3A}
+.tlp-grid .tlp-c[data-g=grow]{--g-bg:#FFF8F9;--g-tint:#FFE4E9;--g-deep:#B52D48}
+.tlp-grid .tlp-c[data-g=know]{--g-bg:#FAF8FF;--g-tint:#EBE5FD;--g-deep:#5433CC}
+.tlp-grid .tlp-c[data-g=run]{--g-bg:#F8FAFC;--g-tint:#E7ECF3;--g-deep:#3F4E63}
+
