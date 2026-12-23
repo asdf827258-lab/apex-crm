@@ -16825,7 +16825,13 @@ var NAV_WHEN_G=[
 ];
 /* 화면 <b>하나하나</b>가 어느 때 것인가 — <b>전부</b> (하나라도 빠지면 check-nav 가 웁니다) */
 var NAV_WHEN={
-  recruit:'meet',        /* 「채용 대기열」 · 채용 */
+  recruit:'run',         /* 「채용 대기열」 · 채용 — 판 X1141 에 '고객 만나기' 에서 옮겼습니다.
+                            ⚠ 처음에 'team' 이라 적었다가 <b>그 칸이 통째로 사라졌습니다</b> —
+                            묶음 키는 NAV_WHEN_G 가 정하고 그 값은 <b>run</b> 입니다('팀 · 설정' 은
+                            보이는 이름일 뿐입니다). 재어 보고 잡았습니다 (check-nav 의 badBucket 도 봅니다).
+                            고객을 만나는 자리가 아니라 <b>조직</b>을 꾸리는 자리라, 「고객 만나기」
+                            맨 앞에 서 있으면 헷갈립니다 (사장님 말씀 「직관적으로」). 못 박은 자는
+                            없었습니다 — scripts 전체를 찾아보고 옮겼습니다. */
  /* 🌅 오늘 — 매일 여는 것 */
  home:'today', c600:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
  assistant:'today', voiceasst:'today', ckboard:'today',
@@ -17818,7 +17824,16 @@ function tlpCss(){
    '.tlp-head .t b{display:block;margin-top:7px;font-size:var(--t6);font-weight:800;color:var(--t-point)}'+
    '.tlp-c.on .tlp-head .t b{display:none}'+
    '.tlp-head .ar{flex:none;margin-left:auto;font-size:var(--t6);color:var(--t-sub);font-weight:800}'+
-   '.tlp-body{padding:0 15px 13px}'+
+   /* 🧰 판 X1141 — 사장님 말씀 (2026-12-23) 「메뉴 간추리기」 · 「숨기지 말고 직관적으로 볼 수 있는지」.
+      ⚠ <b>재어 보고 알았습니다</b> — 묶음 하나(🤝 고객 만나기 36개)를 펴면 폰에서 <b>5.7화면</b>
+        (스크롤 3,966px · 맨 끝 줄이 4,355px 자리), PC 에서도 4.6화면이었습니다. 한 칸씩 세로로만
+        쌓던 탓입니다. <b>줄을 감추거나 덜 세우지 않고</b> 넓은 화면에서 옆으로 폅니다 —
+        PC 1280 이면 세 칸이라 36줄이 12줄 키로 섭니다.
+      ★ 폰(≤699px)은 <b>한 칸 그대로</b>입니다 — 390px 에서 두 칸으로 하면 「보장분석 컨설팅 자료」
+        같은 긴 이름이 잘립니다. 재는 자 check-tlpcols 가 폰이 한 칸인지도 같이 봅니다. */
+   '.tlp-body{padding:0 15px 13px;display:grid;grid-template-columns:1fr;gap:0 18px;align-items:start}'+
+   '@media(min-width:700px){.tlp-body{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+   '@media(min-width:1100px){.tlp-body{grid-template-columns:repeat(3,minmax(0,1fr))}}'+
    '.tlp-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}'+
    '.tlp-chip{border:1px solid var(--t-line);background:var(--t-bg-2);border-radius:var(--t-r-sm);'+
      'padding:8px 12px;font-family:inherit;font-size:var(--t6);font-weight:700;color:var(--t-ink);cursor:pointer}'+
@@ -17827,8 +17842,16 @@ function tlpCss(){
    '.tlp-row:first-of-type{border-top:0}'+
    '.tlp-row .e{flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:var(--t-point-l);'+
      'display:flex;align-items:center;justify-content:center;font-size:var(--t4)}'+
-   '.tlp-row .n{flex:1;min-width:0;font-size:var(--t5);font-weight:700;color:var(--t-ink);'+
+   /* ★ 판 X1141 — 글씨를 <b>15px</b> 로 올렸습니다. --t5 는 14px 이라 메뉴 이름 서른다섯 줄이
+        모두 바닥 아래였습니다(판 X1071 「작은 글씨 키우기」). 재어 보고 알았습니다 —
+        check-lowtrim · check-bigtext 는 이 화면을 안 봅니다. 토큰을 건드리면 다른 데까지
+        번지므로 이 줄에서만 올립니다. */
+   '.tlp-row .n{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--t-ink);'+
      'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+   /* ★ 여러 칸일 때는 이름이 <b>두 줄로 흐릅니다</b> — 칸이 좁아져 「보장분석 컨설팅 자료」 같은
+        긴 이름이 … 로 잘리던 것을 재어 보고 고쳤습니다. 자르면 그만큼 숨는 것이라,
+        사장님 말씀 「숨기지 말고 직관적으로」 에 어긋납니다 (1번). */
+   '@media(min-width:700px){.tlp-row .n{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}}'+
    '.tlp-row .o{flex:0 0 auto;font-size:var(--t6);font-weight:700;color:var(--t-sub2);'+
      'background:var(--t-bg-2);border-radius:9px;padding:5px 10px}'+
    '.tlp-none{margin-top:13px;padding:22px 15px;text-align:center;font-size:var(--t5);'+
@@ -23649,8 +23672,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-23 13:20';
-var APP_BUILD_NOTE='⭐ <b>즐겨찾기 안내가 없는 곳을 가리키고 있었습니다.</b> 띠가 비면 뜨는 안내가 「☰ 메뉴에서 ☆ 를 누르면」 이라 말했는데, 지금 메뉴에서는 목록이 🧰 도구로 옮겨 가 <b>☰ 서랍에 ☆ 가 하나도 없습니다</b> — 그대로 따라가면 못 찾습니다. 이제 「아래 🧰 도구에서 <b>묶음을 열고</b> 줄 끝의 ☆ 를 누르면」 이라고, 실제로 ☆ 가 있는 자리를 말합니다. (판 X1139 · 사장님 말씀 「안내 칩 고치기」)';
+var APP_BUILD='2026-12-23 15:40';
+var APP_BUILD_NOTE='🧰 <b>메뉴를 숨기지 않고 간추렸습니다.</b> 🧰 도구에서 묶음을 펴면 줄이 한 칸씩 세로로만 쌓여 PC 에서 <b>4.6화면</b>이나 내려가야 했습니다. 넓은 화면에서 <b>옆으로</b> 폅니다 — 세 칸(1100↑) · 두 칸(700↑) · 폰은 한 칸 그대로. PC 스크롤이 <b>41% 줄었고</b>, 줄은 하나도 안 줄였습니다. 함께 — 여러 칸에서 <b>이름이 … 로 잘리던 것</b>을 두 줄로 흐르게, 메뉴 이름 <b>14px → 15px</b>, 「채용 대기열」 을 🤝 고객 만나기 → ⚙️ 팀·설정 으로. (판 X1141 · 사장님 말씀 「메뉴 간추리기」)';
 
 
 
