@@ -163,7 +163,8 @@
       '<div class="bwk-prem"><div><span>🔵 월 보험료 · 지금</span><b>' + g.fee(P.monB) + '</b></div>' +
       '<div class="ar" aria-hidden="true">→</div>' +
       '<div><span>🟢 바꾸면</span><b class="' + (d > 0 ? 'up' : (d < 0 ? 'dn' : '')) + '">' + g.fee(P.monA) + '</b></div></div>' +
-      '<div class="bwk-dl">' + (d === null ? '보험료를 다 알지 못해 <b>견주지 않습니다</b>' :
+      '<div class="bwk-dl">' + (P.noneB && d !== null ? '지금 넣은 보험이 없어 <b>새로 드는 보험료만</b> — 매달 <b>' + g.fee(P.monA) + '</b>' :   /* 판 X1097 */
+        d === null ? '보험료를 다 알지 못해 <b>견주지 않습니다</b>' :
         (d === 0 ? '매달 내는 돈은 <b>그대로</b>' : ('매달 <b>' + g.fee(Math.abs(d)) + '</b> ' + (d > 0 ? '더 냅니다' : '덜 냅니다')))) + '</div>' +
       ((P.noPremB || P.noPremA) ? '<div class="bwk-warn">보험료를 안 적은 계약은 합계에서 뺐습니다 (지금 ' + P.noPremB + '건 · 바꾸면 ' + P.noPremA + '건)</div>' : '') +
       '<div class="bwk-cnt"><div class="up"><b>' + D.gain.length + '</b><span>늘어나는 담보</span></div>' +
@@ -358,7 +359,12 @@
          신입이 「무엇을 보내야 하나」 를 단추 여섯 앞에서 고르지 않게 — 그 창이 <b>언제 쓰는지</b>와 함께 고르게 합니다 */
       ['📤', '고객에게 보내기 — 카톡 · 종이 · 엑셀', '카톡 정리 · 카톡 그림 · A4 보고서 · 최종 보고서 · 가로 인쇄 · 엑셀을 한 창에서', 'bsdOpen()', '고객에게 보내기'],
       ['🎬', '간단 PPT — 핵심만', '묻는 말 하나 · 답 하나씩 · 발표자 보기', 'bltOpen()', '간단 PPT'],
-      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료']];
+      ['📸', '비대면 상담자료', '사진 + 보낼 멘트 한 카드 · 카톡으로', 'baParentGo(\'utphoto\')', '비대면 상담자료'],
+      /* 🩺 판 X1115 — 사장님 말씀 (2026-12-21) 「알릴의무/보험금찾아줌/예외질환을 … 오른쪽 메뉴칸에다가 넣어줘」.
+         이 화면을 떠나지 않고 <b>이 안 칸</b>에서 엽니다(ba-pd.js 의 BA_IN 한 표 · baSubOpen) — 적던 고객 · 보험은 그대로 */
+      ['🩺', '알릴의무 — 고지 · 가입 경로', '병력 · 투약을 넣으면 알릴 것 · 가입 길까지', 'baParentSub(\'med_disclosure\')', '알릴의무'],
+      ['💰', '보험금 찾아줌 — 숨은 보험금', '미청구 · 휴면 보험금 조회', 'baParentSub(\'ref_hidden\')', '보험금 찾아줌'],
+      ['⚠️', '예외질환 인수확인', '질환 · 상황을 넣으면 인수 가능성 · 고지 포인트', 'baParentSub(\'ref_underwrite\')', '예외질환']];
   }
   function tools() {
     /* 판 X807 — 걷은 칸(off: 두뇌 · 말하기 · 연령대별 기준)은 빼고 · 판 X818 — 📸 은 앞 여섯으로 */
@@ -376,6 +382,11 @@
         ['🖨', '담보별 분리자료', '묶음마다 한 장 · 직접 그린 도해 · A4', 'baArtGo(0)', '담보별 자료'],
         ['📋', '가입설계 요청서', '정한 것을 요청서 한 장으로', 'go(\'req\')', '설계 요청서'],
         ['🖨', '이 화면 인쇄 · PDF', '만들기 칸 전부', 'window.print()', '인쇄 · PDF']] },
+      /* 판 X1115 — 「🛡 보장분석」 묶음(도구)에서 걷은 셋 — 지우지 않고 여기로 (index.html HUB_MAP.an_hub) */
+      { k: 'more', h: '🔎 다른 보장분석 화면', items: [
+        ['🧩', '보험추천 · 가족 한 장', '빈칸마다 이번 달 상품 · 약관 원문 · 여쭐 말', 'baParentGo(\'reco\')', '보험추천'],
+        ['📊', '제안서 비교', '여러 보험사 제안서의 담보 · 보험료를 한눈에', 'baParentGo(\'compare\')', '제안서 비교'],
+        ['🧭', '보험 해석 — 가이드 상담', '첫 목표에 맞춰 무엇을 · 왜 물을지', 'baParentGo(\'interpret\')', '보험 해석']] },
       { k: 'save', h: '💾 저장 · 불러오기', items: [
         ['💾', '파일로 저장', '이 기기에 .json', 'doSave()'],
         ['📂', '불러오기', '저장해 둔 .json', 'document.getElementById(\'loadFile\').click()'],
@@ -498,7 +509,34 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { bwkClose(); if (document.getElementById('bwkPop')) bwkPopClose(); } });   /* 판 X943 — Esc 로 팝업도 닫힘 */
 
   var CSS = [
-    'body.bwk-on #bsSteps,body.bwk-on #baGrp,body.bwk-on #baDocBar,body.bwk-on .bar .bm{display:none!important}',
+    /* 🙋 판 X823 — ★★ <b>말풍선은 여기서도 섭니다.</b> 사장님 말씀 2026-12-11
+       「지금 이 부분이 <b>다른걸 누르면 사라지는데</b>, <b>절대 안 사라지게</b> 고정값으로 만들어」.
+       재어 보니 말풍선은 예전 네 걸음 · 보여주기 · 요청서 · 자료 패널 · 한 장씩 넘기기에서
+       모두 서는데 <b>여기(작업대)에서만</b> 이 줄이 숨기고 있었습니다. 띠는 이미 붙박이라
+       내려도 그 자리에 섭니다 — 뺄 것은 이 한 자리뿐이었습니다.
+       ⚠ 걸음 띠(#bsSteps)·단추 묶음(#baGrp)·자료 띠(#baDocBar)는 <b>그대로 숨깁니다</b> —
+         작업대가 그 일을 제 판에서 하므로 두 벌이 됩니다 (5번). 말풍선만 뺍니다. */
+    'body.bwk-on #bsSteps,body.bwk-on #baGrp,body.bwk-on #baDocBar{display:none!important}',
+    /* 작업대 띠는 한 줄이라 말풍선이 <b>옆에 나란히</b> 섭니다.
+       ★★ <b>한 줄로 접어 세웁니다.</b> 처음엔 안 접고 세웠더니 말풍선이 <b>154px</b> 이 되어
+         띠가 50px → <b>174px</b> 로 부풀었고, 그 바람에 따라하기 띠의 「묻기」 줄이
+         y324 → <b>y447</b> 로 내려가 <b>자비스 띠(아래 520px)에 가려</b> 눌리지 않았습니다
+         — <code>check-bmask</code> 가 그 자리에서 울었습니다(클릭 30초 시간 끊김).
+         말풍선은 <b>그대로 서 있고</b>(사장님 말씀) 글만 한 줄로 접습니다 (6번 — 눌리는
+         자리를 가리지 않습니다). 되돌리려면 이 줄을 빼 보십시오 — 다시 울립니다. */
+    'body.bwk-on .bar .bm{flex:1 1 auto;margin:0 0 0 6px;min-width:0;align-items:center}',
+    'body.bwk-on .bar .bm .bm-b{padding:6px 10px}',
+    /* ★ 말풍선 속 <b>묻기 줄은 여기서 뺍니다</b> — 따라하기 띠(#bfwBand)에 이미
+       한 줄이 서 있어 두 벌이 됩니다 (5번). 그 90px 이 띠를 부풀려 「묻기」 를
+       자비스 띠 밑으로 밀어 넣던 장본인입니다. 묻는 길은 그대로 있습니다 (6번). */
+    'body.bwk-on .bar .bm .bm-ask{display:none}',
+    'body.bwk-on .bar .bm .bm-n{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}',
+    /* 📱 ★★ <b>폰에서는 한 줄로</b> 세웁니다 — 두 줄짜리를 그대로 두면 띠가 166px 이 되어
+       🧰 메뉴가 맨 위에서 182px 로 밀립니다([8-7] 이 재는 자리 · 사장님 말씀 2026-12-11
+       「메뉴가 너무 …」 · 판 X818). <b>두 말씀을 다 지킵니다</b> — 말풍선은 안 사라지고,
+       메뉴도 맨 위에 그대로입니다. 「그다음 →」 줄은 넓은 화면과 다른 모든 화면에서
+       여전히 섭니다 (6번 — 길을 지우지 않습니다). */
+    '@media(max-width:899px){body.bwk-on .bar .bm .bm-x{display:none}}',
     '.bwk{--bk-ok:#0E7C4A;--bk-endo:#9A5B13;--bk-no:#C2410C;--bk-bad:#D92D20;max-width:1320px;margin:0 auto;padding-bottom:24px}',
     '.bwk button{font:inherit;cursor:pointer}',
     '.bwk-who{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--e-line,#E5E8EB);border-radius:var(--r1,16px);padding:12px 16px;margin:0 0 14px}',
@@ -626,7 +664,7 @@
     '.bwk-rtg button{appearance:none;display:flex;align-items:center;gap:5px;text-align:left;min-height:40px;border:1px solid var(--gl,#E5E8EB);border-left:3px solid var(--gc,#8B95A1);background:var(--gb,#fff);border-radius:10px;padding:5px 6px;color:var(--e-ink,#191F28);min-width:0;cursor:pointer}',
     '.bwk-rtg button:hover{border-color:var(--gc,#5025FF);background:#fff}',
     /* 판 X795 — 묶음마다 색: 두뇌 파랑 · 자료 초록 · 내보내기 주황 · 저장 보라 · 손보기 회색 */
-    '.g-deep{--gc:#5025FF;--gb:#F2EEFF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
+    '.g-deep{--gc:#5025FF;--gb:#F2EEFF;--gl:#C9DAF8}.g-doc{--gc:#0E8A5F;--gb:#E9F7F0;--gl:#BDE5D1}.g-out{--gc:#C2570C;--gb:#FFF3E6;--gl:#F7D3AE}.g-save{--gc:#6D3FD6;--gb:#F3EEFF;--gl:#D8CBF7}.g-more{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}.g-view{--gc:#4E5968;--gb:#F2F4F6;--gl:#D9DDE2}',
     '.bwk-rtg .ic{flex:none;font-size:15px;line-height:1}',
     /* 판 X818 — 자주 쓰는 여섯: 큰 칸 두 개씩(이름 + 한 줄 설명) · 「더 보기」 는 누르면 */
     '.bwk-rtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
@@ -718,7 +756,7 @@
     ' body.bwk-on .bwk-gd li.done .n{background:#5025FF}',
     /* 🧰 메뉴 — 앞 여섯도 · 더 보기 묶음도 한 옷(흰 칸 · 파랑 글자 하나) */
     ' body.bwk-on .bwk-rtop button{background:#fff;border-color:#E5E8EB}body.bwk-on .bwk-rtop button:hover{border-color:#5025FF}',
-    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-view{--gc:#5025FF;--gb:#fff;--gl:#E5E8EB}',
+    ' body.bwk-on .bwk-rt .g-deep,body.bwk-on .bwk-rt .g-doc,body.bwk-on .bwk-rt .g-out,body.bwk-on .bwk-rt .g-save,body.bwk-on .bwk-rt .g-more,body.bwk-on .bwk-rt .g-view{--gc:#5025FF;--gb:#fff;--gl:#E5E8EB}',
     ' body.bwk-on .bwk-rtg button{border-left-width:1px}',
     '}',
     '@media print{.bwk-gd,.bwk-rt,.bwk-who,.bwk-dock,.bwk-side .bwk-go,.bwk-acts,.bwk-save,.bwk-seg,.bwk-row .ed,.bwk-card .hd .r{display:none!important}.bwk-grid{grid-template-columns:1fr}}'

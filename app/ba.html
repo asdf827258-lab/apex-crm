@@ -11,7 +11,7 @@
      <b>가림막</b>(:not([data-theme=light]))으로 껐을 뿐입니다. 재는 자는
      scripts/check-lightmode.js -->
 <meta name="color-scheme" content="light"/>
-<title>보장 전·후 만들기 — APEX YUN PRO</title>
+<title>보장분석 컨설팅 자료 — APEX YUN PRO</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!-- 🟣 판 X718 · <b>부드럽고 예쁜 글씨체</b> — 제목에만 얹는 명조입니다.
      사장님 말씀 (2026-12-03) 「<b>부드럽고 예쁜 글씨체</b>」.
@@ -836,6 +836,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--e-ink);outline-o
    한 줄을 돌려받아 만들기 화면이 그만큼 짧아집니다. 글은 한 자도 안 뺐습니다. */
 .bm-w{display:inline;font-size:var(--t6);font-weight:700;color:var(--gy);
  margin-left:7px;padding-left:8px;border-left:1px solid var(--e-line)}
+/* 🤖 말풍선에서 바로 묻기 (판 X1043) — 같은 말풍선 안에 한 줄 · 누를 것은 44px */
+.bm-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--e-line)}
+.bm-al{flex:1 1 100%;font-size:var(--t6);font-weight:800;color:var(--gy)}
+.bm-q{min-height:44px;padding:0 12px;border-radius:var(--r1);border:1px solid var(--e-line);background:var(--e-card);font-size:var(--t6);font-weight:700;color:var(--e-ink);cursor:pointer}
+.bm-af{display:flex;gap:6px;flex:1 1 220px;min-width:0}
+.bm-af input{flex:1;min-width:0;min-height:44px;padding:0 10px;border-radius:var(--r1);border:1px solid var(--e-line);font-size:var(--t6)}
+.bm-af button{min-height:44px;padding:0 14px;border-radius:var(--r1);border:0;background:var(--e-ink);color:#fff;font-weight:800;font-size:var(--t6);cursor:pointer}
+@media print{.bm-ask{display:none}}
 /* 📚 보는 자료 옆에 설 때는 그 띠 빛깔로 — 같은 문법, 자리만 다릅니다 */
 .bar2 .bm{flex:1 1 240px;margin:0}
 @media(min-width:1200px){.bar2 .bm-b{padding:7px 11px}.bar2 .bm-f{width:36px;height:36px}}
@@ -3159,7 +3167,8 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <body>
 <div class="wrap">
   <div class="bar noprint">
-    <div class="lg">보장 <em>전 · 후</em> 만들기</div>
+    <!-- 판 X1115 — 사장님 말씀 (2026-12-21) 「보장분석 전&후 비교자료를 보장분석 컨설팅 자료로 만들어주고」 -->
+    <div class="lg">보장분석 <em>컨설팅</em> 자료</div>
     <!-- 🧑 누구 상담인지 — 들고 들어온 가린 이름이 있을 때만 섭니다 (1번·3번).
          혼자 열었을 때는 보내 주는 데가 없어 빈 채로 숨습니다.
          채우는 자리는 renderIn 한 곳입니다 (5번). -->
@@ -3298,10 +3307,11 @@ table.agcmp td.adp{color:var(--or);font-weight:700}
 <!-- 🪵 판 X745 — 목각 테마 · 전·후 한눈에 표 · 엑셀 미리보기 (이름은 bmk*) -->
 <script src="ba-mok.js?v=3"></script>
 <script src="ba-cut.js?v=7"></script>
+<script src="apex-oc-login.js?v=20261218"></script>
 <script src="ba-sig.js?v=3"></script>
 <script src="ba-fill.js?v=1"></script>
-<script src="ba-talk.js?v=1"></script>
-<script src="ba-rep.js?v=1"></script>
+<script src="ba-talk.js?v=2"></script>
+<script src="ba-rep.js?v=2"></script>
 <script src="ba-send.js?v=1"></script>
 <script src="ba-walk.js?v=1"></script>
 <script src="ba-lite.js?v=1"></script>
@@ -3840,6 +3850,12 @@ function premCalc(){
   });
   /* 한 건도 못 셌으면 <b>모름</b>으로 돌려준다 — 0 이 아니다 */
   if(!o.nMonB)o.monB=null;   if(!o.nMonA)o.monA=null;
+  /* 판 X1097 — 사장님 말씀 (2026-12-21) 「기존보험 넣지 않고 제안서만 넣었을때 어떻게 나오는지」.
+     지금 보험이 <b>0건</b>이면 「못 센 것」 이 아니라 <b>넣은 계약이 없는 것</b>입니다 — 판도 「보험 0건 · 아예 없습니다」 라고 말합니다.
+     예전에는 이것을 모름으로 두고, 짝이 안 맞는다고 <b>바꾸면 쪽 보험료까지</b> 지워 제안서 보험료(월 56,300원)가 「—」 로 섰습니다.
+     이제 지금은 0원(noneB) · 바꾸면은 제안서 합계 그대로 — 화면 글은 「지금 넣은 보험이 없어 새로 드는 보험료만」 이라고 밝힙니다. */
+  o.noneB=!S.before.length;
+  if(o.noneB){o.monB=0;o.leftB=0;o.totB=0;}
   if(!o.nLeftB)o.leftB=null; if(!o.nLeftA)o.leftA=null;
   if(!o.nTotB)o.totB=null;   if(!o.nTotA)o.totA=null;
   if(!o.nPaid)o.paidSunk=null;
@@ -4037,7 +4053,7 @@ function go(m){
 }
 /* 🧠 윤시현의 두뇌 · 📄 제안서 요약 · 💬 카톡 요약 — 본체가 이 껍데기 안, 위 띠 바로 아래에 그린다 (판 X787) */
 /* 판 X807 — 본 앱의 다른 화면(📸 비대면 상담자료 등)으로. 전·후 틀은 그대로 두고 나가므로
-   메뉴의 「보장분석 전·후 만들기」 로 돌아오면 적어 둔 그대로입니다 (index.html baGoOut) */
+   메뉴의 「보장분석 컨설팅 자료」 로 돌아오면 적어 둔 그대로입니다 (index.html baGoOut) */
 function baParentGo(t){
   save();
   try{ if(parent&&parent!==window&&typeof parent.baGoOut==='function'){parent.baGoOut(t);return;} }catch(e){}
@@ -4387,11 +4403,15 @@ function padHtml(p,sd,i,field){
      담보를 손볼 때만 편다. 접혀 있어도 <b>무엇이 들었는지</b>는 보인다. */
   var nn=0,kk;
   for(kk in bag)if(bag.hasOwnProperty(kk)&&num(bag[kk])!==null)nn++;
+  /* 판 X1097 — 사장님 말씀 (2026-12-21) 「배서에서 수정 버튼 누르면, 담보 수정이 안되는데 이거 고쳐주고」.
+     「✏️ 담보 고치기로」 는 예전 네 걸음 화면의 ③ 칸(#beCard)으로 보내는데, 🧰 작업대(✏️ 팝업)에는 그 칸이 <b>없어</b>
+     눌러도 아무 일이 없었습니다 — 배서 후 담보를 고칠 길이 막혀 있었습니다. 작업대에서는 <b>그 자리(팝업 안)에서</b> 펴서 고칩니다. */
+  var toBe=(typeof beGo==='function')&&!(typeof bwkOn==='function'&&bwkOn());
   if(!S.padOpen[key])
-    return '<div class="padshut" onclick="'+(typeof beGo==='function'?('beGo(\''+sd+'\','+i+')'):('padOpen(\''+key+'\')'))+'">'+
+    return '<div class="padshut" onclick="'+(toBe?('beGo(\''+sd+'\','+i+')'):('padOpen(\''+key+'\')'))+'">'+
       (field==='cov2'?'<b style="color:var(--or)">배서 후 담보</b>':'<b>보장내용</b>')+
       '<em>'+(nn?(nn+'개 적혀 있습니다'):'아직 안 적으셨습니다')+'</em>'+
-      '<span>'+(typeof beGo==='function'?'✏️ 담보 고치기로 ▸':'✍️ 담보 적기 ▾')+'</span></div>'+
+      '<span>'+(toBe?'✏️ 담보 고치기로 ▸':'✍️ 담보 고치기 ▾')+'</span></div>'+
       (nn?('<div class="padsum">'+padSum(bag)+'</div>'):'');
   var h='<div style="border-top:1px solid #FFF4EC;padding-top:10px;margin-top:4px">'+
     (field==='cov2'?'<div style="font-size:var(--t6,13px);font-weight:800;color:var(--or);margin-bottom:7px">배서 후 담보 — 여기 적은 것만 남습니다</div>':'')+
@@ -5145,18 +5165,58 @@ function bmSay(){
   if(age===null)
     return {s:1,now:'<b>① 고객</b> 칸에 <b>나이</b>부터 적어 주십시오',
       next:'<b>② 지금 보험</b> 에 지금 든 계약을 넣습니다',
-      why:'나이를 알아야 연령대 기준과 보험료 셈이 섭니다',doc:'guide'};
+      why:'나이를 알아야 연령대 기준과 보험료 셈이 섭니다',doc:'guide',
+      ask:BM_ASK.who};
   if(!b)
     return {s:2,now:'<b>② 지금 보험</b> 에 <b>지금 든 계약</b>을 넣어 주십시오',
       next:'<b>③ 바꿀 것</b> 에서 유지 · 배서 · 해지를 고릅니다',
-      why:'제안서 PDF 를 올리시면 담보를 자동으로 읽습니다 — 손으로 적으셔도 됩니다',doc:'age'};
+      why:'제안서 PDF 를 올리시면 담보를 자동으로 읽습니다 — 손으로 적으셔도 됩니다',doc:'age',
+      ask:BM_ASK[1]};
   if(!a)
     return {s:3,now:'<b>③ 바꿀 것</b> 에서 <b>유지 · 배서 · 해지</b>를 골라 주십시오',
       next:'<b>④ 보여주기</b> 로 고객과 한 장씩 넘깁니다',
-      why:'지금 계약 '+b+'건을 읽어 두었습니다',doc:'fit'};
+      why:'지금 계약 '+b+'건을 읽어 두었습니다',doc:'fit',
+      ask:BM_ASK[2]};
   return {s:4,now:'<b>④ 보여주기</b> 로 고객과 <b>한 장씩</b> 넘기십시오',
     next:'<b>📄 최종 보고서</b> · <b>📊 엑셀</b> 로 종이를 남깁니다',
-    why:'전 '+b+'건 → 후 '+a+'건이 섰습니다',doc:'brain'};
+    why:'전 '+b+'건 → 후 '+a+'건이 섰습니다',doc:'brain',
+    ask:BM_ASK[5]};
+}
+/* ══ 🤖 말풍선에서 바로 묻기 — 사용가이드 · 앱 자료는 자비스가 찾는다 (판 X1043) ══════
+   사장님 말씀 (2026-12-18) 「캐릭터 도우미도 매번 메뉴얼에 추천 또는 궁금한 점을 물어보거나 찾아줘」.
+   · 걸음마다 <b>물어볼 만한 것 둘</b>(bmSay 의 ask) + <b>적어서 묻기</b> 한 칸. 누르면 앱 아래 🤖 자비스 띠가
+     펴지며 그 물음을 받습니다 — 이 화면은 그대로 둡니다.
+   · ★ 답을 여기서 새로 짓지 않습니다 (5번) — 자비스가 사용가이드(이럴 때는 이렇게 · 일곱 걸음 · 주제별 안내) ·
+     계약관리 판단 · 상담자료 덱 · 교재를 <b>그대로 읽어</b> 답합니다. 말풍선은 물음만 건넵니다.
+   · 앱 밖(새 탭)에서 열어 자비스가 없으면 이 줄을 안 세웁니다 — 눌러도 아무 일 없는 단추를 두지 않습니다 (6번).
+   · 이름 · 주민번호를 싣지 않습니다 — 미리 적힌 물음은 고객 자료를 안 담습니다 (3번). */
+/* 걸음마다 물어볼 만한 것 — <b>여기 한 곳</b>입니다 (5번). 말풍선(bmSay)과 🧭 따라하기 띠(ba-walk.js)가 같은 표를 읽습니다.
+   1~5 는 따라하기 다섯 걸음(bwkFlow) 번호 · who 는 나이가 비었을 때.
+   ★ 물음은 <b>사용가이드 「이럴 때는 이렇게」(MAN_CASE) 의 제목</b>과 담보 사전 · 계약관리 판단에 실제로 걸리는 말만 둡니다 —
+     자비스가 엉뚱한 화면(예: 「보내기」 → 청구)을 집어 오는 말은 뺐습니다. 화면을 옮기는 말(메뉴 이름)도 안 둡니다 — 이 화면 밑에서 탭이 바뀝니다. */
+var BM_ASK={
+  who:['증권 보장분석표를 받았다','보험을 정리하고 싶다고 한다'],
+  1:['증권 보장분석표를 받았다','보험을 정리하고 싶다고 한다'],
+  2:['유지 배서 해지 뭐가 달라','해지하면 빠지는 담보'],
+  3:['제안서를 고객이 이해하게 만들어야 한다','통합암 진단비가 뭐야'],
+  4:['보험료를 비교해 달라고 한다','무엇을 권할지 모르겠다'],
+  5:['보장분석 상담자료','계약하고 나서']
+};
+function bmAskOk(){ try{ return window.parent!==window&&typeof window.parent.jvDockAsk==='function'; }catch(e){ return false; } }
+function bmAskHtml(L){
+  if(!bmAskOk())return '';
+  L=L||[];
+  return '<div class="bm-ask noprint"><span class="bm-al">🤖 자비스에게 · 사용가이드에서 찾기</span>'+
+    L.map(function(t){return '<button type="button" class="bm-q" data-q="'+esc(t)+'" onclick="bmAskGo(this.getAttribute(\'data-q\'))">'+esc(t)+'</button>';}).join('')+
+    '<form class="bm-af" onsubmit="bmAskGo(this.q.value);this.q.value=\'\';return false">'+
+      '<input name="q" type="text" maxlength="80" placeholder="궁금한 것을 적어 보세요" aria-label="자비스에게 물을 말">'+
+      '<button type="submit">묻기</button></form></div>';
+}
+function bmAskGo(q){
+  q=String(q||'').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+  if(!q)return;
+  try{ if(bmAskOk()){ window.parent.jvDockAsk(q); return; } }catch(e){}
+  toast('자비스는 앱 안에서 여셨을 때 답합니다');
 }
 /* 그릴 때 S 만 읽습니다 — 서버를 안 부릅니다 (7번) */
 function bmTalk(){
@@ -5165,7 +5225,7 @@ function bmTalk(){
   e=document.getElementById('bmTalk');
   if(e) e.innerHTML=bmFace()+'<div class="bm-b"><span class="bm-n">'+q.now+'</span>'+
     '<span class="bm-x"><i>그다음 →</i> '+q.next+
-      (q.why?'<span class="bm-w">'+q.why+'</span>':'')+'</span></div>';
+      (q.why?'<span class="bm-w">'+q.why+'</span>':'')+'</span>'+bmAskHtml(q.ask)+'</div>';
   /* 📚 보는 자료 옆 — <b>지금 펴 보면 좋을 자료 한 가지</b>를 그 까닭과 함께 */
   e=document.getElementById('bmDoc');
   x=bkOf(q.doc);
@@ -10282,7 +10342,7 @@ function baDaeHtml(L,cur){
    ■ 앱 밖(이 화면만 따로 연 때)에서는 두뇌가 없다고 적습니다 — 지어 채우지 않습니다 (1번). */
 function baDaeBrain(){
   var B=null;try{if(window.parent&&window.parent!==window&&typeof window.parent.bapdBriefOf==='function')B=window.parent.bapdBriefOf();}catch(e){B=null;}
-  if(!B)return '<div class="db"><div class="dfine">🧠 두뇌는 앱 안에서 「보장 전·후 만들기」 를 열었을 때 섭니다 — 이 화면만 따로 열면 읽을 곳이 없습니다.</div></div>';
+  if(!B)return '<div class="db"><div class="dfine">🧠 두뇌는 앱 안에서 「보장분석 컨설팅 자료」 를 열었을 때 섭니다 — 이 화면만 따로 열면 읽을 곳이 없습니다.</div></div>';
   var h='<div class="db dbr">'+
     '<div class="bb1">📌 '+esc(B.one)+(B.dir?'<br><b>🧭 '+esc(B.dir)+'</b>':'')+'</div>';
   if(B.needs&&B.needs.length)h+='<div class="bbh">💭 먼저 필요한 것 <small>— 자료에서 읽은 것 · 고객 확인 전</small></div>'+B.needs.map(function(n){return '<div class="bbn"><b>'+esc(n.k)+'</b><small>'+esc(n.why)+'</small></div>';}).join('');

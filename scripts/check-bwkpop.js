@@ -99,6 +99,26 @@ srv.listen(0, async () => {
     await pg.click(POP + ' .bwk-popok'); await pg.waitForTimeout(300);
     is(!(await pg.$(POP)), '「다 고쳤어요」 로 닫힌다');
 
+    head('[3-2] 배서 계약 — 창 안에서 「배서 후 담보」 를 고칠 수 있다 (판 X1097)');
+    /* 사장님 말씀 2026-12-21 「배서에서 수정 버튼 누르면, 담보 수정이 안되는데」 — 「✏️ 담보 고치기로」 가 작업대에 없는
+       예전 ③ 칸(#beCard)으로 보내 아무 일도 없었다. 눌러서 <b>창 안에</b> 적는 칸이 서고, 적은 값이 cov2 에 남는지 잰다. */
+    await pg.evaluate(() => { S.padOpen = {}; setAct(0, 'endo'); S.polOpen = {}; S.polOpen[S.before[0].id || 'before0'] = true; render(); }); await pg.waitForTimeout(350);
+    const shut = await pg.$(POP + ' .padshut');
+    if (shut) { await shut.click(); await pg.waitForTimeout(400); }
+    const r32 = await pg.evaluate((a) => {
+      const bd = document.querySelector(a.B); if (!bd) return { pop: false };
+      const ins = [...bd.querySelectorAll('.pad input')].filter(i => /'cov2','/.test(i.getAttribute('oninput') || i.getAttribute('onchange') || ''));
+      return { pop: !!document.querySelector(a.P), n: ins.length, be: !!document.getElementById('beCard') };
+    }, { P: POP, B: BODY });
+    is(!!shut && r32.pop && r32.n >= 10, '「배서 후 담보」 를 누르면 창 안에 적는 칸이 선다 — ' + (r32.n || 0) + '칸' + (shut ? '' : ' (누를 칸이 없음)'));
+    const r32b = await pg.evaluate((B) => {
+      const i = [...document.querySelectorAll(B + ' .pad input')].filter(x => /'cov2','cancer'/.test(x.getAttribute('oninput') || x.getAttribute('onchange') || ''))[0];
+      if (!i) return null; i.value = '4321'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
+      return { v2: (S.before[0].cov2 || {}).cancer, v1: (S.before[0].cov || {}).cancer };
+    }, BODY);
+    is(!!r32b && String(r32b.v2) === '4321' && String(r32b.v1) !== '4321', '창 안에서 적은 금액이 「배서 후」 (cov2)에만 남는다 — 후 ' + (r32b && r32b.v2) + ' · 지금 ' + (r32b && r32b.v1));
+    await pg.evaluate(() => { bwkPopClose(); setAct(0, 'keep'); S.padOpen = {}; save(); render(); }); await pg.waitForTimeout(200);
+
     head('[4] ＋ 손으로 새 보험 → 창이 바로 뜨고 커서가 창 안에');
     const n0 = await pg.evaluate(() => S.after.length);
     await pg.evaluate(() => addPol('after')); await pg.waitForTimeout(500);

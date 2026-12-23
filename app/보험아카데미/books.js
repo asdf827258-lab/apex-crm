@@ -47,12 +47,15 @@ function bkTabsHtml(){
   var h = '<button type="button" class="bk-tab" data-bktab="HOME"><b><i class="bk-ico">📕 </i><span class="bk-long">보험 </span>마스터</b><span>1~7권 · 심화 · 내 진도</span></button>';
   BOOK_ORDER.forEach(function(k){ var b = BOOKS[k];
     h += '<button type="button" class="bk-tab" data-bktab="'+k+'"><b><i class="bk-ico">'+b.ico+' </i>'+k+'</b><span>'+bkEsc(b.role)+'</span></button>'; });
-  /* 📈 변액 과정 — 판 X888 · 신입 4주 다음 길(varcourse.js) */
+  /* 🎓 전문가 2주 — 판 X1038 · 정착 4주 다음 한 길(excourse.js) · 변액 · 리스크 매니저는 그 7 · 8일차를 더 깊게 */
+  if(window.VC_COURSES && VC_COURSES.EX)
+    h += '<button type="button" class="bk-tab" data-bktab="EX"><b><i class="bk-ico">🎓 </i>전문가 2주</b><span>정착 4주 다음 · 열흘</span></button>';
+  /* 📈 변액 과정 — 판 X888 · 전문가 2주 7일차를 더 깊게(varcourse.js) */
   if(typeof window.vcView === 'function')
-    h += '<button type="button" class="bk-tab" data-bktab="VAR"><b><i class="bk-ico">📈 </i>변액 과정</b><span>신입 4주 다음</span></button>';
+    h += '<button type="button" class="bk-tab" data-bktab="VAR"><b><i class="bk-ico">📈 </i>변액 과정</b><span>전문가 7일차 · 깊게</span></button>';
   /* 🛡️ 리스크 매니저 과정 — 판 X963 · 변액 다음 길(rmcourse.js) */
   if(window.VC_COURSES && VC_COURSES.RM)
-    h += '<button type="button" class="bk-tab" data-bktab="RM"><b><i class="bk-ico">🛡️ </i>리스크 매니저</b><span>변액 다음</span></button>';
+    h += '<button type="button" class="bk-tab" data-bktab="RM"><b><i class="bk-ico">🛡️ </i>리스크 매니저</b><span>전문가 8일차 · 깊게</span></button>';
   /* 🎓 재무 마스터 — 판 X809 · 사장님 말씀 「앱 메뉴에 붙여줘 - 보험마스터아카데미 안에다가」 · 덱 목록은 finbooks.js 의 FM_DECKS 한 곳 */
   if(typeof window.fmView === 'function')
     h += '<button type="button" class="bk-tab" data-bktab="FIN"><b><i class="bk-ico">🎓 </i>재무 마스터</b><span>금리 · 연금 · 변액 · 비과세</span></button>';

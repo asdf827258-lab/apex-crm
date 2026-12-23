@@ -5,9 +5,10 @@
      awards-art/ 에 두고 장마다 무대를 고른다: 표지 금빛 반짝임 · 가장 높은 등급 금빛 실크(은빛 글) · 가운데 등급 검은 커튼+금빛 종이가루(금빛 글)
      · 낮은 등급 남색 실크+위 조명(은빛 글) · MVP 남색 실크 + 사람 · 위 가운데 APEX · 왼쪽 아래 AAA.
    - 그 밖의 테마 다섯 벌도 그대로 고를 수 있다.
-   - 이름·소속은 PowerPoint 에서 고칠 수 있는 글(금빛 그라데이션), 큰 장식 제목만 그림.
+   - 이름·소속은 명조 금속으로 새긴 그림 (판 X993) — 이름은 대체 글 · 발표자 메모에 그대로 남는다.
    - 사진·명단은 이 기기 안에서만 쓴다 (서버로 안 감).
-   - 클릭 애니메이션 없음 — 발표자 보기에서 다음 장이 그대로 보이게, 장 넘김 효과만 쓴다. */
+   - 클릭 애니메이션 없음 — 효과는 모두 <b>장이 열리면 저절로</b> 돈다 (판 X1042: 오프닝 · 등급 입장 · 마무리 불꽃 영상,
+     제목이 다가오고 이름이 하나씩 떠오르기, 프레스티지 · 커튼 · 번쩍 장 넘김). 발표자는 누르기만 하면 된다. */
 (function (G) {
   'use strict';
   var PW = 1920, PH = 1080;          // 그림 바탕 크기 (16:9)
@@ -78,7 +79,7 @@
   var THEME_KEYS = ['apex', 'noir', 'sapphire', 'burgundy', 'ivory', 'emerald'];
 
   /* ───────────── APEX 무대 그림 (사장님 PPT 에서 꺼낸 바탕 · 로고) ───────────── */
-  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png' }   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
+  var ART = {}, ART_FILES = { gold: 'gold.jpg', curtain: 'curtain.jpg', sparkle: 'sparkle.jpg', black: 'black.jpg', navy: 'navy.jpg', navySoft: 'navy-soft.jpg', spot: 'spot.png', aaa: 'aaa-logo.png', ontop: 'ontop-logo.png' }   /* ONTOP 로고 — 위 가운데 (판 X1029 · 사장님 「이게 온탑로고야. 프로그램에도 자동으로 넣어줘」) */   /* APEX 로고는 뺐다 (판 X995 · 사장님 「에이팩스 로고 빼줘」) */, artP = null;
   function loadArt(base) {   // 페이지를 열 때 한 번 — 만드는 동안에는 새로 안 부른다
     if (artP) return artP;
     base = base || 'awards-art/';
@@ -395,7 +396,22 @@
     glow(ctx, w / 2, 0, 360, col, a * 0.9);
     ctx.restore();
   }
-  function apexLogos(ctx, w, h) {
+  function ontopLogo(w) {   // 금빛 ONTOP 로고 — 너비 w 에 맞춘 캔버스 (금빛 실크 위에서도 묻히지 않게 그림자를 깐다)
+    if (!ART.ontop) return null;
+    var lh = Math.round(ART.ontop.height * w / ART.ontop.width), pad = 24, c = cv(w + pad * 2, lh + pad * 2), x = c.getContext('2d');
+    x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 14; x.shadowOffsetY = 3;
+    x.drawImage(ART.ontop, pad, pad, w, lh);
+    return c;
+  }
+  function apexLogos(ctx, w, h, scene, busy) {
+    var on = ontopLogo(busy ? 150 : 220);   // 명단 장은 제목이 위로 붙어 서므로 작게
+    if (on) {
+      if (scene === 'gold') {   // 금빛 실크 위 — 로고 뒤에 어두운 빛을 깔아 금이 금에 묻히지 않게 (테두리 선도 그 자리만 가라앉는다)
+        var g = ctx.createRadialGradient(w / 2, 100, 10, w / 2, 100, 230); g.addColorStop(0, 'rgba(30,18,4,0.55)'); g.addColorStop(1, 'rgba(30,18,4,0)');
+        ctx.save(); ctx.fillStyle = g; ctx.fillRect(w / 2 - 260, 0, 520, 260); ctx.restore();
+      }
+      ctx.drawImage(on, w / 2 - on.width / 2, busy ? 4 : 14);
+    }
     if (ART.aaa) { var aw = 150, ah = ART.aaa.height * aw / ART.aaa.width; ctx.drawImage(ART.aaa, 135, h - 50 - ah, aw, ah); }
   }
   function apexScene(T, scene, kind, seed) {
@@ -431,7 +447,7 @@
       vignette(ctx, w, h, 0.35);
     }
     if (busy && scene !== 'black') { ctx.fillStyle = scene === 'gold' ? 'rgba(20,12,2,0.10)' : 'rgba(0,0,0,0.22)'; ctx.fillRect(0, 0, w, h); }
-    if (kind !== 'video') apexLogos(ctx, w, h);   // 영상은 위아래 영화 띠가 덮고 · 영상 위에는 왕관만 뜬다
+    if (kind !== 'video') apexLogos(ctx, w, h, scene, busy);   // 영상은 위아래 영화 띠가 덮고 · 영상 위에는 ONTOP 로고가 따로 뜬다
     return c;
   }
   /* 사진 — 배경을 지운 PNG 면 무대에 선 모습, 아니면 가장자리를 녹인 사진 */
@@ -509,40 +525,12 @@
     var bgA = seg(t, 1.0, 3.0) * (1 - 0.55 * seg(t, 9.0, 10.5));
     if (bgA > 0) { ctx.globalAlpha = bgA; ctx.drawImage(cache.bg, 0, 0, w, h); ctx.globalAlpha = 1; }
     // 2) 가로 빛줄기 (렌즈 플레어)
-    var fl = seg(t, 0.1, 0.9) * (1 - seg(t, 1.1, 1.7));
-    if (fl > 0) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; var lw = w * 0.5 * fl;
-      var lg = ctx.createLinearGradient(w / 2 - lw, 0, w / 2 + lw, 0); lg.addColorStop(0, T.beam + '0)'); lg.addColorStop(0.5, T.beam + (0.9 * fl) + ')'); lg.addColorStop(1, T.beam + '0)');
-      ctx.fillStyle = lg; ctx.fillRect(0, h / 2 - 2, w, 4); glow(ctx, w / 2, h / 2, 140 * fl, T.glow, 0.6 * fl); ctx.restore();
-    }
+    flare(ctx, w, h, T, seg(t, 0.1, 0.9) * (1 - seg(t, 1.1, 1.7)));
     // 3) 서치라이트 — 양쪽에서 휘젓다가 가운데로 모임
     var bA = seg(t, 1.2, 2.4) * (1 - 0.3 * seg(t, 11.0, 12.5));
-    if (bA > 0) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      var conv = seg(t, 8.8, 10.6);
-      [[0.08, 1], [0.3, -1], [0.7, 1], [0.92, -1]].forEach(function (b, i) {
-        var ox = w * b[0], sweep = Math.sin(t * 0.9 + i * 1.7) * 0.32 * (1 - conv);
-        var ang = -Math.PI / 2 + sweep + (w / 2 - ox) / w * 1.1 * conv * 0.9 + (b[1] * 0.12 * (1 - conv));
-        var len = h * 1.5, tx = ox + Math.cos(ang) * len, ty = h + Math.sin(ang) * len, spread = 90 + 40 * (1 - conv);
-        var g = ctx.createLinearGradient(ox, h, tx, ty); g.addColorStop(0, T.beam + (0.32 * bA) + ')'); g.addColorStop(1, T.beam + '0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ox - 10, h + 10); ctx.lineTo(ox + 10, h + 10);
-        ctx.lineTo(tx + Math.cos(ang + Math.PI / 2) * spread, ty + Math.sin(ang + Math.PI / 2) * spread);
-        ctx.lineTo(tx - Math.cos(ang + Math.PI / 2) * spread, ty - Math.sin(ang + Math.PI / 2) * spread); ctx.closePath(); ctx.fill();
-      });
-      ctx.restore();
-    }
+    if (bA > 0) sweepBeams(ctx, w, h, T, t, bA, seg(t, 8.8, 10.6));
     // 4) 떠오르는 금가루
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if (T.apex) cache.parts.forEach(function (p) {   // APEX — 금빛 종이가루가 내려온다
-      var life = (t * p.v + p.o) % 1, y = -30 + life * (h + 60), x = p.x + Math.sin(t * p.f + p.o * 9) * 24, a = p.a * seg(t, 0.8, 2.2);
-      if (a <= 0.01) return; ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(p.rot + t * p.sp); ctx.scale(1, Math.abs(Math.sin(t * p.f * 2 + p.o * 7)) * 0.8 + 0.2);
-      ctx.fillStyle = p.r > 2 ? '#f3cf74' : '#c9963a'; ctx.fillRect(-p.r * 2, -p.r, p.r * 4, p.r * 2); ctx.restore();
-    });
-    else cache.parts.forEach(function (p) {
-      var life = (t * p.v + p.o) % 1, y = h - life * (h + 80), x = p.x + Math.sin(t * p.f + p.o * 9) * 18, a = Math.sin(life * Math.PI) * p.a * seg(t, 0.8, 2.2);
-      if (a <= 0.01) return; glow(ctx, x, y, p.r * 5, T.glow, a * 0.4); ctx.fillStyle = T.glow + a + ')'; ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.restore();
+    fallParts(ctx, t, T, cache.parts, seg(t, 0.8, 2.2));
     // 5) 작은 글 — 행사 이름
     var evA = seg(t, 1.6, 2.6) * (1 - seg(t, 3.6, 4.0));
     if (evA > 0) {
@@ -557,13 +545,7 @@
       var tw = Math.min(w * 0.82, tc.width) * z, th = tc.height * (tw / tc.width);
       ctx.globalAlpha = tiA;
       var cr = seg(t, 4.6, 5.6); if (cr > 0) { var cw = cache.crown; ctx.globalAlpha = tiA * cr; ctx.drawImage(cw, w / 2 - cw.width / 2, ty2 - th / 2 - cw.height - 14 + 10 * (1 - cr)); ctx.globalAlpha = tiA; }
-      var sh = seg(t, 4.5, 5.6), src = tc;
-      if (sh > 0 && sh < 1) {   // 광택 줄기 — 글자 안에서만
-        var tmp = cache.tmp; tmp.width = tc.width; tmp.height = tc.height; var tx = tmp.getContext('2d'); tx.drawImage(tc, 0, 0);
-        tx.globalCompositeOperation = 'source-atop'; var sx = tc.width * sh, bw = tc.height * 0.6;
-        var sg = tx.createLinearGradient(sx - bw, 0, sx + bw, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.75)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-        tx.fillStyle = sg; tx.fillRect(0, 0, tc.width, tc.height); src = tmp;
-      }
+      var src = glint(cache, tc, seg(t, 4.5, 5.6));
       ctx.drawImage(src, w / 2 - tw / 2, ty2 - th / 2, tw, th);
       ctx.globalAlpha = 1;
     }
@@ -584,6 +566,111 @@
     // 끝 — 위아래 영화 띠
     var bar = h * 0.075 * seg(t, 0.0, 0.6); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar);
   }
+  function sweepBeams(ctx, w, h, T, t, bA, conv, n) {   // 서치라이트 — 양쪽에서 휘젓다가 conv(0→1) 만큼 가운데로 모인다 · n 줄 (없으면 넷)
+    var list = [[0.08, 1], [0.3, -1], [0.7, 1], [0.92, -1]];
+    if (n && n !== 4) { list = []; for (var k = 0; k < n; k++) list.push([0.05 + 0.9 * k / (n - 1), k % 2 ? -1 : 1]); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    list.forEach(function (b, i) {
+      var ox = w * b[0], sweep = Math.sin(t * 0.9 + i * 1.7) * 0.32 * (1 - conv);
+      var ang = -Math.PI / 2 + sweep + (w / 2 - ox) / w * 1.1 * conv * 0.9 + (b[1] * 0.12 * (1 - conv));
+      var len = h * 1.5, tx = ox + Math.cos(ang) * len, ty = h + Math.sin(ang) * len, spread = 90 + 40 * (1 - conv);
+      var g = ctx.createLinearGradient(ox, h, tx, ty); g.addColorStop(0, T.beam + (0.32 * bA) + ')'); g.addColorStop(1, T.beam + '0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ox - 10, h + 10); ctx.lineTo(ox + 10, h + 10);
+      ctx.lineTo(tx + Math.cos(ang + Math.PI / 2) * spread, ty + Math.sin(ang + Math.PI / 2) * spread);
+      ctx.lineTo(tx - Math.cos(ang + Math.PI / 2) * spread, ty - Math.sin(ang + Math.PI / 2) * spread); ctx.closePath(); ctx.fill();
+    });
+    ctx.restore();
+  }
+  function glint(cache, src, f) {   // 광택 줄기 — 글자(그림) 안에서만 왼쪽→오른쪽으로 (f 0→1)
+    if (!(f > 0 && f < 1)) return src;
+    var tmp = cache.tmp; tmp.width = src.width; tmp.height = src.height; var tx = tmp.getContext('2d'); tx.drawImage(src, 0, 0);
+    tx.globalCompositeOperation = 'source-atop'; var sx = src.width * f, bw = src.height * 0.6;
+    var sg = tx.createLinearGradient(sx - bw, 0, sx + bw, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.75)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    tx.fillStyle = sg; tx.fillRect(0, 0, src.width, src.height); return tmp;
+  }
+  function flare(ctx, w, h, T, fl) {   // 가로 빛줄기 (렌즈 플레어)
+    if (!(fl > 0)) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; var lw = w * 0.5 * fl;
+    var lg = ctx.createLinearGradient(w / 2 - lw, 0, w / 2 + lw, 0); lg.addColorStop(0, T.beam + '0)'); lg.addColorStop(0.5, T.beam + (0.9 * fl) + ')'); lg.addColorStop(1, T.beam + '0)');
+    ctx.fillStyle = lg; ctx.fillRect(0, h / 2 - 2, w, 4); glow(ctx, w / 2, h / 2, 140 * fl, T.glow, 0.6 * fl); ctx.restore();
+  }
+  /* 금가루 — period 를 주면 그 초마다 꼭 같은 자리로 돌아온다 (되풀이 영상이 이음매 없이 돈다) */
+  function goldParts(n, seed, period) {
+    var r = rnd(seed), out = [], P = period || 0, TAU = Math.PI * 2;
+    for (var i = 0; i < n; i++) out.push({ x: r() * VW, v: P ? (1 + Math.floor(r() * 2)) / P : 0.05 + r() * 0.1, o: r(), f: P ? TAU * (1 + Math.floor(r() * 3)) / P : 0.5 + r(), a: 0.25 + r() * 0.6, r: 0.8 + r() * 2.2, rot: r() * 6.3, sp: P ? TAU * (Math.floor(r() * 5) - 2) / P : (r() - 0.5) * 4 });
+    return out;
+  }
+  function fallParts(ctx, t, T, parts, a0) {
+    if (!(a0 > 0)) return;
+    var w = VW, h = VH;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (T.apex) parts.forEach(function (p) {   // APEX — 금빛 종이가루가 내려온다
+      var life = (t * p.v + p.o) % 1, y = -30 + life * (h + 60), x = p.x + Math.sin(t * p.f + p.o * 9) * 24, a = p.a * a0;
+      if (a <= 0.01) return; ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(p.rot + t * p.sp); ctx.scale(1, Math.abs(Math.sin(t * p.f * 2 + p.o * 7)) * 0.8 + 0.2);
+      ctx.fillStyle = p.r > 2 ? '#f3cf74' : '#c9963a'; ctx.fillRect(-p.r * 2, -p.r, p.r * 4, p.r * 2); ctx.restore();
+    });
+    else parts.forEach(function (p) {
+      var life = (t * p.v + p.o) % 1, y = h - life * (h + 80), x = p.x + Math.sin(t * p.f + p.o * 9) * 18, a = Math.sin(life * Math.PI) * p.a * a0;
+      if (a <= 0.01) return; glow(ctx, x, y, p.r * 5, T.glow, a * 0.4); ctx.fillStyle = T.glow + a + ')'; ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+  function fitDraw(ctx, c, cx, cy, maxW, maxH, z, a) {   // 가운데 기준 · 칸에 맞춰 · z 배
+    if (!(a > 0) || !c) return;
+    var sc = Math.min(maxW / c.width, maxH / c.height) * (z || 1), w = c.width * sc, h = c.height * sc;
+    ctx.globalAlpha = Math.min(1, a); ctx.drawImage(c, cx - w / 2, cy - h / 2, w, h); ctx.globalAlpha = 1;
+  }
+  function whiteFlash(ctx, w, h, f) { if (f > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,250,235,' + Math.min(1, f) + ')'; ctx.fillRect(0, 0, w, h); ctx.restore(); } }
+  function filmBars(ctx, w, h, f) { if (f > 0) { var bar = h * 0.075 * f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar); } }
+  function fadeBlack(ctx, w, h, f) { if (f > 0) { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, f) + ')'; ctx.fillRect(0, 0, w, h); } }
+  function burstParts(n, seed) { var r = rnd(seed), a = []; for (var i = 0; i < n; i++) a.push({ ang: r() * Math.PI * 2, sp: 0.35 + r() * 0.65, r: 1.2 + r() * 2.6, c: r() }); return a; }
+  function drawBurst(ctx, cx, cy, parts, age, R, life) {   // 불꽃 한 송이 — 퍼지며 처지고 사라진다
+    if (age < 0 || age > life) return;
+    var k = age / life, e = 1 - Math.pow(1 - k, 3), e0 = 1 - Math.pow(1 - Math.max(0, k - 0.06), 3), fall = R * 0.45 * k * k, al = Math.pow(1 - k, 1.4);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    if (k < 0.15) glow(ctx, cx, cy, R * 0.5, 'rgba(255,236,190,', 0.6 * (1 - k / 0.15));
+    parts.forEach(function (p) {
+      var col = p.c < 0.55 ? '255,206,110' : p.c < 0.85 ? '255,238,196' : '255,255,255';
+      var d = R * p.sp * e, d0 = R * p.sp * e0, x = cx + Math.cos(p.ang) * d, y = cy + Math.sin(p.ang) * d + fall, x0 = cx + Math.cos(p.ang) * d0, y0 = cy + Math.sin(p.ang) * d0 + fall * 0.9;
+      ctx.strokeStyle = 'rgba(' + col + ',' + (al * 0.85) + ')'; ctx.lineWidth = p.r * 1.25; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
+      if (k > 0.5 && (p.c * 97 + age * 23) % 1 < 0.35) return;   // 끝물에 반짝반짝 꺼진다
+      ctx.fillStyle = 'rgba(' + col + ',' + al + ')'; ctx.beginPath(); ctx.arc(x, y, p.r * 0.9, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+  function godRays(ctx, w, h, cx, cy, T, a, t, n) {   // 가운데에서 천천히 도는 빛살
+    if (!(a > 0)) return;
+    var R = Math.sqrt(w * w + h * h);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, cy); ctx.rotate(t * 0.12);
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, T.glow + (0.32 * a) + ')'); g.addColorStop(0.5, T.glow + (0.08 * a) + ')'); g.addColorStop(1, T.glow + '0)');
+    ctx.fillStyle = g;
+    for (var i = 0; i < n; i++) { var ang = i * Math.PI * 2 / n, sp = Math.PI / n * 0.42; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, ang - sp, ang + sp); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  function shockRing(ctx, cx, cy, age, R, life, a) {   // 「쿵」 할 때 퍼지는 빛 고리
+    if (age < 0 || age > life) return;
+    var k = age / life, r = R * (1 - Math.pow(1 - k, 2.5));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,236,190,' + (a * (1 - k)) + ')'; ctx.lineWidth = 2 + 18 * (1 - k);
+    ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+  function starsOf(n, seed, period) {   // 반짝이는 별 — period 를 주면 그 초마다 꼭 같은 자리로
+    var r = rnd(seed), a = [], TAU = Math.PI * 2;
+    for (var i = 0; i < n; i++) a.push({ x: r() * VW, y: r() * VH * 0.82, r: 6 + r() * 12, f: period ? TAU * (2 + Math.floor(r() * 4)) / period : 1.5 + r() * 2.5, o: r() * TAU });
+    return a;
+  }
+  function twinkles(ctx, stars, t, a) {
+    if (!(a > 0)) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    stars.forEach(function (st) { var v = Math.pow(Math.max(0, Math.sin(t * st.f + st.o)), 8) * a; if (v < 0.02) return; glow(ctx, st.x, st.y, st.r * 1.6, 'rgba(255,236,190,', v * 0.5); star4(ctx, st.x, st.y, st.r * (0.6 + v), 'rgba(255,248,225,' + v + ')'); });
+    ctx.restore();
+  }
+  function mid(f) { return f > 0 && f < 1 ? f : 0; }   // 한창 지나가는 중일 때만 (끝나면 0 — 다음 광택이 이어 받는다)
+  function shakeAt(t, hit, amp) { var k = t - hit; if (k < 0 || k > 0.5) return [0, 0]; var d = amp * (1 - k / 0.5); return [Math.sin(k * 90) * d, Math.cos(k * 73) * d * 0.6]; }   // 「쿵」 — 화면이 살짝 흔들린다
+  function shellsOf(n, seed, t0, gap, area) {   // 뒤따라 터지는 불꽃들
+    var r = rnd(seed), a = [];
+    for (var i = 0; i < n; i++) a.push({ at: t0 + i * gap, x: VW * (area[0] + r() * (area[1] - area[0])), y: VH * (0.14 + r() * 0.3), R: VW * (0.12 + r() * 0.08), parts: burstParts(90, seed + i * 7) });
+    return a;
+  }
   function stageGlow(ctx, w, h, T, a) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(w / 2, h * 0.86); ctx.scale(1, 0.18);
     var g = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.22); g.addColorStop(0, T.glow + (0.6 * a) + ')'); g.addColorStop(1, T.glow + '0)');
@@ -591,77 +678,271 @@
   }
   function introCache(T, o) {
     var bgFull = background(T.dark ? T : THEMES.noir, 'video', 21, T.apex ? 'navySoft' : undefined)   /* 밝은 테마도 영상은 어두운 극장 */, bg = cv(VW, VH); bg.getContext('2d').drawImage(bgFull, 0, 0, VW, VH);
-    var r = rnd(99), parts = [];
-    for (var i = 0; i < (T.apex ? 140 : 90); i++) parts.push({ x: r() * VW, v: 0.05 + r() * 0.1, o: r(), f: 0.5 + r(), a: 0.25 + r() * 0.6, r: 0.8 + r() * 2.2, rot: r() * 6.3, sp: (r() - 0.5) * 4 });
+    var parts = goldParts(T.apex ? 140 : 90, 99);
     var isLatin = /^[\x00-\x7F]+$/.test(o.category || 'MVP');
     var title = metalText(o.category || 'MVP', { theme: T, size: isLatin ? 190 : 150, track: isLatin ? 0.06 : 0.02, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' });
     var ev = plainText([o.year, o.eventEn || 'AWARDS'].filter(Boolean).join(' '), { size: 52, track: 0.32, color: T.dark ? '#f3e6c2' : '#f3e6c2', font: '"Cinzel", serif', weight: 700 });
     var sub = plainText(mvpSub(o.category), { size: 40, track: 0.12, color: '#f3e6c2', font: '"Noto Serif KR", serif', weight: 500 });
     var goes = metalText('AND THE MVP GOES TO', { theme: T, size: 96, track: 0.1, font: '"Cinzel", serif', sheen: false });
     var crownC = cv(110, 90); crown(crownC.getContext('2d'), 55, 52, 34, T);
+    if (T.apex && ART.ontop) crownC = ontopLogo(200);   // 영상에는 왕관 대신 ONTOP 로고
     return { bg: bg, parts: parts, title: title, ev: ev, sub: sub, goes: goes, crown: crownC, tmp: cv(10, 10) };
   }
-  function introAudio(ac, dest, t0) {   // 깔리는 저음 · 쿵 · 북 굴림
-    function env(node, pts) { node.gain.setValueAtTime(0, t0); pts.forEach(function (p) { node.gain.linearRampToValueAtTime(p[1], t0 + p[0]); }); }
-    var master = ac.createGain(); master.gain.value = 0.9; master.connect(dest);
-    // 저음
-    [55, 82.4, 110].forEach(function (f, i) {
-      var o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; var g = ac.createGain();
-      env(g, [[0.2, 0], [2.5, 0.10 / (i + 1)], [9.5, 0.16 / (i + 1)], [11.8, 0.2 / (i + 1)], [12.4, 0]]); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + VDUR);
-    });
-    function noise(dur) { var b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; var s = ac.createBufferSource(); s.buffer = b; return s; }
-    // 반짝임 (높은 음 여럿)
-    [1568, 2093, 2637].forEach(function (f, i) {
-      var o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f; var g = ac.createGain();
-      env(g, [[1.0 + i * 0.15, 0], [1.6 + i * 0.15, 0.025], [3.8, 0.0]]); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 4);
-    });
-    // 쿵 (제목 나올 때)
-    (function () {
-      var o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(130, t0 + 4.0); o.frequency.exponentialRampToValueAtTime(38, t0 + 5.2);
-      var g = ac.createGain(); g.gain.setValueAtTime(0, t0 + 3.98); g.gain.linearRampToValueAtTime(0.9, t0 + 4.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 6.0);
-      o.connect(g); g.connect(master); o.start(t0 + 3.95); o.stop(t0 + 6.2);
-      var n = noise(3), hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4500; var ng = ac.createGain();
-      ng.gain.setValueAtTime(0, t0 + 3.98); ng.gain.linearRampToValueAtTime(0.28, t0 + 4.03); ng.gain.exponentialRampToValueAtTime(0.001, t0 + 6.6);
-      n.connect(hp); hp.connect(ng); ng.connect(master); n.start(t0 + 3.95);
-    })();
+  /* 소리 — 영상마다 같은 연장을 쓴다 (5번) */
+  function envG(g, t0, pts) { g.gain.setValueAtTime(0, t0); pts.forEach(function (p) { g.gain.linearRampToValueAtTime(p[1], t0 + p[0]); }); }
+  function tone(ac, out, type, f, t0, pts, end) { var o = ac.createOscillator(); o.type = type; o.frequency.value = f; var g = ac.createGain(); envG(g, t0, pts); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + end); }
+  function noiseSrc(ac, dur) { var b = ac.createBuffer(1, Math.round(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; var n = ac.createBufferSource(); n.buffer = b; return n; }
+  function boom(ac, out, t, k) {   // 쿵 — 낮게 꺼지는 북 + 쨍한 금속 잔향
+    var o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(38, t + 1.2);
+    var g = ac.createGain(); g.gain.setValueAtTime(0, t - 0.02); g.gain.linearRampToValueAtTime(0.9 * k, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 2.0);
+    o.connect(g); g.connect(out); o.start(t - 0.05); o.stop(t + 2.2);
+    var n = noiseSrc(ac, 3), hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4500; var ng = ac.createGain();
+    ng.gain.setValueAtTime(0, t - 0.02); ng.gain.linearRampToValueAtTime(0.28 * k, t + 0.03); ng.gain.exponentialRampToValueAtTime(0.001, t + 2.6);
+    n.connect(hp); hp.connect(ng); ng.connect(out); n.start(t - 0.05);
+  }
+  function ping(ac, out, f, t, amp, dec) {   // 반짝 — 짧게 울리고 사라지는 높은 음
+    var o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f; var g = ac.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dec + 0.05);
+  }
+  function whoosh(ac, out, t, len, f0, f1, amp) {   // 휙 — 소리가 차오르다 뚝
+    var n = noiseSrc(ac, len + 0.2), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + len);
+    var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + len * 0.92); g.gain.linearRampToValueAtTime(0, t + len);
+    n.connect(bp); bp.connect(g); g.connect(out); n.start(t); n.stop(t + len + 0.2);
+  }
+  /* ── 웅장한 소리 (판 X1094 · 사장님 말씀 2026-12-21 「노래도 좀 웅장하게」) — 큰 홀 울림 위에 현 · 금관 · 합창 · 팀파니 · 심벌.
+     악보는 직접 지은 짧은 화음 진행(C · F · G 따위)뿐 — 남의 곡을 옮기지 않는다 (9번). */
+  function hall(ac, dest, sec, wet) {   // 큰 홀 울림 + 소리가 깨지지 않게 누르는 압축
+    var comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.25;
+    var lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;   // 맨 끝 막이 — 꼭대기가 1.0 을 넘어 찢어지지 않게
+    var trim = ac.createGain(); trim.gain.value = 0.8; comp.connect(trim); trim.connect(lim); lim.connect(dest);
+    var bus = ac.createGain(); bus.connect(comp);
+    var len = Math.round(ac.sampleRate * sec), ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    var cvl = ac.createConvolver(); cvl.buffer = ir; var wg = ac.createGain(); wg.gain.value = wet; bus.connect(cvl); cvl.connect(wg); wg.connect(comp);
+    return bus;
+  }
+  function noteHz(semi) { return 130.81 * Math.pow(2, semi / 12); }   // 0 = 도(C3)
+  function chordHz(root, minor) { return (minor ? [0, 3, 7, 12] : [0, 4, 7, 12]).map(function (i) { return noteHz(root + i); }); }
+  function padEnv(g, t, dur, amp, att, rel) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + att); g.gain.setValueAtTime(amp, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + rel); }
+  function strings(ac, out, fs, t, dur, amp, att, rel) {   // 현악 — 톱니 셋을 조금씩 어긋나게
+    rel = rel == null ? 1.2 : rel;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; var g = ac.createGain(); lp.connect(g); g.connect(out); padEnv(g, t, dur, amp, att, rel);
+    fs.forEach(function (f) { [-7, 0, 7].forEach(function (dt) { var o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; o.connect(lp); o.start(t); o.stop(t + dur + rel + 0.05); }); });
+  }
+  function brass(ac, out, fs, t, dur, amp) {   // 금관 — 「빠밤」 하고 밝아졌다 가라앉는다
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.5; lp.frequency.setValueAtTime(300, t); lp.frequency.exponentialRampToValueAtTime(3200, t + 0.09); lp.frequency.exponentialRampToValueAtTime(1400, t + 0.6);
+    var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.04); g.gain.linearRampToValueAtTime(amp * 0.7, t + 0.5); g.gain.setValueAtTime(amp * 0.7, t + Math.max(0.5, dur)); g.gain.linearRampToValueAtTime(0, t + Math.max(0.5, dur) + 0.5);
+    lp.connect(g); g.connect(out);
+    fs.forEach(function (f) { ['sawtooth', 'square'].forEach(function (ty, i) { var o = ac.createOscillator(); o.type = ty; o.frequency.value = f; o.detune.value = i ? 5 : -5; o.connect(lp); o.start(t); o.stop(t + Math.max(0.5, dur) + 0.6); }); });
+  }
+  function choir(ac, out, fs, t, dur, amp, att, rel) {   // 합창 — 「아―」 (떨림 있는 높은 소리)
+    rel = rel == null ? 1.4 : rel;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600; var g = ac.createGain(); lp.connect(g); g.connect(out); padEnv(g, t, dur, amp, att, rel);
+    var lfo = ac.createOscillator(); lfo.frequency.value = 5.2; var lg = ac.createGain(); lg.gain.value = 7; lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + rel + 0.05);
+    fs.forEach(function (f) { [-9, 9].forEach(function (dt) { var o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f * 2; o.detune.value = dt; lg.connect(o.detune); o.connect(lp); o.start(t); o.stop(t + dur + rel + 0.05); }); });
+  }
+  function timp(ac, out, f, t, amp) {   // 팀파니 — 둥
+    var o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+    var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 1.8); o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.9);
+    var n = noiseSrc(ac, 0.35), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; var ng = ac.createGain();
+    ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(amp * 0.5, t + 0.005); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.3); n.connect(lp); lp.connect(ng); ng.connect(out); n.start(t); n.stop(t + 0.35);
+  }
+  function timpRoll(ac, out, f, t0, t1, a0, a1) { for (var t = t0; t < t1; t += 0.075) timp(ac, out, f, t, a0 + (a1 - a0) * (t - t0) / (t1 - t0)); }   // 두두두두 — 점점 세게
+  function cymbal(ac, out, t, amp, swell) {   // 심벌 — swell 초만큼 차오르다 「촤―」
+    var sw = swell || 0, n = noiseSrc(ac, sw + 3.2), hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000; var g = ac.createGain();
+    if (sw) { g.gain.setValueAtTime(0, t - sw); g.gain.linearRampToValueAtTime(amp * 0.6, t); } else g.gain.setValueAtTime(0, t - 0.01);
+    g.gain.linearRampToValueAtTime(amp, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 3);
+    n.connect(hp); hp.connect(g); g.connect(out); n.start(Math.max(0, t - sw - 0.01)); n.stop(t + 3.1);
+  }
+  function outFade(ac, bus, t0, a, b) { var m = ac.createGain(); m.gain.setValueAtTime(0.9, t0); m.gain.setValueAtTime(0.9, t0 + a); m.gain.linearRampToValueAtTime(0, t0 + b); m.connect(bus); return m; }
+  function introAudio(ac, dest, t0) {   // 깔리는 저음 · 쿵 · 북 굴림 + (판 X1094) 홀 울림 · 금관 · 현 · 합창
+    var master = ac.createGain(); master.gain.value = 0.9; master.connect(hall(ac, dest, 2.6, 0.32));
+    strings(ac, master, chordHz(-3, true).slice(0, 3), t0 + 0.6, 3.2, 0.010, 1.8, 0.4);   // 가라앉은 단조로 연다
+    cymbal(ac, master, t0 + 4.0, 0.2, 1.4); timp(ac, master, 65.4, t0 + 4.0, 0.85);
+    brass(ac, master, chordHz(0), t0 + 4.0, 1.5, 0.045); strings(ac, master, chordHz(0), t0 + 4.0, 2.4, 0.013, 0.3);
+    timp(ac, master, 87.3, t0 + 5.2, 0.5); brass(ac, master, chordHz(5), t0 + 5.2, 0.9, 0.04);
+    strings(ac, master, chordHz(-3, true), t0 + 6.5, 5.25, 0.014, 2.5, 0.08);   // 긴장 — 북 굴림과 함께 차오르다 뚝
+    choir(ac, master, chordHz(-3, true), t0 + 8.0, 3.75, 0.022, 3.0, 0.08);
+    [55, 82.4, 110].forEach(function (f, i) { tone(ac, master, 'sine', f, t0, [[0.2, 0], [2.5, 0.10 / (i + 1)], [9.5, 0.16 / (i + 1)], [11.8, 0.2 / (i + 1)], [12.4, 0]], VDUR); });   // 저음
+    [1568, 2093, 2637].forEach(function (f, i) { tone(ac, master, 'triangle', f, t0, [[1.0 + i * 0.15, 0], [1.6 + i * 0.15, 0.025], [3.8, 0.0]], 4); });   // 반짝임
+    boom(ac, master, t0 + 4.0, 1);   // 쿵 (제목 나올 때)
     // 북 굴림 — 점점 세게, 끝에 뚝
-    var roll = noise(6), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 190; bp.Q.value = 1.2;
+    var roll = noiseSrc(ac, 6), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 190; bp.Q.value = 1.2;
     var rg = ac.createGain(), am = ac.createGain(), lfo = ac.createOscillator(); lfo.frequency.value = 22; var lg = ac.createGain(); lg.gain.value = 0.5;
     lfo.connect(lg); lg.connect(am.gain); am.gain.value = 0.5;
     rg.gain.setValueAtTime(0, t0); rg.gain.setValueAtTime(0, t0 + 6.6); rg.gain.linearRampToValueAtTime(0.25, t0 + 8.5); rg.gain.linearRampToValueAtTime(1.1, t0 + 11.7); rg.gain.linearRampToValueAtTime(0, t0 + 11.85);
     roll.connect(bp); bp.connect(am); am.connect(rg); rg.connect(master); roll.start(t0 + 6.5); lfo.start(t0 + 6.5); roll.stop(t0 + 12); lfo.stop(t0 + 12);
+  }
+  /* ───────────── 시상식 효과 영상 (판 X1042 · 사장님 말씀 2026-12-18 「중간에 애니메이션등 효과등을 넣어서 시상식 어워즈가 더욱 빛날수 있도록 여러가지를 만들어줘」) ─────────────
+     · 오프닝 9초 — 빛줄기 → 로고가 떠올라 반짝 → 「쿵」 AWARDS + 금가루 폭발 → 행사 이름 → 검게
+     · 등급 입장 5초 — 서치라이트 → 번쩍 · 쿵 → 등급 이름이 다가와 반짝 → 다음 장(등급 표지)과 같은 모습으로 멈춘다
+     · 마무리 불꽃 10초 — 소리 없이, 이음매 없이 되풀이되는 불꽃놀이 (마지막 장 바탕에서 계속 돈다)
+     모두 사람 이름 · 금액을 넣지 않는다 — 만든 장면에 지어낸 값이 없다 (1번). */
+  var OPEN_DUR = 9, TIER_DUR = 5, CLOSE_DUR = 10;
+  function videoBg(c) { var b = cv(VW, VH); b.getContext('2d').drawImage(c, 0, 0, VW, VH); return b; }
+  function openClip(T, D) {
+    var bg = videoBg(background(T.dark ? T : THEMES.noir, 'video', 23, T.apex ? 'navySoft' : undefined)), HIT = 4.5;
+    var logo = T.apex && ART.ontop ? ontopLogo(300) : (function () { var c = cv(140, 116); crown(c.getContext('2d'), 70, 66, 44, T); return c; })();
+    var c = { bg: bg, parts: goldParts(T.apex ? 200 : 130, 41), burst: burstParts(240, 43), tmp: cv(10, 10), logo: logo, stars: starsOf(60, 47),
+      shells: shellsOf(3, 53, 5.5, 0.8, [0.1, 0.9]),   // 금관 화음(F · G · C)마다 하나씩
+      kick: plainText(kick(D, D.monthEn), { size: 46, track: 0.5, color: '#efdca6', font: '"Cinzel", serif', weight: 700 }),
+      title: metalText('AWARDS', { theme: T, stops: T.apex ? APEX_GOLD : undefined, size: 230, track: 0.3, sheen: !T.apex, depth: '#2a1c08', edge: 'rgba(70,45,15,0.5)' }),
+      org: engrave(T, [s(D.org), D.month ? D.month + '월' : '', '어워즈'].filter(Boolean).join(' '), 96, 700, 0.22, T.apex ? APEX_SILVER : T.metal) };
+    return { dur: OPEN_DUR, hit: HIT, posterT: 6.4, kbps: 4500, audio: openAudio, frame: function (ctx, t) {
+      var w = VW, h = VH, out = seg(t, 8.1, 8.95), sh = shakeAt(t, HIT, 14);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.translate(sh[0], sh[1]);
+      var bgA = seg(t, 0.8, 2.6); if (bgA > 0) { ctx.globalAlpha = bgA; ctx.drawImage(c.bg, -16, -10, w + 32, h + 20); ctx.globalAlpha = 1; }
+      flare(ctx, w, h, T, seg(t, 0.1, 0.9) * (1 - seg(t, 1.1, 1.7)));
+      godRays(ctx, w, h, w / 2, h * 0.5, T, seg(t, HIT, HIT + 0.8) * (1 - out), t, 16);
+      var bA = seg(t, 1.0, 2.2) * (1 - 0.5 * seg(t, 6.5, 8.0)); if (bA > 0) sweepBeams(ctx, w, h, T, t, bA, seg(t, 3.6, 5.0), 6);
+      fallParts(ctx, t, T, c.parts, seg(t, 0.8, 2.2));
+      twinkles(ctx, c.stars, t, seg(t, 1.2, 2.4));
+      var up = seg(t, 3.5, 4.4), la = seg(t, 1.4, 2.4);   // 로고 — 떠올라 반짝 → 위로 비켜 선다
+      fitDraw(ctx, glint(c, c.logo, seg(t, 2.4, 3.4)), w / 2, h * (0.45 - 0.29 * up) + 18 * (1 - la), w * 0.34, h * 0.3, 1 - 0.38 * up, la);
+      fitDraw(ctx, c.kick, w / 2, h * 0.68, w * 0.62, 34, 1, seg(t, 2.4, 3.0) * (1 - seg(t, 3.6, 4.0)));
+      var aa = seg(t, HIT - 0.05, HIT + 0.2);
+      fitDraw(ctx, glint(c, c.title, mid(seg(t, 5.7, 6.7)) || seg(t, 7.1, 7.9)), w / 2, h * 0.5, w * 0.8, h * 0.26, 1.3 - 0.3 * seg(t, HIT, 6.0), aa);
+      fitDraw(ctx, c.org, w / 2, h * 0.7, w * 0.66, 56, 1, seg(t, 6.0, 6.8));
+      drawBurst(ctx, w / 2, h * 0.5, c.burst, t - HIT, w * 0.62, 2.8);
+      shockRing(ctx, w / 2, h * 0.5, t - HIT, w * 0.75, 1.1, 1); shockRing(ctx, w / 2, h * 0.5, t - HIT - 0.18, w * 0.95, 1.3, 0.6);
+      c.shells.forEach(function (sl) { drawBurst(ctx, sl.x, sl.y, sl.parts, t - sl.at, sl.R, 2.4); });
+      stageGlow(ctx, w, h, T, aa);
+      ctx.restore();
+      whiteFlash(ctx, w, h, 0.9 * Math.max(0, 1 - Math.abs(t - HIT) / 0.26));
+      fadeBlack(ctx, w, h, out);
+      filmBars(ctx, w, h, seg(t, 0.0, 0.6));
+    } };
+  }
+  function openAudio(ac, dest, t0) {   // 가라앉은 현 → 팀파니 굴림 · 심벌이 차올라 「쿵」 → 금관 팡파르 C · F · G · C + 합창
+    var m = outFade(ac, hall(ac, dest, 2.8, 0.38), t0, 8.2, 8.95);
+    [55, 82.4].forEach(function (f, i) { tone(ac, m, 'sine', f, t0, [[0.2, 0], [3.0, 0.07 / (i + 1)], [4.45, 0.15 / (i + 1)], [4.55, 0.06 / (i + 1)], [8.95, 0]], OPEN_DUR); });
+    strings(ac, m, chordHz(-3, true).slice(0, 3), t0 + 0.3, 2.0, 0.011, 1.5, 0.6);
+    strings(ac, m, chordHz(-7), t0 + 2.3, 2.15, 0.015, 0.5, 0.1);
+    [1568, 2093, 2637, 3136].forEach(function (f, i) { ping(ac, m, f, t0 + 1.5 + i * 0.28, 0.028, 1.3); });
+    whoosh(ac, m, t0 + 3.0, 1.5, 300, 6000, 0.24);
+    timpRoll(ac, m, 65.4, t0 + 2.7, t0 + 4.45, 0.05, 0.5); cymbal(ac, m, t0 + 4.5, 0.26, 1.8);
+    boom(ac, m, t0 + 4.5, 1); timp(ac, m, 65.4, t0 + 4.5, 0.95);
+    brass(ac, m, chordHz(0), t0 + 4.5, 0.85, 0.05);
+    brass(ac, m, chordHz(5), t0 + 5.5, 0.65, 0.05); timp(ac, m, 87.3, t0 + 5.5, 0.6);
+    brass(ac, m, chordHz(7), t0 + 6.3, 0.65, 0.055); timp(ac, m, 98, t0 + 6.3, 0.65);
+    brass(ac, m, chordHz(12), t0 + 7.1, 1.5, 0.06); timp(ac, m, 65.4, t0 + 7.1, 0.9); cymbal(ac, m, t0 + 7.1, 0.18);
+    strings(ac, m, chordHz(12), t0 + 4.5, 4.0, 0.015, 0.3, 0.4); choir(ac, m, chordHz(0), t0 + 5.0, 3.6, 0.022, 0.9, 0.3);
+    [2093, 2637, 3136, 4186, 3136].forEach(function (f, i) { ping(ac, m, f, t0 + 4.8 + i * 0.32, 0.02, 1.6); });
+  }
+  /* 등급 입장 — L = 0(맨 아래 등급) … 1(맨 위 등급). 올라갈수록 길고 · 빛이 많고 · 소리가 두껍다
+     (사장님 말씀 2026-12-21 「등급별로 점점 더 효과적으로 올라 갈수 있도록」) — 키도 한 음씩 오른다 */
+  function tierLook(L) {
+    L = Math.max(0, Math.min(1, +L || 0));
+    return { L: L, dur: TIER_DUR + 2 * L, hit: 1.25 + 0.5 * L, beams: 4 + 2 * Math.round(2 * L), rays: L > 0.2 ? 10 + Math.round(8 * L) : 0,
+      sparks: 110 + Math.round(200 * L), shells: Math.round(4 * L), rings: L > 0.6 ? 2 : 1, stars: Math.round(70 * L), key: Math.round(4 * L), shake: 6 + 12 * L };
+  }
+  function tierClip(T, D, tier, scene, count, level) {
+    var k = tierLook(level), bg = videoBg(background(T, 'divider', 3 + tier.length, scene)), latin = /^[\x00-\x7F ]+$/.test(tier), hit = k.hit, dur = k.dur;
+    var c = { bg: bg, parts: goldParts(90 + Math.round(140 * k.L), 61 + tier.length), burst: burstParts(k.sparks, 67), tmp: cv(10, 10), stars: starsOf(k.stars, 71),
+      shells: shellsOf(k.shells, 73, hit + 0.45, 0.42, [0.08, 0.92]),
+      title: T.apex ? apexTitle(T, tierWord(tier), scene) : metalText(tier, { theme: T, size: latin ? 190 : 150, track: latin ? 0.06 : 0.02, font: latin ? '"Cinzel", serif' : '"Noto Serif KR", serif' }),
+      ev: plainText(evName(D), { size: 44, track: 0.45, color: '#efdca6', font: '"Cinzel", serif', weight: 700 }),
+      cnt: count ? plainText(count + '분', { size: 52, track: 0.3, color: scene === 'gold' ? '#3a2a12' : '#e6e3da', font: SERIF, weight: 500 }) : null };
+    var tw = T.apex ? 1760 / PW : 1500 / PW, th = T.apex ? 260 / PH : 240 / PH;   // 다음 장(등급 표지)과 같은 크기로 멈춘다
+    return { dur: dur, hit: hit, level: k.L, posterT: hit + 2, kbps: 3500 + Math.round(1000 * k.L), audio: function (ac, dest, t0) { tierAudio(ac, dest, t0, k); }, frame: function (ctx, t) {
+      var w = VW, h = VH, sh = shakeAt(t, hit, k.shake), end = seg(t, dur - 1.2, dur);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.translate(sh[0], sh[1]);
+      var bgA = 0.4 * seg(t, 0.1, 0.9) + 0.6 * seg(t, hit - 0.05, hit + 0.4); ctx.globalAlpha = bgA; ctx.drawImage(c.bg, -16, -10, w + 32, h + 20); ctx.globalAlpha = 1;
+      if (k.rays) godRays(ctx, w, h, w / 2, h / 2, T, k.L * seg(t, hit, hit + 0.6) * (1 - 0.7 * end), t, k.rays);
+      var bA = seg(t, 0.05, 0.5) * (1 - 0.7 * seg(t, hit, hit + 2)); if (bA > 0) sweepBeams(ctx, w, h, T, t + 3, bA, seg(t, 0.3, hit), k.beams);
+      fallParts(ctx, t + 4, T, c.parts, seg(t, hit, hit + 0.8) * (1 - end));
+      twinkles(ctx, c.stars, t, seg(t, hit, hit + 1) * (1 - end));
+      fitDraw(ctx, c.ev, w / 2, h / 2, w * 0.6, 34, 1, seg(t, 0.25, 0.7) * (1 - seg(t, hit - 0.25, hit)));
+      var gl = mid(seg(t, hit + 1.0, hit + 1.9)); if (!gl && k.L > 0.6) gl = seg(t, hit + 2.4, hit + 3.2);
+      fitDraw(ctx, glint(c, c.title, gl), w / 2, h * 0.5, w * tw, h * th, 1.35 - 0.35 * seg(t, hit, hit + 1.05), seg(t, hit - 0.05, hit + 0.15));
+      if (c.cnt) fitDraw(ctx, c.cnt, w / 2, h * (790 / PH), w * 0.5, h * (60 / PH), 1, seg(t, hit + 1.05, hit + 1.75));
+      drawBurst(ctx, w / 2, h * 0.5, c.burst, t - hit, w * (0.5 + 0.2 * k.L), 2.3 + 0.5 * k.L);
+      for (var r = 0; r < k.rings; r++) shockRing(ctx, w / 2, h * 0.5, t - hit - r * 0.18, w * (0.6 + 0.3 * k.L + 0.2 * r), 1.1 + 0.2 * r, 0.9 - 0.3 * r);
+      c.shells.forEach(function (sl) { drawBurst(ctx, sl.x, sl.y, sl.parts, t - sl.at, sl.R, 2.3); });
+      ctx.restore();
+      whiteFlash(ctx, w, h, (0.8 + 0.15 * k.L) * Math.max(0, 1 - Math.abs(t - hit) / 0.22));
+      filmBars(ctx, w, h, seg(t, 0, 0.35) * (1 - seg(t, dur - 1.1, dur - 0.2)));
+    } };
+  }
+  function tierAudio(ac, dest, t0, k) {
+    var L = k.L, hit = t0 + k.hit, end = k.dur - k.hit, key = k.key, m = outFade(ac, hall(ac, dest, 1.8 + 1.4 * L, 0.22 + 0.3 * L), t0, k.dur - 0.5, k.dur);
+    whoosh(ac, m, t0 + 0.2, k.hit - 0.2, 250, 3000 + 3000 * L, 0.3);
+    if (L >= 0.3) timpRoll(ac, m, noteHz(key - 12), hit - 0.9 - 0.4 * L, hit - 0.05, 0.05, 0.45);
+    if (L >= 0.5) cymbal(ac, m, hit, 0.2 + 0.06 * L, 0.9 + 0.6 * L); else cymbal(ac, m, hit, 0.12);
+    boom(ac, m, hit, 0.8 + 0.3 * L); timp(ac, m, noteHz(key - 12), hit, 0.85);
+    chordHz(key + 24).forEach(function (f, i) { ping(ac, m, f, hit + 0.05 + i * 0.07, 0.03, 2.4); });
+    strings(ac, m, chordHz(key), hit, end - 0.8, 0.006 + 0.016 * L, 0.25, 0.5);
+    [noteHz(key - 24), noteHz(key - 17)].forEach(function (f, i) { tone(ac, m, 'sine', f, t0, [[k.hit, 0], [k.hit + 0.15, 0.1 / (i + 1)], [k.dur - 0.6, 0.04 / (i + 1)], [k.dur - 0.05, 0]], k.dur); });
+    if (L >= 0.3) brass(ac, m, chordHz(key), hit, 0.9 + 0.6 * L, 0.04 + 0.02 * L);
+    if (L >= 0.4 && L < 0.6) { brass(ac, m, chordHz(key + 7), hit + 1.15, end - 1.9, 0.05); timp(ac, m, noteHz(key - 5), hit + 1.15, 0.6); cymbal(ac, m, hit + 1.15, 0.12); }   // 가운데 등급 — 한 번 솟는다 (V)
+    if (L >= 0.6) {   // 맨 위 등급 — 한 번 더 솟는다 (IV → I) · 합창
+      brass(ac, m, chordHz(key + 5), hit + 1.1, 0.45, 0.05); timp(ac, m, noteHz(key - 7), hit + 1.1, 0.6);
+      brass(ac, m, chordHz(key + 12), hit + 1.7, end - 2.4, 0.06); timp(ac, m, noteHz(key - 12), hit + 1.7, 0.9); cymbal(ac, m, hit + 1.7, 0.2);
+      choir(ac, m, chordHz(key), hit + 0.3, end - 1.1, 0.024, 0.8, 0.5);
+    }
+  }
+  function closeClip(T, D) {
+    var bg = videoBg(closingBg(T)), r = rnd(83), shells = [];
+    for (var i = 0; i < 16; i++) shells.push({ t0: i * CLOSE_DUR / 16 + r() * 0.25, x: VW * (0.08 + r() * 0.84), y: VH * (0.1 + r() * 0.26), R: VW * (0.13 + r() * 0.09), parts: burstParts(96, 90 + i) });
+    var parts = goldParts(T.apex ? 130 : 90, 87, CLOSE_DUR), stars = starsOf(50, 89, CLOSE_DUR);
+    return { dur: CLOSE_DUR, posterT: 0, kbps: 3500, audio: null, frame: function (ctx, t) {
+      var w = VW, h = VH; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(bg, 0, 0, w, h);
+      twinkles(ctx, stars, t, 1);
+      shells.forEach(function (sh) {
+        var age = ((t - sh.t0) % CLOSE_DUR + CLOSE_DUR) % CLOSE_DUR;
+        if (age < 0.7) {   // 솟아오르는 불씨
+          var k = ease(age / 0.7), y = h - (h - sh.y) * k;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,220,150,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sh.x, y + 46); ctx.lineTo(sh.x, y); ctx.stroke();
+          glow(ctx, sh.x, y, 10, 'rgba(255,236,190,', 0.9); ctx.restore();
+        } else drawBurst(ctx, sh.x, sh.y, sh.parts, age - 0.7, sh.R, 2.8);
+      });
+      fallParts(ctx, t, T, parts, 1);
+    } };
   }
   function pickMime() {
     var list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
     for (var i = 0; i < list.length; i++) if (G.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i];
     return '';
   }
-  /* 소개 영상 한 편 — 실제 시간만큼 걸린다 (12.5초) */
-  function makeIntro(T, o, onTick) {
+  /* 영상 한 편 = clip { dur, frame(ctx, t), audio(ac, dest, t0) 또는 null(소리 없음), posterT, kbps }
+     — 소개 영상 · 오프닝 · 등급 입장 · 마무리 불꽃이 모두 이 한 길로 굽힌다 (5번: 굽는 곳은 하나) */
+  function introClip(T, o) {
+    var cache = introCache(T, o);
+    return { dur: VDUR, posterT: 5.4, kbps: 4000, frame: function (ctx, t) { introFrame(ctx, t, T, o, cache); }, audio: introAudio };
+  }
+  function clipPoster(clip) { var p = cv(VW, VH); clip.frame(p.getContext('2d'), clip.posterT || 0); return p.toDataURL('image/jpeg', 0.85); }
+  /* 느린 길 — 실제 시간만큼 녹화 */
+  function makeClipRec(clip, onTick) {
     return new Promise(function (resolve, reject) {
       var mime = pickMime(); if (!mime) return reject(new Error('이 브라우저는 영상 만들기를 못 합니다 (MediaRecorder 없음)'));
-      var c = cv(VW, VH), ctx = c.getContext('2d'), cache = introCache(T, o);
+      var c = cv(VW, VH), ctx = c.getContext('2d'), D = clip.dur;
       var stream = c.captureStream(30), ac = null;
-      try {
+      /* 🍎 키노트용인데 이 녹화기가 AAC 를 못 넣으면(크롬은 MP4 에도 Opus 를 넣습니다) 소리 없이 녹화한다 (판 X1110) */
+      var mute = AAC_ONLY && !/mp4a/.test(mime);
+      if (clip.audio && !mute) try {
         var AC = G.AudioContext || G.webkitAudioContext; ac = new AC(); var dest = ac.createMediaStreamDestination();
-        introAudio(ac, dest, ac.currentTime + 0.05); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+        clip.audio(ac, dest, ac.currentTime + 0.05); dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
       } catch (e) { ac = null; }
-      var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }), parts = [];
+      var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: (clip.kbps || 4000) * 1500 }), parts = [];
       rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
       rec.onstop = function () {
         if (ac) try { ac.close(); } catch (e) {}
-        var poster = cv(VW, VH); introFrame(poster.getContext('2d'), 5.4, T, o, cache);
-        resolve({ mimeFull: mime, blob: new Blob(parts, { type: mime.split(';')[0] }), mime: mime.split(';')[0], ext: /mp4/.test(mime) ? 'mp4' : 'webm', poster: poster.toDataURL('image/jpeg', 0.85), dur: VDUR });
+        resolve({ mimeFull: mime, blob: new Blob(parts, { type: mime.split(';')[0] }), mime: mime.split(';')[0], ext: /mp4/.test(mime) ? 'mp4' : 'webm', poster: clipPoster(clip), dur: D, how: 'recorder',
+          audio: !clip.audio || mute ? '' : /mp4a/.test(mime) ? 'aac' : 'opus', silent: !clip.audio });
       };
       var t0 = performance.now(); rec.start(250);
       (function loop() {
         var t = (performance.now() - t0) / 1000;
-        introFrame(ctx, Math.min(t, VDUR), T, o, cache); if (onTick) onTick(Math.min(1, t / VDUR));
-        if (t < VDUR + 0.25) G.setTimeout(loop, 1000 / 30); else rec.stop();
+        clip.frame(ctx, Math.min(t, D)); if (onTick) onTick(Math.min(1, t / D));
+        if (t < D + 0.25) G.setTimeout(loop, 1000 / 30); else rec.stop();
       })();
     });
   }
-
+  function makeIntro(T, o, onTick) { return makeClipRec(introClip(T, o), onTick); }
 
   /* 소개 영상 — 빠른 길 (WebCodecs): 한 장면씩 그려 바로 MP4 로 굽는다.
      · 실제 시간을 기다리지 않는다 (12.5초 영상이 몇 초).
@@ -685,19 +966,21 @@
     });
   }
   function nap() { return new Promise(function (r) { G.setTimeout(r, 0); }); }
-  function makeIntroWC(T, o, sup, onTick) {
+  /* 빠른 길 — 한 장면씩 그려 바로 MP4 로 */
+  function makeClipWC(clip, sup, onTick) {
+    var D = clip.dur, withAudio = !!(clip.audio && sup.audio), kb = (clip.kbps || 4000) * 1000;
     var muxer = new G.Mp4Muxer.Muxer({
       target: new G.Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
       video: { codec: 'avc', width: VW, height: VH, frameRate: FPS },
-      audio: sup.audio ? { codec: sup.audio, numberOfChannels: 2, sampleRate: ASR } : undefined
+      audio: withAudio ? { codec: sup.audio, numberOfChannels: 2, sampleRate: ASR } : undefined
     });
     var err = null;
     var venc = new VideoEncoder({ output: function (c, m) { muxer.addVideoChunk(c, m); }, error: function (e) { err = e; } });
-    venc.configure({ codec: sup.video, width: VW, height: VH, bitrate: 4000000, framerate: FPS, avc: { format: 'avc' } });
-    var c = cv(VW, VH), ctx = c.getContext('2d'), cache = introCache(T, o), N = Math.round(VDUR * FPS), i = 0;
+    venc.configure({ codec: sup.video, width: VW, height: VH, bitrate: kb, framerate: FPS, avc: { format: 'avc' } });
+    var c = cv(VW, VH), ctx = c.getContext('2d'), N = Math.round(D * FPS), i = 0;
     function audio() {
-      if (!sup.audio) return Promise.resolve();
-      var oac = new OfflineAudioContext(2, Math.round(ASR * VDUR), ASR); introAudio(oac, oac.destination, 0);
+      if (!withAudio) return Promise.resolve();
+      var oac = new OfflineAudioContext(2, Math.round(ASR * D), ASR); clip.audio(oac, oac.destination, 0);
       return oac.startRendering().then(function (buf) {
         var aenc = new AudioEncoder({ output: function (ch, m) { muxer.addAudioChunk(ch, m); }, error: function (e) { err = e; } });
         aenc.configure({ codec: sup.audio === 'aac' ? 'mp4a.40.2' : 'opus', sampleRate: ASR, numberOfChannels: 2, bitrate: 192000 });
@@ -715,7 +998,7 @@
       if (i >= N) return venc.flush();
       var until = Math.min(N, i + 6);
       for (; i < until; i++) {
-        introFrame(ctx, i / FPS, T, o, cache);
+        clip.frame(ctx, i / FPS);
         var vf = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
         venc.encode(vf, { keyFrame: i % (FPS * 2) === 0 }); vf.close();
       }
@@ -725,24 +1008,32 @@
     return frames().then(function () { venc.close(); return audio(); }).then(function () {
       if (err) throw err;
       muxer.finalize();
-      var poster = cv(VW, VH); introFrame(poster.getContext('2d'), 5.4, T, o, cache);
-      return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), mime: 'video/mp4', ext: 'mp4', poster: poster.toDataURL('image/jpeg', 0.85), dur: VDUR, how: 'webcodecs', audio: sup.audio };
+      return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), mime: 'video/mp4', ext: 'mp4', poster: clipPoster(clip), dur: D, how: 'webcodecs', audio: withAudio ? sup.audio : '', silent: !clip.audio };
     });
   }
   /* 둘 중 고르기 — 빠른 길이 있으면 그것, 없으면 실제 시간 녹화 */
-  function makeIntroBest(T, o, onTick) {
-    return wcSupport().then(function (sup) {
-      if (sup) return makeIntroWC(T, o, sup, onTick);
-      return makeIntro(T, o, onTick).then(function (v) { v.how = 'recorder'; v.audio = /mp4a/.test(v.mimeFull || '') ? 'aac' : 'opus'; return v; });
+  var wcSup = null, AAC_ONLY = false;
+  function makeClipBest(clip, onTick) {
+    if (!wcSup) wcSup = wcSupport();
+    return wcSup.then(function (sup) {
+      /* 🍎 키노트는 Opus 소리가 든 영상을 못 틉니다 — AAC 가 아니면 소리 없이 굽는다 (판 X1110) */
+      if (sup && AAC_ONLY && sup.audio !== 'aac') sup = { video: sup.video, audio: '' };
+      return sup ? makeClipWC(clip, sup, onTick) : makeClipRec(clip, onTick);
     });
   }
+  function makeIntroBest(T, o, onTick) { return makeClipBest(introClip(T, o), onTick); }
 
   /* ───────────── 슬라이드 만들기 ───────────── */
-  function img(slide, dataUrl, x, y, w, h, alt) { slide.addImage({ data: dataUrl, x: x, y: y, w: w, h: h, altText: alt || '' }); }
+  /* anim = 이름표 — title(다가오며) · photo · band(사진과 함께) · name(떠오르며 하나씩) · line(스며들듯). postProcess 가 이 이름으로 효과를 단다 */
+  var OBJ_SEQ = 0;
+  function img(slide, dataUrl, x, y, w, h, alt, anim) {
+    var o = { data: dataUrl, x: x, y: y, w: w, h: h, altText: alt || '' }; if (anim) o.objectName = 'awd-' + anim + '-' + (++OBJ_SEQ);
+    slide.addImage(o);
+  }
   function bgImg(slide, c, q) { slide.background = { data: jpg(c, q || 0.88) }; }
-  function placeCanvas(slide, c, cx, cy, maxW, maxH, alt) {   // 가운데 기준으로 그림 놓기 (px 좌표)
+  function placeCanvas(slide, c, cx, cy, maxW, maxH, alt, anim) {   // 가운데 기준으로 그림 놓기 (px 좌표)
     var sc = Math.min(maxW / c.width, maxH / c.height, 1.6), w = c.width * sc, h = c.height * sc;
-    img(slide, png(c), (cx - w / 2) * PX, (cy - h / 2) * PX, w * PX, h * PX, alt); return { w: w, h: h };
+    img(slide, png(c), (cx - w / 2) * PX, (cy - h / 2) * PX, w * PX, h * PX, alt, anim || 'title'); return { w: w, h: h };
   }
   function txt(slide, text, o) {
     var opt = { x: o.x, y: o.y, w: o.w, h: o.h, fontFace: o.font || KFONT, fontSize: o.size, bold: o.bold !== false, color: o.color,
@@ -778,15 +1069,15 @@
     if (og) x.drawImage(og, left ? size * 0.12 : (W - og.width) / 2, rowH + lineGap);
     return { c: c, k: k };
   }
-  function placeName(slide, art, box, align, alt) {   // box = {x, y, w, h} px — 넘치면 줄이고, 가운데(세로) 맞춤
+  function placeName(slide, art, box, align, alt, anim) {   // box = {x, y, w, h} px — 넘치면 줄이고, 가운데(세로) 맞춤
     var sc = Math.min(1 / art.k, box.w / art.c.width, box.h / art.c.height), w = art.c.width * sc, h = art.c.height * sc;
     var x = align === 'left' ? box.x : box.x + (box.w - w) / 2, y = box.y + (box.h - h) / 2;
-    img(slide, png(art.c), x * PX, y * PX, w * PX, h * PX, alt); return { w: w, h: h };
+    img(slide, png(art.c), x * PX, y * PX, w * PX, h * PX, alt, anim || 'name'); return { w: w, h: h };
   }
   function serifLine(slide, text, box, o) {   // 작은 명조 한 줄 (소속 · 부제 · 꼬리글)
     if (!s(text)) return;
     var c = plainText(s(text), { size: (o.size || 30) * 2, weight: o.weight || 500, track: o.track == null ? 0.18 : o.track, font: SERIF, color: o.color || '#d8ccb0' });
-    placeName(slide, { c: c, k: 2 }, box, o.align, s(text));
+    placeName(slide, { c: c, k: 2 }, box, o.align, s(text), o.anim || 'line');
   }
   function serifReady() {   // 명조가 정말 왔나 — 글꼴 규칙이 아예 없으면 fonts.check 가 「있다」 고 답하므로 폭으로 잰다
     var m = cv(10, 10).getContext('2d'), t = '홍길동 지점장 어워즈';
@@ -804,10 +1095,10 @@
       var pc = cut ? cutout(im) : feather(im), hh = cut ? 720 : 640, ww = pc.width * hh / pc.height;
       if (ww > 960) { ww = 960; hh = pc.height * ww / pc.width; }
       var top = cut ? PH - hh : 355;
-      img(sl, png(pc), (PW / 2 - ww / 2) * PX, top * PX, ww * PX, hh * PX, nameLine(o.p));
+      img(sl, png(pc), (PW / 2 - ww / 2) * PX, top * PX, ww * PX, hh * PX, nameLine(o.p), 'photo');
       var band = cv(PW, 300), bx = band.getContext('2d'), bg = bx.createLinearGradient(0, 0, 0, 300);   // 이름 밑 어둠 — 사진 위에서도 읽히게
       bg.addColorStop(0, 'rgba(2,4,10,0)'); bg.addColorStop(0.55, 'rgba(2,4,10,0.6)'); bg.addColorStop(1, 'rgba(2,4,10,0.82)'); bx.fillStyle = bg; bx.fillRect(0, 0, PW, 300);
-      img(sl, png(band), 0, (PH - 300) * PX, SW, 300 * PX, '');
+      img(sl, png(band), 0, (PH - 300) * PX, SW, 300 * PX, '', 'band');
       placeName(sl, nameArt(T, o.p, { size: 84, stops: nameStops(T, 'person'), org: true }), { x: 160, y: 850, w: PW - 320, h: 165 }, 'center', nameAlt(o.p));
     } else {
       placeName(sl, nameArt(T, o.p, { size: 120, stops: nameStops(T, 'person'), org: true }), { x: 120, y: 600, w: PW - 240, h: 250 }, 'center', nameAlt(o.p));
@@ -824,7 +1115,7 @@
   function addCover(pres, T, D) {
     if (T.apex) {
       var sa = pres.addSlide(); bgImg(sa, background(T, 'cover', 1, 'sparkle'));
-      placeCanvas(sa, plainText(kick(D, D.monthEn), { size: 44, track: 0.5, color: '#efdca6', font: '"Cinzel", serif', weight: 700 }), PW / 2, 330, 1100, 56, 'event');
+      placeCanvas(sa, plainText(kick(D, D.monthEn), { size: 44, track: 0.5, color: '#efdca6', font: '"Cinzel", serif', weight: 700 }), PW / 2, 330, 1100, 56, 'event', 'line');
       placeCanvas(sa, metalText('AWARDS', { theme: T, stops: APEX_GOLD, size: 230, track: 0.3, sheen: false, depth: '#2a1c08', edge: 'rgba(70,45,15,0.5)' }), PW / 2, 500, 1600, 280, 'AWARDS');
       placeName(sa, { c: engrave(T, (D.org || '') + ' ' + (D.month ? D.month + '월 ' : '') + '어워즈', 112, 700, 0.22, APEX_SILVER), k: 2 }, { x: 200, y: 720, w: PW - 400, h: 110 }, 'center', (D.org || '') + ' 어워즈');
       serifLine(sa, D.company, { x: 200, y: 850, w: PW - 400, h: 44 }, { size: 22, track: 0.3, color: '#d9cba6' });
@@ -836,7 +1127,7 @@
     divider(ctx, PW / 2, 880, 330, T);
     bgImg(sl, c);
     var ev = plainText(kick(D, D.monthEn, D.brand), { size: 46, track: 0.4, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 });
-    placeCanvas(sl, ev, PW / 2, 300, 1100, 60, 'event');
+    placeCanvas(sl, ev, PW / 2, 300, 1100, 60, 'event', 'line');
     var aw = metalText('AWARDS', { theme: T, size: 250, track: 0.08 });
     placeCanvas(sl, aw, PW / 2, 470, 1500, 300, 'AWARDS');
     txt(sl, (D.org || '') + ' ' + (D.month ? D.month + '월 ' : '') + '어워즈', { x: 1.5, y: 5.05, w: SW - 3, h: 0.7, size: 30, color: GRAD_NAME, cs: 4 });
@@ -852,7 +1143,7 @@
     chapters.forEach(function (ch, i) {
       var y = y0 + i * gap;
       txt(sl, ('0' + (i + 1)).slice(-2), { x: 6.3, y: y, w: 1.0, h: 0.7, size: 34, color: GRAD_NAME, font: 'Cambria', align: 'left' });
-      serifLine(sl, ch, { x: 7.4 / PX, y: y / PX, w: 5.0 / PX, h: 0.7 / PX }, { size: 32, align: 'left', track: 0.08, weight: 700, color: T.dark ? '#ebe5d6' : '#3b2e1c' });
+      serifLine(sl, ch, { x: 7.4 / PX, y: y / PX, w: 5.0 / PX, h: 0.7 / PX }, { size: 32, align: 'left', track: 0.08, weight: 700, color: T.dark ? '#ebe5d6' : '#3b2e1c', anim: 'name' });
       sl.addShape('line', { x: 6.3, y: y + 0.78, w: 5.6, h: 0, line: { color: T.tableLine, width: 0.75 } });
     });
     sl.addNotes('목차');
@@ -869,7 +1160,7 @@
     if (T.key === 'emerald') crown(ctx, PW / 2, 300, 40, T);
     divider(ctx, PW / 2, 760, 260, T);
     bgImg(sl, c);
-    placeCanvas(sl, plainText(kicker || kick(D, D.monthEn, D.brand), { size: 40, track: 0.4, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 400, 1000, 50, 'kicker');
+    placeCanvas(sl, plainText(kicker || kick(D, D.monthEn, D.brand), { size: 40, track: 0.4, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 400, 1000, 50, 'kicker', 'line');
     var isLatin = /^[\x00-\x7F ]+$/.test(big);
     placeCanvas(sl, metalText(big, { theme: T, size: isLatin ? 190 : 150, track: isLatin ? 0.06 : 0.02, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' }), PW / 2, 560, 1500, 240, big);
     if (small) txt(sl, small, { x: 1.5, y: 5.55, w: SW - 3, h: 0.6, size: 22, color: T.ink, bold: false, cs: 2 });
@@ -924,7 +1215,7 @@
     bgImg(sl, c);
     var isLatin = /^[\x00-\x7F ]+$/.test(tier);
     if (T.apex) placeCanvas(sl, apexTitle(T, tierWord(tier), scene, isLatin ? 96 : 84), PW / 2, 228, 1400, 120, tier);
-    else placeCanvas(sl, plainText(evName(D), { size: 30, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 140, 900, 40, evName(D));
+    else placeCanvas(sl, plainText(evName(D), { size: 30, track: 0.45, color: T.dark ? '#e9dcb8' : '#7c6a4e', font: '"Cinzel", serif', weight: 700 }), PW / 2, 140, 900, 40, evName(D), 'line');
     if (!T.apex) placeCanvas(sl, metalText(tier, { theme: T, size: isLatin ? 110 : 96, track: isLatin ? 0.08 : 0.02, font: isLatin ? '"Cinzel", serif' : '"Noto Serif KR", serif' }), PW / 2, 235, 1200, 130, tier);
     if (pages > 1) txt(sl, pageNo + ' / ' + pages, { x: SW - 1.6, y: SH - 0.62, w: 1.0, h: 0.3, size: 11, bold: false, color: T.sub, align: 'right' });
     var nameSize = rows === 1 ? 80 : rows === 2 ? 66 : rows === 3 ? 54 : 46;   // 성함 글자 높이(px) — 줄이 많을수록 작게
@@ -967,10 +1258,12 @@
     block(SW - 0.9 - 5.75, s(r.nextLabel) || '이번 달 목표', r.next, '영업 전략', r.plan, '도입 전략', r.recruitPlan);
     sl.addNotes('사업단 리뷰 — ' + [s(r.unit), s(r.leader)].join(' '));
   }
-  function addVideo(pres, T, D, v) {
-    var sl = pres.addSlide(); sl.background = { color: '000000' };
-    sl.addMedia({ type: 'video', data: v.dataUri, extn: v.ext, cover: v.poster, x: 0, y: 0, w: SW, h: SH });
-    sl.addNotes('MVP 소개 영상 — 장이 열리면 저절로 재생됩니다 (' + VDUR + '초). 끝나면 눌러서 발표 장으로.');
+  function addMovie(sl, v, kind) { sl.addMedia({ type: 'video', data: v.dataUri, extn: v.ext, cover: v.poster, x: 0, y: 0, w: SW, h: SH, objectName: 'awd-vid-' + kind + '-' + (++OBJ_SEQ) }); }
+  var VIDEO_NOTE = { mvp: 'MVP 소개 영상', open: '오프닝 영상', tier: '입장 영상' }, VIDEO_NEXT = { mvp: '발표 장으로', open: '표지로', tier: '등급 표지로' };
+  function addVideo(pres, T, D, v, kind, label) {
+    var sl = pres.addSlide(); sl.background = { color: '000000' }; kind = kind || 'mvp';
+    addMovie(sl, v, kind);
+    sl.addNotes((label ? label + ' ' : '') + VIDEO_NOTE[kind] + ' — 장이 열리면 저절로 재생됩니다 (' + Math.round(v.dur || VDUR) + '초). 끝나면 눌러서 ' + VIDEO_NEXT[kind] + '.');
     sl._awdVideo = true; return sl;
   }
   function addMvp(pres, T, D, m, photoImg, k) {
@@ -991,12 +1284,14 @@
     sl.addNotes(cat + ' — ' + orgLine(m) + ' ' + nameLine(m) + (s(m.note) ? ' · ' + s(m.note) : ''));
     sl._awdReveal = true; return sl;
   }
-  function addClosing(pres, T, D) {
-    var sl = pres.addSlide(), c = background(T, 'cover', 99, 'sparkle'), ctx = c.getContext('2d'); if (!T.apex) divider(ctx, PW / 2, 700, 300, T); bgImg(sl, c);
+  function closingBg(T) { var c = background(T, 'cover', 99, 'sparkle'); if (!T.apex) divider(c.getContext('2d'), PW / 2, 700, 300, T); return c; }
+  function addClosing(pres, T, D, v) {   // v = 마무리 불꽃 영상 (있으면 바탕 위에서 되풀이)
+    var sl = pres.addSlide(); bgImg(sl, closingBg(T));
+    if (v) addMovie(sl, v, 'close');
     placeCanvas(sl, metalText('CONGRATULATIONS', { theme: T, stops: T.coverMetal, size: 150, track: T.apex ? 0.14 : 0.06, sheen: !T.apex }), PW / 2, 470, 1700, 200, 'CONGRATULATIONS');
     placeName(sl, { c: engrave(T, '수상하신 모든 분께 축하를 드립니다', 84, 700, 0.12, T.apex ? APEX_SILVER : T.metal), k: 2 }, { x: 200, y: 720, w: PW - 400, h: 90 }, 'center', '수상하신 모든 분께 축하를 드립니다');
     serifLine(sl, [D.org, D.year, D.month ? D.month + '월' : ''].map(s).filter(Boolean).join('  ·  '), { x: 200, y: 830, w: PW - 400, h: 44 }, { size: 22, track: 0.3, color: T.dark ? '#d9cba6' : '#6e5a3c' });
-    sl.addNotes('마무리');
+    sl.addNotes('마무리' + (v ? ' — 뒤에서 불꽃이 저절로 계속 터집니다 (소리 없음)' : ''));
   }
 
   /* ───────────── 다 만든 뒤 손질 (장 넘김 · 영상 자동 재생 · 금빛 글) ───────────── */
@@ -1005,21 +1300,57 @@
     return '<a:gradFill flip="none" rotWithShape="1"><a:gsLst>' + stops.map(function (c, i) { return '<a:gs pos="' + pos[i] + '"><a:srgbClr val="' + c + '"/></a:gs>'; }).join('') +
       '</a:gsLst><a:lin ang="5400000" scaled="1"/></a:gradFill>';
   }
-  function timingXml(spid, ms) {
-    return '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>' +
+  /* 자동 효과 — 장이 열리면 저절로 (클릭 애니메이션 없음 · 발표자는 누르지 않아도 된다).
+     media = {spid, ms, loop} 이면 영상도 같이 저절로 튼다. */
+  var FX = { title: { e: 'zoom', ms: 900, step: 350 }, photo: { e: 'fade', ms: 1000, step: 300 }, band: { e: 'fade', ms: 1000, step: 0 }, name: { e: 'float', ms: 800, step: 180 }, line: { e: 'fade', ms: 700, step: 150 } };
+  function fxPar(id, spid, e, ms, delay, node) {
+    var n = id, tg = '<p:tgtEl><p:spTgt spid="' + spid + '"/></p:tgtEl>';
+    var pre = e === 'zoom' ? 'presetID="53" presetClass="entr" presetSubtype="16"' : e === 'float' ? 'presetID="42" presetClass="entr" presetSubtype="0"' : 'presetID="10" presetClass="entr" presetSubtype="0"';
+    function anim(attr, from, to) {
+      return '<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="' + (n++) + '" dur="' + ms + '" fill="hold"/>' + tg + '<p:attrNameLst><p:attrName>' + attr + '</p:attrName></p:attrNameLst></p:cBhvr>' +
+        '<p:tavLst><p:tav tm="0"><p:val><p:strVal val="' + from + '"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="' + to + '"/></p:val></p:tav></p:tavLst></p:anim>';
+    }
+    var x = '<p:par><p:cTn id="' + (n++) + '" ' + pre + ' fill="hold" nodeType="' + node + '"><p:stCondLst><p:cond delay="' + delay + '"/></p:stCondLst><p:childTnLst>' +
+      '<p:set><p:cBhvr><p:cTn id="' + (n++) + '" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>' + tg + '<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>';
+    if (e === 'zoom') x += anim('ppt_w', '#ppt_w*0.6', '#ppt_w') + anim('ppt_h', '#ppt_h*0.6', '#ppt_h');
+    if (e === 'float') x += anim('ppt_x', '#ppt_x', '#ppt_x') + anim('ppt_y', '#ppt_y+.06', '#ppt_y');
+    x += '<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="' + (n++) + '" dur="' + ms + '"/>' + tg + '</p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>';
+    return { x: x, n: n };
+  }
+  function timingFx(items, media, reveal) {
+    var id = 5, kids = '', d = 300, first = true, named = false;
+    if (media) {
+      kids += '<p:par><p:cTn id="' + (id++) + '" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>' +
+        '<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="' + (id++) + '" dur="' + media.ms + '" fill="hold"/><p:tgtEl><p:spTgt spid="' + media.spid + '"/></p:tgtEl></p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par>';
+      first = false;
+    }
+    items.forEach(function (it) {
+      var f = FX[it.kind]; if (!f) return;
+      if (it.kind === 'name' && !named) { named = true; if (reveal) d += 500; }   // 발표 장 — 이름은 한 박자 뒤에
+      var r = fxPar(id, it.spid, f.e, f.ms, d, first ? 'afterEffect' : 'withEffect'); kids += r.x; id = r.n; first = false; d += f.step;
+    });
+    if (!kids) return '';
+    var x = '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>' +
       '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>' +
       '<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>' +
-      '<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>' +
-      '<p:par><p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>' +
-      '<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="6" dur="' + ms + '" fill="hold"/><p:tgtEl><p:spTgt spid="' + spid + '"/></p:tgtEl></p:cBhvr></p:cmd>' +
-      '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>' +
+      '<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>' + kids + '</p:childTnLst></p:cTn></p:par>' +
+      '</p:childTnLst></p:cTn></p:par>' +
       '</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>' +
-      '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>' +
-      '<p:video><p:cMediaNode vol="80000"><p:cTn id="7" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn>' +
-      '<p:tgtEl><p:spTgt spid="' + spid + '"/></p:tgtEl></p:cMediaNode></p:video>' +
-      '</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>';
+      '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>';
+    if (media) x += '<p:video><p:cMediaNode vol="80000"><p:cTn id="' + (id++) + '"' + (media.loop ? ' repeatCount="indefinite"' : '') + ' fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn>' +
+      '<p:tgtEl><p:spTgt spid="' + media.spid + '"/></p:tgtEl></p:cMediaNode></p:video>';
+    return x + '</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>';
   }
-  function postProcess(buf, T, meta) {
+  /* 장 넘김 — 화려한 것은 PowerPoint 2010 뒤의 것이라, 못 읽는 프로그램은 mc:Fallback 의 페이드로 넘어간다 */
+  var TRANS = { prestige: ['p15', '<p15:prstTrans prst="prestige"/>', 2000], curtains: ['p15', '<p15:prstTrans prst="curtains"/>', 2200], glitter: ['p14', '<p14:glitter pattern="hexagon"/>', 1800], flash: ['p14', '<p14:flash/>', 900] };
+  function transXml(kind, on) {
+    var fb = kind === 'black' || (!on && kind === 'flash') ? '<p:transition spd="slow"><p:fade thruBlk="1"/></p:transition>' : '<p:transition spd="slow"><p:fade/></p:transition>', t = TRANS[kind];
+    if (!on || !t) return fb;
+    return '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" Requires="' + t[0] + '">' +
+      '<p:transition spd="slow" p14:dur="' + t[2] + '">' + t[1] + '</p:transition></mc:Choice><mc:Fallback>' + fb + '</mc:Fallback></mc:AlternateContent>';
+  }
+  function postProcess(buf, T, meta, fx) {
+    fx = fx || {};
     return G.JSZip.loadAsync(buf).then(function (zip) {
       Object.keys(zip.files).forEach(function (n) { if (zip.files[n].dir) delete zip.files[n]; });   // 폴더 항목 — 클라우드 드라이브가 못 여는 일이 있다
       var names = Object.keys(zip.files).filter(function (n) { return /^ppt\/slides\/slide\d+\.xml$/.test(n); });
@@ -1029,15 +1360,20 @@
           x = x.split('<a:solidFill><a:srgbClr val="' + GRAD_NAME + '"/></a:solidFill>').join(gradXml(T.nameGrad));
           x = x.split('<a:solidFill><a:srgbClr val="' + GRAD_SOFT + '"/></a:solidFill>').join(gradXml(T.softGrad));
           x = x.split('val="' + GRAD_NAME + '"').join('val="' + T.nameGrad[1] + '"').split('val="' + GRAD_SOFT + '"').join('val="' + T.softGrad[1] + '"');
-          var tr = m.reveal ? '<p:transition spd="slow"><p:fade thruBlk="1"/></p:transition>' : m.video ? '<p:transition spd="slow"><p:fade thruBlk="1"/></p:transition>' : '<p:transition spd="slow"><p:fade/></p:transition>';
-          var tm = '';
-          if (m.video) { var mm = x.match(/<p:pic>\s*<p:nvPicPr>\s*<p:cNvPr id="(\d+)"[^>]*>(?:(?!<\/p:pic>)[\s\S])*?<a:videoFile/); if (mm) tm = timingXml(mm[1], Math.round(VDUR * 1000)); }
+          var tr = transXml(m.tr || (m.reveal || m.video ? 'black' : ''), fx.trans !== false);
+          var items = [], media = null, re = /<p:cNvPr id="(\d+)" name="awd-(title|photo|band|name|line|vid)-(?:([a-z]+)-)?\d+"/g, mm;
+          while ((mm = re.exec(x))) { if (mm[2] === 'vid') media = { spid: mm[1], ms: Math.round((m.ms || VDUR * 1000)), loop: mm[3] === 'close' }; else items.push({ spid: mm[1], kind: mm[2] }); }
+          var tm = timingFx(fx.anim === false ? [] : items, m.video ? media : null, m.reveal);
           x = x.replace(/<p:timing>[\s\S]*?<\/p:timing>/, '').replace(/<p:transition[\s\S]*?(<\/p:transition>|\/>)/, '');
           x = x.replace('</p:clrMapOvr>', '</p:clrMapOvr>' + tr + tm);
           if (x.indexOf(tr) < 0) x = x.replace('</p:sld>', tr + tm + '</p:sld>');
           zip.file(n, x, { createFolders: false });
         });
-      })).then(function () { return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' }); });
+      })).then(function () {
+        /* 🍎 키노트용이면 바탕 글꼴 표(한글 → 맑은 고딕)도 맥 기본 고딕으로 (판 X1110) */
+        if (!fx.mac || !zip.file('ppt/theme/theme1.xml')) return;
+        return zip.file('ppt/theme/theme1.xml').async('string').then(function (t) { zip.file('ppt/theme/theme1.xml', t.split('typeface="맑은 고딕"').join('typeface="Apple SD Gothic Neo"'), { createFolders: false }); });
+      }).then(function () { return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' }); });
     });
   }
 
@@ -1052,9 +1388,16 @@
            tiers:[등급 이름 순서 — 낮은 것부터], clubs:[{tier,name,title,unit,branch,photo}],
            reviews:[{unit,leader,last:{amount,count,recruit},good,bad,next:{…},plan,recruitPlan}],
            mvps:[{category,name,title,unit,branch,note,photo}] }
-     photo 는 dataURL. opts = { theme, video:true, onStep(msg, frac) } */
+     photo 는 dataURL. opts = { theme, video:true, onStep(msg, frac),
+       fx:{ open 오프닝 영상 · tier 등급 입장 영상 · close 마무리 불꽃 · anim 자동 등장 효과 · trans 화려한 장 넘김 } } */
   function build(D, opts) {
     opts = opts || {}; var T = THEMES[opts.theme] || THEMES.noir, step = opts.onStep || function () {}, warns = [];
+    var fx = Object.assign({ open: false, tier: false, close: false, anim: true, trans: true }, opts.fx || {}); OBJ_SEQ = 0;
+    /* 🍎 맥 키노트용 (판 X1110 · 「맥북에서 안된다 — PPT가 키노트에서 깨짐」) — 키노트가 못 읽는 세 가지를 뺀다:
+       PowerPoint 2010 뒤의 화려한 장 넘김(프레스티지·커튼·번쩍) → 페이드 · 자동 등장 효과 → 없음 ·
+       글꼴 「맑은 고딕」(맥에 없음) → 맥 기본 「Apple SD Gothic Neo」. 영상은 그대로(MP4 · H.264 · AAC — 키노트가 읽는 꼴). */
+    KFONT = opts.mac ? 'Apple SD Gothic Neo' : '맑은 고딕'; AAC_ONLY = !!opts.mac;
+    if (opts.mac) { fx.trans = false; fx.anim = false; fx.mac = true; }
     function warn(m) { if (warns.indexOf(m) < 0) warns.push(m); }
     D = Object.assign({}, D); D.monthEn = D.monthEn || MONTH_EN[+D.month || 0] || '';
     var artReady = T.apex ? loadArt().then(function (miss) { if (miss.length) warn('APEX 바탕 그림 ' + miss.length + '개를 못 불러와 그 자리는 어두운 바탕으로 대신했습니다 (' + miss.join(', ') + ') — 인터넷이 이어진 상태에서 화면을 다시 열어 주세요'); }) : Promise.resolve();
@@ -1066,69 +1409,89 @@
     }).catch(function () {}) : Promise.resolve();
     return Promise.all([artReady, fontsReady]).then(function () { return Promise.all(all.map(function (p) { return loadImg(p.photo); })); }).then(function (imgs) {
       var photoOf = new Map(); all.forEach(function (p, i) { photoOf.set(p, imgs[i]); });
-      var videos = [];
+      var videos = [], vOpen = null, vClose = null, vTier = {};
       var mvps = (D.mvps || []).filter(function (m) { return s(m.name); });
-      var chain = Promise.resolve();
+      var clubs = (D.clubs || []).filter(function (p) { return s(p.name) && s(p.tier); });
+      var order = (D.tiers && D.tiers.length ? D.tiers.slice() : []);
+      clubs.forEach(function (p) { if (order.indexOf(s(p.tier)) < 0) order.push(s(p.tier)); });
+      function inTier(tier) { return clubs.filter(function (p) { return s(p.tier) === tier; }); }
+      /* 굽을 영상 — 차례대로 하나씩 (한꺼번에 굽으면 폰이 버거워한다) */
+      var jobs = [];
+      if (fx.open) jobs.push({ label: '오프닝 영상', clip: function () { return openClip(T, D); }, put: function (v) { vOpen = v; } });
+      var filled = order.filter(function (t) { return inTier(t).length; });   // 사람이 있는 등급 — 낮은 것부터 · 올라갈수록 입장 영상이 커진다
+      if (fx.tier && clubs.length) order.forEach(function (tier, ti) {
+        var n = inTier(tier).length; if (!n) return;
+        var lv = filled.length > 1 ? filled.indexOf(tier) / (filled.length - 1) : 1;
+        jobs.push({ label: tierWord(tier) + ' 입장 영상', clip: function () { return tierClip(T, D, tier, tierScene(ti, order.length), n, lv); }, put: function (v) { vTier[tier] = v; } });
+      });
       if (opts.video !== false) mvps.forEach(function (m, i) {
+        jobs.push({ label: 'MVP 소개 영상 · ' + (s(m.category) || 'MVP'), clip: function () { return introClip(T, { category: s(m.category) || 'MVP', year: D.year, eventEn: evName(D) }); }, put: function (v) { videos[i] = v; } });
+      });
+      if (fx.close) jobs.push({ label: '마무리 불꽃 영상', clip: function () { return closeClip(T, D); }, put: function (v) { vClose = v; } });
+      var chain = Promise.resolve();
+      jobs.forEach(function (j, i) {
         chain = chain.then(function () {
-          step('MVP 소개 영상 만드는 중 · ' + (s(m.category) || 'MVP') + ' (' + (i + 1) + '/' + mvps.length + ')', 0.1 + 0.6 * i / mvps.length);
-          return makeIntroBest(T, { category: s(m.category) || 'MVP', year: D.year, eventEn: evName(D) }, function (f) { step(null, 0.1 + 0.6 * (i + f) / mvps.length); })
+          step(j.label + ' 만드는 중 (' + (i + 1) + '/' + jobs.length + ')', 0.1 + 0.6 * i / jobs.length);
+          return makeClipBest(j.clip(), function (f) { step(null, 0.1 + 0.6 * (i + f) / jobs.length); })
             .then(function (v) {
-              if (v.ext !== 'mp4') { warn('이 브라우저는 MP4 영상을 못 만들어 소개 영상을 넣지 않았습니다 (PowerPoint 는 webm 을 못 틉니다) — 크롬·엣지 최신에서 다시 만들어 주세요'); return; }
-              return blobToDataUri(v.blob).then(function (u) { v.dataUri = u.replace(/^data:/, ''); videos[i] = v; });
-            }, function (e) { warn('소개 영상을 못 만들었습니다 (' + (e && e.message || e) + ') — 영상 없이 발표 장만 넣었습니다'); });
+              if (v.ext !== 'mp4') { warn('이 브라우저는 MP4 영상을 못 만들어 영상을 넣지 않았습니다 (PowerPoint 는 webm 을 못 틉니다) — 크롬·엣지 최신에서 다시 만들어 주세요'); return; }
+              return blobToDataUri(v.blob).then(function (u) { v.dataUri = u.replace(/^data:/, ''); j.put(v); });
+            }, function (e) { warn('「' + j.label + '」 을 못 만들었습니다 (' + (e && e.message || e) + ') — 그 영상 없이 넣었습니다'); });
         });
       });
       return chain.then(function () {
-        var vs = videos.filter(Boolean);
-        if (vs.some(function (v) { return v.audio !== 'aac'; })) warn('이 브라우저는 소리를 AAC 로 못 만들어 ' + (vs.some(function (v) { return v.audio === 'opus'; }) ? 'Opus 로' : '소리 없이') + ' 넣었습니다 — 윈도 PowerPoint 에서 소리가 안 날 수 있습니다. 크롬·엣지(윈도·맥)에서 만들면 AAC 로 들어갑니다');
+        var vs = [vOpen, vClose].concat(videos, Object.keys(vTier).map(function (k) { return vTier[k]; })).filter(Boolean), loud = vs.filter(function (v) { return !v.silent; });
+        if (opts.mac && loud.some(function (v) { return v.audio !== 'aac'; })) warn('이 브라우저는 소리를 AAC 로 못 만들어, 키노트가 틀 수 있게 영상을 소리 없이 넣었습니다 — 맥의 사파리·크롬에서 만들면 소리까지 들어갑니다');
+        else if (loud.some(function (v) { return v.audio !== 'aac'; })) warn('이 브라우저는 소리를 AAC 로 못 만들어 ' + (loud.some(function (v) { return v.audio === 'opus'; }) ? 'Opus 로' : '소리 없이') + ' 넣었습니다 — 윈도 PowerPoint 에서 소리가 안 날 수 있습니다. 크롬·엣지(윈도·맥)에서 만들면 AAC 로 들어갑니다');
         if (vs.some(function (v) { return v.how === 'recorder'; })) warn('이 브라우저는 영상을 빨리 굽지 못해 실제 시간만큼 녹화했습니다 — 조각 MP4 라 PowerPoint 에 따라 안 열릴 수 있습니다. 크롬·엣지 최신을 권합니다');
         step('슬라이드 그리는 중', 0.75);
         var pres = new G.PptxGenJS(); pres.layout = 'LAYOUT_WIDE'; pres.title = (D.org || '') + ' ' + (D.month || '') + '월 어워즈';
         pres.theme = { headFontFace: KFONT, bodyFontFace: KFONT };
         var meta = [];
         function mark(o) { meta.push(o || {}); }
+        function vidMark(v) { return { video: true, ms: Math.round(v.dur * 1000), tr: 'black' }; }
         var chapters = [];
         var notices = (D.notices || []).map(s).filter(Boolean), w3 = (D.w3 || []).filter(function (p) { return s(p.name); });
-        var clubs = (D.clubs || []).filter(function (p) { return s(p.name) && s(p.tier); }), reviews = (D.reviews || []).filter(function (r) { return s(r.unit) || s(r.leader); });
+        var reviews = (D.reviews || []).filter(function (r) { return s(r.unit) || s(r.leader); });
         if (notices.length) chapters.push('공지사항'); if (w3.length) chapters.push('3W 시상'); if (clubs.length) chapters.push(kick(D, evName(D)));
         if (reviews.length) chapters.push('사업단 리뷰'); if (mvps.length) chapters.push('MVP');
-        addCover(pres, T, D); mark();
+        if (vOpen) { addVideo(pres, T, D, vOpen, 'open'); mark(vidMark(vOpen)); }
+        addCover(pres, T, D); mark({ tr: 'prestige' });
         if (chapters.length > 1) { addIndex(pres, T, D, chapters); mark(); }
         if (notices.length) { addNotice(pres, T, D, notices); mark(); }
         if (w3.length) {
-          addDivider(pres, T, D, '3W', '3W 시상', kick(D, D.monthEn, D.brand), 'black'); mark();
+          addDivider(pres, T, D, '3W', '3W 시상', kick(D, D.monthEn, D.brand), 'black'); mark({ tr: 'curtains' });
           w3.slice().sort(function (a, b) { return (+a.weeks || 0) - (+b.weeks || 0); }).forEach(function (p) { add3W(pres, T, D, p, photoOf.get(p)); mark(); });
         }
         if (clubs.length) {
-          addDivider(pres, T, D, 'AWARDS', null, kick(D, D.monthEn, D.brand), 'sparkle'); mark();
-          var order = (D.tiers && D.tiers.length ? D.tiers.slice() : []);
-          clubs.forEach(function (p) { if (order.indexOf(s(p.tier)) < 0) order.push(s(p.tier)); });
+          addDivider(pres, T, D, 'AWARDS', null, kick(D, D.monthEn, D.brand), 'sparkle'); mark({ tr: 'glitter' });
           order.forEach(function (tier, ti) {
-            var ppl = clubs.filter(function (p) { return s(p.tier) === tier; }); if (!ppl.length) return;
+            var ppl = inTier(tier); if (!ppl.length) return;
             var top = ti === order.length - 1 && ppl.length <= 6;
             var sc = tierScene(ti, order.length);
-            addDivider(pres, T, D, tier, ppl.length + '분', evName(D), sc); mark();
+            if (vTier[tier]) { addVideo(pres, T, D, vTier[tier], 'tier', tier); mark(vidMark(vTier[tier])); }
+            addDivider(pres, T, D, tier, ppl.length + '분', evName(D), sc); mark({ tr: vTier[tier] ? '' : 'curtains' });   // 입장 영상이 이 모습으로 멈추므로 그 뒤엔 조용히 이어 붙인다
             var pages = chunk(ppl, 12);
             pages.forEach(function (pg, k) { addRoster(pres, T, D, tier, pg, pg.map(function (p) { return photoOf.get(p); }), k + 1, pages.length, sc); mark(); });
-            if (top) ppl.forEach(function (p, k) { addSpot(pres, T, D, tier, p, photoOf.get(p), k); mark({ reveal: true }); });
+            if (top) ppl.forEach(function (p, k) { addSpot(pres, T, D, tier, p, photoOf.get(p), k); mark({ reveal: true, tr: 'flash' }); });
           });
         }
-        if (reviews.length) { addDivider(pres, T, D, '사업단 리뷰', null, 'BUSINESS REVIEW', 'black'); mark(); reviews.forEach(function (r) { addReview(pres, T, D, r); mark(); }); }
+        if (reviews.length) { addDivider(pres, T, D, '사업단 리뷰', null, 'BUSINESS REVIEW', 'black'); mark({ tr: 'curtains' }); reviews.forEach(function (r) { addReview(pres, T, D, r); mark(); }); }
         if (mvps.length) {
-          addDivider(pres, T, D, 'THE MVP', '올해를 빛낸 주인공', kick(D, evName(D)), 'navySoft'); mark();
+          addDivider(pres, T, D, 'THE MVP', '올해를 빛낸 주인공', kick(D, evName(D)), 'navySoft'); mark({ tr: 'curtains' });
           mvps.forEach(function (m, i) {
-            if (videos[i]) { addVideo(pres, T, D, videos[i]); mark({ video: true }); }
-            addMvp(pres, T, D, m, photoOf.get(m), i); mark({ reveal: true });
+            if (videos[i]) { addVideo(pres, T, D, videos[i], 'mvp'); mark(vidMark(videos[i])); }
+            addMvp(pres, T, D, m, photoOf.get(m), i); mark({ reveal: true, tr: 'flash' });
           });
         }
-        addClosing(pres, T, D); mark();
+        addClosing(pres, T, D, vClose); var cm = { tr: 'prestige' }; if (vClose) { cm = vidMark(vClose); cm.tr = 'prestige'; } mark(cm);
         step('파일로 묶는 중', 0.9);
-        return pres.write({ outputType: 'arraybuffer' }).then(function (buf) { return postProcess(buf, T, meta); })
-          .then(function (blob) { step('완성', 1); return { blob: blob, slides: meta.length, videos: videos.filter(Boolean).length, videoAudio: (videos.filter(Boolean)[0] || {}).audio || '', videoHow: (videos.filter(Boolean)[0] || {}).how || '', warns: warns }; });
+        return pres.write({ outputType: 'arraybuffer' }).then(function (buf) { return postProcess(buf, T, meta, fx); })
+          .then(function (blob) { step('완성', 1); return { blob: blob, slides: meta.length, videos: videos.filter(Boolean).length, clips: vs.length, videoAudio: (videos.filter(Boolean)[0] || {}).audio || '', videoHow: (videos.filter(Boolean)[0] || {}).how || '', warns: warns }; });
       });
     });
   }
 
-  G.AWD = { serifReady: serifReady, loadArt: loadArt, tierScene: tierScene, ART: ART, makeIntroBest: makeIntroBest, wcSupport: wcSupport, THEMES: THEMES, THEME_KEYS: THEME_KEYS, build: build, makeIntro: makeIntro, background: background, metalText: metalText, mvpSub: mvpSub, _introFrame: introFrame, _introCache: introCache, VDUR: VDUR };
+  G.AWD = { serifReady: serifReady, loadArt: loadArt, tierScene: tierScene, ART: ART, makeIntroBest: makeIntroBest, wcSupport: wcSupport, THEMES: THEMES, THEME_KEYS: THEME_KEYS, build: build, makeIntro: makeIntro, background: background, metalText: metalText, mvpSub: mvpSub, _introFrame: introFrame, _introCache: introCache, VDUR: VDUR,
+    _clips: { open: openClip, tier: tierClip, close: closeClip }, tierLook: tierLook, makeClipBest: makeClipBest, OPEN_DUR: OPEN_DUR, TIER_DUR: TIER_DUR, CLOSE_DUR: CLOSE_DUR };
 })(window);

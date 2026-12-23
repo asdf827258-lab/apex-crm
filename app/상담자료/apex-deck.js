@@ -28,6 +28,8 @@
      ②③ 은 이 파일이 iframe 밖에서 혼자 열렸을 때를 위한 대비다. */
   var INTRO = {
     name: '', title: '', org: '', years: '', phone: '', email: '', motto: '', tags: '', bio: '',
+    /* 판 X1066 — 맺음 장 큰 글(클로징 멘트). 비면 덱의 기본 말이 선다 */
+    closing: '',
     /* 표지(STARRING)에만 쓰는 값들 */
     nameEn: '', license: '', onair: '', career: '', issue: '', team: '',
     photo: '', photo2: '', photo3: ''
@@ -41,12 +43,19 @@
        「고쳤는데 그대로예요」 가 됐다. 빈 값은 merge 가 건너뛰므로, 카드를
        안 쓰신 분은 예전처럼 s6_profile 이 그대로 선다. */
     var keys = ['apex_profile', 's6_profile'];
-    /* 로그인별로 남는 칸(apex_intro_<아이디>)도 훑는다 */
+    /* 판 X1087 — 로그인별로 남는 칸(apex_intro_<아이디>)은 <b>가장 최근에 적은 한 사람 것만</b> 통째로 씁니다.
+       전에는 이 기기에 남은 모든 사람의 칸을 한데 섞어, 한 컴퓨터·태블릿을 같이 쓰면 내 표지에 동료의
+       사진·자격·경력·한 줄 소개가 섞여 떴습니다. 한 사람 것이 있으면 옛 공용 칸도 안 섞습니다 */
     try {
+      var best = null, bestAt = -1, oo;
       for (i = 0; i < localStorage.length; i++) {
         k = localStorage.key(i);
-        if (k && k.indexOf('apex_intro_') === 0) keys.unshift(k);
+        if (!k || k.indexOf('apex_intro_') !== 0) continue;
+        try { oo = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e3) { oo = null; }
+        if (!oo || typeof oo !== 'object' || !oo.name) continue;
+        if ((+oo.at || 0) >= bestAt) { bestAt = +oo.at || 0; best = k; }
       }
+      if (best) keys = [best];
     } catch (e) {}
     /* 「앞에 있는 것이 이긴다」 — 그런데 merge 는 <b>뒤엣것으로 덮으므로</b>
        그냥 돌리면 순서가 뒤집힌다. 실제로 옛 공용 칸(apex_profile)이
@@ -234,7 +243,13 @@
   function tellPainted() {
     try { document.dispatchEvent(new CustomEvent('apex:intro')); } catch (e) {}
   }
+  /* 판 X1087 — 앱이 보내 준 소개는 <b>로그인한 그 사람의 것 전부</b>입니다. 빈 칸은 빈 칸으로 둡니다.
+     전에는 빈 칸을 건너뛰어 앞사람(같은 기기에 남은 동료) 값이 그대로 남았습니다 — 내 표지에 남의 사진·경력 */
+  function resetIntro() {
+    for (var k in INTRO) if (Object.prototype.hasOwnProperty.call(INTRO, k)) INTRO[k] = '';
+  }
   function apply(src) {
+    resetIntro();
     setIntro(src);
     fixText(); fixSlots(); paintBar(); coverBuild();
     tellPainted();
