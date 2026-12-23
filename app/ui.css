@@ -48,7 +48,15 @@
        따로 줍니다 — check-read 가 그것을 셉니다 (8번). */
   --t-ink:#191F28; --t-sub:#636C78; --t-sub2:var(--t-sub); --t-line:#E5E8EB;
   --t-bg:#F2F4F6; --t-card:#FFFFFF;
-  --t-point:#1A56DB; --t-point-l:#EBF3FF; --t-point-d:#123A96;
+  --t-point:#1A56DB;
+  /* 🎨 🧰 도구 묶음 글자색 다섯 — 판 X1143 (사장님 말씀 2026-12-23
+     「칸의 색상과 디자인을 다시 짜봐 이쁠거 같아」). 묶음마다 이름 옆 개수와 딱지 글씨가
+     이 색으로 섭니다. ★ <b>:root 에 둡니다</b> — check-hmexact 는 색표를 :root 의
+     --t-* 에서만 읽어서, 규칙 안에만 두었더니 「목업에 없는 글자색」 이라고 울었습니다.
+     자가 옳습니다: 글자색은 색표에 있어야 합니다. 고객 만나기는 --t-point 를 그대로 씁니다.
+     ★ 모두 제 연한 바탕 위에서 대비 4.5:1 위 — check-tlpcols [13] 이 브라우저에서 잽니다. */
+  --t-g-amber:#A85B06; --t-g-green:#0B6B3A; --t-g-rose:#B52D48;
+  --t-g-violet:#5433CC; --t-g-slate:#3F4E63; --t-point-l:#EBF3FF; --t-point-d:#123A96;
   --t-pos:#059669; --t-warn:#D97706; --t-neg:#DC2626;
   --t-r:20px; --t-r-btn:15px; --t-r-sm:13px;
 
@@ -835,11 +843,11 @@
    ★ 토스 팔레트(--t-point #1A56DB)와 같은 결. 모두 진한 글 : 연한 바탕 대비
      4.5:1 위입니다 — check-tlpcols [13] 이 브라우저에서 잽니다.
    ⚠ --t-seal / --t-sealk 는 광고심의가 정한 색이라 쓰지 않았습니다. */
-.tlp-grid .tlp-c{--g-bg:#FAFBFC;--g-tint:#EEF1F5;--g-deep:#475467}
-.tlp-grid .tlp-c[data-g=today]{--g-bg:#FFFBF3;--g-tint:#FFEFD6;--g-deep:#A85B06}
-.tlp-grid .tlp-c[data-g=meet]{--g-bg:#F7FAFF;--g-tint:#E3EDFF;--g-deep:#1A56DB}
-.tlp-grid .tlp-c[data-g=after]{--g-bg:#F5FBF7;--g-tint:#DDF2E5;--g-deep:#0B6B3A}
-.tlp-grid .tlp-c[data-g=grow]{--g-bg:#FFF8F9;--g-tint:#FFE4E9;--g-deep:#B52D48}
-.tlp-grid .tlp-c[data-g=know]{--g-bg:#FAF8FF;--g-tint:#EBE5FD;--g-deep:#5433CC}
-.tlp-grid .tlp-c[data-g=run]{--g-bg:#F8FAFC;--g-tint:#E7ECF3;--g-deep:#3F4E63}
+.tlp-grid .tlp-c{--g-bg:#FAFBFC;--g-tint:#EEF1F5;--g-deep:var(--t-g-slate)}
+.tlp-grid .tlp-c[data-g=today]{--g-bg:#FFFBF3;--g-tint:#FFEFD6;--g-deep:var(--t-g-amber)}
+.tlp-grid .tlp-c[data-g=meet]{--g-bg:#F7FAFF;--g-tint:#E3EDFF;--g-deep:var(--t-point)}
+.tlp-grid .tlp-c[data-g=after]{--g-bg:#F5FBF7;--g-tint:#DDF2E5;--g-deep:var(--t-g-green)}
+.tlp-grid .tlp-c[data-g=grow]{--g-bg:#FFF8F9;--g-tint:#FFE4E9;--g-deep:var(--t-g-rose)}
+.tlp-grid .tlp-c[data-g=know]{--g-bg:#FAF8FF;--g-tint:#EBE5FD;--g-deep:var(--t-g-violet)}
+.tlp-grid .tlp-c[data-g=run]{--g-bg:#F8FAFC;--g-tint:#E7ECF3;--g-deep:var(--t-g-slate)}
 
