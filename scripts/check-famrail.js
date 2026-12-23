@@ -53,7 +53,9 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   }));
   /* 판 X1065 — 사장님 말씀 (2026-12-18) 「보험 추천은 오직 8장부터만」 — 레일은 🧩 지금 보장 한눈에부터, 덱 칸은 그 뒤 장들 차례 그대로 */
   const d0 = r1.deck.indexOf(r1.rail[0]);
-  ok(r1.rail.length > 0 && d0 > 0 && JSON.stringify(r1.rail) === JSON.stringify(r1.deck.slice(d0)), '레일의 덱 칸 = 덱의 「' + r1.rail[0] + '」 부터 차례 (' + r1.rail.length + '장)');
+  /* 판 X1126 — 덱 뒤쪽의 부록 · 강의자료(FAM_STORY 의 in:'main')는 보험추천 순서에 안 선다 — 그것만 빼고 차례가 같아야 한다 */
+  const appx = await dp.evaluate(() => (window.FAM_STORY || []).filter(r => r.t && r.in === 'main').map(r => r.t));
+  ok(appx.length >= 4 && r1.rail.length > 0 && d0 > 0 && JSON.stringify(r1.rail) === JSON.stringify(r1.deck.slice(d0).filter(t => appx.indexOf(t) < 0)), '레일의 덱 칸 = 덱의 「' + r1.rail[0] + '」 부터 차례 (' + r1.rail.length + '장)');
   ok(r1.first === 'reco' && !r1.rail.some(t => ['표지', '보험이란', '가장이 멈추면', '우리가 왜 다른가'].includes(t)), '보험추천 레일은 8장(🧩 지금 보장 한눈에)부터 — 앞의 니즈 · 왜 저희인가 장은 없다');
   ok(r1.apps.join() === 'reco,fam', '앱 칸 둘 — 🧩 보험추천 · 👨‍👩‍👧 가족 한 장');
   ok(r1.askSame, '덱의 「여쭐 말」 이 레일에서 온다 — 두 곳에 따로 적지 않는다');
@@ -78,22 +80,27 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   await p.locator('#rla .rlnav .nx').click();
   const f = await frameOf(p);
   ok(await deckShown(p), '다음 장 → 가족 설계 상담자료가 덮여 열린다');
-  ok(await f.evaluate(() => document.getElementById('ttl').textContent).then(t => /보장 배치도/.test(t)), '그 장(보장 배치도)부터 열린다');
+  /* 판 X1126 — 레일의 첫 덱 장은 대장(FAM_RAIL)에서 읽는다 — 이야기 순서를 바꿀 때마다 자를 고치지 않게 (8번) */
+  const D1 = await p.evaluate(() => (window.FAM_RAIL || []).find(r => r.t).t);
+  ok(await f.evaluate(() => document.getElementById('ttl').textContent).then(t => t.indexOf(D1) >= 0), '그 장(' + D1 + ')부터 열린다');
   const cov = await p.evaluate(() => { const d = document.getElementById('famDeck').getBoundingClientRect(), r = document.getElementById('rla').getBoundingClientRect(); return d.right <= r.left + 1; });
   ok(cov, '덱이 덮여도 오른쪽 목록은 보인다');
   ok(await f.evaluate(() => document.getElementById('back').textContent) === '← 보험추천', '덱의 돌아가기 단추가 「← 보험추천」');
 
   /* ══ [3] 덱 ↔ 앱 칸 ══ */
   console.log('\n[3] 덱 안에서 넘기면 앱 칸으로');
-  await f.evaluate(() => document.getElementById('next').click()); await p.waitForTimeout(400);
+  /* 판 X1126 — 첫 덱 장(가장이 받았을 때)에는 애니메이션 단계가 있어 「다음」 을 몇 번 눌러야 장이 바뀐다 — 장이 바뀔 때까지 누른다 */
+  for (let k = 0; k < 12; k++) { await f.evaluate(() => document.getElementById('next').click()); await p.waitForTimeout(250); if ((await f.evaluate(() => document.getElementById('ttl').textContent)).indexOf(D1) < 0) break; }
+  await p.waitForTimeout(300);
   const t2 = await f.evaluate(() => document.getElementById('ttl').textContent);
   const i2 = await at(p);
-  const i9 = await p.evaluate(() => window.FAM_RAIL.findIndex(r => r.t === '보장 배치도'));   /* 칸 번호는 대장에서 센다 — 못 박지 않는다 (8번) */
-  ok(/배치도|아프면/.test(t2) && i2 >= i9 && i9 > 0, '덱 안에서 넘기면 레일도 따라온다 — ' + i2);
-  await p.evaluate(() => { const r = (window.FAM_RAIL || []).findIndex(x => x.t === '보장 배치도'); APEX_RECO.railGo(r); }); await p.waitForTimeout(400);
+  const i9 = await p.evaluate(t => window.FAM_RAIL.findIndex(r => r.t === t), D1);   /* 칸 번호는 대장에서 센다 — 못 박지 않는다 (8번) */
+  const t2want = await p.evaluate(i => (window.FAM_RAIL[i + 1] || {}).t || '', i9);
+  ok(t2want && t2.indexOf(t2want) >= 0 && i2 === i9 + 1 && i9 > 0, '덱 안에서 넘기면 레일도 따라온다 — ' + i2 + ' (' + t2want + ')');
+  await p.evaluate(r => APEX_RECO.railGo(r), i9); await p.waitForTimeout(400);
   await f.evaluate(() => document.getElementById('prev').click()); await p.waitForTimeout(500);
-  ok(!(await deckShown(p)) && await p.evaluate(() => APEX_RECO.S.view) === 'f', '배치도에서 「앞」 → 덱이 걷히고 👨‍👩‍👧 가족 한 장으로');
-  await p.evaluate(() => { const r = (window.FAM_RAIL || []).findIndex(x => x.t === '아프면 이렇게 들어옵니다'); APEX_RECO.railGo(r); }); await p.waitForTimeout(500);
+  ok(!(await deckShown(p)) && await p.evaluate(() => APEX_RECO.S.view) === 'f', '첫 덱 장(' + D1 + ')에서 「앞」 → 덱이 걷히고 👨‍👩‍👧 가족 한 장으로');
+  await p.evaluate(() => { const r = (window.FAM_RAIL || []).findIndex(x => x.t === '보장 배치도'); APEX_RECO.railGo(r); }); await p.waitForTimeout(500);
   ok(await deckShown(p), '레일에서 덱 장을 누르면 다시 덮인다');
   /* 판 X1065 — 첫 칸(🧩 지금 보장 한눈에)에서는 「앞 장」 이 없다 — 니즈 장으로 돌아가지 않는다 */
   await p.evaluate(() => APEX_RECO.railGo(0)); await p.waitForTimeout(300);
@@ -156,6 +163,7 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
   const hit = async (pg, fr, sel) => { const bx = await (await fr.$(sel)).boundingBox(); if (!bx) return 'no box';
     const pts = [[.5, .5], [.15, .2], [.85, .2], [.15, .85], [.85, .85]].map(([u, v]) => [bx.x + bx.width * u, bx.y + bx.height * v]);
     return pg.evaluate(P => { for (const [x, y] of P) { const e = document.elementFromPoint(x, y); if (!e || e.id !== 'insightFrame') return e ? (e.id || e.className || e.tagName) + '' : 'none'; } return 'insightFrame'; }, pts); };
+  const pageNo = (df, t) => df.evaluate(t => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === t) return i + 1; return -1; }, t);
   const ttl = df => df.evaluate(() => document.getElementById('ttl').innerText);
   {
     const { pg, fr } = await inApp({ width: 390, height: 844 });
@@ -174,7 +182,9 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
     ok(g.deck <= g.bar + 1 && await hit(pg, fr, '#rlb .nx') === 'insightFrame', '폰: 덱을 열어도 아래 띠가 덱 밑에 남고 눌린다');
     const t0 = await ttl(df); await fr.evaluate(() => document.querySelector('#rlb .nx').click()); await pg.waitForTimeout(600); const t1 = await ttl(df);   /* 덮였는지는 위에서 따로 잰다 — 여기서는 「다음」 이 하는 일만 */
     const n0 = +((t0.match(/남은 애니메이션 (\d+)/) || [])[1] || 0), n1 = +((t1.match(/남은 애니메이션 (\d+)/) || [])[1] || 0);
-    ok(n0 > 0 && n1 === n0 - 1 && /10 \/ \d+/.test(t1), '덱 장에서 「다음」 은 그림을 한 칸 채운다 — 빈 그림을 건너뛰지 않는다 (' + n0 + ' → ' + n1 + ')');
+    /* 판 X1125 — 장 번호를 박아 두지 않는다(장이 늘면 헛울음). 그 장이 몇 번째인지 덱에 물어 견준다 (8번) */
+    const pnA = await pageNo(df, '가장은 크게, 평생은 두 겹으로');
+    ok(n0 > 0 && n1 === n0 - 1 && new RegExp('(^|\\D)' + pnA + ' / \\d+').test(t1), '덱 장에서 「다음」 은 그림을 한 칸 채운다 — 빈 그림을 건너뛰지 않는다 (' + n0 + ' → ' + n1 + ')');
     ok(/그림 채우기/.test(await fr.locator('#rlb .nx').innerText()), '남은 그림이 있으면 단추가 「그림 채우기」 라고 말한다');
     await pg.close();
   }
@@ -182,8 +192,8 @@ const frameOf = async p => { const f = await (await p.$('#famFrame')).contentFra
     const { pg, fr } = await inApp({ width: 1440, height: 900 });
     await fr.locator('#rla [data-rl="' + await fr.evaluate(() => window.FAM_RAIL.findIndex(r => r.t === '가장은 크게, 평생은 두 겹으로')) + '"]').click(); await pg.waitForTimeout(400);
     const df = await frameOf(fr); await pg.waitForTimeout(1200);
-    const t = await ttl(df);
-    ok(/10 \/ \d+/.test(t) && !/남은 애니메이션/.test(t), '넓은 화면: 목록에서 고른 장은 다 채운 채로 선다 — ' + t.replace(/\s+/g, ' '));
+    const t = await ttl(df), pnB = await pageNo(df, '가장은 크게, 평생은 두 겹으로');
+    ok(new RegExp('(^|\\D)' + pnB + ' / \\d+').test(t) && !/남은 애니메이션/.test(t), '넓은 화면: 목록에서 고른 장은 다 채운 채로 선다 — ' + t.replace(/\s+/g, ' '));
     await pg.close();
   }
 

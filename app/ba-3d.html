@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!--
-  보장 전·후 만들기(app/ba.html) 의 3번 「이 일이 생기면 — 치료 한 바퀴」 · 4번 「왜 보장이 넓어야 하나」.
+  보장분석 컨설팅 자료(app/ba.html) 의 3번 「이 일이 생기면 — 치료 한 바퀴」 · 4번 「왜 보장이 넓어야 하나」.
   ba.html 이 iframe 으로 띄우고, 고객 이름 · 나이 · 지금/조정 후 보장(만원)을 주소의 # 뒤에 실어 보낸다
   (# 뒤는 서버로 안 간다). 받은 것이 없으면 견본 고객 값으로 그린다.
   three.js 로 그린 3D(조명 · 그림자) — 장면 · 사람 · 장비는 전부 직접 만든 것이다.
@@ -1801,7 +1801,7 @@ function sideOverview(){
 function srcOpen(){var e=document.getElementById('src');
  e.innerHTML='<button class="x" onclick="srcClose()">닫기</button><h3>숫자 출처</h3><ol>'+SRC_ORDER.map(function(k){var s=SRC[k];
   return '<li><b>'+s.t+'</b><br>'+s.d+'<br><a href="'+s.u+'" target="_blank" rel="noopener">'+s.u+'</a></li>';}).join('')+'</ol>'+
-  mdlCredits()+phCredits()+'<p class="note">보도 시점이 지난 숫자는 지금과 다를 수 있습니다. 보장 금액은 보장 전·후 만들기의 견본 고객 값입니다. 장면 그림은 이 시안이 직접 그린 것이며, 실제 모습은 「네이버에서 실제 사례 보기」 로 연결합니다.</p>';
+  mdlCredits()+phCredits()+'<p class="note">보도 시점이 지난 숫자는 지금과 다를 수 있습니다. 보장 금액은 보장분석 컨설팅 자료의 견본 고객 값입니다. 장면 그림은 이 시안이 직접 그린 것이며, 실제 모습은 「네이버에서 실제 사례 보기」 로 연결합니다.</p>';
  e.classList.add('on');}
 function srcClose(){document.getElementById('src').classList.remove('on');}
 function hl(n){[].forEach.call(document.querySelectorAll('.pin'),function(p,i){p.classList.toggle('on',i===n);});}

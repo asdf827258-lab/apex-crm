@@ -6,7 +6,7 @@
 
    보는 것 — 눈에 보이는 결과로 잽니다 (8번)
      [1] 보장분석 상담자료 ☰ 메뉴에서 눌러 열린다 · 덱이 그 위에 덮인다 (자리를 안 옮긴다)
-     [2] 첫 PPT 흐름 그대로 — 먼저 봅니다 → 돈의 길 → 돈의 순서 → 가장 → 배치도 … → 맺음 · 15장 이내
+     [2] 첫 PPT 흐름 그대로 — 먼저 봅니다 → 돈의 길 → 돈의 순서 → 가장 → 배치도 … → 맺음 · 17장 이내 (판 X1125)
      [3] 월급날 순서가 「대출 → 생활비 → 보험 → 저축·연금」
      [4] 상황 고르기가 숫자를 바꾼다 (50대 가장 → 가장 나이 50)
      [5] 아무것도 저장하지 않는다 — 이름 · 생활비를 바꿔도 저장칸이 그대로
@@ -19,7 +19,7 @@
      [10] 새 세 장 — 왜 다른가(다섯 줄 · 출처) · 노후까지(요건 충족 시 · 저축 여력이 돈의 길과 같은 수) · 맡기시면(가족 한 장) · 맺음(처음 질문 회수 · 클로징 멘트 · 표지 STARRING 그대로)
    사장님 말씀 (2026-12-17) 「하나로 만들려고 하는건데,, 이야기의 배치를 다시 재배치 하라는거야」 → A 니즈 먼저
      [11] 한 줄 이야기 — 보장분석 상담자료의 「다음 · 이전」 이 fam-rail.js 순서대로 두 덱을 오간다
-          (표지 → 보험이란 · … 가장이 멈추면 → 우리가 하는 일 → 왜 다른가 → 지급 사례 … 갱신형 전결 → 배치도)
+          (판 X1126 네 막: 표지 → 내 소개 → 우리가 하는 일 → 화요일 … 수술로 끝나지 않습니다 → 지급 사례 → 왜 다른가 … 갱신형 전결 → 가장이 받았을 때)
    사장님 말씀 (2026-12-17) 「보장분석 장이 보험을 넣어야하니까, 도중에 끊기는데, 그 부분이 매끄럽게 이어지도록」 (판 X1020)
      [12] 받아 두기 띠 — 이야기 첫머리부터 📎 띠가 서고(가족 설계 덮개 위에서도), 읽는 동안 ⏳, 결과가 서면 ✓ 결과 보기.
           결과가 아직 없으면 「다음」 이 빈 결과 장(s10)을 건너뛰고, 결과가 서면 들른다
@@ -54,8 +54,11 @@ const srv = http.createServer((req, res) => {
 const DECK = 'app/상담자료/가족설계_상담자료.html';
 const MAIN = '/app/' + encodeURIComponent('상담자료') + '/' + encodeURIComponent('메인 상담자료.html');
 /* 흐름의 걸개 — 장 제목(data-t) 차례. 이름을 바꾸면 여기 한 곳만 고칩니다 (8번) */
-const FLOW = ['표지', '보험이란', '두 사람 이야기', '평생을 한 장으로', '우리 집 돈의 길',
-  '가장이 멈추면', '우리가 왜 다른가', '보장 배치도', '치료비가 지키는 노후', '노후까지', '맡기시면', '맺음'];
+/* 판 X1126 — 네 막 (사장님 말씀 2026-12-21 「진짜 감동으로 … 마지막에 전문가적인 금액 배치와 담보 배치」)
+   I 마음 → II 보이지 않는 곳까지 → III 우리 가족 → IV 전문가의 배치 → 맺음 · 그 뒤는 부록(강의자료)만 */
+const FLOW = ['표지', '어느 평범한 화요일', '가장이 멈추면', '두 사람 이야기', '아프면 이렇게 들어옵니다', '수술로 끝나지 않습니다',
+  '가장이 받았을 때', '치료비가 지키는 노후', '보장 배치도', '가장은 크게, 평생은 두 겹으로', '한 달에 얼마, 누구에게', '노후까지', '맡기시면', '맺음'];
+const APPX = ['보험이란', '평생을 한 장으로', '우리 집 돈의 길', '우리가 왜 다른가', '상황별 한 장 로드맵'];
 /* 판 X1018 — 옛 옷의 색 이름. 본문에 다시 나오면 그 자리는 옷을 안 따라간다 */
 const OLD_HEX = ['#4a2bb0', '#ff6a3d', '#24155f', '#ffb39b', '#2f8fd8', '#e0a100', '#1e9e7a'];
 
@@ -98,11 +101,14 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const titles = await fr.evaluate(() => Array.from({ length: APEX.count }, (_, i) => APEX.title(i)));
   /* 판 X1022 — 「맺음」 뒤는 부록(비슷한 가족은)이라 이야기 장 수에 안 셉니다 */
   const story = titles.slice(0, titles.indexOf('맺음') + 1);
-  ok(story.length >= 10 && story.length <= 15, '15장 이내 — ' + story.length + '장' + (titles.length > story.length ? ' (+ 부록 ' + (titles.length - story.length) + ')' : ''));
+  /* 판 X1125 — 사장님 말씀 (2026-12-21) 「치료 확률 … 가장이 받았을 때 시뮬레이션」 A안(두 장)으로 15 → 17.
+     그 위로는 늘리지 않는다 — 넣을 때는 다른 장을 부록으로 뺀다 */
+  const MAXS = 17;
+  ok(story.length >= 10 && story.length <= MAXS, MAXS + '장 이내 — ' + story.length + '장' + (titles.length > story.length ? ' (+ 부록 ' + (titles.length - story.length) + ')' : ''));
   let last = -1, order = true;
   FLOW.forEach(t => { const i = titles.indexOf(t); if (i <= last) { order = false; console.log('    ✗ 차례가 어긋남: ' + t + ' (' + i + ')'); } last = i; });
-  ok(order, '먼저 봅니다 → 돈의 길 → 돈의 순서 → 가장 → 배치도 → … → 맺음');
-  ok(titles[0] === '표지' && story[story.length - 1] === '맺음' && titles.slice(story.length).every(t => t === '상황별 한 장 로드맵'), '표지로 열고 맺음으로 닫는다 (뒤는 부록만)');
+  ok(order, '마음(화요일) → 보이지 않는 곳까지 → 우리 가족 → 전문가의 배치 → 맺음');
+  ok(titles[0] === '표지' && story[story.length - 1] === '맺음' && titles.slice(story.length).every(t => APPX.includes(t)), '표지로 열고 맺음으로 닫는다 (뒤는 부록 · 강의자료만)');
 
   /* ══ [3] 월급날 순서 ══ */
   console.log('\n[3] 월급날 돈이 가는 순서');
@@ -273,20 +279,21 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   /* 판 X1064 — 표지는 한 박자 더(넘기면 먼저 「왜 저에게」) — 두 번 넘겨야 이야기로 갑니다 */
   await sp.evaluate(() => goToId('s1')); await sp.evaluate(() => changeSlide(1));
   ok(await where() === 'main:s1', '보장분석 표지에서 첫 「다음」 → 표지에 머물며 「왜 저에게」');
+  /* 판 X1126 — 네 막: 표지 · 내 소개 · 우리가 하는 일 → I 마음(어느 평범한 화요일) … → II 지급 사례(s5) · 왜 다른가(s8) … */
   await sp.evaluate(() => changeSlide(1));
-  ok(await where() === 'deck:보험이란', '보장분석 표지에서 두 번째 「다음」 → 가족 설계 「보험이란」');
+  ok(await where() === 'main:s1b', '보장분석 표지에서 두 번째 「다음」 → 「우리가 하는 일」 (소개는 지금처럼 앞에)');
+  await sp.evaluate(() => changeSlide(1));
+  ok(await where() === 'deck:어느 평범한 화요일', '「우리가 하는 일」 → I 마음 「어느 평범한 화요일」');
   await deckDo(() => APEX.prev());
-  ok(await where() === 'main:s1', '「보험이란」 에서 「이전」 → 보장분석 표지로 돌아온다');
-  await sp.evaluate(() => goToId('s1b')); await sp.evaluate(() => changeSlide(-1));
-  ok(await where() === 'deck:가장이 멈추면', '「우리가 하는 일」 에서 「이전」 → 「가장이 멈추면」');
-  await deckDo(() => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === '가장이 멈추면') { APEX.full(i); } APEX.next(); });
-  ok(await where() === 'main:s1b', '「가장이 멈추면」 다 채우고 「다음」 → 「우리가 하는 일」');
+  ok(await where() === 'main:s1b', '「어느 평범한 화요일」 에서 「이전」 → 「우리가 하는 일」 로 돌아온다');
+  await sp.evaluate(() => goToId('s5')); await sp.evaluate(() => changeSlide(-1));
+  ok(await where() === 'deck:수술로 끝나지 않습니다', '지급 사례(s5) 에서 「이전」 → 「수술로 끝나지 않습니다」');
+  await deckDo(() => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === '수술로 끝나지 않습니다') { APEX.full(i); } APEX.next(); });
+  ok(await where() === 'main:s5', 'II 「수술로 끝나지 않습니다」 다 채우고 「다음」 → 보험금 찾아 드린 사례(s5)');
   await sp.evaluate(() => changeSlide(1));
-  ok(await where() === 'deck:우리가 왜 다른가', '「우리가 하는 일」 → 「우리가 왜 다른가」');
-  await deckDo(() => { for (let i = 0; i < APEX.count; i++) if (APEX.title(i) === '우리가 왜 다른가') APEX.full(i); APEX.next(); });
-  ok(await where() === 'main:s5', '「우리가 왜 다른가」 → 지급 사례(s5)');
+  ok(await where() === 'main:s8', '지급 사례(s5) → 우리의 분석은 왜 다른가(s8)');
   await sp.evaluate(() => { goToId('s13'); changeSlide(1); });
-  ok(await where() === 'deck:보장 배치도', '갱신형 전결(s13) → 「보장 배치도」');
+  ok(await where() === 'deck:가장이 받았을 때', '갱신형 전결(s13) → III 「가장이 받았을 때」');
   await sp.evaluate(() => { famDeckClose(); goToId('s2'); changeSlide(1); });
   ok(await where() === 'main:s3', '이야기 밖의 장은 예전처럼 한 장씩 (s2 → s3)');
 
@@ -295,8 +302,8 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
   const dock = () => sp.evaluate(() => { const d = document.getElementById('famDock'); if (!d || getComputedStyle(d).display === 'none') return ''; const r = d.getBoundingClientRect(); return r.width > 0 && r.bottom <= innerHeight ? d.innerText.replace(/\s+/g, ' ') : ''; /* fixed 는 offsetParent 가 늘 null — 눈에 보이는 크기로 잰다 */ });
   await sp.evaluate(() => { famDeckClose(); goToId('s1'); }); await sp.waitForTimeout(500);
   ok(/먼저 받아 두기/.test(await dock()), '보장분석 표지부터 📎 「먼저 받아 두기」 띠가 보인다');
-  await sp.evaluate(() => changeSlide(1));
-  ok(await where() === 'deck:보험이란' && /먼저 받아 두기/.test(await dock()), '가족 설계 장(덮개) 위에서도 같은 띠가 보인다');
+  await sp.evaluate(() => { goToId('s1b'); changeSlide(1); });
+  ok(await where() === 'deck:어느 평범한 화요일' && /먼저 받아 두기/.test(await dock()), '가족 설계 장(덮개) 위에서도 같은 띠가 보인다');
   await sp.evaluate(() => { famDeckClose(); goToId('s9'); }); await sp.waitForTimeout(400);
   ok(await dock() === '', '증권 올리기 장(s9)에서는 띠가 비킨다 — 그 장에 올리는 단추가 있다');
   await sp.evaluate(() => changeSlide(1));
@@ -331,14 +338,14 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
       serif: t ? /serif/i.test(t.fontFamily) && /Serif KR|Myeongjo|Myungjo/i.test(t.fontFamily) : false,
       ink: t ? t.color : '', acc: g ? (g.webkitTextFillColor || g.color) : '',
       cover: (cs('#s1') || {}).backgroundImage || '', chap: (cs('#s11') || {}).backgroundImage || '',
-      k1: (document.querySelector('#s1b .slide-label') || {}).textContent || '', k3: (document.querySelector('#s3 .slide-label') || {}).textContent || '',
+      k1: (document.querySelector('#s5 .slide-label') || {}).textContent || '', k3: (document.querySelector('#s3 .slide-label') || {}).textContent || '',
       left, kept };
   });
   ok(tone.serif && tone.ink === 'rgb(11, 31, 58)', '보장분석 본문 제목이 명조 · 네이비 (' + tone.ink + ')');
   ok(tone.acc === 'rgb(180, 35, 44)', '제목의 강조는 붉은 한 점 (' + tone.acc + ')');
   /* 판 X1066 — 표지는 ③ 네이비 모눈(사장님이 고르심 2026-12-19) — 그러데이션 겹 안에 밤 남색(#0f2340)이 있으면 된다 */
   ok(/gradient/.test(tone.cover) && /rgb\(15, 35, 64\)|radial-gradient/.test(tone.cover) && /radial-gradient/.test(tone.chap), '보장분석 표지 · 챕터 표지는 밤 남색(프라이빗 뱅킹)');
-  ok(/II · 왜 저희인가/.test(tone.k1) && /III · 내 보험 점검/.test(tone.k3), '머리글이 이야기 갈래를 따른다 (' + tone.k1 + ' / ' + tone.k3 + ')');
+  ok(/II · 보이지 않는 곳까지/.test(tone.k1) && /III · 우리 가족/.test(tone.k3), '머리글이 이야기 갈래를 따른다 (' + tone.k1 + ' / ' + tone.k3 + ')');
   ok(tone.left === 0, '이야기 장에 박힌 파랑 · 보라 0 (남은 ' + tone.left + ')');
   ok(tone.kept > 0, '어두운 사진 위 글(지급 사례)은 원래 색을 지킨다 — 네이비로 묻히지 않게');
   await tp.close();
@@ -429,7 +436,8 @@ const ok = (c, m) => { if (!c) fail.push(m); else console.log('  ✓ ' + m); };
     await mp2.evaluate(id => goToId(id), out); await mp2.waitForTimeout(250);
     ok(!!out && await mp2.evaluate(() => getComputedStyle(document.getElementById('famSayBtn')).display === 'none' && getComputedStyle(document.getElementById('famSayBox')).display === 'none'), '이야기 밖 장(' + out + ')에는 단추도 대본도 안 선다');
     const hid = await mp2.evaluate(() => ['#s11 .ch-desc', '#s13 .nc-excerpt', '#s13 .ez-hint', '#s5 .ez-hint'].map(q => { const e = document.querySelector(q); return q + ':' + (e ? getComputedStyle(e).display : 'missing'); }));
-    ok(hid.every(x => /:none$/.test(x)), '풀이 줄(챕터 설명 · 뉴스 본문 · 눌러 보라는 안내)은 화면에서 빠진다 — ' + hid.filter(x => !/:none$/.test(x)).join(' '));
+    /* 판 X1128 — s11 을 「보험은 나를 지키는 것이 아니라, 내 가족을 힘들지 않게 하는 자산」 으로 다시 쓰며 풀이 줄(.ch-desc) 자체를 뺐다 — 없으면 화면에 안 선 것이므로 s11 만 「missing」 도 받는다 */
+    ok(hid.every(x => /:none$/.test(x) || /^#s11 .*:missing$/.test(x)), '풀이 줄(챕터 설명 · 뉴스 본문 · 눌러 보라는 안내)은 화면에서 빠진다 — ' + hid.filter(x => !/:none$/.test(x)).join(' '));
     await mp2.close();
   }
 
