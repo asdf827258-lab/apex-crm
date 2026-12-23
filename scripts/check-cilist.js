@@ -78,8 +78,12 @@ is(liar.length === 0,
    '  fast 로 적힌 것 중 브라우저를 띄우는 것이 <b>없다</b>' +
    (liar.length ? ' ← ' + liar.map(x => fileOf(x.cmd)).join(', ') : ''));
 
-console.log('\n[6] 여섯 갈래로 나눴을 때 고르게 퍼진다');
-const N = 6;
+console.log('\n[6] 갈래로 나눴을 때 고르게 퍼진다 · 한 갈래가 제한에 안 닿는다 (판 X1131)');
+/* 갈래 수는 run-checks.js --plan 이 정합니다 — 여기서 또 세지 않습니다 (5번) */
+const planOut = cp.execSync('node scripts/run-checks.js --plan', { cwd: ROOT, encoding: 'utf8' });
+const N = +(/→ (\d+)갈래/.exec(planOut) || [0, 0])[1];
+const PER = +(/한 갈래 (\d+)개까지/.exec(planOut) || [0, 0])[1];
+is(N >= 1 && PER >= 1, '  --plan 이 갈래 수를 답한다 — ' + planOut.trim());
 const counts = [];
 for (let i = 1; i <= N; i++) {
   const out = cp.execSync('node scripts/run-checks.js --shard ' + i + '/' + N + ' --list',
@@ -90,12 +94,21 @@ const spread = Math.max.apply(null, counts) - Math.min.apply(null, counts);
 is(counts.reduce((a, b) => a + b, 0) === rows.filter(r => r.kind === 'web').length,
    '  나눈 것을 다 합치면 <b>원래 수와 같다</b> — 빠지는 점검이 없다 (' + counts.join('+') + ')');
 is(spread <= 2, '  갈래끼리 <b>고르다</b> — 가장 많은 곳과 적은 곳 차이 ' + spread + '가지');
+/* ★ 이것이 지키려던 것 — 한 갈래가 25분 job 제한에 닿지 않게 (2026-12-22 · 93개가 몰려 24분 → 잘림) */
+is(Math.max.apply(null, counts) <= PER && PER <= 50,
+   '  ★★ 한 갈래가 <b>' + PER + '개 이하</b>다 — 가장 많은 갈래 ' + Math.max.apply(null, counts) + '개 (한 개 15초쯤 · 50개를 넘기면 25분 제한이 가까워집니다)');
 
 console.log('\n[7] CI 가 이 목록을 실제로 읽는다');
 const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/check.yml'), 'utf8');
 is(/run-checks\.js --group fast/.test(yml), '  빠른 갈래를 부른다');
-is(/run-checks\.js --shard \$\{\{ matrix\.shard \}\}\/6/.test(yml), '  화면 점검을 여섯으로 나눠 부른다');
-is(/matrix:\s*\n\s*shard: \[1, 2, 3, 4, 5, 6\]/.test(yml), '  갈래가 여섯이다 — 목록과 같은 수');
+is(/run-checks\.js --plan/.test(yml) && /n: \$\{\{ steps\.plan\.outputs\.n \}\}/.test(yml) && /shards: \$\{\{ steps\.plan\.outputs\.shards \}\}/.test(yml),
+   '  빠른 갈래가 <b>--plan</b> 으로 갈래 수를 물어 내보낸다');
+is(/shard: \$\{\{ fromJson\(needs\.fast\.outputs\.shards\) \}\}/.test(yml),
+   '  화면 점검 갈래 목록을 <b>그 답</b>에서 받는다 — 수를 못 박지 않는다');
+is(/run-checks\.js --shard \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.fast\.outputs\.n \}\}/.test(yml),
+   '  나누는 수도 <b>그 답</b>으로 부른다 — 갈래 목록과 나누는 수가 같다');
+is(!/shard: \[\d/.test(yml) && !/--shard \$\{\{ matrix\.shard \}\}\/\d/.test(yml),
+   '  ★ check.yml 에 갈래 수가 <b>숫자로 박혀 있지 않다</b> — 점검이 늘면 갈래도 저절로 는다');
 is(!/^      - name: .*\n        run: node scripts\/check-/m.test(yml),
    '  <b>check.yml 에 점검이 직접 안 적혀 있다</b> — 두 곳에 두지 않는다 (5번)');
 

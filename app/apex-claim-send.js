@@ -115,7 +115,7 @@
     if (!c) return;
     if (S.cid !== String(c.id)) {
       S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.vfax = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
-      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
+      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.kind = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
       var cc = contractCos(c) || [];
       cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
     }
@@ -317,7 +317,8 @@
       (faxFor(co) ? '「📠 바로 팩스」 는 앱에서 채운 청구서의 주민번호 · 계좌 칸을 빈칸으로 보냅니다(우리 서버를 지나므로). 「📱 폰 팩스앱」 · 「⬇ 내려받기」 묶음에는 들어 있습니다. ' : '') +
       (faxFor(co) ? '「📠 바로 팩스 보내기」 는 앱에서 ' + esc(faxFor(co).no) + ' 로 바로 보냅니다(한 번 더 묻습니다). ' : '') +
       '「📱 폰 팩스앱으로 보내기」 를 누르면 ' + (faxFor(co) ? '팩스 번호 <b>' + esc(faxFor(co).no) + '</b> 가 복사되고 ' : '') +
-      '폰의 팩스 앱(예: 모바일팩스 — 문자로 나가 문자 무제한 요금제면 사실상 무료) · 메일 · 카톡으로 그대로 넘어갑니다. 처음 한 번은 🧪 시험 번호로 보내 보세요.</div>';
+      '폰의 팩스 앱(예: 모바일팩스 — 문자로 나가 문자 무제한 요금제면 사실상 무료) · 메일 · 카톡으로 그대로 넘어갑니다. ' +
+      (appOk() ? '' : '<b>아직 내 팩스 앱 시험 전</b> — 4 맨 위 「🧪 내 팩스 앱 시험」 을 먼저 한 번.') + '</div>';
     /* 📱 판 X1068 — 팩스 앱에서 돌아오면 그 자리에서 한 번에 누르게 단추를 쪽지 안에 둡니다(아래 줄까지 내려가지 않게). 누르는 것은 그대로 사람입니다 — 보냈는지는 앱이 모릅니다 (1번) */
     if (b && b.shared) h += '<div class="cls-note" style="border-color:#2563eb;background:#eff6ff">📱 폰 팩스 앱으로 보내셨으면 <b>「✅ 팩스로 보냈어요」</b> 를 눌러 주세요 — 그래야 그 고객 청구 이력에 남고 오늘 화면이 챙깁니다.' +
       '<div class="cls-acts"><button type="button" class="cls-btn" onclick="clsLogAdd(\'' + esc(k) + '\',\'fax\')">✅ 팩스로 보냈어요</button></div></div>';
@@ -535,7 +536,7 @@
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">4</span>회사별로 보내기</div>' +
       (S.cos.length ? '<div class="cls-s">회사마다 받는 길이 다릅니다. 묶음을 만들어 그 회사 번호 · 주소로 보내세요.</div>' : '<div class="cls-s">2에서 회사를 고르면 여기에 회사마다 보내는 길이 섭니다.</div>') +
-      '</div>';
+      appHtml() + '</div>';
     S.cos.forEach(function (k) { h += coCard(k); });
     h += guideHtml();
 
@@ -700,6 +701,77 @@
     if (!d || !navigator.clipboard || !navigator.clipboard.writeText) return false;
     navigator.clipboard.writeText(d).catch(function () {});
     return d;
+  }
+  /* 📠 판 X1111 — 내 팩스 앱 시험 · 팩스 앱 설치 안내 (사장님 말씀 2026-12-21 「각자 모바일 팩스가 있을수도 있잖아 요즘 모두 무료문자인데」 → 「응 둘다 넣고 머지해」)
+     「📱 폰 팩스앱으로 보내기」 는 그 폰에 깔린 팩스 앱 <b>어느 것이든</b> 씁니다(공유 창). 앱마다 그림을 줄이는 정도가 달라
+     각자 <b>내 번호로 견본 한 장</b>을 보내 글씨가 읽히는지 보고 「✅ 글씨 잘 보여요」 를 누릅니다 — 그 기기에만 남습니다.
+     ★ 견본은 홍길동 · 가짜 번호뿐 · 맨 위에 「🧪 시험 발송」 (3번 · 1번). ★ 우리 서버를 부르지 않습니다 (7번).
+     ★ 보냈는지 · 읽히는지는 앱이 모릅니다 — 사람이 보고 누릅니다. 모르면 「시험 전」 이라고 적습니다 (1번). */
+  var APP_KEY = 'apex_cls_faxapp_v1';   /* {ok:'YYYY-MM-DD'} | {bad:'YYYY-MM-DD'} — 이 기기에만 */
+  var APP_IOS = 'https://apps.apple.com/kr/app/id1487591338';   /* 모바일팩스 i — SK브로드밴드 (App Store) */
+  var APP_AND = 'https://play.google.com/store/search?q=%EB%AA%A8%EB%B0%94%EC%9D%BC%ED%8C%A9%EC%8A%A4&c=apps';   /* 안드로이드는 앱 주소를 확인 못 해 Play 스토어 찾기로 */
+  function appSt() { var v = lsGet(APP_KEY, {}); return (v && typeof v === 'object') ? v : {}; }
+  function appOk() { return !!appSt().ok; }
+  function canShareFile() { try { var f = new File(['x'], 't.pdf', { type: 'application/pdf' }); return !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
+  function appSheet(no) {
+    var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'), F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif', y = 250;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#F04452'; g.fillRect(0, 0, W, 84); g.fillStyle = '#fff'; g.font = '800 42px ' + F; g.fillText('🧪 시험 발송 — 보험사로 가지 않습니다', 60, 58);
+    g.fillStyle = '#191F28'; g.font = '800 56px ' + F; g.fillText('내 팩스 앱 글씨 시험 (견본)', 100, 190);
+    g.font = '500 30px ' + F; g.fillStyle = '#4E5968'; g.fillText('받는 곳: 내 팩스 ' + no + '  ·  홍길동 · 번호는 모두 가짜입니다', 100, y);
+    /* 청구서 양식에 적히는 글씨 크기 그대로(쪽 폭의 1.8% × 1 · 0.85 · 0.62) — 가장 작은 줄까지 읽혀야 합니다 */
+    [[1, '보통'], [.85, '조금 작게'], [.62, '가장 작게']].forEach(function (r) {
+      y += 110; g.fillStyle = '#8B95A1'; g.font = '500 26px ' + F; g.fillText(r[1] + ' (청구서 칸 글씨 크기)', 100, y);
+      g.fillStyle = '#111'; g.font = '600 ' + Math.round(W * 0.018 * r[0]) + 'px ' + F;
+      g.fillText('주민번호 900101-1234567   계좌 123456-01-234567', 100, y + 44);
+      g.fillText('2026. 12. 10.   홍길동정형외과   손목 골절', 100, y + 44 + Math.round(W * 0.018 * r[0]) + 14);
+    });
+    g.strokeStyle = '#191F28'; g.lineWidth = 2; g.strokeRect(100, y + 140, W - 200, 230);
+    g.fillStyle = '#191F28'; g.font = '700 32px ' + F;
+    ['받은 팩스에서 「가장 작게」 줄의 숫자까지 또렷이 읽히면', 'APEX 청구 화면에서 「✅ 글씨 잘 보여요」 를 눌러 주세요.', '뭉개지면 「❌ 흐려요」 — 다른 팩스 앱으로 다시 시험해 보세요.'].forEach(function (t, i) { g.fillText(t, 130, y + 200 + i * 56); });
+    return cv.toDataURL('image/jpeg', 0.92);
+  }
+  function blobSave(blob, name) {
+    var u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000);
+  }
+  function appTest() {
+    var no = testNo() || testSet();
+    if (!no) return;
+    ensureJsPdf().then(function (JsPDF) {
+      var doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
+      doc.addImage(appSheet(no), 'JPEG', 0, 0, 210, 297);
+      var blob = doc.output('blob'), name = '팩스앱_시험_견본.pdf', f = null;
+      if (copyNo(no)) say('📋 내 팩스 번호 ' + no + ' 를 복사했어요 — 팩스 앱 받는 번호 칸에 붙여 넣으세요', 7000);
+      try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: '팩스 앱 시험' }).then(function () { S.appAsk = 1; redraw(); })
+          .catch(function (e) { if (!e || e.name !== 'AbortError') { blobSave(blob, name); S.appAsk = 1; redraw(); } });
+      } else { blobSave(blob, name); S.appAsk = 1; redraw(); say('이 기기는 팩스 앱으로 바로 넘기지 못해 시험 장을 내려받았습니다', 6000); }
+    }).catch(function (e) { say((e && e.message) || '시험 장을 만들지 못했습니다', 6000); });
+  }
+  function appMark(ok) {
+    lsSet(APP_KEY, ok ? { ok: dayKey() } : { bad: dayKey() }); S.appAsk = 0; redraw();
+    say(ok ? '✅ 이 폰의 팩스 앱으로 보내도 됩니다' : '다른 팩스 앱으로 다시 시험해 보세요', 5000);
+  }
+  function appHtml() {
+    var st = appSt();
+    if (st.ok && !S.appAsk) return '<div class="cls-s">📠 내 팩스 앱 시험 ✓ (' + esc(st.ok) + ' · 이 폰) <button type="button" class="cls-btn g" onclick="clsAppTest()">🧪 다시 시험</button></div>';
+    var h = '<div class="cls-note" style="border-color:#2563eb;background:#eff6ff"><b>📠 내 폰 팩스 앱 — 처음 한 번 시험해 보세요</b><br>' +
+      '「📱 폰 팩스앱으로 보내기」 는 이 폰에 깔린 팩스 앱(모바일팩스 · 하나팩스 · 엔팩스 …) <b>어느 것이든</b> 씁니다. 앱마다 그림을 줄이는 정도가 달라, ' +
+      '<b>내 번호로 견본 한 장</b>을 보내 청구서 글씨가 읽히는지 먼저 보세요. 견본은 홍길동 · 가짜 번호이고 보험사로 가지 않습니다.' +
+      '<div class="cls-acts"><button type="button" class="cls-btn" onclick="clsAppTest()">🧪 내 팩스 앱 시험</button>' +
+      (testNo() ? '<button type="button" class="cls-btn g" onclick="clsTestSet()">내 번호 ' + esc(testNo()) + ' 고치기</button>' : '') + '</div>';
+    if (S.appAsk) h += '<div class="cls-s" style="margin-top:6px"><b>받은 팩스에서 「가장 작게」 줄 숫자까지 또렷한가요?</b></div>' +
+      '<div class="cls-acts"><button type="button" class="cls-btn" onclick="clsAppMark(1)">✅ 글씨 잘 보여요</button><button type="button" class="cls-btn g" onclick="clsAppMark(0)">❌ 흐려요</button></div>';
+    if (st.bad) h += '<div class="cls-s">⚠ ' + esc(st.bad) + ' 시험에서 흐렸습니다 — 다른 팩스 앱으로 다시 시험하시거나, 「⬇ 내려받기」 로 PC 팩스를 쓰세요.</div>';
+    if (!canShareFile()) h += '<div class="cls-s">⚠ 이 브라우저는 팩스 앱으로 바로 넘기지 못합니다(시험 장은 내려받아집니다) — 폰의 사파리 · 크롬에서 열어 주세요.</div>';
+    h += '<div class="cls-s" style="margin-top:6px">팩스 앱이 없으면 — 아이폰: <a href="' + APP_IOS + '" target="_blank" rel="noopener">「모바일팩스 i」 App Store ↗</a> · ' +
+      '안드로이드: <a href="' + APP_AND + '" target="_blank" rel="noopener">Play 스토어에서 「모바일팩스」 찾기 ↗</a>. ' +
+      '무료 앱이고 받는 번호(050…)를 줍니다. 문자(MMS)로 나가 <b>1장에 문자 1건</b> — 요금제 무료 문자 안에서는 무료입니다. 깔고 번호를 받은 뒤 위 시험을 누르세요.</div></div>';
+    return h;
   }
   function share(k) {
     var b = S.built[k]; if (!b) return;
@@ -1799,6 +1871,14 @@
   }
   var FX_BLANK = ['rrn', 'rrn1', 'rrn2', 'rrng', 'bank', 'acct', 'holder'];   /* 바로 팩스에서 빈칸이 되는 칸 — 화면 말 · 자가 이 표를 같이 봅니다 (5번) */
   function fVal(k, fx) { for (var i = 0; i < FORM_F.length; i++) if (FORM_F[i][0] === k) return FORM_F[i][2](!!fx); return ''; }
+  /* 📝 판 X1091 — 진단명 칸이 따로 없는 양식(현대해상 「치료경위」 · 처브 · 교보 … 17곳)은 진단명을 「청구 내용」 칸에 함께 적습니다.
+     전에는 적으신 진단명이 그 양식 어디에도 안 들어가 그 칸이 빈칸으로 나갔습니다. 두 칸이 다 있는 양식은 그대로 따로 (같은 말을 두 번 안 적음) */
+  function memoDx(t) { return !!(t && t.f.some(function (m) { return m.k === 'memo'; }) && !t.f.some(function (m) { return m.k === 'dx'; })); }
+  function fValT(k, fx, t) {
+    if (k !== 'memo' || !memoDx(t)) return fVal(k, fx);
+    var a = S.dx || '', b = S.memo || '';
+    return a && b && a !== b ? a + ' · ' + b : (a || b);
+  }
   /* 화면에 보일 때는 가립니다 — 종이에만 다 적힙니다 (3번) */
   function fShow(k) {
     var v = fVal(k);
@@ -1866,7 +1946,11 @@
       row('받을 계좌', ac) +
       '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" type="date" id="clsTx" title="치료(사고)받은 날" value="' + esc(S.tx) + '" onchange="clsRecIn()">' +
       '<input class="cls-in" id="clsHosp" placeholder="병원 이름" value="' + esc(S.hosp) + '" onchange="clsRecIn()"></div>' +
-      '<div style="margin-top:8px"><input class="cls-in" id="clsDx" placeholder="진단명 · 사고 내용 — 청구서 양식 · 청구 이력에 (표지엔 안 나가요)" value="' + esc(S.dx) + '" onchange="clsRecIn()"></div>' +
+      '<div class="cls-chips" style="margin-top:8px">' + [['ill', '🤒 질병'], ['acc', '🩹 다침(재해)']].map(function (o) {
+        return '<button type="button" class="cls-chip' + (S.kind === o[0] ? ' on' : '') + '" onclick="clsKind(\'' + o[0] + '\')">' + (S.kind === o[0] ? '✓ ' : '') + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="cls-s">「다침(재해)」 을 고르면 <b>「사고내용(질병제외)」 칸</b>이 있는 양식(NH농협생명 · 미래에셋 · 한화생명)에 사고일 · 경위가 들어갑니다. 질병이거나 안 고르면 그 칸은 비웁니다.</div>' +
+      '<div style="margin-top:8px"><input class="cls-in" id="clsDx" placeholder=""진단명 · 사고 내용 — 청구서 양식 · 청구 이력에 (표지엔 안 나가요)" value="' + esc(S.dx) + '" onchange="clsRecIn()"></div>' +
       '<div class="cls-s" style="margin-top:6px">' + (miss.length ? '빈 칸: <b>' + esc(miss.join(' · ')) + '</b> — 비어 있으면 양식에도 빈칸으로 나갑니다(고객이 손으로 적습니다). 지어 채우지 않습니다.' : '✅ 청구서에 들어갈 것이 다 있습니다.') + '</div>' +
       '<div class="cls-s">주민번호 · 계좌는 <b>폰에서 만드는 PDF · 사진</b>(보험사 앱 · 메일 · 내 팩스 앱)에만 들어갑니다. <b>「📠 앱에서 바로 팩스」</b>는 우리 서버를 지나므로 그 칸을 <b>빈칸</b>으로 보냅니다.</div>' +
       '<div class="cls-acts"><button type="button" class="cls-btn' + (S.sign ? ' g' : '') + '" onclick="clsSign()">' + (S.sign ? '✍ 서명 다시 받기 (받음 ✓)' : '✍ 고객 서명 받기') + '</button></div>' +
@@ -1988,7 +2072,7 @@
   /* 📐 판 X1003 — 맞춰 둔 칸 자리(claim-form-presets.js). 열쇠는 양식 PDF 의 SHA-256 — 판이 바뀌면 안 붙습니다 (1번) */
   function presets() { return window.CLAIM_FORM_PRESET || {}; }
   function presetCo(k) { var P = presets(), h; for (h in P) if (P.hasOwnProperty(h) && keyOf(P[h].co) === k) return P[h]; return null; }
-  function presetF(p) { return p.f.map(function (a) { var m = { k: a[0], x: a[1], y: a[2], pg: a[3] || 0 }; if (a[4]) m.b = 1; if (a[5]) m.s = a[5]; if (a[6]) m.c = a[6]; return m; }); }
+  function presetF(p) { return p.f.map(function (a) { var m = { k: a[0], x: a[1], y: a[2], pg: a[3] || 0 }; if (a[4]) m.b = 1; if (a[5]) m.s = a[5]; if (a[6]) m.c = a[6]; if (a[7]) m.r = 1; return m; }); }
   function sha256(buf) {
     try { if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(''); } catch (e) { return Promise.resolve(''); }
     return crypto.subtle.digest('SHA-256', buf).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }, function () { return ''; });
@@ -2008,6 +2092,7 @@
     }
     var pg = Math.min(S.fpg, fm.pages.length - 1);
     if (t.pre) h += '<div class="cls-note">📐 <b>칸 자리를 미리 맞춰 둔 공식 양식</b>입니다(' + esc(t.at || '') + ' 판). 맞는지 한 번 보시고, 틀린 칸은 눌러 지우세요. 청구 유형 · 동의 칸은 고객이 고릅니다.</div>';
+    if (memoDx(t)) h += '<div class="cls-s">📝 이 양식은 진단명 칸이 따로 없어 <b>진단명을 「청구 내용(경위)」 칸에 함께</b> 적습니다.</div>';
     if (t.f.some(function (m) { return m.b; })) h += '<div class="cls-s"><label style="display:inline-flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox"' + (S.benSame ? ' checked' : '') + ' onchange="clsBenSame(this.checked)"> 보험금 받는 분(수익자)도 피보험자 본인</label> — 끄면 수익자 · 계좌 줄을 비웁니다(받는 분이 직접 적습니다).</div>';
     h += '<div class="cls-s">① 아래에서 칸 이름을 고르고 ② 양식 그림에서 <b>적을 자리</b>를 누르세요. 놓인 글씨를 누르면 지웁니다. 자리는 다음에도 그대로입니다.</div>' +
       '<div class="cls-chips">' + FORM_F.map(function (f) {
@@ -2020,8 +2105,9 @@
     if (fm.pages.length > 1) h += '<div class="cls-chips">' + fm.pages.map(function (x, i) { return '<button type="button" class="cls-chip' + (i === pg ? ' on' : '') + '" onclick="clsFormPg(' + i + ')">' + (i + 1) + '쪽</button>'; }).join('') + '</div>';
     h += '<div class="cls-fpg" onclick="clsFormTap(event,\'' + esc(k) + '\')"><img src="' + fm.pages[pg] + '" alt="양식 ' + (pg + 1) + '쪽">' +
       t.f.filter(function (m) { return (m.pg || 0) === pg; }).map(function (m) {
-        var i = t.f.indexOf(m), v = fShow(m.k);
+        var i = t.f.indexOf(m), v = m.k === 'memo' ? fValT('memo', false, t) : fShow(m.k);
         if (m.b && !S.benSame) return '';
+        if (m.r && S.kind !== 'acc') return '';
         return '<span class="cls-fm" style="left:' + (m.x * 100).toFixed(2) + '%;top:' + (m.y * 100).toFixed(2) + '%" onclick="event.stopPropagation();clsFormDel(\'' + esc(k) + '\',' + i + ')">' + esc(v || ('[' + fName(m.k) + ']')) + '</span>';
       }).join('') + '</div>';
     var added = S.files.some(function (f) { return f.made && f.co === k; });
@@ -2076,8 +2162,9 @@
             t.f.forEach(function (m) {
               if ((m.pg || 0) !== pg) return;
               if (m.b && !S.benSame) return;   /* 📐 수익자 줄 — 받는 분이 피보험자 본인일 때만 */
+              if (m.r && S.kind !== 'acc') return;   /* 🩹 판 X1093 — 「사고내용(질병제외)」 칸은 다침(재해)일 때만 */
               if (m.k === 'sign') { if (sg) { var w = cv.width * 0.1, h = w * sg.naturalHeight / sg.naturalWidth; g.drawImage(sg, m.x * cv.width - w / 2, m.y * cv.height - h / 2, w, h); } return; }
-              var v = fVal(m.k, fx); if (!v) return;
+              var v = fValT(m.k, fx, t); if (!v) return;
               g.font = '600 ' + Math.round(cv.width * 0.018 * (m.s || 1)) + 'px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
               /* 📐 판 X1025 — 한 글자씩 네모 칸(하나생명 · 흥국생명 …) — m.c = 칸 사이(쪽 폭 대비) · m.x = 첫 칸 가운데 */
               if (m.c) { var ch = String(v).replace(/[^0-9A-Za-z가-힣]/g, ''); g.textAlign = 'center'; for (var ci = 0; ci < ch.length; ci++) g.fillText(ch.charAt(ci), (m.x + ci * m.c) * cv.width, m.y * cv.height); g.textAlign = 'left'; return; }
@@ -2165,6 +2252,7 @@
   window.clsDrop = function (i) { S.files.splice(i, 1); S.built = {}; redraw(); };
   window.clsBuild = build;
   window.clsShare = share;
+  window.clsAppTest = appTest; window.clsAppMark = appMark;   /* 📠 판 X1111 */
   window.clsFax = fax;
   window.clsTestFax = testFax; window.clsTestSet = testSet; window.clsTestSt = testSt;   /* 🧪 판 X960 */
   window.clsFaxCheck = faxCheck;
@@ -2236,6 +2324,8 @@
     afterSend(k, ch);
   };
   /* 🧾 판 X938 */
+  /* 🩹 판 X1093 — 질병 · 다침(재해). 다시 누르면 「안 고름」 — 모르면 재해 칸을 비웁니다 (1번) */
+  window.clsKind = function (v) { S.kind = S.kind === v ? '' : v; S.built = {}; redraw(); };
   window.clsRecIn = function () {
     var t = document.getElementById('clsTx'), d = document.getElementById('clsDx'), o = document.getElementById('clsHosp');
     S.tx = t ? String(t.value || '') : S.tx; S.dx = d ? String(d.value || '').replace(/^\s+|\s+$/g, '').slice(0, 80) : S.dx;
@@ -2263,5 +2353,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();

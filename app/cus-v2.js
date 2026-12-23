@@ -422,7 +422,7 @@
   var CARE_CAT = { '결혼 준비': 'women', '출산 · 육아': 'child', '이직 · 퇴사': 'hospital', '이사 · 내 집': 'life', '개업 · 사업': 'accident',
     '자녀 진학': 'child', '건강 문제': 'hospital', '부모님 일': 'care', '은퇴 준비': 'care' };
   var CARE_APP = {
-    '결혼 준비': [{ tab: 'frmake' }, { tab: 'finance', track: 'w' }],   /* 판 X787 — 8통장 · 치료비 지도 · 한장 비교는 걷음 → 전·후 만들기 */
+    '결혼 준비': [{ tab: 'frmake' }, { tab: 'finance', track: 'w' }],   /* 판 X787 — 8통장 · 치료비 지도 · 한장 비교는 걷음 → 컨설팅 자료 */
     '출산 · 육아': [{ tab: 'finance', track: 'e' }, { tab: 'frmake' }],
     '이직 · 퇴사': [{ tab: 'med_silbi' }],
     '이사 · 내 집': [{ tab: 'mikki_talk' }],
@@ -620,7 +620,9 @@
     if (M) out.push({ lb: '📜 ' + M.t, k: k, note: 'TA 스크립트 · 이분 여정의 오늘 칸', text: function (ch) { return T(function () { return g.TA_MSG.textFor(k, msgCtx(c), ch); }, '') || ''; } });
     (T(function () { return g.HM_TAMSG.list({ k: 'touch' }); }, []) || []).forEach(function (mk) {
       var m = T(function () { return g.MST_TOUCH[+String(mk).slice(1)]; }, null); if (!m) return;
-      out.push({ lb: m.ic + ' ' + m.t, note: m.why, text: function (ch) { return T(function () { return g.HM_TAMSG.text(mk, { k: 'touch' }, ch); }, '') || m.say; } });
+      /* 🖼 판 X1117 — 그림 한 장이 쓸 ic · hd · pt 도 같이 넣습니다. 여기서 지어 적는 것이 아니라
+         안부 글 표(MST_TOUCH)가 이미 지고 있는 것을 그대로 전합니다 — 뜻은 한 곳입니다 (5번). */
+      out.push({ lb: m.ic + ' ' + m.t, ic: m.ic, hd: m.hd, pt: m.pt, note: m.why, text: function (ch) { return T(function () { return g.HM_TAMSG.text(mk, { k: 'touch' }, ch); }, '') || m.say; } });
     });
     if (first) out.sort(function (a, b) { return (b.k === first ? 1 : 0) - (a.k === first ? 1 : 0); });
     return out;
@@ -895,9 +897,11 @@
       /* 단추 하나 — 「📋 복사」 · 「다른 글 고르기」 는 따로 안 둡니다: 보내기 화면(MSG_V2)이 고쳐 쓰기 · 다른 글 · 복사를 다 합니다 (5번 · 같은 일 두 단추) */
       '<div class="snb"><button type="button" class="kk" onclick="cusV2Send()">💬 카톡으로 보내기<small>테마 ' + E(themeSum(L)) + ' · 글 ' + L.length + '개 · 고쳐 쓰기 · 복사</small></button></div></div>';
   }
-  function sendGo(ch) {
+  /* 🎯 판 X1117 — start 를 받습니다. 중심 세 가지(🩺 알릴의무·보험금찾아줌 · 🧭 상품전략기 · 🧠 보장분석 컨설팅)
+     가 <b>화면을 안 바꾸고</b> 그분께 바로 가는 길입니다. 목록은 여전히 sendItems 한 곳에서만 나옵니다 (5번). */
+  function sendGo(ch, start) {
     var c = cur(); if (!c || !g.MSG_V2) return;
-    g.MSG_V2.open({ who: nameOf(c), tel: telOf(c), title: '💬 보낼 말 · 테마 고르기', ch: ch || 'kakao', items: sendItems(c),
+    g.MSG_V2.open({ who: nameOf(c), tel: telOf(c), title: '💬 보낼 말 · 테마 고르기', ch: ch || 'kakao', start: start || '', items: sendItems(c),
       onSent: function (it, chn) {
         /* 접촉 기록 한 줄 — 어느 테마로 보냈는지(판 X1060): 🎣 상품전략 · 📆 4년 관리 · 📰 뉴스 · TA · 안부 */
         var pre = !it ? '안부 · ' : it.th === 'pass' ? '상품전략 · ' : it.th === 'keep' ? '' : it.th === 'news' ? '뉴스 · ' : it.k ? 'TA 카톡 · ' : '안부 · ';
@@ -931,10 +935,26 @@
       '<div class="snb"><button type="button" class="kk" onclick="cusV2DbSend()">💬 카톡으로 보내기<small>' + (L.length > 1 ? '테마 ' + E(themeSum(L)) + ' · 글 ' + L.length + '개 · ' : '') + '고쳐 쓰기 · 복사</small></button></div>' +
       (L.length < 2 && typeof g.sbkGo === 'function' ? '<button type="button" class="oth" onclick="sbkGo(\'\')">다른 글 고르기 › <small>💬 보낼 말 모음</small></button>' : '') + '</div>' : '') + '</div>';
   }
+  /* 📝 판 X1106 — 사장님 말씀 (2026-12-21) 「그 <b>기록을 오른쪽 고객칸에 기입</b>할수 있도록 하고」.
+     ⚠ 여태 이 창(배정 DB · CRM 에만 있는 분)은 <b>onSent 가 없어 보내도 아무 기록도 안 남았습니다</b> —
+       고객 창(sendGo)은 남겨 왔는데 여기만 빠졌고, 「오늘 카드의 대부분이 이 분들」 입니다.
+     ★ 다리(dbs.client_id)가 놓인 분은 <b>고객 줄에</b> 적습니다 — 있던 olByDb · cmTouchAdd 그대로 (5번).
+     ★ 다리가 없거나 명단을 아직 안 읽었으면 <b>지어서 적지 않고</b> 그 줄의 통화 기록 칸을 엽니다(crmSoloOpen) —
+       「남긴 것처럼 보이고 실은 없는」 것보다 낫습니다 (1번 · 6번). */
+  function dbTouch(r, it, chn) {
+    var M = T(function () { return g.olByDb(); }, null);
+    var c = M && r && M[r.id] ? M[r.id] : null;
+    var pre = !it ? '안부 · ' : it.th === 'pass' ? '상품전략 · ' : it.th === 'news' ? '뉴스 · ' : it.k ? 'TA 카톡 · ' : '안부 · ';
+    var lb = strip(it ? it.lb : '').replace(/^⭐ 추천 · /, '').replace(/^\S+\s/, '');
+    if (c && c.id) { try { g.cmTouchAdd(c.id, pre + lb, chn === 'sms' ? '문자' : '카톡', T(function () { return g.cuwToday(); }, undefined)); return 1; } catch (e) {} }
+    try { if (typeof g.crmSoloOpen === 'function') { g.crmSoloOpen(r.id, 'call'); return 0; } } catch (e2) {}
+    return 0;
+  }
   function dbSend() {
     var r = DBS; if (!r) return;
     var L = dbItems(r);
-    if (g.MSG_V2 && L.length) g.MSG_V2.open({ who: (r.customer_name || r.name || '고객'), tel: r.phone || '', title: '💬 보낼 말', ch: 'kakao', items: L });
+    if (g.MSG_V2 && L.length) g.MSG_V2.open({ who: (r.customer_name || r.name || '고객'), tel: r.phone || '', title: '💬 보낼 말 · 테마 고르기', ch: 'kakao', items: L,
+      onSent: function (it, chn) { dbTouch(r, it, chn); } });
   }
   /* J — 📅 약속 잡혔어요: 오늘 화면의 그 「일정 넣기」 판(이분이 골라진 채 · 오늘/내일/모레 · 시각) — 넣으면 앱 달력 · 오늘 「📅 오늘 일정 · 동선」 에 섬 */
   function appt() {
@@ -1288,6 +1308,23 @@
   g.cusV2Send = function () { sendGo('kakao'); };   /* 🧭 판 X1058 — B 💬 보낼 말 */
   g.cusV2DbSendHtml = dbSendHtml;   /* 🧭 판 X1058 — 배정 DB 창(cusDbHtml)이 부름 */
   g.cusV2DbSend = dbSend;
+  /* 💬 판 X1106 — 홈 카드의 「보낼 말 고르기」(HOME_V2.pick) 가 부릅니다.
+     지금 열린 것이 고객이면 고객 목록(sendItems), 배정 DB 줄이면 그 목록(dbItems) —
+     <b>가리는 곳은 여기 한 곳</b>입니다. 홈은 목록을 따로 안 만듭니다 (5번).
+     창이 아직 안 떠서 둘 다 없으면 0 을 돌려 부른 쪽이 한 번 더 두드리게 합니다. */
+  /* 🎯 판 X1117 — 「이분께 그 갈래 글이 있나」 를 아는 곳은 <b>여기 하나</b>입니다 (5번).
+     중심 세 가지(그분 창 머리)가 이것을 물어, 없는 글을 있는 척 열지 않습니다 (1번). */
+  g.cusV2Has = function (start, c) {
+    c = c || cur(); if (!c || !start) return 0;
+    return T(function () {
+      return sendItems(c).some(function (x) { return String(x.lb).indexOf(start) >= 0; }) ? 1 : 0;
+    }, 0);
+  };
+  g.cusV2SendAny = function (ch, start) {
+    if (cur()) { sendGo(ch || 'kakao', start); return 1; }
+    if (DBS) { dbSend(); return 1; }
+    return 0;
+  };
   g.cusV2Appt = appt;     /* J 📅 약속 잡혔어요 */
   g.cusV2Talk = talk;    /* 판 X748 — 연락 기록 전체 펴기 */
   g.cusV2Split = split;
