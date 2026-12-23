@@ -316,13 +316,31 @@
       '.hv2 .stm-fl i{margin-left:auto;font-style:normal}',
       /* 📋 판 X1039 — B′ 단계별 · 12월 한 판 (목각 docs/mokgak/단계월별_PC컨셉.html · 사장님 「우선 B인데 조금 더 다듬고」).
          칸 모양 · 칸 이름은 그대로(.stm-r 오늘 · .act-r.act5 12월 — 점검들이 보는 자리) · 줄머리 「오늘」 「12월」 을 한 번만 왼쪽에, 숫자를 키움 */
-      '.hv2 .stm .stm-r,.hv2 .stm .act-r.act5{grid-template-columns:40px repeat(5,1fr)}',
+      /* 🔢 판 X1138 — 사장님 말씀 (2026-12-23) 「숫자 타일 정리」.
+         판 X1039 가 줄머리 「오늘」 「12월」 을 왼쪽에 한 번 두려고 <b>40px 칸</b>을 잡아 두었는데,
+         그 줄머리를 <b>짓는 자리가 없습니다</b> — stmHtml 도 stmMonRow 도 단추 다섯만 그립니다.
+         그래서 다섯 칸이 여섯 칸 자리에 밀려 들어가 <b>맨 앞 칸(TA)이 40px 로 찌그러지고</b>,
+         맨 끝 한 칸은 빈 채로 남았습니다. 판 X1103 이 윗줄만 고치고(아래 .stm1) 아랫줄을
+         안 고쳐, 두 줄이 <b>세로로 어긋났습니다</b> — 폰에서 맨 끝 칸이 50px 엇갈립니다.
+         ★ 줄머리는 머리글(📊 12월 한 일)이 이미 말하므로 <b>죽은 칸을 걷습니다</b> (5번 · 8번).
+         두 줄을 하나로 합치지는 <b>않습니다</b> — 사장님 말씀 (2026-12-22) 「총 현재현황 /
+         이번달현황 그냥 분리해」 그대로이고 check-stmsplit 이 지킵니다. */
+      '.hv2 .stm .stm-r,.hv2 .stm .act-r.act5{grid-template-columns:repeat(5,minmax(0,1fr))}',
       '.hv2 .stm .lgd{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--sub2);writing-mode:horizontal-tb;word-break:keep-all;text-align:center;line-height:1.2}',
       '.hv2 .stm .stm-r button{min-height:86px;background:var(--card,#fff);box-shadow:inset 0 0 0 1px var(--line2)}',
       '.hv2 .stm .stm-r em{font-size:13px}.hv2 .stm .stm-r b{font-size:28px;line-height:1.1}.hv2 .stm .stm-r small{font-size:12.5px;word-break:keep-all}',
       '.hv2 .stm .stm-r button.ok{background:var(--green-l);box-shadow:inset 0 0 0 1.5px var(--green)}.hv2 .stm .stm-r button.ok b{color:var(--green)}',
       '.hv2 .stm .stm-r button.late{box-shadow:inset 0 0 0 1.5px var(--warn)}',
-      '.hv2 .stm .stm-r.stm1{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 b i{display:block;font-size:13px;line-height:1.3}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
+      '.hv2 .stm .stm-r.stm1{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.hv2 .stm .stm-r.stm1 button{min-height:96px;padding:8px 2px}.hv2 .stm .stm-r.stm1 small{font-size:13px}',
+      /* 🔢 판 X1138 — 칸 안을 <b>세 칸 격자</b>로 둡니다 (이름 · 수 · 밑글).
+         여태는 세로로 흘려 두어, 이름이 두 줄인 칸(📜 증권전달)만 <b>수가 한 줄 아래로</b>
+         내려가 옆 칸들과 눈높이가 어긋났습니다. 첫 칸을 두 줄 높이로 잡아 두면 이름이
+         한 줄이든 두 줄이든 <b>수는 같은 자리</b>에 섭니다. */
+      '.hv2 .stm .stm-r.stm1 button{display:grid;grid-template-rows:2.6em auto auto;align-content:start;gap:1px}',
+      '.hv2 .stm .stm-r.stm1 em{display:flex;align-items:center;justify-content:center}',
+      /* 🔢 판 X1138 — 「명」 을 수 <b>옆</b>에 둡니다. 제 줄을 차지해 칸마다 한 줄씩 더 길었고,
+         폰에서 아랫줄(📊 12월 한 일)이 통째로 첫 화면 밖으로 밀려났습니다. */
+      '.hv2 .stm .stm-r.stm1 b i{font-size:13px;line-height:1.3;margin-left:1px}',
       '.hv2 .stm .act{margin-top:5px;padding-top:0;border-top:0}.hv2 .stm .act .act-h{display:none}',
       /* 📊 판 X1105 — 아랫줄은 <b>머리글로</b> 가릅니다. 줄머리(.lgd)로 갈랐더니 40px 가 칸 너비를
          빼앗아 글씨가 12~13px 로 쪼그라들고 단추가 터졌습니다(check-bigtext 가 그 자리에서 울었습니다).
