@@ -40,6 +40,11 @@ const NAMES = [
   ['암치료비(연간1회)', 'cantx', 'cancer-tx'],
   ['암 주요치료비 — 한도이연형', 'cantx', 'cancer-tx'],
   ['비급여암주요치료비', 'cantxN', 'nonpay'],
+  /* 판 X1011 — 이름이 범위를 말한다: 그냥 암주요치료비 = 급여 · 비급여 둘 다(cantx) · 「(급여)」 = 급여만(cantxG) · 「비급여」 = 비급여만(cantxN) */
+  ['암주요치료비(급여)', 'cantxG', 'cancer-tx'],
+  ['암주요치료비(급여,연간1회한)', 'cantxG', 'cancer-tx'],
+  ['급여 암주요치료비(수술·약물·방사선)', 'cantxG', 'cancer-tx'],
+  ['암주요치료비(수술·항암약물·방사선)(연간1회한)', 'cantx', 'cancer-tx'],
   ['암주요치료비(비급여)(연간1회한)', 'cantxN', 'nonpay'],
   ['비급여(전액본인부담 포함) 암 통합치료비Plus(종합병원)(맞춤고지)', 'cantxN', 'nonpay'],
   ['암 통합치료비II(비급여(전액본인부담 포함))(건강가입)', 'cantxN', 'nonpay'],
@@ -166,7 +171,7 @@ const NAMES = [
   const wrong = R.filter(r => r[1] !== r[3] || (r[2] && r[2] !== r[4]));
   wrong.forEach(r => console.log('      ✗ 「' + r[0] + '」 → ' + (r[3] || '칸 없음') + ' / ' + (r[4] || '사전 없음') + '  (맞는 것: ' + (r[1] || '칸 없음') + ' / ' + (r[2] || '—') + ')'));
   is(wrong.length === 0, '이름 ' + NAMES.length + '줄 중 ' + (NAMES.length - wrong.length) + '줄이 맞는 칸 · 사전으로 간다');
-  const req = ['cantx', 'cantxN', 'canLiv', 'cvTx', 'bhLiv'];
+  const req = ['cantx', 'cantxG', 'cantxN', 'canLiv', 'cvTx', 'bhLiv'];
   is(req.every(k => R.some(r => r[3] === k)), '사장님이 짚으신 암 치료비 · 비급여 암주요치료비 · 암 생활비 · 순환계 치료비 · 순환계 생활비가 다 있다');
 
   head('[2] 사전 id 는 담보사전에 있는 것뿐 — 지어내지 않는다');
@@ -213,6 +218,10 @@ const NAMES = [
     cvw: (ppDict('cv-tx') || {}).w || '' }; });
   is(V.rows === 2 && V.ext === 2 && V.other === 1, '칸 있는 담보 ' + V.rows + ' · 참고 담보 ' + V.ext + ' · 못 알아본 줄 ' + V.other + ' (2 · 2 · 1)');
   is(V.exp.length >= 4 && V.cvw && V.exp.some(t => t.indexOf(V.cvw) >= 0), '줄마다 담보사전 풀이가 붙는다 — 사전 문장 그대로 (「' + (V.exp[0] || '').slice(0, 40) + '…」)');
+  /* 판 X1014 — 고르는 칸에서도 암 주요치료비의 범위가 보이는가 (이름만 「암주요치료비」 면 급여만인지 둘 다인지 모른다) */
+  const OPT = await pg.evaluate(() => { var o = {}; document.querySelectorAll('.ppv select option').forEach(x => { if (/^cantx/.test(x.value)) o[x.value] = x.textContent; }); return o; });
+  is(/둘 다/.test(OPT.cantx || '') && /급여만/.test(OPT.cantxG || '') && !/비급여/.test(OPT.cantxG || '') && /비급여만/.test(OPT.cantxN || ''),
+    '고르는 칸에 범위 — ' + ['cantx', 'cantxG', 'cantxN'].map(k => '「' + (OPT[k] || '없음') + '」').join(' · '));
   const before = await pg.evaluate(() => S.after.length);
   /* 판 X861 — 견본 새 계약에도 순환계 주요치료비가 있어, 넣기 <b>전</b> 값을 재 두고 늘어난 만큼만 봅니다 */
   const cv0 = await pg.evaluate(() => calc().a.cvTx || 0);

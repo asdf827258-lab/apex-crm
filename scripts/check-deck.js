@@ -334,7 +334,9 @@ const read = f => fs.readFileSync(path.join(ROOT, DIR, f), 'utf8');
         /* 원래 표지가 가려졌는가 — 두 개가 겹쳐 보이면 안 된다 */
         heroHidden: hero ? (hero.offsetParent === null) : true,
         photoW: Math.round((document.querySelector('.as-photo') || { getBoundingClientRect: () => ({ width: 0 }) })
-          .getBoundingClientRect().width)
+          .getBoundingClientRect().width),
+        photoH: Math.round((document.querySelector('.as-photo') || { getBoundingClientRect: () => ({ height: 0 }) })
+          .getBoundingClientRect().height)
       });
     }, 520));
   });
@@ -352,18 +354,27 @@ const read = f => fs.readFileSync(path.join(ROOT, DIR, f), 'utf8');
   is(/NBN/.test(CV.vert) && /MBC/.test(CV.vert), '왼쪽 세로에 방송사가 뽑힌다 — ' + CV.vert);
   is(/TEAM ONTOP/.test(CV.team), '팀 이름이 왼쪽 아래에 놓인다');
   is(CV.heroHidden, '원래 표지는 가려진다 — 두 개가 겹쳐 보이지 않는다');
-  is(CV.photoW > 300, '인물 사진이 왼쪽 ' + CV.photoW + 'px 를 채운다');
+  /* 판 X1070 — 사장님 말씀 (2026-12-19) 「원래 보장분석 상담자료 표지로 만들어줘 처음 수정전!」.
+     X1066 에 4:5 작은 인물 사진으로 바꿨다가 처음 그대로(검은 판 · 왼쪽 큰 사진)로 되돌렸다 — 처음 자 그대로 잰다 */
+  is(CV.photoW > 300, '인물 사진이 왼쪽 ' + CV.photoW + 'px 를 채운다 (처음 그대로의 STARRING 판)');
 
 
-  /* 이름이 없으면 새 표지를 짓지 않는다 — 빈 표지보다 원래 것이 낫다 */
+  /* 이름이 없으면 새 표지를 짓지 않는다 — 빈 표지보다 원래 것이 낫다.
+     판 X1087 — 사장님 말씀 (2026-12-20) 「2번장 자기소개 수정은 모두 각자 개별로 수정할수 있도록 만들어」.
+     전에는 이름 없는 소개가 와도 앞 사람 값을 그대로 남겼다 — 한 기기를 같이 쓰면 동료 사진·경력이 내 표지에 섰다.
+     이제 소개는 「덮어 붙이기」 가 아니라 「통째 바꾸기」 다. 이름이 비면 앞 값이 하나도 안 남고 원래 표지로 돌아가야 한다 */
   const CV0 = await fr.evaluate(() => {
     window.postMessage({ t: 'apex:intro', data: { name: '' } }, location.origin);
-    return new Promise(r => setTimeout(() => r({
-      built: !!document.querySelector('.apex-star-wrap'),
-      star: document.getElementById('s1').classList.contains('apex-star')
-    }), 420));
+    return new Promise(r => setTimeout(() => {
+      const s1 = document.getElementById('s1');
+      r({
+        built: !!document.querySelector('.apex-star-wrap'),
+        star: s1.classList.contains('apex-star'),
+        stale: /HONG BO HEOM|보험 불만제로|TEAM ONTOP|인생에 꼭 맞는/.test(s1.innerText || '')
+      });
+    }, 420));
   });
-  is(CV0.built && CV0.star, '이름을 지워도 앞서 넣은 값이 남아 표지는 유지된다');
+  is(!CV0.star && !CV0.stale, '이름이 비면 앞 사람 값이 하나도 안 남고 원래 표지로 돌아간다 (star=' + CV0.star + ' · 남은 값=' + CV0.stale + ')');
 
   /* 앱에 그 값을 넣는 자리가 있는가 */
   ['nameEn', 'license', 'onair', 'career', 'issue', 'team']

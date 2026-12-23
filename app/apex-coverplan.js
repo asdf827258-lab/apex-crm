@@ -42,7 +42,7 @@
     silson:  { t: '실손', kind: '', why: '실손은 바꾸기 전에 꼭 세대부터 비교해요', test: function (m) { return m.cat === 'SILSON'; } }
   };
   var GAP_ORDER = ['cancer', 'brain', 'heart', 'care', 'ctreat', 'surg', 'hosp', 'death'];
-  var CP = { id: '', room: '', alt: 0, talk: false, tries: 0, timer: null };
+  var CP = { id: '', room: '', alt: 0, talk: false, show: false, tries: 0, timer: null };
 
   /* 풀리포트가 이 고객 것을 다 불러왔나 — 아니면 null(모름 · 「없음」 이 아님) */
   function frReady(id) {
@@ -111,6 +111,8 @@
     var st = g.document.createElement('style'); st.id = 'cvpCss';
     st.textContent =
       '#cvpSheet .box{max-width:520px}' +
+      '#cvpPicSheet .box{max-width:520px}#cvpPicSheet .cvp-go{display:block;width:100%;min-height:56px;margin-top:10px;border:0;border-radius:14px;background:#1A56DB;color:#fff;font-size:18px;font-weight:900;cursor:pointer}' +
+      '#cvpPicSheet .cvp-go.s{background:#FEE500;color:#191F28}#cvpPicSheet .cvp-note{font-size:14px;color:#4E5968;line-height:1.55;margin-top:12px}' +   /* 📤 판 X1010 */
       '#cvpSheet .cvp-say{font-size:18px;font-weight:800;color:#191F28;line-height:1.45;margin:4px 0 10px}#cvpSheet .cvp-say em{font-style:normal;color:#B45309}' +
       '#cvpSheet .cvp-roof{height:34px;margin:0 8px -1px;background:#14264D;clip-path:polygon(50% 0,100% 100%,0 100%)}' +
       '#cvpSheet .cvp-fl{display:flex;gap:8px;align-items:stretch;border:1px solid #E5E8EB;border-radius:14px;background:#fff;padding:8px;margin-top:6px}' +
@@ -128,7 +130,13 @@
       '#cvpSheet .cvp-alt{display:block;margin:8px auto 0;background:none;border:0;color:#1A56DB;font-size:15px;font-weight:800;cursor:pointer;min-height:40px}' +
       '#cvpSheet .cvp-talk{background:#F7F9FA;border-radius:14px;padding:12px;margin-top:10px}#cvpSheet .cvp-talk .r{font-size:16px;line-height:1.55;color:#191F28;padding:8px 0;border-top:1px solid #E5E8EB}' +
       '#cvpSheet .cvp-talk .r:first-child{border-top:0}#cvpSheet .cvp-talk .r b{display:block;font-size:14px;color:#4E5968}' +
-      '#cvpSheet .cvp-note{font-size:13px;color:#4E5968;line-height:1.5;margin-top:12px}';
+      '#cvpSheet .cvp-note{font-size:13px;color:#4E5968;line-height:1.5;margin-top:12px}' +
+      '#cvpSheet .cvp-since{background:#EEF4FF;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:15px;line-height:1.55;color:#191F28}#cvpSheet .cvp-since b{color:#166534}' +   /* 🏠 판 X1016 */
+      /* 👀 판 X1009 — 고객에게 보여 주기(폰을 돌려 보여 줌): 집만 크게 · 있어요/비어 있어요만 */
+      '#cvpSheet .cvp-show{display:block;margin:0 0 6px;background:none;border:0;color:#1A56DB;font-size:15px;font-weight:800;cursor:pointer;min-height:40px;padding:0}' +
+      '#cvpSheet.cvp-sw .box{max-width:640px}#cvpSheet .cvp-sw-t{font-size:24px;font-weight:900;color:#191F28;text-align:center;line-height:1.4;margin:6px 0 12px}#cvpSheet .cvp-sw-t em{font-style:normal;color:#B45309}' +
+      '#cvpSheet .cvp-sw-h .cvp-rm{cursor:default;min-height:72px;font-size:20px}#cvpSheet .cvp-sw-h .cvp-rm small{font-size:16px}#cvpSheet .cvp-sw-h .cvp-fl .no{width:56px;font-size:18px}' +
+      '#cvpSheet .cvp-sw-b{font-size:20px;font-weight:800;text-align:center;color:#191F28;margin:16px 0 4px;line-height:1.45}';
     g.document.head.appendChild(st);
   }
   function nmOf(id) { return T(function () { var c = (g.OSC.list || []).filter(function (x) { return x.id === id; })[0]; return g.cmName(c); }, '') || '고객'; }
@@ -137,11 +145,22 @@
     return '<button type="button" class="cvp-rm' + (gap ? ' gap' : '') + (CP.room === k ? ' on' : '') + '" onclick="cvpRoom(\'' + k + '\')">' +
       (gap ? '' : '✓ ') + E(ROOM[k].t) + '<small>' + (gap ? '비어 있어요' : '있어요') + '</small></button>';
   }
-  function houseHtml(RM) {
+  function houseHtml(RM, show) {
     return '<div class="cvp-roof"></div>' + FLOORS.map(function (F) {
       return '<div class="cvp-fl"><div class="no" style="background:' + F.c + '">' + F.f + '층</div><div class="cvp-rms">' +
-        F.rooms.map(function (k) { return roomBtn(k, RM[k]); }).join('') + '</div></div>';
+        F.rooms.map(function (k) { return show ? showRoom(k, RM[k]) : roomBtn(k, RM[k]); }).join('') + '</div></div>';
     }).join('');
+  }
+  /* 👀 판 X1009 — 보여 주기 방: 누르는 단추가 아니라 글자만(상품 · 금액 · 회사 이름 없음) */
+  function showRoom(k, R) {
+    var gap = R.st === 'gap';
+    return '<div class="cvp-rm' + (gap ? ' gap' : '') + '">' + (gap ? '' : '✓ ') + E(ROOM[k].t) + '<small>' + (gap ? '비어 있어요' : '있어요') + '</small></div>';
+  }
+  function showHtml(RM, G) {
+    return '<div class="cvp-sw-t">' + E(nmOf(CP.id)) + '님 보험 집이에요' + (G.length ? '<br>빈 방이 <em>' + G.length + '곳</em> 있어요' : '<br>방이 다 채워져 있어요 👍') + '</div>' +
+      '<div class="cvp-sw-h">' + houseHtml(RM, 1) + '</div>' +
+      (G.length ? '<div class="cvp-sw-b">빈 방, 같이 채워 볼까요?</div>' : '') +
+      '<button type="button" class="cvp-go s" onclick="cvpShow()">↩ 돌아가기</button>';
   }
   function cardHtml(RM, D) {
     var k = CP.room, r = ROOM[k]; if (!r) return '';
@@ -161,6 +180,19 @@
       (CP.talk ? '<div class="cvp-talk">' + talkLines(p).map(function (x) { return '<div class="r"><b>' + E(x[0]) + '</b>' + E(x[1]) + '</div>'; }).join('') + '</div>' : '') +
       (prodsFor(r.kind, D).length > 1 ? '<button type="button" class="cvp-alt" onclick="cvpAlt()">다른 상품 보기 ›</button>' : '') + '</div>';
   }
+  /* 🏠 판 X1016 ② — 지난번 보낸 보험 집 사진(접촉 기록 한 줄)과 지금을 견줌 — 채워진 방 · 아직 빈 방 수(이름만 · 금액 없음) */
+  function sinceHtml(G) {
+    var a = A(), lh = a && a.lastHouse ? T(function () { return a.lastHouse(CP.id); }, null) : null;
+    if (!lh) return '';
+    var now = G.map(function (k) { return ROOM[k].t; }), d = E(T(function () { return a.kDay(lh.at); }, lh.at));
+    if (!lh.names) return '<div class="cvp-since">📸 ' + d + ' 보낸 사진 — 그때 빈 방 ' + lh.n + '곳 · 지금 ' + now.length + '곳</div>';
+    var filled = lh.names.filter(function (t) { return now.indexOf(t) < 0; }), fresh = now.filter(function (t) { return lh.names.indexOf(t) < 0; });
+    if (!filled.length && !fresh.length) return '<div class="cvp-since">📸 ' + d + ' 보낸 사진과 같아요 — 빈 방 ' + now.length + '곳 그대로예요</div>';
+    return '<div class="cvp-since">📸 ' + d + ' 보낸 사진보다' +
+      (filled.length ? '<br><b>✓ 채워진 방: ' + E(filled.join(' · ')) + '</b>' : '') +
+      (fresh.length ? '<br>새로 빈 방: ' + E(fresh.join(' · ')) : '') +
+      (now.length ? '<br>아직 빈 방 ' + now.length + '곳' : '<br>이제 빈 방이 없어요 👍') + '</div>';
+  }
   function bodyHtml() {
     var M = frReady(CP.id), D = g.INW_PRODUCTS || null;
     var hd = '<div class="hd"><b>🏠 ' + E(nmOf(CP.id)) + '님 보험 집</b><button onclick="cvpClose()">닫기</button></div>';
@@ -173,15 +205,94 @@
     if (!D || !g.INW_TERMS) return hd + '<div class="cvp-say">불러오는 중이에요…</div>';
     var RM = roomsOf(M), G = gapsOf(RM);
     if (!CP.room) CP.room = G[0] || '';
+    if (CP.show) return showHtml(RM, G);
     return hd + '<div class="cvp-say">' + (G.length ? '빈 방이 <em>' + G.length + '곳</em> 있어요.<br>노란 방을 눌러 보세요.' : '방이 다 채워져 있어요 👍<br>방을 누르면 더 볼 수 있어요.') + '</div>' +
+      sinceHtml(G) +   /* 🏠 판 X1016 */
+      '<button type="button" class="cvp-show" onclick="cvpShow()">👀 고객에게 보여 주기 — 집만 크게</button>' +
+      '<button type="button" class="cvp-show" onclick="cvpPic()">📤 사진 한 장으로 카톡 보내기</button>' +   /* 📤 판 X1010 */
       houseHtml(RM) + cardHtml(RM, D) +
       '<div class="cvp-note">「비어 있어요」 = 넣은 증권에 그 보장이 없다는 뜻이에요(다른 증권이 있으면 더 넣어 주세요). 금액이 충분한지는 따로 봐요. 보험료는 설계서로 확인해요.</div>';
   }
+  /* ══ 📤 판 X1010 — 보험 집 사진 한 장(고객에게 카톡으로) ══════════════════════
+     사장님 말씀 2026-12-17 「① 보험 집 사진부터」. 👀 보여 주기 화면을 그대로 그림 한 장(1080px)으로:
+     「○○님 보험 집 · 빈 방 n곳」 → 집(층 · 방마다 있어요/비어 있어요) → 「빈 방, 같이 채워 볼까요?」 → 본인인증 상자 → 내 사진·이름.
+     ★ 상품 · 금액 · 회사 · 담보 이름 없음(방 이름만). 그리기 도구 · 저장 · 카톡 보내기는 한 장 창(INW_API.pic · cvSave · cvShare) 그대로.
+     ★ 저장·보내기를 누르면 그 고객 접촉 기록에 「🏠 보험 집 — 사진 보냄 · 빈 방 n곳」 한 줄(하루 한 번 · houseSent · cmSave). */
+  var PIC = { c: null, n: 0, names: [] };
+  function picName() { var d = new Date(); return '보험집_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  function fitFont(x, t, w, big, wt, LF) { var s = big; x.font = wt + ' ' + s + 'px' + LF; while (s > 24 && x.measureText(t).width > w) { s -= 2; x.font = wt + ' ' + s + 'px' + LF; } return s; }
+  function housePaint(x, dry, RM, G, K) {
+    var LW = K.LW, P = K.LP, W = LW - P * 2, C = K.LC, LF = K.LF, y = 96;
+    if (!dry) { x.textBaseline = 'top'; x.textAlign = 'center'; x.fillStyle = C.ink; x.font = '900 64px' + LF; x.fillText(nmOf(CP.id) + '님 보험 집', LW / 2, y); }
+    y += 92;
+    if (!dry) {
+      x.font = '800 50px' + LF;
+      if (G.length) { var a = '빈 방이 ', b = G.length + '곳', c = ' 있어요', wa = x.measureText(a).width, wb = x.measureText(b).width, wc = x.measureText(c).width, sx = LW / 2 - (wa + wb + wc) / 2;
+        x.textAlign = 'left'; x.fillStyle = C.ink; x.fillText(a, sx, y); x.fillStyle = C.amber; x.fillText(b, sx + wa, y); x.fillStyle = C.ink; x.fillText(c, sx + wa + wb, y); }
+      else { x.fillStyle = C.ink; x.fillText('방이 다 채워져 있어요 👍', LW / 2, y); }
+      x.textAlign = 'left';
+    }
+    y += 100;
+    if (!dry) { x.beginPath(); x.moveTo(P + 20, y + 90); x.lineTo(LW / 2, y); x.lineTo(LW - P - 20, y + 90); x.closePath(); x.fillStyle = '#14264D'; x.fill(); }
+    y += 90;
+    var LB = 124, GAP = 16, RH = 128, rx0 = P + 20 + LB + 20, rw2 = (W - 20 - LB - 20 - 20 - GAP) / 2;
+    FLOORS.forEach(function (F) {
+      var n = F.rooms.length, rows = Math.ceil(n / 2), fh = 20 + rows * RH + (rows - 1) * GAP + 20;
+      if (!dry) {
+        K.rr(x, P, y, W, fh, 28, '#E5E8EB'); K.rr(x, P + 3, y + 3, W - 6, fh - 6, 26, '#FFFFFF');
+        K.rr(x, P + 20, y + 20, LB, fh - 40, 20, F.c);
+        x.fillStyle = '#fff'; x.font = '900 42px' + LF; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(F.f + '층', P + 20 + LB / 2, y + fh / 2); x.textAlign = 'left'; x.textBaseline = 'top';
+        F.rooms.forEach(function (k, i) {
+          var gap = RM[k] && RM[k].st === 'gap', r = Math.floor(i / 2), col = i % 2, one = n === 1 || (i === n - 1 && n % 2 === 1);
+          var rx = rx0 + (one ? 0 : col * (rw2 + GAP)), rw = one ? rw2 * 2 + GAP : rw2, ry = y + 20 + r * (RH + GAP);
+          K.rr(x, rx, ry, rw, RH, 22, gap ? '#F5B700' : '#BFE5CB'); K.rr(x, rx + 4, ry + 4, rw - 8, RH - 8, 19, gap ? '#FFF4CC' : '#F1FBF4');
+          var t = (gap ? '' : '✓ ') + ROOM[k].t, col2 = gap ? '#7A4B00' : '#166534';
+          fitFont(x, t, rw - 56, 40, '800', LF); x.fillStyle = col2; x.fillText(t, rx + 28, ry + 22);
+          x.font = '700 32px' + LF; x.fillText(gap ? '비어 있어요' : '있어요', rx + 28, ry + 76);
+        });
+      }
+      y += fh + GAP;
+    });
+    y += 40;
+    if (G.length) { if (!dry) { x.textAlign = 'center'; x.fillStyle = C.ink; x.font = '900 54px' + LF; x.fillText('빈 방, 같이 채워 볼까요?', LW / 2, y); x.textAlign = 'left'; } y += 100; }
+    y += K.txt(x, dry, '※ 넣어 주신 증권으로 본 것이에요. 금액이 충분한지는 따로 봐 드려요.', P, y, W, '500 28px', C.sub, 42) + 48;
+    y = K.cta(x, dry, y);
+    return K.me(x, dry, y);
+  }
+  function houseCanvas(RM, G) {
+    var a = A(), K = a && a.pic; if (!K) return null;
+    var c = g.document.createElement('canvas'), x = c.getContext('2d');
+    c.width = K.LW; c.height = 10; var H = Math.ceil(housePaint(x, true, RM, G, K));
+    c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, K.LW, H);
+    housePaint(x, false, RM, G, K); return c;
+  }
+  function picShow() {
+    var a = A(), M = frReady(CP.id); if (!a || !M) return;
+    var RM = roomsOf(M), G = gapsOf(RM), c = houseCanvas(RM, G); if (!c) return;
+    PIC.c = c; PIC.n = G.length; PIC.names = G.map(function (k) { return ROOM[k].t; });   /* 판 X1016 — 빈 방 이름도 기록에 */
+    var url = c.toDataURL('image/png'), K = a.pic;
+    var el = a.sheet('cvpPicSheet', '<div class="hd"><b>📤 ' + E(nmOf(CP.id)) + '님 보험 집 사진</b><button onclick="cvpPicClose()">닫기</button></div>' +
+      '<button type="button" class="cvp-go" onclick="cvpPicSave()">⬇ 이미지 저장</button>' +
+      (g.navigator && g.navigator.share ? '<button type="button" class="cvp-go s" onclick="cvpPicShare()">📤 카톡으로 보내기</button>' : '') +
+      '<img alt="보험 집 사진" src="' + url + '" style="display:block;width:100%;border:1px solid #E5E8EB;border-radius:14px;margin-top:12px">' +
+      '<div class="cvp-note">상품 · 금액 없이 「있어요 / 비어 있어요」 만 들어가요. 맨 아래 사진 · 이름' + (K.meName() ? '' : '(아직 비어 있어요)') + '은 「고객에게 보낼 한 장」 창에서 바꿔요. 카톡 안에서 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요.</div>');
+    if (el) el.onclick = function (e) { if (e.target === el) g.cvpPicClose(); };
+  }
+  g.cvpPic = function () {
+    var a = A(); if (!a || !a.pic) { toast2('잠시 뒤 다시 눌러 주세요.'); return; }
+    css();
+    var go2 = function () { a.pic.loadMe(function () { try { picShow(); } catch (e) { toast2('사진을 그리지 못했어요 — ' + (e && e.message || e)); } }); };
+    if (g.document.fonts && g.document.fonts.load) Promise.all([g.document.fonts.load('900 64px Pretendard'), g.document.fonts.load('500 30px Pretendard')]).then(go2, go2);
+    else go2();
+  };
+  g.cvpPicSave = function () { var a = A(); if (!a || !PIC.c) return; a.cvSave(PIC.c, picName()); a.houseSent(CP.id, PIC.n, PIC.names); };
+  g.cvpPicShare = function () { var a = A(); if (!a || !PIC.c) return; a.cvShare(PIC.c, picName(), function () { a.houseSent(CP.id, PIC.n, PIC.names); }); };
+  g.cvpPicClose = function () { var a = A(); PIC.c = null; if (a) a.sheetClose('cvpPicSheet'); };
   function paint() {
     var a = A(); if (!a || !CP.id) return;
     a.flowCss(); css();
     var el = a.sheet('cvpSheet', bodyHtml());
-    if (el) el.onclick = function (e) { if (e.target === el) g.cvpClose(); };
+    if (el) { el.onclick = function (e) { if (e.target === el) { if (CP.show) g.cvpShow(); else g.cvpClose(); } }; el.classList.toggle('cvp-sw', !!CP.show); }
   }
   function wait() {
     clearTimeout(CP.timer);
@@ -192,6 +303,7 @@
     var a = A();
     if (!a) { toast2('잠시 뒤 다시 눌러 주세요.'); return; }
     if (CP.id !== id) { CP.room = ''; CP.alt = 0; CP.talk = false; }
+    CP.show = false;
     CP.id = id; CP.tries = 0;
     /* 풀리포트가 다른 고객 것이면 이 고객 것으로(고객 창을 연 고객일 때만 — frLoad 는 OSC.current 를 읽음) */
     T(function () { if (g.FR.cid !== id && g.OSC.current && g.OSC.current.id === id && !g.FR.busy) g.frLoad(); return 1; }, 0);
@@ -202,6 +314,7 @@
   g.cvpRoom = function (k) { CP.room = k; CP.alt = 0; CP.talk = false; paint(); };
   g.cvpAlt = function () { CP.alt++; CP.talk = false; paint(); };
   g.cvpTalk = function () { CP.talk = !CP.talk; paint(); };
+  g.cvpShow = function () { CP.show = !CP.show; paint(); var b = T(function () { return g.document.querySelector('#cvpSheet .box'); }, null); if (b) b.scrollTop = 0; };   /* 👀 판 X1009 */
   g.cvpOne = function (pid) {
     var a = A(), p = byId(g.INW_PRODUCTS, pid); if (!a || !p) return;
     g.cvpClose(); a.openP(a.toP(p)); T(function () { a.npAuto(a.LONG().P); return 1; }, 0);

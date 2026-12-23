@@ -669,6 +669,7 @@
       '#inwWho .em{padding:16px;text-align:center;color:#4E5968}',
       '#inwLong .sent{margin:12px 0 0;border:1.5px solid #FFD8A8;border-radius:14px;background:#FFF9F0;padding:10px 12px}#inwLong .sent .st{font-weight:900;font-size:16px;color:#191F28}#inwLong .sent .st small{display:block;font-weight:600;font-size:14px;color:#4E5968}#inwLong .sent>button{width:100%;margin-top:8px;background:#F76707;color:#fff}#inwLong .sent .sr{font-size:14px;color:#191F28;background:#fff;border:1px solid #F1E3D3;border-radius:10px;padding:8px 10px;margin-top:6px}#inwLong .sent .sr b{color:#E8590C}#inwLong .sent .sh{font-size:13px;color:#4E5968;margin-top:6px}#inwLong .sent .rb{display:block;width:100%;margin-top:6px;min-height:44px;border:0;border-radius:10px;background:#1A56DB;color:#fff;font-weight:900;font-size:14px;cursor:pointer}#inwLong .sent .rb.g{background:#F2F4F6;color:#191F28}#inwWho .it em{font-style:normal;font-weight:900;color:#1A56DB}',
       '#inwWho .it .go{background:#F76707;color:#fff;border-radius:10px;padding:6px 12px}#inwWho .it[disabled]{opacity:.5}',
+      '#inwLong .msg{background:#F7F8FA;border-radius:14px;padding:10px;margin-bottom:10px}#inwLong .msg .len{margin:8px 0}#inwLong .msg textarea{width:100%;box-sizing:border-box;border:1.5px solid #B9D1F5;border-radius:12px;padding:10px;font-size:15px;line-height:1.55;font-family:inherit;resize:vertical}#inwLong .msg .acts{margin:6px 0 0}',
       '#inwLong .len{display:flex;gap:4px;background:#F2F4F6;border-radius:14px;padding:4px;margin-bottom:10px}#inwLong .len button{flex:1;background:transparent;color:#4E5968}#inwLong .len button.on{background:#fff;color:#1B64DA;box-shadow:0 1px 4px rgba(0,0,0,.12)}'
     ].join('');
     document.head.appendChild(s);
@@ -686,6 +687,7 @@
       '<button class="g" onclick="inwMePick()">' + (ME.photo ? '사진 바꾸기' : '🖼 내 사진') + '</button></div>' +
       picBar() +
       '<div class="acts"><button onclick="inwLongSave()">⬇ 이미지 저장</button>' + (navigator.share ? '<button class="g" onclick="inwLongShare()">📤 카톡으로 보내기</button>' : '') + '</div>' +
+      msgHtml(P) +   /* 💬 판 X1026 — 카톡 문구 셋 고르기 */
       '<img class="pv" alt="고객에게 보낼 한 장" src="' + LONG.url + '">' +
       '<div class="tip">카톡 안에서 열어 저장이 안 되면 그림을 <b>꾹 눌러 저장</b>하세요. 사진·이름은 이 기기에만 저장돼요.</div>' +
       npHtml(P) +   /* 📰 판 X927 — 오래됨 알림 + 새 뉴스 모아줘 */
@@ -695,6 +697,39 @@
       '<input type="file" id="inwMeFile" accept="image/*" style="display:none" onchange="inwMePhoto(this)">' +
       '<input type="file" id="inwPicFile" accept="image/*" style="display:none" onchange="inwPicFile(this)"></div>';
   }
+  /* ══ 💬 카톡 문구 셋 — 짧게 · 물어보며 · 만나자고 (판 X1026) ══
+     사장님 말씀 2026-12-17 「이미지 + 카톡 문구까지 맞추어서 … 내가 어떤 글을 선택할수 있도록」.
+     ★ 다정하게 · 묻는 말을 섞어서 · 결론(「비과세입니다」 · 「받으실 수 있어요」) 없이 · 숫자 없이 · 고객 이름 없이(「고객님」).
+     고른 말투는 이 기기에 기억 · 고친 글은 이 한 장에만. */
+  var MSG_KEY = 'apex_inw_tone';
+  var MSG = { tone: '', edit: {} };
+  function msgTopic(P) {
+    if (P && P._pol) { var k = polStrip(P._pol.kicker || ''); return /^(오늘의|정책) 소식$|^보험 소식$/.test(k) || !k ? polStrip((P._pol.hook || [])[0] || P.title || '이번') : k; }
+    var c = polStrip((P && P.cat) || ''); return c ? c + ' 보장' : '보장';
+  }
+  var MSG_TONES = [['short', '💬 짧게'], ['ask', '🙋 물어보며'], ['meet', '☕ 만나자고']];
+  function msgText(P, tone) {
+    var T = '「' + msgTopic(P) + '」';
+    if (tone === 'short') return '고객님, 오늘 ' + T + ' 소식이 있어서 한 장으로 정리해 봤어요.\n시간 되실 때 한번 보세요 :)';
+    if (tone === 'meet') return '고객님, 한 번 챙겨 보시면 좋을 ' + T + ' 소식이라 보내 드려요.\n다음에 잠깐 차 한잔하면서 고객님 것도 같이 봐 드릴까요?';
+    return '고객님, 잘 지내셨어요?\n오늘 ' + T + ' 소식이 나와서 생각나 보내 드려요.\n혹시 이 부분 한 번 챙겨 보셨을까요?\n사람마다 달라서요, 궁금하시면 편하게 물어봐 주세요.';
+  }
+  function msgTone() { if (!MSG.tone) { try { MSG.tone = localStorage.getItem(MSG_KEY) || ''; } catch (e) {} } return /^(short|ask|meet)$/.test(MSG.tone) ? MSG.tone : 'ask'; }
+  function msgId(P) { return (P && (P.id || P.title)) + '|' + msgTone(); }
+  function msgNow() { var P = LONG.P; if (!P) return ''; var k = msgId(P); return MSG.edit.hasOwnProperty(k) ? MSG.edit[k] : msgText(P, msgTone()); }
+  function msgHtml(P) {
+    var t = msgTone();
+    return '<div class="msg" id="inwMsg"><b>💬 카톡 문구 고르기</b><div style="font-size:15px;color:#4E5968">고른 문구는 「카톡으로 보내기」 때 같이 복사돼요</div>' +
+      '<div class="len">' + MSG_TONES.map(function (x) { return '<button class="' + (t === x[0] ? 'on' : '') + '" onclick="inwMsgTone(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<textarea id="inwMsgT" rows="5" oninput="inwMsgEdit(this.value)">' + E(msgNow()) + '</textarea>' +
+      '<div class="acts"><button class="g" onclick="inwMsgCopy()">📋 문구 복사</button></div></div>';
+  }
+  window.inwMsgTone = function (k) {
+    MSG.tone = k; try { localStorage.setItem(MSG_KEY, k); } catch (e) {}
+    var el = document.getElementById('inwMsg'); if (el && LONG.P) el.outerHTML = msgHtml(LONG.P);
+  };
+  window.inwMsgEdit = function (v) { if (LONG.P) MSG.edit[msgId(LONG.P)] = '' + v; };
+  window.inwMsgCopy = function () { var t = msgNow(); if (t) copyT(t); };
   function picBar() {
     var P = LONG.P, have = (P && LONG.imgs[P.id || P.title]) || {}, N = { hero: '표지', story: '사례' };
     var slots = slotsOf(P);
@@ -704,21 +739,24 @@
       slots.map(function (s) { return '<button class="g" onclick="inwPicPick(\'' + s + '\')">📷 ' + N[s] + (have[s] ? ' 바꾸기' : ' 올리기') + '</button>'; }).join('') + '</div></div>';
   }
   function longName() { var d = new Date(); return (LONG.P && LONG.P._pol ? '오늘의한장_' : '고객소식_') + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
-  window.inwLongSave = function () {
-    if (!LONG.c) return;
-    if (typeof cnDownload === 'function') { cnDownload(LONG.c, longName()); return; }
-    var a = document.createElement('a'); a.href = LONG.url; a.download = longName() + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { try { a.remove(); } catch (e) {} }, 1500);
-  };
-  window.inwLongShare = function () {
-    if (!LONG.c || !navigator.share) return;
-    LONG.c.toBlob(function (b) {
+  /* 그림 저장 · 카톡 보내기 — 한 장 · 🏠 보험 집 사진(판 X1010) 같이 쓰는 한 곳 */
+  function cvSave(c, nm) {
+    if (!c) return;
+    if (typeof cnDownload === 'function') { cnDownload(c, nm); return; }
+    var a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = nm + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { try { a.remove(); } catch (e) {} }, 1500);
+  }
+  function cvShare(c, nm, done) {
+    if (!c || !navigator.share) return;
+    c.toBlob(function (b) {
       try {
-        var f = new File([b], longName() + '.png', { type: 'image/png' });
-        if (navigator.canShare && !navigator.canShare({ files: [f] })) { window.inwLongSave(); return; }
-        navigator.share({ files: [f] })['catch'](function () {});
-      } catch (e) { window.inwLongSave(); }
+        var f = new File([b], nm + '.png', { type: 'image/png' });
+        if (navigator.canShare && !navigator.canShare({ files: [f] })) { cvSave(c, nm); if (done) done(); return; }
+        navigator.share({ files: [f] }).then(function () { if (done) done(); })['catch'](function () {});
+      } catch (e) { cvSave(c, nm); if (done) done(); }
     }, 'image/png');
-  };
+  }
+  window.inwLongSave = function () { cvSave(LONG.c, longName()); };
+  window.inwLongShare = function () { var t = msgNow(); if (t) { copyT(t); } cvShare(LONG.c, longName()); };   /* 💬 판 X1026 — 문구도 같이 복사(카톡에서 그림 아래 붙여 넣기) */
   window.inwLongClose = function () { window.inwWhoClose(); var el = document.getElementById('inwLong'); if (el) el.parentNode.removeChild(el); LONG.c = null; };
   window.inwLongCaro = function () { var P = LONG.P; window.inwLongClose(); window.inwCaro(P); };
   /* 사진·이름을 바꾸면 한 장도 다시 그린다 */
@@ -735,6 +773,7 @@
     LONG.P = P;
     try { var vp = LONG.userSet ? '' : verPick(); if (vp) LONG.mode = vp; } catch (eV) {}   /* ⚡📖 판 X956 — 답장이 더 잘 오는 판으로(직접 고르면 그대로) */
     var go2 = function () { try { longShow(); if (picCan()) window.inwPicGen(false); } catch (e) { toastS('한 장을 그리지 못했어요 — ' + (e && e.message || e)); } };
+    LONG.forCid = LONG.nextCid || ''; LONG.nextCid = '';   /* 📌 판 X1030 — 이분께 열었으면 「이분께 보냈어요」 한 번에 */
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 68px Pretendard'), document.fonts.load('500 40px Pretendard')]).then(go2, go2);
     else go2();
   }
@@ -1013,6 +1052,7 @@
      ★ 같은 주제를 같은 분께 또 보내면 「한 번 더」 줄을 하나 더 쌓지 않고 날짜만 옮긴다. */
   var WHO = { q: '', busy: '', tries: 0, tm: 0 };
   var SENT_TAG = '📣 한 장';
+  var HOUSE_TAG = '🏠 보험 집';   /* 판 X1010 — 보험 집 사진 보낸 기록 꼬리 */
   function crmOk() { return typeof cmSave === 'function' && typeof cmOf === 'function' && typeof cmNextAll === 'function' && typeof cmNextPatch === 'function'; }
   function whoReady() { return crmOk() && typeof CM !== 'undefined' && !!CM.loaded && typeof OSC !== 'undefined' && !!OSC.loaded && !OSC.busy; }
   function whoMine() {
@@ -1059,7 +1099,7 @@
         (ra ? ' → <b>💬 ' + E(kDay(ra)) + ' 답장 받음</b>' : (r.nx && r.nx.due ? (r.nx.due <= kToday() ? ' → <b>오늘 할 일에 떠 있어요</b>' : ' → <b>' + E(kDay(r.nx.due)) + '</b> 한 번 더') : '')) +
         (ra ? '<button type="button" class="rb g" onclick="inwPrepOpen(\'' + E(r.c.id) + '\')">🗂 상담 준비 한 장</button>' :
           '<button type="button" class="rb" onclick="inwReplyGo(\'' + E(r.c.id) + '\')">💬 답장 왔어요</button>' +
-          (r.nx && r.nx.due && r.nx.due <= kToday() ? '<button type="button" class="rb g" onclick="inwAngleGo(\'' + E(r.c.id) + '\')">🔁 다른 각도 한 장</button>' : '')) + '</div>';
+          (r.nx && r.nx.due && r.nx.due <= kToday() ? '<button type="button" class="rb g" onclick="inwAngleGo(\'' + E(r.c.id) + '\')">🔁 다른 이야기로 한 장</button>' : '')) + '</div>';
     }
     if (R.length > 5) h += '<div class="sh">그 밖에 ' + (R.length - 5) + '분 더 — 고객 창 접촉 기록에 다 남아 있어요.</div>';
     if (R.length) h += '<div class="sh">답장이 오면 「💬 답장 왔어요」 — 오늘 할 일이 「상담 약속 잡기」 로 바뀌어요.</div>';
@@ -1068,6 +1108,7 @@
   function sentHtml() {
     if (!crmOk()) return '';
     return '<div class="sent" id="inwSent"><div class="st">📌 누구에게 보냈어요?<small>보낸 분을 적어 두면 <b>3일 뒤</b> 오늘 할 일에 「한 번 더」 가 떠요</small></div>' +
+      (LONG.forCid && nwsNm(LONG.forCid) ? '<button onclick="inwWhoGo(\'' + E(LONG.forCid) + '\')">📌 ' + E(nwsNm(LONG.forCid)) + '님께 보냈어요</button>' : '') +
       '<button onclick="inwWhoOpen()">👤 보낸 고객 적기</button>' + sentRows() + '</div>';
   }
   function sentRepaint() { var el = document.getElementById('inwSent'); if (el) el.outerHTML = sentHtml(); homeRe(); }   /* 🛰 판 X956 — 오늘 시트도 */
@@ -1264,10 +1305,10 @@
     }
     take(sp, S.tag, sw);
     var ver = L.filter(function (p) { return p.ver; });
-    if (pick(ver)) take(pick(ver), '📅 약관 판 바뀜', '이번 달 약관 판이 바뀐 상품 — 「요즘 바뀐 거 있어요?」 로 말 걸기 좋아요');
+    if (pick(ver)) take(pick(ver), '📅 약관이 바뀜', '이번 달 약관이 바뀐 상품 — 「요즘 바뀐 거 있어요?」 로 말 걸기 좋아요');
     else {
       var un = L.filter(function (p) { return p.isNew && !sc[p.cat]; });
-      take(pick(un.length ? un : L.filter(function (p) { return p.isNew; })), '🔁 2주간 안 보낸 갈래', '최근 2주 동안 이 갈래로는 아직 안 보냈어요');
+      take(pick(un.length ? un : L.filter(function (p) { return p.isNew; })), '🔁 2주간 안 보낸 종류', '최근 2주 동안 이 종류로는 아직 안 보냈어요');
     }
     return out;
   }
@@ -1281,21 +1322,7 @@
         '<span class="wf">' + E(w.p.cat) + (mp ? ' · <em>' + E(mp.big) + '</em>' : '') + '<i>한 장 ›</i></span></button>';
     }).join('');
   }
-  function weekHtml() {
-    var today = kToday();
-    return '<div class="wk"><div class="wh"><b>🗓 이번 주 보낼 한 장 3개</b><span>' + E(kDay(weekMon(today))) + ' 주 · 팀 모두 같은 세 개</span>' +
-      '<button type="button" class="wr" onclick="inwWeekMore()">🔀 다른 3개</button></div>' +
-      '<div class="wl" id="inwWeekL">' + (WEEK.D ? weekRows(WEEK.D) : '<div class="wem">이번 주 세 개를 고르는 중…</div>') + '</div></div>';
-  }
-  function weekKick() {
-    if (WEEK.D) return;
-    prodLoad(function (D) {
-      var l = document.getElementById('inwWeekL');
-      if (!D || !D.list) { if (l) l.innerHTML = '<div class="wem">상품 목록을 부르지 못했어요 — 📦 상품 뉴스로를 눌러 주세요.</div>'; return; }
-      WEEK.D = D; if (l) l.innerHTML = weekRows(D);
-    });
-  }
-  window.inwWeekMore = function () { WEEK.off++; var l = document.getElementById('inwWeekL'); if (l && WEEK.D) l.innerHTML = weekRows(WEEK.D); };
+  window.inwWeekMore = function () { WEEK.off++; if (document.getElementById('inwNws')) nwsShow(); };   /* 🔀 다른 3개 — ⭐ 창 「📦 상품」 에서 (이 화면에서만 · 저장 안 함) */
   window.inwWeekGo = function (id) {
     var L = (WEEK.D && WEEK.D.list) || [], i;
     for (i = 0; i < L.length; i++) if (L[i].id === id) { PICK.D = WEEK.D; window.inwLongClose(); openP(toP(L[i])); npAuto(LONG.P); return; }   /* ⚡ 판 X954 — 요즘 기사 미리 */
@@ -1303,7 +1330,7 @@
 
   function polBtnHtml() {
     return '<div id="inwPolBtn"><div class="t"><b>📜 오늘 고객에게 보낼 한 장</b><span>정책 뉴스도, 상품전략기 상품도 <b>여기 한 곳에서</b> — ⚡ 짧게 · 📖 길게, 맨 아래 내 사진·이름</span></div>' +
-      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + weekHtml() + '</div>' + meHtml() + teamHtml();   /* 👥 판 X956 */
+      '<div class="bs"><button type="button" onclick="inwPolOpen()">📜 정책 뉴스로</button><button type="button" class="p" onclick="inwProdPick()">📦 상품 뉴스로</button></div>' + '</div>' + meHtml() + teamHtml();   /* 👥 판 X956 · 🗓 이번 주 3개는 판 X1030 부터 ⭐ 창 「📦 상품」 안(weekPicks 그 자 그대로 · 문 하나) */
   }
   (function () {
     if (document.getElementById && !document.getElementById('inwPolCss') && document.createElement) {
@@ -1351,7 +1378,7 @@
     }
     if (typeof window.renderTodayCard === 'function') {
       var _rt2 = window.renderTodayCard;
-      window.renderTodayCard = function () { var h = _rt2.apply(this, arguments); try { var b = polBtnHtml(); setTimeout(weekKick, 0); return b + h; } catch (e) { return h; } };
+      window.renderTodayCard = function () { var h = _rt2.apply(this, arguments); try { var b = polBtnHtml(); return b + h; } catch (e) { return h; } };
     }
     if (typeof window.nlCardBtn === 'function') {
       var _nb = window.nlCardBtn;
@@ -1459,7 +1486,7 @@
     for (i = 0; i < L.length; i++) { x = L[i]; if (!x) continue; if ((x.at || '') > last) last = x.at || ''; if (('' + (x.note || '')).indexOf(SENT_TAG + ' — 「' + tp + '」') === 0) same = true; }
     return { r: same ? 2 : (!last || last < kPlus(-14) ? 0 : 1), last: last, same: same };
   }
-  function whoWhy(R) { return R.r === 0 ? '⭐ 추천 · ' + (R.last ? '2주간 연락 없음' : '연락 기록 없음') : R.r === 1 ? '이 갈래 아직 안 보냄' : ''; }
+  function whoWhy(R) { return R.r === 0 ? '⭐ 추천 · ' + (R.last ? '2주간 연락 없음' : '연락 기록 없음') : R.r === 1 ? '이 종류 아직 안 보냄' : ''; }
 
   /* 📰 한 화면 — 탭 셋 + 🎣 미끼 레이더 칸 */
   var NWC = { tab: 'send' };
@@ -1491,7 +1518,7 @@
           (why ? '<div class="w">💡 연락 명분 — ' + E(why) + '</div>' : '') +
           '<div class="f"><span>' + E(polStrip(x.source || '')) + (x.date ? ' · ' + E(polStrip(('' + x.date).slice(0, 16))) : '') + '</span>' +
           '<button type="button" onclick="inwMikkiOne(' + i + ')">📜 한 장</button>' +
-          (u ? '<a href="' + E(u) + '" target="_blank" rel="noopener">원문 ↗</a>' : '') +
+          (u ? '<a href="' + E(u) + '" target="_blank" rel="noopener">기사 보기 ↗</a>' : '') +
           (x.from === 'team' ? '' : '<button type="button" class="pin" onclick="inwMkPin(' + i + ')">📌 팀에 올리기</button>') + '</div>' +
           '<div class="nwc-mm" id="nwcMm' + i + '">' + (window.INW_PRODUCTS ? mkMatchHtml(x, i, window.INW_PRODUCTS) : '') + '</div></div>';   /* 🧩 판 X906 */
       }).join('') + '</div><div class="nwc-mt">📌 팀이 올린 것 → 🎣 미끼 레이더가 받은 것 → 🌐 오늘 들어온 보험 뉴스 차례 · ⚠ 부정 이슈는 뺐어요 · 「📌 팀에 올리기」 는 누구나 — 팀원 모두에게 떠요</div>'
@@ -1522,7 +1549,7 @@
   var LIVE_MK = '<div class="rpt-sec"><div class="hd"><span class="n">🌐</span>오늘 들어온 뉴스';
   function hubWrap(h) {
     if (h.indexOf('<div id="cnHost"') < 0) return h;
-    h = h.replace('<div id="cnHost"', nwcTabsHtml() + mikkiHtml() + '<div id="cnHost"');
+    h = h.replace('<div id="cnHost"', nwsDoor() + nwcTabsHtml() + mikkiHtml() + '<div id="cnHost"');   /* ⭐ 판 X1026 — 추천 먼저 */
     if (h.indexOf(LIVE_MK) >= 0) h = h.replace(LIVE_MK, '<div id="nwcNews"></div>' + LIVE_MK);
     return h;
   }
@@ -1542,6 +1569,296 @@
     }
     hubFloat();
     try { if (document.addEventListener) document.addEventListener('DOMContentLoaded', hubFloat); } catch (e) {}
+  })();
+
+  /* ══ 📰 고객에게 보낼 뉴스 — ⭐ 추천 먼저 · 그다음 고르기 (판 X1026) ══
+     사장님 말씀 2026-12-17 「뉴스 고객에게 보내는건 정책상품 뉴스, 금리 좋은 뉴스. 오늘의 뉴스 / 이미지 + 카톡 문구까지 맞추어서 정리하고
+     내가 어떤 글을 선택할수 있도록 글과 이미지에 대한 메뉴를 만들어서 선택해서 보낼수 있도록해」
+     → 「우리가 가진 시스템으로 고객들을 터치하는데 있어서 고민 하지 않도록 먼저 추천 띄우고 그 다음에 고를수 있도록 하자!
+        상품전략기에 뉴스부터 정책상품 뉴스까지 다 만들 수 있으니까」
+     ★ 새로 만드는 것은 「고르는 창」 하나 — 글은 이미 받아 둔 것(📰 고객에게 전할 뉴스 NLIVE · 📌 팀에 올린 소식 · 대표가 올린 소식 ·
+       오늘의 카드뉴스 · 상품전략기 상품), 그림 · 저장 · 카톡 · 보낸 기록은 📜 한 장 창(openP) 그대로 (5번).
+     ★ 기사 제목 · 언론사 · 날짜는 그대로 옮기고 본문은 옮기지 않는다 · 숫자를 만들지 않는다 (1번 · 9번).
+     ★ ⭐ 추천은 까닭을 말한다(오늘 나온 기사 · 팀에 올린 소식 · 답장이 잘 온 갈래 · 이번 주 아직 안 보낸 주제). */
+  var NWS = { tab: '', busy: 0, L: null, cid: '', care: '', pick: '', D: null };
+  var NWS_TABS = [['prod', '📦 상품'], ['pol', '📜 정책'], ['rate', '💰 금리'], ['today', '🌐 오늘']];   /* 📦 판 X1030 — 상품전략기 상품도 같은 창 */
+  /* 📍 판 X1030 — 사장님 말씀 2026-12-17 「뉴스를 정책상품뉴스/상품전략기/등 내가 다른데서도 요청했는데, 그거 부터 확인해봐.
+     그 부분의 뉴스만들기와 추천을 띄우고, 상황에맞는 다른 뉴스 전달할것들도 선택할 수 있도록」
+     상황(고객 「📍 지금 상황」 CM_CARE 이름 그대로) → 상품전략기 갈래(insight/news.js 의 cat 이름 그대로) · 기사 제목 낱말.
+     ★ 이 표는 여기 한 곳 — 고르는 자도 nwsBuild 한 곳(오늘 · 고객 한 장 · 상품전략기 · 정책·상품 뉴스 · 고객에게 전할 뉴스가 다 이 창을 연다 · 5번).
+     ★ 맞는 게 없으면 없다고 적는다(지어내지 않음 · 1번). */
+  var NWS_CARE = {
+    '결혼 준비': { p: ['종신·정기', '암·치료비'], w: /결혼|신혼|혼인|예비부부|신혼부부/ },
+    '출산 · 육아': { p: ['어린이·태아'], w: /출산|육아|아동|부모급여|임신|태아|어린이|아이/ },
+    '이직 · 퇴사': { p: ['건강·수술', '연금·저축'], w: /퇴직|실업|이직|퇴사|IRP|고용보험|구직/ },
+    '이사 · 내 집': { p: ['종신·정기'], w: /주택|전세|월세|주담대|청약|부동산|집값|이사/ },
+    '개업 · 사업': { p: ['운전자·상해'], w: /소상공인|자영업|사업자|창업|노란우산|정책자금|법인|중소기업/ },
+    '자녀 진학': { p: ['어린이·태아'], w: /교육비|학자금|입시|대학|학교|자녀|수능/ },
+    '건강 문제': { p: ['간편·유병자', '건강·수술', '암·치료비', '뇌·심장'], w: /건강|암|치료|의료|실손|병원|수술|질병|진료/ },
+    '부모님 일': { p: ['간병·치매'], w: /간병|치매|요양|상속|증여|부모|노인|돌봄|장기요양/ },
+    '은퇴 준비': { p: ['연금·저축', '달러보험'], w: /연금|은퇴|노후|ISA|IRP|퇴직/ }
+  };
+  function nwsCares() {   /* 칩 이름은 고객 「지금 상황」 목록(CM_CARE) 그대로 — 그 목록에 없는 이름은 안 세움 */
+    var L = []; try { L = (typeof CM_CARE !== 'undefined' && CM_CARE.filter) ? CM_CARE : []; } catch (e) { L = []; }
+    return L.filter(function (k) { return k && NWS_CARE[k]; });
+  }
+  function nwsCareOf(cid) { var c = ''; try { c = cid && typeof cmOf === 'function' ? (cmOf(cid).care || '') : ''; } catch (e) { c = ''; } return NWS_CARE[c] ? c : ''; }
+  function nwsFitOf(cid) {   /* 관심 갈래 — 고객 카드 「📰 오늘 소식」 이 쓰던 그 자(ccNewsCat) 그대로 · 못 읽으면 빈 글 */
+    var k = ''; try { k = cid && typeof ccNewsCat === 'function' ? (ccNewsCat(cid) || '') : ''; } catch (e) { k = ''; }
+    var t = ''; try { t = k && typeof APEX_FIT !== 'undefined' && APEX_FIT.catOf ? ((APEX_FIT.catOf(k) || {}).t || '') : ''; } catch (e2) { t = ''; }
+    return { k: k, t: t };
+  }
+  function nwsSentTo(cid) {   /* 이분께 보낸 한 장 주제 — 고객 접촉 기록(📣 한 장 줄)에서 */
+    var o = {}, m = null, L, i, x;
+    try { m = cid && typeof cmMetaOf === 'function' ? cmMetaOf(cid, null) : null; } catch (e) { m = null; }
+    L = (m && m.touch) || [];
+    for (i = 0; i < L.length; i++) if (L[i] && ('' + L[i].note).indexOf(SENT_TAG) === 0) { x = ('' + L[i].note).match(/「([^」]+)」/); if (x) o[x[1]] = 1; }
+    return o;
+  }
+  function nwsCareHit(care, x) { var C = NWS_CARE[care]; if (!C) return false; return x.tab === 'prod' ? C.p.indexOf(x.cat) >= 0 : C.w.test(x.title); }
+  var NWS_RATE = /금리|예금|적금|저축|ISA|IRP|연금저축|파킹|특판|이자|채권/;
+  var NWS_GOOD = /특판|최고|우대|높은|절세|혜택|비과세|세액공제|더 받|올려/;
+  /* 주제(=보낸 기록의 「갈래」) — 제목에 든 낱말 하나. 없으면 갈래 이름 */
+  var NWS_TOPIC = ['ISA', 'IRP', '연금저축', '퇴직연금', '국민연금', '기초연금', '연금', '실손', '간병', '치매', '암', '건강보험', '자동차보험', '운전자', '예금', '적금', '금리', '세금', '연말정산', '상속', '증여', '부동산', '전세', '대출', '지원금', '정책자금', '소상공인', '출산', '청년'];
+  function nwsTopic(t, dflt) { var i; t = '' + (t || ''); for (i = 0; i < NWS_TOPIC.length; i++) if (t.indexOf(NWS_TOPIC[i]) >= 0) return NWS_TOPIC[i]; return dflt; }
+  function nwsToks(t) { return polStrip(t).replace(/[^가-힣A-Za-z0-9%.]+/g, ' ').split(' ').filter(function (w) { return w.length >= 2; }); }
+  /* 같은 일을 여러 언론사가 쓴 것 — 두 글자 넘는 낱말이 60% 넘게 겹치면 한 줄 */
+  function nwsSame(a, b) {
+    var A = nwsToks(a), B = nwsToks(b), n = 0, i; if (!A.length || !B.length) return false;
+    for (i = 0; i < A.length; i++) if (B.indexOf(A[i]) >= 0) n++;
+    return n / Math.min(A.length, B.length) >= 0.6;
+  }
+  function nwsDay(d) {   /* 기사 날짜 → 「12. 17」 · 못 읽으면 적지 않음 (9번) */
+    var t = Date.parse(d || ''); if (!isFinite(t)) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[2]) + '. ' + (+m[3]) : ''; }
+    var k = new Date(t + 9 * 3600000); return (k.getUTCMonth() + 1) + '. ' + k.getUTCDate();
+  }
+  function nwsIsToday(d) { var t = Date.parse(d || ''); if (!isFinite(t)) return ('' + (d || '')).slice(0, 10) === kToday(); return new Date(t + 9 * 3600000).toISOString().slice(0, 10) === kToday(); }
+  function nwsLive() {
+    var L = []; try { if (typeof NLIVE !== 'undefined' && NLIVE.items && NLIVE.items.push) L = NLIVE.items; } catch (e) { L = []; }
+    if (!L.length) { try { if (typeof nlLoad === 'function') { nlLoad(); L = NLIVE.items || []; } } catch (e2) { L = []; } }
+    return L.filter(function (x) { return x && x.t; });
+  }
+  function nwsTabOf(x) {
+    var c = x.cats || [];
+    if (NWS_RATE.test(x.t) && (c.indexOf('save') >= 0 || c.indexOf('econ') >= 0 || c.indexOf('tax') >= 0)) return 'rate';
+    if (c.indexOf('help') >= 0 || c.indexOf('fund') >= 0 || c.indexOf('tax') >= 0) return 'pol';
+    return 'today';
+  }
+  function nwsBest() { var b = ''; try { b = bestCat(); } catch (e) { b = ''; } return b; }
+  /* 지난 7일 내가 보낸 주제 (내 고객 접촉 기록) */
+  function nwsSentWeek() { var o = {}, S; try { S = sentStats(kPlus(-7)); Object.keys(S.by).forEach(function (k) { if (S.by[k].s) o[k] = 1; }); } catch (e) {} return o; }
+  function nwsBuild(opt) {   /* opt.sent — 점검이 「이번 주 보낸 주제」 를 바꿔 볼 때만 · opt.cid — 이분께(오늘 카드 · 고객 한 장에서 열 때) · opt.D — 상품 목록 */
+    opt = opt || {};
+    var out = { prod: [], pol: [], rate: [], today: [] }, all = [], add, best = nwsBest(), sentW = opt.sent || nwsSentWeek();
+    var cid = opt.cid || '', care = cid ? nwsCareOf(cid) : '', fit = cid ? nwsFitOf(cid) : { k: '', t: '' }, sentC = cid ? nwsSentTo(cid) : {};
+    add = function (x) {
+      var i; if (x.tab !== 'prod') for (i = 0; i < all.length; i++) if (all[i].tab !== 'prod' && nwsSame(all[i].title, x.title)) { all[i].more++; return; }
+      x.more = 0; all.push(x); out[x.tab].push(x);
+    };
+    mkPicks().forEach(function (x) { if (x && x.t) add({ tab: 'pol', title: polStrip(x.t), link: x.u || '', source: polStrip(x.src || ''), date: x.d || '', from: 'team', by: polStrip(x.by || ''), cats: [] }); });
+    nwsLive().forEach(function (x) { add({ tab: nwsTabOf(x), title: polStrip(x.t), link: x.u || '', source: polStrip(x.s || ''), date: x.d || '', from: 'live', cats: x.cats || [] }); });
+    /* 📦 상품전략기 — 🗓 이번 주 3개(weekPicks · 판 X892 그 자 그대로) 먼저, 그다음 이분 상황에 맞는 것, 그다음 이번 달 새 상품 */
+    var D = opt.D || null, W = [], wk = {};
+    try { W = D && D.list ? weekPicks(D, kToday(), WEEK.off) : []; } catch (eW) { W = []; }
+    W.forEach(function (w) { wk[w.p.id] = w; });
+    ((D && D.list) || []).forEach(function (p) {
+      if (!p || !p.id) return;
+      if (!wk[p.id] && !p.isNew && !(care && NWS_CARE[care].p.indexOf(p.cat) >= 0)) return;   /* 목록이 144개라 — 다 보기는 「상품 전부 보기」 */
+      add({ tab: 'prod', title: p.title, pid: p.id, cat: p.cat, co: p.co || '', ic: p.ic || '📦', isNew: !!p.isNew, week: wk[p.id] ? wk[p.id].tag : '', from: 'prod', cats: [] });
+    });
+    all.forEach(function (x) {
+      var dflt = x.tab === 'rate' ? '금리' : x.tab === 'pol' ? '정책 소식' : '오늘의 소식', why = [], sc = 0;
+      x.topic = x.tab === 'prod' ? x.cat : nwsTopic(x.title, dflt);
+      if (x.from === 'team') { sc += 3; why.push('📌 팀에 올린 소식' + (x.by ? '(' + x.by + ')' : '')); }
+      if (x.week) { sc += 3; why.push('🗓 이번 주 3개 — ' + x.week); }
+      if (x.tab !== 'prod' && nwsIsToday(x.date)) { sc += 2; why.push('오늘 나온 기사'); }
+      if (x.tab === 'rate' && NWS_GOOD.test(x.title)) { sc += 2; why.push('고객께 반가운 금리 · 절세 소식'); }
+      if (best && x.topic === best) { sc += 2; why.push('답장이 잘 오는 「' + best + '」'); }
+      if (x.more) { sc += 1; why.push(x.more + 1 + '곳에서 다룬 일'); }
+      if (care && nwsCareHit(care, x)) { sc += 5; why.push('상황 「' + care + '」 과 맞음'); }
+      if (fit.k && (x.cats || []).indexOf(fit.k) >= 0) { sc += 2; why.push('관심 「' + (fit.t || fit.k) + '」 과 맞음'); }
+      if (cid) {
+        if (sentC[x.topic]) { sc -= 5; why.push('이분께 「' + x.topic + '」 이미 보냄'); }
+        else why.push('이분께 아직 안 보낸 주제');
+      } else if (sentW[x.topic]) { sc -= 4; why.push('이번 주 「' + x.topic + '」 이미 보냄'); }
+      else why.push('이번 주 아직 안 보낸 주제');
+      x.sc = sc; x.why = why; x.care = care && nwsCareHit(care, x) ? care : '';
+    });
+    ['prod', 'pol', 'rate', 'today'].forEach(function (k) { out[k].sort(function (a, b) { return b.sc - a.sc; }); out[k] = out[k].slice(0, 12); });
+    /* ⭐ 하나 — 고객 없이 열면 기사에서만(오늘 화면 한 줄과 같은 답 · 상품 목록을 다 읽기 전후로 바뀌지 않게) · 이분께 열면 상품도 */
+    out.rec = all.filter(function (x) { return cid || x.tab !== 'prod'; }).sort(function (a, b) { return b.sc - a.sc; })[0] || null;
+    out.all = all; out.cid = cid; out.care = care; out.fit = fit;
+    return out;
+  }
+  /* 📍 상황 칩을 누르면 — 네 갈래를 가로질러 그 상황에 맞는 것만(상품 먼저) */
+  function nwsCareList(D, care) {
+    return (D.all || []).filter(function (x) { return nwsCareHit(care, x); }).sort(function (a, b) { return (a.tab === 'prod' ? 0 : 1) - (b.tab === 'prod' ? 0 : 1) || b.sc - a.sc; }).slice(0, 12);
+  }
+  function nwsPol(x) {
+    var t = polStrip(x.title).replace(/^(\s*[\[【][^\]】]{1,20}[\]】])+\s*/, '') || polStrip(x.title), pts = [{ k: '', d: polStrip(x.title) }];   /* 「[속보]」 · 「[자산관리와 절세]」 머리표는 표지 큰 글에서만 뺌 — 아래 줄엔 기사 제목 그대로 */
+    return { pol: 1, kicker: x.topic, ic: '📰', hook: polHook(t), pts: pts, cta: '', src: x.source, over: polOver(t, pts), tag: '', when: nwsDay(x.date) };
+  }
+  function nwsWho(tp) {   /* ⭐ 이 주제로 먼저 연락할 분 — 아직 안 보냈고 2주간 연락 없던 분 수 (이름은 다음 창에서) */
+    if (!whoReady()) return -1;
+    var M = whoMine(), n = 0, i; for (i = 0; i < M.length; i++) if (whoRank(M[i], tp).r === 0) n++;
+    return n;
+  }
+  function nwsRow(x, i) {
+    if (x.tab === 'prod') return '<button class="it" onclick="inwNwsP(\'' + E(x.pid) + '\')"><span class="ic">' + E(x.ic) + '</span><span class="tx"><b>' + E(x.title) + '</b>' +
+      '<small>' + E([x.cat, x.co].filter(Boolean).join(' · ')) + (x.week ? ' · ' + E(x.week) : x.isNew ? ' · 🆕 이번 달' : '') + '</small></span><span class="go">한 장 ›</span></button>';
+    return '<button class="it" onclick="inwNwsA(' + i + ')"><span class="ic">' + (x.from === 'team' ? '📌' : x.tab === 'rate' ? '💰' : x.tab === 'pol' ? '📜' : '📰') + '</span><span class="tx"><b>' + E(x.title) + '</b>' +
+      '<small>' + E([x.source, nwsDay(x.date)].filter(Boolean).join(' · ')) + (x.more ? ' · 같은 일 ' + (x.more + 1) + '곳' : '') + '</small></span><span class="go">한 장 ›</span></button>';
+  }
+  function nwsNm(cid) { var c = null; try { c = mineC(cid); } catch (e) { c = null; } return c ? whoNm(c) : ''; }
+  function nwsHtml() {
+    var D = NWS.L, rec = D.rec, pick = NWS.pick, tab = pick ? '' : (NWS.tab || (rec ? rec.tab : 'pol')), L = pick ? nwsCareList(D, pick) : (D[tab] || []), n, cn = !!polFromCN(), ex = 0, nm = D.cid ? nwsNm(D.cid) : '';
+    try { ex = (typeof bizNewsExtra === 'function' ? bizNewsExtra() : []).length; } catch (e) { ex = 0; }
+    var h = '<div class="box"><div class="hd"><b>' + (D.cid ? '⭐ ' + E(nm || '이분') + '님께 보낼 뉴스' : '📰 고객에게 보낼 뉴스') + '</b><button class="g" onclick="inwNwsClose()">닫기</button></div>' +
+      (D.cid ? '<div class="sit">📍 지금 상황 <b>' + E(D.care || '몰라요') + '</b>' + (D.fit.t ? ' · 관심 <b>' + E(D.fit.t) + '</b>' : '') + (D.care ? '' : ' — 고객 화면 「지금 상황」 을 고르시면 거기 맞춰 골라 드려요') + '</div>' :
+        '<div class="sub">① ⭐ 추천 → 그대로 보내도 되고, 아래에서 ② 글을 고르면 ③ 그림 · ④ 카톡 문구 · ⑤ 보낼 분까지 한 창에서 이어져요.</div>');
+    if (rec) {
+      n = D.cid ? -1 : nwsWho(rec.topic);
+      h += '<div class="rec"><div class="rl">⭐ ' + (D.cid ? '이분께는 이걸 보내 보세요' : '오늘은 이걸 보내 보세요') + (rec.tab === 'prod' ? ' — 📦 상품' : '') + '</div><b>' + E(rec.title) + '</b>' +
+        '<small>' + E(rec.tab === 'prod' ? [rec.cat, rec.co].filter(Boolean).join(' · ') : [rec.source, nwsDay(rec.date)].filter(Boolean).join(' · ')) + '</small>' +
+        '<div class="rw">💡 ' + E(rec.why.join(' · ')) + '</div>' +
+        (n > 0 ? '<div class="rw">👥 「' + E(rec.topic) + '」 아직 안 보냈고 2주간 연락 없던 분 <b>' + n + '분</b> — 다음 창 ⭐ 맨 위에 떠요</div>' : n === 0 ? '<div class="rw">👥 이 주제는 연락 드린 지 얼마 안 된 분들뿐이에요 — 보낸 분 적기에서 골라 주세요</div>' : '') +
+        '<button class="big" onclick="inwNwsRec()">📜 이걸로 한 장 만들기 ›</button></div>';
+    } else h += '<div class="em">아직 받아 둔 뉴스가 없어요.</div>';
+    h += '<div class="chips">' + NWS_TABS.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="inwNwsTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';   /* 폰 한 줄에 넷 — 수는 안 적음 */
+    var CR = nwsCares();
+    if (CR.length) h += '<div class="cl">📍 상황으로 고르기</div><div class="cares">' + CR.map(function (k) { return '<button class="' + (pick === k ? 'on' : '') + '" onclick="inwNwsCare(\'' + E(k) + '\')">' + E(k) + '</button>'; }).join('') + '</div>';
+    h += '<div class="ls">';
+    if (tab === 'prod') {
+      if (!NWS.D) h += '<div class="em">상품전략기 상품 목록을 읽는 중…</div>';
+      else h += '<div class="cl">📦 상품전략기 ' + E(NWS.D.month || '') + ' — 🗓 이번 주 3개 먼저 (팀 모두 같은 세 개) <button type="button" class="wr" onclick="inwWeekMore()">🔀 다른 3개</button></div>' + lastWeekHtml(kToday());
+    }
+    if (tab === 'pol') {   /* 오늘의 카드뉴스 · 대표가 올린 소식도 여기서 — 만드는 곳은 그대로 */
+      if (cn) h += '<button class="it" onclick="inwNwsCN()"><span class="ic">📜</span><span class="tx"><b>오늘의 카드뉴스 주제로 한 장</b><small>정책·상품 뉴스 화면에 떠 있는 주제</small></span><span class="go">한 장 ›</span></button>';
+      for (var j = 0; j < ex && j < 5; j++) { var X = null; try { X = bizNewsExtra()[j]; } catch (e3) { X = null; } if (X && X.title) h += '<button class="it" onclick="inwNwsEx(' + j + ')"><span class="ic">🗞</span><span class="tx"><b>' + E(polStrip(X.title)) + '</b><small>대표가 올린 소식' + (X.date ? ' · ' + E(polStrip(X.date)) : '') + '</small></span><span class="go">한 장 ›</span></button>'; }
+    }
+    if (pick) h += L.length ? '' : '<div class="em">「' + E(pick) + '」 에 맞는 상품 · 기사가 오늘은 없어요.' + (NWS.D ? '' : ' (상품 목록을 읽는 중…)') + '</div>';
+    if (L.length) h += L.map(function (x) { return nwsRow(x, D.all.indexOf(x)); }).join('');
+    else if (!pick && tab !== 'prod') h += '<div class="em">' + (tab === 'rate' ? '오늘 받아 둔 금리 · 저축 기사가 없어요.' : '여기에 받아 둔 기사가 없어요.') + '</div>';
+    if (tab === 'prod' && NWS.D) h += '<button class="it" onclick="inwNwsProd()"><span class="ic">📦</span><span class="tx"><b>상품 ' + ((NWS.D.list || []).length) + '개 전부 보기</b><small>암 · 간병 · 치매 · 운전자 … 찾아서 고르기</small></span><span class="go">고르기 ›</span></button>';
+    if (tab === 'today' && typeof window.hmNw1Open === 'function') h += '<button class="it" onclick="inwNwsNw1()"><span class="ic">🖼</span><span class="tx"><b>오늘의 뉴스 한 장 (이미지)</b><small>오늘 받아 둔 소식 여러 개를 한 장으로 — SNS에 올리기</small></span><span class="go">만들기 ›</span></button>';
+    h += '</div><button class="wide" onclick="inwNwsPull()"' + (NWS.busy ? ' disabled' : '') + '>' + (NWS.busy ? '⏳ 새 뉴스 모으는 중…' : '🔄 새 뉴스 모으기') + '</button>' +
+      '<div class="ft">기사 제목 · 언론사 · 날짜만 그대로 옮겨요(본문 없음). 숫자 · 시행일은 원문에서 한 번 확인하고 보내 주세요. 상품은 상품전략기 고객 화면 글(약관 근거) 그대로예요.</div></div>';
+    return h;
+  }
+  function nwsCss() {
+    if (document.getElementById('inwNwsCss')) return; longCss();
+    var s = document.createElement('style'); s.id = 'inwNwsCss';
+    s.textContent = '#inwNws{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:rgba(15,23,42,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}' +
+      '#inwNws .box{background:#fff;max-width:560px;width:100%;margin:16px;border-radius:20px;padding:16px;box-sizing:border-box;font-size:15px;line-height:1.5;color:#191F28}' +
+      '#inwNws .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}#inwNws .hd b{flex:1;font-size:17px}#inwNws .sub{font-size:15px;color:#4E5968;margin-bottom:10px}' +
+      '#inwNws button{min-height:44px;border-radius:12px;border:0;padding:0 14px;font-weight:800;cursor:pointer;background:#F2F4F6;color:#191F28;font-size:15px}' +
+      '#inwNws .rec{border:2px solid #3182F6;background:#F5F9FF;border-radius:16px;padding:12px 14px;margin-bottom:12px}#inwNws .rec .rl{font-weight:900;color:#1B64DA;margin-bottom:4px}' +
+      '#inwNws .rec>b{display:block;font-size:16px;line-height:1.4}#inwNws .rec>small,#inwNws .it small{display:block;font-size:15px;color:#4E5968;font-weight:600}' +
+      '#inwNws .rw{font-size:15px;color:#333D4B;margin-top:4px}#inwNws button.big{width:100%;margin-top:10px;background:#3182F6;color:#fff;font-size:16px}' +
+      '#inwNws .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#inwNws .chips button{flex:1;padding:0 4px;white-space:nowrap;font-size:15px}#inwNws .chips button.on{background:#1B64DA;color:#fff}' +
+      '#inwNws .ls{display:flex;flex-direction:column;gap:6px}#inwNws .it{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid #E5E8EB;padding:10px 12px;min-height:56px}' +
+      '#inwNws .it .ic{font-size:22px}#inwNws .it .tx{flex:1;min-width:0}#inwNws .it b{display:block;font-size:15px;line-height:1.4}#inwNws .it .go{color:#1B64DA;white-space:nowrap}' +
+      '#inwNws .wy{background:#F2F4F6;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-weight:700}#inwNws .sit{background:#FFF8E6;border-radius:12px;padding:8px 12px;margin-bottom:10px}#inwNws .cl{font-size:15px;font-weight:800;color:#4E5968;margin:2px 0 6px}' +
+      '#inwNws .cares{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#inwNws .cares button{border-radius:999px;padding:0 12px}#inwNws .cares button.on{background:#1B64DA;color:#fff}' +
+      '#inwNws .em{padding:14px;text-align:center;color:#4E5968}#inwNws button.wide{width:100%;margin-top:10px}#inwNws button[disabled]{opacity:.5}#inwNws .ft{font-size:15px;color:#4E5968;margin-top:8px}';
+    document.head.appendChild(s);
+  }
+  function nwsShow() {
+    nwsCss(); NWS.L = nwsBuild({ cid: NWS.cid, D: NWS.D });
+    var el = document.getElementById('inwNws');
+    if (!el) { el = document.createElement('div'); el.id = 'inwNws'; el.onclick = function (e) { if (e.target === el) window.inwNwsClose(); }; document.body.appendChild(el); }
+    el.innerHTML = nwsHtml();
+  }
+  window.inwNwsOpen = function (tab, cid) {   /* cid — 오늘 고객 카드 · 고객 한 장에서 「이분께」 */
+    NWS.tab = tab || ''; NWS.cid = cid || ''; NWS.pick = '';
+    try { whoKick(); } catch (e) {}
+    nwsShow();
+    if (!NWS.D) prodLoad(function (D) { if (D && D.list) { NWS.D = D; WEEK.D = WEEK.D || D; if (document.getElementById('inwNws')) nwsShow(); } });   /* 상품 목록은 앱 안 파일 — 서버 안 부름 */
+    if (!nwsLive().length && !NWS.busy) window.inwNwsPull();   /* 비어 있을 때만 한 번 모은다 (7번) */
+  };
+  window.inwNwsCare = function (k) { NWS.pick = NWS.pick === k ? '' : (NWS_CARE[k] ? k : ''); nwsShow(); };
+  window.inwNwsNw1 = function () { window.inwNwsClose(); try { window.hmNw1Open(); } catch (e) {} };
+  window.inwNwsClose = function () { var el = document.getElementById('inwNws'); if (el) el.parentNode.removeChild(el); };
+  window.inwNwsTab = function (k) { NWS.tab = k; NWS.pick = ''; nwsShow(); };
+  window.inwNwsPull = function () {
+    if (typeof nlPull !== 'function') { toastS('뉴스 모으기를 못 찾았어요 — 새로고침해 주세요.'); return; }
+    NWS.busy = 1; if (document.getElementById('inwNws')) nwsShow();
+    nlPull(function () { NWS.busy = 0; if (document.getElementById('inwNws')) nwsShow(); });
+  };
+  function nwsOpenOne(x) {
+    if (x.tab === 'prod') { window.inwNwsP(x.pid); return; }
+    var D = nwsPol(x); LONG.nextCid = NWS.cid; window.inwNwsClose(); openP({ id: 'pol:n:' + D.hook.join(' '), title: D.hook.join(' '), _pol: D });
+  }
+  window.inwNwsP = function (id) {   /* 상품 한 장 — 🗓 이번 주 3개를 누를 때(inwWeekGo)와 같은 길 */
+    var L = (NWS.D && NWS.D.list) || [], i;
+    for (i = 0; i < L.length; i++) if (L[i].id === id) { PICK.D = NWS.D; LONG.nextCid = NWS.cid; window.inwNwsClose(); openP(toP(L[i])); npAuto(LONG.P); return; }
+    toastS('그 상품을 찾지 못했어요.');
+  };
+  window.inwNwsGo = function (tab, i) { var x = ((NWS.L || {})[tab] || [])[i | 0]; if (!x) { toastS('그 뉴스를 찾지 못했어요.'); return; } nwsOpenOne(x); };
+  window.inwNwsA = function (i) { var x = ((NWS.L || {}).all || [])[i | 0]; if (!x) { toastS('그 뉴스를 찾지 못했어요.'); return; } nwsOpenOne(x); };
+  window.inwNwsRec = function () { var x = NWS.L && NWS.L.rec; if (!x) return; nwsOpenOne(x); };
+  window.inwNwsProd = function () { window.inwNwsClose(); window.inwProdPick(); };
+  window.inwNwsCN = function () { window.inwNwsClose(); window.inwPolOpen(); };
+  window.inwNwsEx = function (i) { window.inwNwsClose(); window.inwPolExtra(i); };
+  /* 문 — 📰 고객에게 전할 뉴스 · 정책·상품 뉴스 맨 위 (같은 단추 한 벌) */
+  function nwsDoor() {   /* 한 줄 — 정책·상품 뉴스 폰 길이 8화면 아래(check-ctgroup ⑦) · 색은 목각 안 색(check-mokgak) */
+    return '<button type="button" id="inwNwsDoor" onclick="inwNwsOpen()" style="display:block;width:100%;min-height:48px;margin:6px 0 8px;border:2px solid #3182F6;background:#F5F9FF;border-radius:14px;padding:6px 14px;text-align:left;cursor:pointer;font-size:16px;font-weight:900;color:#191F28">' +
+      '⭐ 오늘 보낼 뉴스 — 추천 보기 ›</button>';
+  }
+  /* 🏠 오늘 · 👤 고객 한 장에 서는 한 줄 (판 X1030) — ⭐ 는 위 nwsBuild 한 곳의 답 그대로(오늘 화면과 창이 다른 기사를 말하지 않게 · 5번).
+     오늘 화면은 자주 다시 그려서 — 같은 날 · 같은 기사 수 · 1분 안이면 지난 답을 다시 씀 */
+  var NWS_MEMO = { k: '', at: 0, rec: null };
+  function nwsRecNow() {
+    var k = kToday() + '|' + nwsLive().length + '|' + mkPicks().length, now = Date.now();
+    if (NWS_MEMO.k === k && now - NWS_MEMO.at < 60000) return NWS_MEMO.rec;
+    var r = null; try { r = nwsBuild({}).rec; } catch (e) { r = null; }
+    NWS_MEMO = { k: k, at: now, rec: r }; return r;
+  }
+  window.INW_NWS = {
+    line: function (cls) {   /* 600클럽 카드 안 한 줄 — ⭐ 제목이 그대로 보임 */
+      var r = nwsRecNow();
+      return '<button type="button" class="' + (cls || 'qnews') + '" id="inwNwsLine" onclick="inwNwsOpen()"><b>⭐ 오늘 보낼 뉴스</b><span>' + E(r ? r.title : '추천 보기') + '</span><i>›</i></button>';
+    },
+    who: function (cid, cls) {   /* 이분께 — 오늘 고객 카드 · 고객 한 장 */
+      if (!cid) return '';
+      return '<button type="button" class="' + (cls || 'qnews') + '" onclick="inwNwsOpen(\'\',\'' + E(cid) + '\')"><b>📰 이분께 보낼 뉴스</b><span>상황에 맞게 추천 · 고르기</span><i>›</i></button>';
+    },
+    say: nwsSay
+  };
+  /* 💬 보낼 말 테마 — 📜 정책 · 📦 상품 · 💰 금리 · 🌐 오늘 뉴스 (판 X1060)
+     사장님 말씀 2026-12-19 「카톡이 상품전략기 말만 있고 상품정책뉴스나, 4년분급 관리 등 여러가지 테마로 선택할수 있도록 하기로 했잖아」.
+     ★ 고르는 자 · 글은 있던 것 그대로 — 뉴스 고르기(nwsBuild · 이분 상황 점수) · 카톡 문구(msgText · 고른 말투) 한 곳씩 (5번).
+       갈래마다 맨 위 하나만 · 기사는 제목 · 언론사 · 주소를 그대로 붙임(9번) · 기사가 없는 갈래는 안 세움(지어내지 않음 · 1번).
+     ★ 서버 안 부름(nwsLive 는 이 기기에 받아 둔 것) · 고객 창이 그릴 때마다 부르므로 1분 기억(nwsRecNow 와 같은 꼴 · 7번). */
+  var NWS_SAY = { k: '', at: 0, L: null }, NWS_SAY_T = { prod: ['📦', '상품 소식'], pol: ['📜', '정책 뉴스'], rate: ['💰', '금리 뉴스'], today: ['🌐', '오늘 뉴스'] };
+  function nwsSay(cid) {
+    var k = (cid || '') + '|' + kToday() + '|' + nwsLive().length + '|' + mkPicks().length + '|' + msgTone() + '|' + (NWS.D ? 1 : 0), now = Date.now();
+    if (NWS_SAY.k === k && now - NWS_SAY.at < 60000) return NWS_SAY.L.slice();
+    var D = null, out = [], seen = {}, tone = msgTone();
+    try { D = nwsBuild({ cid: cid || '', D: NWS.D || WEEK.D || null }); } catch (e) { D = null; }
+    var add = function (x, star) {
+      if (!x || !x.title || seen[x.title]) return; seen[x.title] = 1;
+      var T0 = NWS_SAY_T[x.tab] || ['📰', '뉴스'], P = x.tab === 'prod' ? { cat: x.cat, title: x.title } : { _pol: nwsPol(x), title: x.title };
+      out.push({ lb: T0[0] + ' ' + T0[1], th: 'news', tab: x.tab, rec: !!star,   /* ⭐ 는 고객 창이 맨 앞 하나에만 붙임 — 두 별이 서면 어느 것이 추천인지 헷갈림 */
+        note: x.title + (x.source ? ' — ' + x.source : '') + (x.why && x.why.length ? ' · ' + x.why[0] : ''),
+        text: function () {
+          var t = msgText(P, tone);
+          if (x.link) t += '\n\n[읽어 보실 만한 기사]\n' + x.title + (x.source ? ' — ' + x.source : '') + '\n' + x.link;
+          return t;
+        } });
+    };
+    if (D) { add(D.rec, 1); ['pol', 'prod', 'rate', 'today'].forEach(function (t) { add((D[t] || [])[0]); }); }
+    NWS_SAY = { k: k, at: now, L: out };
+    return out.slice();
+  }
+  (function () {
+    if (typeof window.renderNewsLive === 'function') {
+      var _rn = window.renderNewsLive;
+      window.renderNewsLive = function () {
+        var h = _rn.apply(this, arguments);
+        try { var k = h.indexOf('<div class="page-desc">'), e = k >= 0 ? h.indexOf('</div></div>', k) : -1; return e >= 0 ? h.slice(0, e + 12) + nwsDoor() + h.slice(e + 12) : h; } catch (e2) { return h; }
+      };
+    }
   })();
 
   /* ══ 🗂 상담 준비 한 장 · 🔁 다른 각도 한 장 · 🎣 미끼 레이더 한 곳 (판 X896) ══
@@ -1609,9 +1926,9 @@
     return '<div class="hd"><b>🗂 ' + E(whoNm(c)) + '님 상담 준비 — 「' + E(tp) + '」</b><button onclick="inwPrepClose()">닫기</button></div>' +
       '<div class="sub">답장이 왔어요 🎉 상담 전에 이 한 장만 보고 가세요. 숫자는 약관 근거 숫자 그대로예요.</div>' +
       '<div class="sc"><div class="st">📇 최근 연락</div>' + prepRows(c.id) + '</div>' +
-      '<div class="sc"><div class="st">📦 같은 갈래 상품 ' + L.length + '개</div>' +
-      (L.length ? L.map(function (p) { return prodCard(p, '<button class="p" onclick="inwPrepP(\'' + E(p.id) + '\',\'long\')">📜 한 장 만들기</button>'); }).join('') : '<div class="em">이 갈래 상품을 상품 목록에서 못 찾았어요 — 상품전략기에서 골라 주세요.</div>') +
-      '<button class="wide" onclick="inwPrepClose();go(\'insight\')">🧭 상품전략기 열기 — 약관 탭 「질문 × 상품 표」 · 원문끼리 비교</button></div>' +
+      '<div class="sc"><div class="st">📦 같은 종류 상품 ' + L.length + '개</div>' +
+      (L.length ? L.map(function (p) { return prodCard(p, '<button class="p" onclick="inwPrepP(\'' + E(p.id) + '\',\'long\')">📜 한 장 만들기</button>'); }).join('') : '<div class="em">이 종류 상품을 상품 목록에서 못 찾았어요 — 상품전략기에서 골라 주세요.</div>') +
+      '<button class="wide" onclick="inwPrepClose();go(\'insight\')">🧭 상품전략기 열기 — 약관 탭 「질문 × 상품 표」 · 약관 글끼리 비교</button></div>' +
       '<div class="sc"><div class="st">💬 이렇게 말해 보세요</div>' + rows.join('') + '</div>' +
       '<div class="sc"><div class="st">📅 약속 잡혔어요</div><div class="dt"><input type="date" id="inwPrepD" value="' + E(kPlus(1)) + '" min="' + E(kToday()) + '">' +
       '<button class="p" onclick="inwPrepDate()">약속 날짜 적기</button></div><div class="em" style="margin-top:6px">적으면 그날 오늘 할 일에 「🤝 상담 약속」 이 떠요.</div></div>';
@@ -1656,11 +1973,11 @@
   function angleDue(id) { var n = sentNext(id); return !!(n && n.due && n.due <= kToday()); }
   function angleHtml(c, tp, D) {
     var t = sentLast(c.id) || {}, L = sortBy(catProds(D, tp), c.id + '|' + (t.at || '')).slice(0, 3);
-    return '<div class="hd"><b>🔁 ' + E(whoNm(c)) + '님께 다른 각도로 — 「' + E(tp) + '」</b><button onclick="inwAngClose()">닫기</button></div>' +
+    return '<div class="hd"><b>🔁 ' + E(whoNm(c)) + '님께 다른 이야기로 — 「' + E(tp) + '」</b><button onclick="inwAngClose()">닫기</button></div>' +
       '<div class="sub">' + E(kDay(t.at || '')) + '에 보낸 한 장에 아직 답이 없어요. 같은 걸 또 보내기보다, 같은 이야기를 다른 상품 · 다른 길이로 보내 보세요.</div>' +
       (L.length ? L.map(function (p) {
         return prodCard(p, '<button class="p" onclick="inwPrepP(\'' + E(p.id) + '\',\'long\')">📖 길게 · 자세히</button><button onclick="inwPrepP(\'' + E(p.id) + '\',\'short\')">⚡ 짧게 · 한눈에</button>');
-      }).join('') : '<div class="em">「' + E(tp) + '」 갈래 상품이 상품 목록에 없어요 — 아래 두 길로 골라 보세요.</div>') +
+      }).join('') : '<div class="em">「' + E(tp) + '」 종류 상품이 상품 목록에 없어요 — 아래 두 길로 골라 보세요.</div>') +
       '<button class="wide" onclick="inwAngClose();inwPolOpen()">📜 정책 뉴스로 한 장</button>' +
       '<button class="wide" onclick="inwAngClose();inwProdPick()">📦 다른 상품 고르기</button>' +
       '<div class="em" style="margin-top:8px">보내고 나서 「👤 보낸 고객 적기」 를 누르면 「한 번 더」 날짜가 다시 3일 뒤로 옮겨져요.</div>';
@@ -1883,7 +2200,7 @@
     var ks = Object.keys(S.by), i, b, k;
     for (i = 0; i < ks.length; i++) {
       k = ks[i]; b = S.by[k];
-      if (b.s >= 3 && !b.r) return '「' + k + '」 한 장은 아직 답장이 없어요 → 🔁 다른 각도 한 장이나 다른 갈래로 바꿔 보세요.';
+      if (b.s >= 3 && !b.r) return '「' + k + '」 한 장은 아직 답장이 없어요 → 🔁 다른 이야기로 한 장이나 다른 종류로 바꿔 보세요.';
       if (b.r >= 3 && !b.a) return '「' + k + '」 답장은 오는데 약속까지 안 가요 → 🗂 상담 준비 한 장의 대본 ①② 를 써 보세요.';
       if (b.a >= 3 && !b.c) return '「' + k + '」 약속은 잡히는데 계약까지 안 가요 → 상품전략기 「질문 × 상품 표」 로 준비해 보세요.';
     }
@@ -1926,7 +2243,7 @@
   function staleList() { var o = [], k; for (k in NEWS_LB) if (NEWS_LB.hasOwnProperty(k) && newsOld(NEWS[k])) o.push({ k: k, lb: NEWS_LB[k], at: NEWS[k].at }); return o; }
   function staleMk() {
     var L = staleList(); if (!L.length) return '';
-    return '<div class="nwc-mt">⚠ 한 장 뉴스 표 중 1년 넘은 자료 — ' + L.map(function (x) { return E(x.lb) + '(' + E(atLabel(x.at)) + ')'; }).join(' · ') + ' · 그 갈래 한 장을 열면 「📰 새 뉴스 모아줘」 로 요즘 기사를 받아 넣을 수 있어요(위 소식의 「🧩 맞는 상품」 도 돼요).</div>';
+    return '<div class="nwc-mt">⚠ 한 장 뉴스 표 중 1년 넘은 자료 — ' + L.map(function (x) { return E(x.lb) + '(' + E(atLabel(x.at)) + ')'; }).join(' · ') + ' · 그 종류 한 장을 열면 「📰 새 뉴스 모아줘」 로 요즘 기사를 받아 넣을 수 있어요(위 소식의 「🧩 맞는 상품」 도 돼요).</div>';
   }
   window.inwStaleGo = function () { window.inwLongClose(); NWC.tab = 'mikki'; go('biz_news'); };
 
@@ -1948,7 +2265,7 @@
     if (NP.err) h += '<div class="ne">' + E(NP.err) + '</div>';
     if (NP.list) h += NP.list.length ? NP.list.map(function (x, i) {
       return '<div class="ni"><b>' + E(x.t) + '</b><small>' + E([x.s, x.d].filter(function (v) { return !!v; }).join(' · ')) + '</small><button onclick="inwNewsUse(' + i + ')">이 기사로</button></div>';
-    }).join('') : '<div class="ne">이 갈래 새 기사를 못 찾았어요 — 잠시 뒤 다시 눌러 주세요.</div>';
+    }).join('') : '<div class="ne">이 종류 새 기사를 못 찾았어요 — 잠시 뒤 다시 눌러 주세요.</div>';
     if (P.mkNews) h += '<button class="g" onclick="inwNewsBack()">↩ 원래 뉴스로</button>';
     return h + '</div>';
   }
@@ -2015,7 +2332,7 @@
       '<button class="wide p" onclick="inwIntroAdd()">➕ ' + E(nm) + '님 고객으로 넣기 <small>고객 넣기 창이 이름 · 「소개」 · 소개해 주신 분까지 채워서 열려요</small></button>' +
       '<div class="sc"><div class="st">💬 첫 인사 한 줄</div><div class="rr"><div class="rt">' + E(g) + '</div><button onclick="inwFolCopy(0)">📋 복사</button></div>' +
       '<div class="em" style="margin-top:6px">소개해 주신 분의 보험 이야기는 꺼내지 않아요 — 그분 정보예요.</div></div>' +
-      '<button class="wide" onclick="inwIntroOne()">📜 ' + E(nm) + '님께 보낼 첫 한 장 <small>「' + E(tp) + '」 갈래 한 장부터 — 다른 상품으로 바꿀 수 있어요</small></button>';
+      '<button class="wide" onclick="inwIntroOne()">📜 ' + E(nm) + '님께 보낼 첫 한 장 <small>「' + E(tp) + '」 종류 한 장부터 — 다른 상품으로 바꿀 수 있어요</small></button>';
   }
   window.inwIntroOpen = function (id) {
     if (!whoReady()) { toastS('고객 명단을 아직 다 못 읽었어요 — 잠시 뒤 다시 눌러 주세요.'); return; }
@@ -2102,8 +2419,8 @@
     var mon = weekMon(today), from = new Date(Date.parse(mon + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10),
       to = new Date(Date.parse(mon + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10), S = sentStats(from, to), nx;
     if (!S.sent) nx = '지난주엔 보낸 한 장이 없어요 → 아래 세 개 중 하나로 시작해 보세요.';
-    else if (S.best) nx = '답장이 온 「' + S.best + '」 갈래를 이번 주에도 한 번 더 보내 보세요.';
-    else nx = '지난주엔 답장이 없었어요 → 이번 주는 다른 갈래로 바꿔 보세요.';
+    else if (S.best) nx = '답장이 온 「' + S.best + '」 종류를 이번 주에도 한 번 더 보내 보세요.';
+    else nx = '지난주엔 답장이 없었어요 → 이번 주는 다른 종류로 바꿔 보세요.';
     return '🗓 지난주 돌아보기 — 보낸 ' + S.sent + ' · 답장 ' + S.rep + ' · 약속 ' + S.appt + ' · 계약 ' + S.deal + ' → ' + nx;
   }
   function lastWeekHtml(today) {
@@ -2138,7 +2455,7 @@
   }
   function dueBtns(x) {
     var q = '\'' + E(x.id) + '\'', b = function (cls, fn, t) { return '<button type="button" class="' + cls + '" onclick="' + fn + '(' + q + ')">' + t + '</button>'; };
-    if (x.k === 'more') return b('p', 'inwReplyGo', '💬 답장 왔어요') + b('g', 'inwAngleGo', '🔁 다른 각도 한 장');
+    if (x.k === 'more') return b('p', 'inwReplyGo', '💬 답장 왔어요') + b('g', 'inwAngleGo', '🔁 다른 이야기로 한 장');
     if (x.k === 'appt') return b('p', 'inwResOpen', '🤝 상담 어땠어요?') + b('g', 'inwPrepOpen', '🗂 상담 준비 한 장');
     if (x.k === 'ref') return b('p', 'inwFolOpen', '🎁 소개 여쭙기 대본') + b('g', 'inwIntroOpen', '👤 소개받았어요');
     if (x.k === 'wait') return b('p', 'inwFolOpen', '⏸ 다시 여쭙기 대본');
@@ -2152,14 +2469,20 @@
     st.textContent = '.inw-due-r{background:#fff;border:1px solid #E5E8EB;border-radius:14px;padding:12px;margin-top:8px;color:#191F28;font-size:15px;line-height:1.45}' +
       '.inw-due-r .s{font-size:13px;color:#4E5968;margin-top:2px}.inw-due-r .s.l{color:#B42318;font-weight:700}' +
       '.inw-due-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.inw-due .inw-due-b button,#hv2Sheet .inw-due .inw-due-b button{flex:1 1 130px;min-height:44px;border-radius:12px;border:1px solid #E5E8EB;font-weight:800;font-size:14px;cursor:pointer;background:#F2F4F6;color:#191F28;justify-content:center}' +
+      '.inw-due-f{display:block;width:100%;text-align:left;background:#fff;border:1px solid #E5E8EB;border-radius:14px;padding:14px;margin-top:8px;color:#191F28;font-size:16px;cursor:pointer;min-height:56px}.inw-due-f span{display:block;font-size:14px;color:#4E5968;margin-top:3px}.inw-due-x{border:0;background:none;color:#1A56DB;font-weight:700;font-size:13px;cursor:pointer;padding:0 4px}' +
       '.inw-due .inw-due-b button.p,#hv2Sheet .inw-due .inw-due-b button.p{background:#1A56DB;border-color:#1A56DB;color:#fff}.inw-due-n{font-size:13px;color:#4E5968;padding:8px 4px 0}';
     document.head.appendChild(st);
   }
+  /* 🧹 판 X1009 — 「오늘」 👆 카드(한 분씩)와 같은 할 일이라 🛰 에서는 <b>접힌 한 줄</b>로만 (사장님 말씀 2026-12-17 「순서대로 다 해줘」 ①).
+     펴면 예전 목록 그대로 — 한꺼번에 보고 싶을 때만. 새 저장 없음(펴짐은 이 화면에서만). */
+  var DUE_OPEN = { on: false };
+  window.inwDueOpen = function () { DUE_OPEN.on = !DUE_OPEN.on; homeRe(); };
   function dueHtml() {
     var D = dueList();
     if (!D.length) return '';
     dueCss();
-    return '<h2>📣 한 장 — 오늘 할 것 <small>' + D.length + '분 · 보낸 한 장에서 이어지는 일</small></h2><div class="inw-due">' +
+    if (!DUE_OPEN.on) return '<div class="inw-due inw-due-fold"><button type="button" class="inw-due-f" onclick="inwDueOpen()"><b>📣 한 장 할 일 ' + D.length + '개</b><span>「오늘」 맨 위 👆 카드에서 한 분씩 해요 · 펴서 다 보기 ▾</span></button></div>';
+    return '<h2>📣 한 장 — 오늘 할 것 <small>' + D.length + '분 · <button type="button" class="inw-due-x" onclick="inwDueOpen()">접기 ▴</button></small></h2><div class="inw-due">' +
       D.slice(0, 20).map(function (x) {
         return '<div class="inw-due-r"><b>' + E(x.e + ' ' + x.nm) + '님 · ' + E(x.lab) + '</b>' +
           '<div class="s' + (x.late ? ' l' : '') + '">' + (x.tp ? '「' + E(x.tp) + '」 · ' : '권유 없이 축하만 · ') + (x.late ? E(kDay(x.due)) + '부터 밀렸어요' : '오늘') + '</div>' +
@@ -2168,8 +2491,124 @@
       (D.length > 20 ? '<div class="inw-due-n">그 밖에 ' + (D.length - 20) + '분 더 — 정책·상품 뉴스 📌 칸에 다 있어요.</div>' : '') +
       '<div class="inw-due-n">눌러서 끝내면 이 줄에서 빠져요 · 고객 창 「다음 할 일」 과 같은 기록이에요.</div></div>';
   }
-  function homeRe() { try { if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv(); } catch (e) {} }
-  window.INW_DUE = { list: dueList, n: function () { return dueList().length; }, html: dueHtml, mine: function (what) { return !!dueKind(what); } };
+  function homeRe() {
+    try { if (document.getElementById('hv2Sheet') && typeof HOME_V2 !== 'undefined' && HOME_V2.jv) HOME_V2.jv(); } catch (e) {}
+    try { if (document.getElementById('inwOne') && typeof HOME_V2 !== 'undefined' && HOME_V2.paint) HOME_V2.paint(); } catch (e2) {}   /* 👆 판 X1008 — 끝내면 오늘 카드가 다음 분으로 */
+  }
+  window.INW_DUE = { open: DUE_OPEN, list: dueList, n: function () { return dueList().length; }, html: dueHtml, mine: function (what) { return !!dueKind(what); } };
+  /* ══ 👆 오늘 한 분씩 (판 X1008) ═══════════════════════════════════════════
+     사장님 말씀 2026-12-17 「오늘 한 분씩부터」 · 앞서 「너무 복잡해질까봐 … 10대도 60대도 누구나 할수 있도록」.
+     「오늘」 🎯 미션 카드 안(지금 할 일 한 줄 밑)에 <b>카드 한 장 · 한 분</b>:
+       「홍길동님께 한 번 더 연락할 날이에요」 + 큰 단추 하나 + (작게) 다른 일 하나 · 다음 분 ›.
+     ★ 목록은 dueList 그대로(새 셈 없음) · 단추는 이미 있는 창(dueBtns 와 같은 함수) — 새 저장 없음.
+     ★ 「다음 분 ›」 은 이 화면 동안만 넘김(저장 안 함). 끝내면 기록이 바뀌어 저절로 빠지고 다음 분이 섬(homeRe).
+     ★ 🛰 챙기는 중 시트의 「📣 한 장 — 오늘 할 것」 은 그대로 — 다 보고 싶을 때. */
+  var ONE = { i: 0 };
+  function oneSay(x) {
+    var nm = (x && x.nm) || '고객', tp = x && x.tp ? '「' + x.tp + '」 ' : '', late = x && x.late ? kDay(x.due) + '부터 밀렸어요 · ' : '';
+    var t = '', s = '';
+    if (x.k === 'more') { t = nm + '님께 한 번 더 연락할 날이에요'; s = tp + '한 장에 아직 답이 없어요'; }
+    else if (x.k === 'appt') { t = nm + '님 상담 날이에요'; s = x.late ? '상담 어땠는지 하나만 눌러 주세요' : '만나기 전에 준비 한 장을 봐요'; }
+    else if (x.k === 'ref') { t = nm + '님께 소개를 여쭐 날이에요'; s = '대본 그대로 읽으면 돼요'; }
+    else if (x.k === 'wait') { t = nm + '님께 다시 여쭐 날이에요'; s = '「생각해 볼게요」 하신 지 일주일이에요'; }
+    else if (x.k === 'hello') { t = nm + '님께 안부 전할 날이에요'; s = '권유 없이 안부만 전해요'; }
+    else if (x.k === 'bd') { t = '오늘 ' + nm + '님 생일이에요 🎂'; s = '축하만 전해요'; }
+    else if (x.k === 'anni') { t = nm + '님 ' + (x.lab || '가입 주년') + '이에요 🎉'; s = '고마운 마음만 전해요'; }
+    else { t = nm + '님 · ' + (x.lab || ''); s = ''; }
+    return { t: t, s: late + s };
+  }
+  /* 큰 단추 하나 · 작은 다른 일 하나 — [함수 이름, 글] */
+  function oneMain(x) {
+    if (x.k === 'more') return ['inwAngleGo', '🔁 다른 한 장 보내기'];
+    if (x.k === 'appt') return x.late ? ['inwResOpen', '🤝 상담 어땠어요?'] : ['inwPrepOpen', '🗂 상담 준비 보기'];
+    if (x.k === 'ref') return ['inwFolOpen', '🎁 소개 여쭙기 대본'];
+    if (x.k === 'wait') return ['inwFolOpen', '⏸ 다시 여쭙기 대본'];
+    if (x.k === 'hello') return ['inwHelloOpen', '☕ 안부 한 장'];
+    if (x.k === 'bd') return ['inwCongOpen', '🎂 축하 한 장'];
+    if (x.k === 'anni') return ['inwCongOpen', '🎉 감사 한 장'];
+    return null;
+  }
+  function oneAlt(x) {
+    if (x.k === 'more') return ['inwReplyGo', '💬 답장 왔어요'];
+    if (x.k === 'appt') return x.late ? ['inwPrepOpen', '🗂 준비 한 장'] : ['inwResOpen', '🤝 상담 끝났어요'];
+    if (x.k === 'ref') return ['inwIntroOpen', '👤 소개받았어요'];
+    return null;
+  }
+  function oneCss() {
+    if (document.getElementById('inwOneCss')) return;
+    var st = document.createElement('style'); st.id = 'inwOneCss';
+    st.textContent = '#hv2 .inw-one,.inw-one{background:#fff;border:2px solid #1A56DB;border-radius:18px;padding:16px;margin:10px 0;color:#191F28;text-align:left}' +
+      '.inw-one .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:#4E5968}.inw-one .hd b{color:#1A56DB;font-size:16px}' +
+      '.inw-one .hd em{font-style:normal;color:#166534;font-weight:800}.inw-one.done{border-color:#16A34A;background:#F1FBF4}' +   /* 🎉 판 X1016 */
+      '.inw-one .nm{font-size:20px;font-weight:800;line-height:1.4;margin-top:8px;word-break:keep-all}' +
+      '.inw-one .s{font-size:16px;color:#4E5968;margin-top:4px;line-height:1.45;word-break:keep-all}.inw-one .s.l{color:#B42318;font-weight:700}' +
+      '#hv2 .inw-one button.go,.inw-one button.go{display:block;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:#1A56DB;color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-align:center}' +
+      '.inw-one .ft{display:flex;gap:8px;margin-top:8px}' +
+      '.cv2 .nxb.inw-nb{flex-wrap:wrap}.cv2 .nxb.inw-nb button{flex:1 1 100%;width:100%;margin:6px 0 0;min-height:52px;font-size:17px;justify-content:center}' +
+      '.inw-nb .t small+small{font-weight:600;color:#4E5968;font-size:13px;margin-top:2px}.inw-nb .t small.l{color:#B42318;font-weight:700}' +   /* 📱 판 X1009 고객 창 띠 */
+      '#hv2 .inw-one .ft button,.inw-one .ft button{flex:1 1 0;min-height:46px;border:1px solid #E5E8EB;border-radius:12px;background:#F2F4F6;color:#191F28;font-size:15px;font-weight:700;cursor:pointer;text-align:center}';
+    document.head.appendChild(st);
+  }
+  /* 🎉 판 X1016 ③ — 오늘 끝낸 분 수: 내 고객 중 오늘 날짜로 한 장 흐름 기록(CU_TAGS — 보냄 · 답장 · 상담 · 소개 · 안부 · 축하 · 보험 집)이 남은 분(한 분은 한 번). 새 저장 없음. */
+  function doneToday() {
+    var M = whoMine(), td = kToday(), n = 0, i, j, k, L, nt, hit;
+    for (i = 0; i < M.length; i++) {
+      L = touchesOf(M[i].id); hit = false;
+      for (j = 0; j < L.length && !hit; j++) {
+        if (!L[j] || L[j].at !== td) continue;
+        nt = '' + (L[j].note || '');
+        for (k = 0; k < CU_TAGS.length; k++) if (nt.indexOf(CU_TAGS[k]) === 0) { hit = true; break; }
+      }
+      if (hit) n++;
+    }
+    return n;
+  }
+  function todayOneHtml() {
+    var D = dueList(), dn = 0;
+    try { dn = doneToday(); } catch (eD) { dn = 0; }
+    if (!D.length) {
+      if (!dn) return '';
+      oneCss();
+      return '<div class="inw-one done" id="inwOne"><div class="hd"><b>👆 오늘 한 분씩</b></div><div class="nm">오늘 할 일 다 했어요 🎉</div><div class="s">오늘 ' + dn + '분 챙겼어요. 수고 많으셨어요!</div></div>';
+    }
+    if (ONE.i >= D.length || ONE.i < 0) ONE.i = 0;
+    var x = D[ONE.i], w = oneSay(x), m = oneMain(x), a = oneAlt(x), q = '\'' + E(x.id) + '\'';
+    if (!m) return '';
+    oneCss();
+    return '<div class="inw-one" id="inwOne"><div class="hd"><b>👆 오늘 한 분씩</b><span>' + (dn ? '<em>오늘 ' + dn + '분 끝냈어요 👏</em> · ' : '') + '남은 일 ' + D.length + '개</span></div>' +
+      '<div class="nm">' + E(w.t) + '</div>' + (w.s ? '<div class="s' + (x.late ? ' l' : '') + '">' + E(w.s) + '</div>' : '') +
+      '<button type="button" class="go" onclick="' + m[0] + '(' + q + ')">' + m[1] + '</button>' +
+      ((a || D.length > 1) ? '<div class="ft">' + (a ? '<button type="button" onclick="' + a[0] + '(' + q + ')">' + a[1] + '</button>' : '') +
+        (D.length > 1 ? '<button type="button" onclick="inwOneNext()">다음 분 ›</button>' : '') + '</div>' : '') + '</div>';
+  }
+  window.inwOneNext = function () {
+    ONE.i++;
+    try { if (typeof HOME_V2 !== 'undefined' && HOME_V2.paint) { HOME_V2.paint(); return; } } catch (e) {}
+    var el = document.getElementById('inwOne'); if (el) el.outerHTML = todayOneHtml();
+  };
+  window.INW_DUE.one = todayOneHtml;
+  /* 📱 판 X1009 ③ — 고객 창 첫 화면 「다음 할 일」 띠: 이분께 오늘(또는 밀린) 한 장 할 일이 있으면 그것 하나 + 큰 단추 하나.
+     없으면 📆 4년 관리에서 연락할 개월이 된 분은 그것 하나. 둘 다 없으면 '' (원래 띠 그대로).
+     ★ 단추는 늘 하나 — 원래 띠도 오늘 약속이면 단추 하나(💬 확인 카톡)라 첫 화면 누를 것 수는 그 경우와 같음(판 X748 눈금).
+     ★ 새 셈 · 새 저장 없음: dueList · mstOf 그대로, 단추는 이미 있는 창. */
+  function cuNowBand(id) {
+    if (!id) return '';
+    var D = dueList().filter(function (x) { return x.id === id; }), x, w, m, r = null, m4;
+    if (D.length) {
+      x = D[0]; w = oneSay(x); m = oneMain(x); oneCss();
+      if (m) return '<div class="nxb inw-nb"><span class="e">' + E(x.e || '📣') + '</span><span class="t"><small>지금 할 것' + (D.length > 1 ? ' · ' + D.length + '개 중 하나' : '') + '</small><b>' + E(w.t) + '</b>' +
+        (w.s ? '<small class="' + (x.late ? 'l' : '') + '">' + E(w.s) + '</small>' : '') + '</span>' +
+        '<button type="button" onclick="' + m[0] + '(\'' + E(id) + '\')">' + E(m[1]) + '</button></div>';
+    }
+    try { m4 = typeof cmOf === 'function' ? cmOf(id) : null; r = m4 && m4.cd && typeof mstOf === 'function' ? mstOf({ id: id }) : null; } catch (e) { r = null; }
+    var lh = lastHouse(id);   /* 🏠 판 X1016 ② — 전에 보험 집 사진을 보냈으면 「그사이 바뀐 것」 보기가 할 말 */
+    if (r && r.due && r.due.step) return '<div class="nxb inw-nb"><span class="e">📆</span><span class="t"><small>지금 할 것</small><b>계약 ' + r.due.step.m + '개월째 — 연락할 때예요</b><small>' +
+      (lh && typeof cvpOpen === 'function' ? E(kDay(lh.at)) + ' 보낸 보험 집 사진' + (lh.n ? '(빈 방 ' + lh.n + '곳)' : '') + ' — 그사이 바뀐 곳을 봐요' : '4년 관리 화면에서 할 말을 볼 수 있어요') + '</small></span>' +
+      (lh && typeof cvpOpen === 'function' ? '<button type="button" onclick="cvpOpen(\'' + E(id) + '\')">🏠 보험 집 다시 보기</button></div>' : '<button type="button" onclick="go(\'keep4\')">📆 4년 관리 보기</button></div>');
+    return '';
+  }
+  window.INW_DUE.band = cuNowBand;
+
 
   /* ══ 📆 4년 관리로 잇기 · 👤 고객 창 한 장 이력 · 🎂 생일·가입 주년 · ⚡📖 짧게 vs 길게 · 👥 팀 한 장 (판 X956) ══════
      사장님 말씀 2026-12-16 「응 순서대로 다 해주고, 가장 중요한건 오늘과 더불어서 고객관리를 디테일하게 4년동안 꾸준한 관리가 필요해요」
@@ -2253,7 +2692,7 @@
     }, function () { CG.busy = ''; });
   };
   /* 👤 고객 창 — 이분과 주고받은 한 장 · 4년 관리 · 다음 한 장 */
-  var CU_TAGS = [SENT_TAG, RE_TAG + ' — ', '📅 약속 — ', RS_TAG, '🎁 ', '☕ 안부', '🎂 ', '🎉 '];
+  var CU_TAGS = [SENT_TAG, RE_TAG + ' — ', '📅 약속 — ', RS_TAG, '🎁 ', '☕ 안부', '🎂 ', '🎉 ', HOUSE_TAG];   /* 🏠 판 X1010 */
   function cuRows(id) {
     var L = touchesOf(id), o = [], i, j, nt;
     for (i = 0; i < L.length && o.length < 8; i++) {
@@ -2271,8 +2710,8 @@
     var mo = 0, p = ('' + m.cd).split('-'), t = kToday().split('-');
     if (p.length === 3) mo = (+t[0] - +p[0]) * 12 + (+t[1] - +p[1]) - (+t[2] < +p[2] ? 1 : 0);
     var s = '📆 <b>4년 유지관리</b> — ' + E(('' + m.cd).slice(0, 4) + '년 ' + kDay(m.cd)) + ' 계약 · ' + (mo >= 48 ? '48개월을 다 챙겼어요' : (mo < 0 ? '0' : mo) + '개월째 / 48');
-    if (r && r.due && r.due.step) s += ' · <b>' + r.due.step.m + '개월 마디</b>가 기다려요';
-    else if (r && r.next && r.next.step) s += ' · 다음 ' + r.next.step.m + '개월 마디 ' + E(kDay(r.next.at));
+    if (r && r.due && r.due.step) s += ' · <b>' + r.due.step.m + '개월째 연락할 때</b>예요';
+    else if (r && r.next && r.next.step) s += ' · 다음 연락 ' + r.next.step.m + '개월째 ' + E(kDay(r.next.at));
     return '<div class="cu-k4">' + s + '<button type="button" onclick="go(\'keep4\')">📆 4년 관리 보기</button></div>';
   }
   function cuHtml(id, bare) {
@@ -2283,7 +2722,7 @@
       (R.length ? R.map(function (x) { return '<div class="cu-r"><span>' + E(kDay(x.at)) + '</span>' + E(('' + x.note).slice(0, 80)) + '</div>'; }).join('') :
         '<div class="cu-e">아직 이분께 보낸 한 장이 없어요.</div>') +
       (typeof cvpOpen === 'function' ? '<button type="button" class="cu-go cu-cvp" onclick="cvpOpen(\'' + E(id) + '\')">🏠 보험 집 보기<small>빈 방 · 채울 상품 · 할 말</small></button>' : '') +   /* 🧩 판 X961 */
-      '<button type="button" class="cu-go" onclick="inwNextOne(\'' + E(id) + '\')">📜 다음에 보낼 한 장' + (sc.length ? '<small>보낸 갈래(' + E(sc.join(' · ')) + ') 말고 새 갈래부터</small>' : '<small>이번 달 새 상품부터</small>') + '</button></div>';
+      '<button type="button" class="cu-go" onclick="inwNextOne(\'' + E(id) + '\')">📜 다음에 보낼 한 장' + (sc.length ? '<small>보낸 종류(' + E(sc.join(' · ')) + ') 말고 새 종류부터</small>' : '<small>이번 달 새 상품부터</small>') + '</button></div>';
   }
   function custCss() {
     if (document.getElementById('inwCuCss')) return;
@@ -2327,6 +2766,25 @@
   }
   /* 점검용 */
   /* 🧩 판 X961 — 「이분께 맞는 설계 · 보험 배치도」(apex-coverplan.js)가 빌려 쓰는 부품 — 한 장 창 · 상품 목록 · 「최대 얼마」 는 여기 하나 (5번) */
-  window.INW_API = { prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss };
-  window._inw = { CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekHtml: weekHtml, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
+  /* 🏠 판 X1010 — 보험 집 사진을 저장·보내면 그 고객 접촉 기록에 한 줄(하루 한 번 · 빈 방 수만 · 상품·금액 없음) */
+  function houseSent(id, n, names) {
+    var c = mineC(id); if (!c || !whoReady()) return;
+    var m = cmOf(id), T = (m.touch || []).slice(), td = kToday(), i;
+    for (i = 0; i < T.length; i++) if (T[i] && T[i].at === td && ('' + T[i].note).indexOf(HOUSE_TAG) === 0) return;
+    T.unshift({ at: td, how: '카톡', note: (HOUSE_TAG + ' — 사진 보냄 · ' + (n ? '빈 방 ' + n + '곳' + (names && names.length ? ': ' + names.join(' / ') : '') : '방이 다 채워짐')).slice(0, 140) });   /* 판 X1016 — 빈 방 이름도(다음에 「그사이 바뀐 것」 비교) */
+    cmSave(id, { touch: T }, function () { try { if (typeof cmDetailPaint === 'function') cmDetailPaint(id); } catch (e) {} toastS('🏠 ' + whoNm(c) + '님 접촉 기록에 「보험 집 사진 보냄」 을 적었어요', 3500); }, function () {});
+  }
+  /* 🏠 판 X1016 ② — 가장 최근 「보험 집 사진 보냄」 줄 → { at, n, names } (빈 방 이름은 판 X1016 부터 적힘 · 옛 줄은 names 없음) */
+  function lastHouse(id) {
+    var L = touchesOf(id), i, nt, m;
+    for (i = 0; i < L.length; i++) {
+      nt = '' + (L[i] && L[i].note || '');
+      if (nt.indexOf(HOUSE_TAG + ' — 사진 보냄') !== 0) continue;
+      m = nt.match(/빈 방 (\d+)곳(?:: (.*))?$/);
+      return { at: L[i].at, n: m ? +m[1] : 0, names: m && m[2] ? m[2].split(' / ') : null };
+    }
+    return null;
+  }
+  window.INW_API = { lastHouse: lastHouse, kDay: kDay, pic: { LW: LW, LP: LP, LC: LC, LF: LF, rr: rr, txt: txt, cta: paintCta, me: paintMe, loadMe: loadMeImg, meName: meName }, cvSave: cvSave, cvShare: cvShare, houseSent: houseSent, prodLoad: prodLoad, maxPick: maxPick, toP: toP, openP: openP, npAuto: npAuto, LONG: function () { return LONG; }, sheet: sheet, sheetClose: sheetClose, flowCss: flowCss, nwsBuild: nwsBuild };
+  window._inw = { doneToday: doneToday, lastHouse: lastHouse, cuNowBand: cuNowBand, DUE_OPEN: DUE_OPEN, CG: CG, verOf: verOf, verStats: verStats, verPick: verPick, verLine: verLine, cgAdd: cgAdd, cgOf: cgOf, cgLines: cgLines, cuRows: cuRows, cuHtml: cuHtml, cuK4: cuK4, teamRows: teamRows, teamHtml: teamHtml, DUE_K: DUE_K, ONE: ONE, oneSay: oneSay, oneMain: oneMain, oneAlt: oneAlt, todayOneHtml: todayOneHtml, dueKind: dueKind, dueList: dueList, dueBtns: dueBtns, dueHtml: dueHtml, IN: IN, HELLO_SEA: HELLO_SEA, helloLines: helloLines, helloDue: helloDue, introGreet: introGreet, introPatch: introPatch, helloPatch: helloPatch, npAuto: npAuto, lastWeekLine: lastWeekLine, lastWeekHtml: lastWeekHtml, NP: NP, NEWS_FEED: NEWS_FEED, npHtml: npHtml, FL: FL, RES: RES, resPatch: resPatch, refPatch: refPatch, flowRow: flowRow, resLast: resLast, apptNext: apptNext, funnelHint: funnelHint, mkCatOf: mkCatOf, mkMatch: mkMatch, mkMatchHtml: mkMatchHtml, mkNewsOf: mkNewsOf, newsOld: newsOld, staleList: staleList, staleMk: staleMk, MK: MK, PREP: PREP, mkAll: mkAll, mkPicks: mkPicks, prepHtml: prepHtml, prepProds: prepProds, apptPatch: apptPatch, angleHtml: angleHtml, angleDue: angleDue, NWC: NWC, hubWrap: hubWrap, mikkiHtml: mikkiHtml, nwcTabsHtml: nwcTabsHtml, mkNews: mkNews, polFromMikki: polFromMikki, meHtml: meHtml, sentStats: sentStats, replyPatch: replyPatch, repliedAt: repliedAt, whoRank: whoRank, whoWhy: whoWhy, bestCat: bestCat, sentRows: sentRows, WEEK: WEEK, weekPicks: weekPicks, weekRows: weekRows, weekMon: weekMon, weekNo: weekNo, seasonOf: seasonOf, sentCats: sentCats, LONG: LONG, WHO: WHO, SENT_TAG: SENT_TAG, sentPatch: sentPatch, sentHtml: sentHtml, sentRecent: sentRecent, whoList: whoList, whoMine: whoMine, whoRows: whoRows, kPlus: kPlus, REPLY: REPLY, replyOf: replyOf, replyHtml: replyHtml, PICK: PICK, pickList: pickList, toP: toP, prodLoad: prodLoad, polBtnHtml: polBtnHtml, polFromCN: polFromCN, polFromExtra: polFromExtra, polD: polD, polScene: polScene, polHook: polHook, polOver: polOver, slotsOf: slotsOf, NEWS: NEWS, maxPick: maxPick, gainRows: gainRows, HOOK: HOOK, chkCut: chkCut, picPrompt: picPrompt, picScene: picScene, picSet: picSet, LONG: LONG, longPlan: longPlan, longCanvas: longCanvas, wrapL: wrapL, caroPlan: caroPlan, meSlide: meSlide, barHtml: barHtml, addMe: addMe, removeMe: removeMe, meIdx: meIdx, loadMeImg: loadMeImg, ME: ME };
 })();

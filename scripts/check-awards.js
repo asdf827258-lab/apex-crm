@@ -19,16 +19,23 @@
          업적이 비면 업적 글이 안 선다
      [4] 사람이 다 들어간다 — 넣은 이름은 전부 PPT 글에 있고, 뺀 이름은 없다 · 한 장 12분 넘으면 나눠 싣는다 ·
          이름은 PowerPoint 에서 고칠 수 있는 글이다 (그림이 아니다)
-     [5] ★★ 발표자 보기 — 클릭 애니메이션이 없고, 장마다 넘김(페이드)이 있다 (사장님 말씀 2026-11)
+     [5] ★★ 발표자 보기 — 클릭 애니메이션이 없고, 장마다 넘김이 있다 (사장님 말씀 2026-11) ·
+         ★ 판 X1042 (사장님 2026-12-18 「애니메이션등 효과등을 넣어서 … 더욱 빛날수 있도록」) — 효과는 넣되 <b>모두 장이 열리면 저절로</b>:
+         등장 효과마다 After/With Previous 이고 맨 위가 onBegin · 그림 이름표(awd-…) 하나마다 효과 하나 ·
+         화려한 넘김(프레스티지 · 커튼 · 반짝 · 번쩍)은 mc:Fallback(페이드)을 꼭 달고 선다 — 못 읽는 프로그램도 넘어간다
      [6] ★★ MVP 소개 영상 — MVP 부문마다 영상 장이 발표 장 바로 앞에 서고, 장이 열리면 저절로 튼다 ·
-         그냥 MP4(조각 아님 · moov 가 앞) · H.264 · 소리가 AAC 가 아니면 <b>그렇다고 알린다</b>
+         그냥 MP4(조각 아님 · moov 가 앞) · H.264 · 소리가 AAC 가 아니면 <b>그렇다고 알린다</b> ·
+         판 X1042 — 오프닝 영상은 표지 바로 앞 · 등급마다 입장 영상은 그 등급 표지 바로 앞 · 마지막 장 뒤 불꽃은 <b>되풀이</b>(repeatCount) ·
+         소리 없는 불꽃 영상은 「AAC 로 못 만들었다」 셈에 넣지 않는다 ·
+         ★ 판 X1094 (사장님 2026-12-21 「더 웅장하도록 · 노래도 웅장하게 · 등급별로 점점 더 효과적으로 올라 갈수 있도록」) —
+         같은 무대·같은 글자로 등급 높이만 바꿔 구워 보면 <b>길이 · 밝기 · 소리 크기</b>가 아래 → 가운데 → 맨 위로 갈수록 커진다 (눈과 귀로 재는 결과)
      [7] 테마 여섯 — 고르면 그 테마로 나온다 (바탕 그림이 테마마다 다르다) · ★ 기본은 APEX —
-         사장님 바탕·로고 그림 아홉을 우리 서버에서 다 받는다 · 맨 위 등급 장은 금빛 실크(따뜻한 빛) · 맨 아래 등급 장은 남색(찬 빛)
+         사장님 바탕·로고 그림 여덟을 우리 서버에서 다 받는다 · 맨 위 등급 장은 금빛 실크(따뜻한 빛) · 맨 아래 등급 장은 남색(찬 빛)
      [8] ★★ 엑셀·사진·PPT 가 서버로 안 나간다 — 만드는 동안 요청 0
      [11] ✍️ 바로 적기 (판 X988 「프로그램으로 편안하게」) — 한 줄 가르기 · 칸 → 명단 · 주수 빠진 줄은 「어느 칸 몇 번째 줄」 · 고른 사진이 안 풀림 · 다시 열면 그대로
      [9] 사진 짝 — 「사진 파일」 칸 · 파일 이름 속 성함 · 짝 없으면 고르는 칸 · 성함이 든 사진이 둘이면 안 고른다
-     [10] 도구 메뉴 🏢 팀 운영(축하 · 기록)에 서고, 누르면 이 화면이 뜬다
-   되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
+     [10] 도구 메뉴 🏢 팀 운영(축하 · 기록) → 🏆 회사 시상(판 X1095) 안에 서고, 누르면 이 화면이 뜬다
+   되돌림 (일부러 망가뜨려 울음을 봄) — 주수 검사 빼기 → [3] · 넘김 빼기 → [5] · 등장 효과를 클릭으로 → [5] · Fallback 빼기 → [5] · 불꽃 되풀이 빼기 → [6] · 오프닝을 표지 뒤로 → [6] · 등급 높이를 무시(모두 같은 영상) → [6] · 구울 수 있는데 녹화 길로 → [6] · 녹화 길 알림 빼기 → [6] ·
      엑셀 읽기를 awards.html 에 한 벌 더 → [1] · 등급 무대를 하나로 고정 → [7] · 기본 테마를 다른 것으로 → [7] ·
      그림을 페이지 열 때 안 받기 → [8]
 */
@@ -60,7 +67,9 @@ function unzip(buf) {
 }
 const slidesOf = (z) => Object.keys(z).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))
   .sort((a, b) => +a.match(/(\d+)\.xml/)[1] - +b.match(/(\d+)\.xml/)[1]).map(n => ({ n, x: z[n].toString('utf8'), rel: (z[n.replace('slides/', 'slides/_rels/') + '.rels'] || '').toString() }));
-const textOf = (x) => (x.match(/<a:t>([^<]*)<\/a:t>/g) || []).map(t => t.replace(/<\/?a:t>/g, '')).join(' ');
+const runsOf = (x) => (x.match(/<a:t>([^<]*)<\/a:t>/g) || []).map(t => t.replace(/<\/?a:t>/g, '')).join(' ');
+/* 판 X993 — 이름은 명조 금속 그림으로 새기고 대체 글(descr)에 남긴다 → 「글」 은 글 + 대체 글 */
+const textOf = (x) => runsOf(x) + ' ' + (x.match(/descr="([^"]*)"/g) || []).map(t => t.slice(7, -1)).join(' ');
 
 /* 견본 명단 — 일부러 빠진 칸을 섞었습니다 */
 const NM = ['홍길동','홍길순','김예시','이예시','박예시','최예시','정예시','강예시','조예시','윤예시','장예시','임예시','한예시','오예시'];
@@ -92,6 +101,9 @@ const SHEETS = [
   const dupB = READERS.filter(f => new RegExp('function ' + f + '\\(|' + (f === 'DecompressionStream' ? 'new DecompressionStream' : '\\bfunction\\s+' + f + '\\b')).test(BB));
   is(!dupA.length, 'awards.html 에 엑셀 읽기가 또 없다' + (dupA.length ? ' — ' + dupA.join(',') : ''));
   is(!dupB.length, 'banner-batch.js 에도 없다' + (dupB.length ? ' — ' + dupB.join(',') : ''));
+  const DK = fs.readFileSync(path.join(ROOT, 'app/awards-deck.js'), 'utf8');
+  is(!/apex-logo|ART\.apex\b/.test(DK) && !fs.existsSync(path.join(ROOT, 'app/awards-art/apex-logo.png')), 'APEX 로고는 어느 장에도 안 들어간다 (판 X995 · 「에이팩스 로고 빼줘」)');
+  is(/ontop:\s*'ontop-logo\.png'/.test(DK) && fs.existsSync(path.join(ROOT, 'app/awards-art/ontop-logo.png')) && /function apexLogos[\s\S]{0,200}ontopLogo\(/.test(DK) && /T\.apex && ART\.ontop\) crownC = ontopLogo/.test(DK), 'ONTOP 로고가 장마다 위 가운데 · MVP 영상에 들어간다 (판 X1029 · 「이게 온탑로고야. 프로그램에도 자동으로 넣어줘」)');
   is(/vendor\/pptxgen-[\d.]+\.bundle\.js/.test(AH) && /vendor\/mp4-muxer-[\d.]+\.js/.test(AH), 'PPT · MP4 셈틀은 우리 서버에서 (app/vendor · CDN 이 막혀도 돈다)');
 
   await new Promise(r => srv.listen(PORT, r));
@@ -139,10 +151,11 @@ const SHEETS = [
   is(/넣지 않음 — 「?(3W )?주수/.test(shown), '화면에 「넣지 않음 — 까닭」 이 선다');
 
   /* 만들기 — 단추로 (영상 끔 · 빠르게) */
-  await pg.evaluate(() => { document.getElementById('awdVideo').checked = false; });
+  await pg.evaluate(() => { ['awdVideo', 'awdFxOpen', 'awdFxTier', 'awdFxClose'].forEach(id => { document.getElementById(id).checked = false; }); });   /* 영상만 끔 — 효과 · 넘김은 그대로 ([5] 가 잰다) */
   const reqBefore = reqs.length;
   const [d2] = await Promise.all([pg.waitForEvent('download', { timeout: 120000 }), pg.click('#awdGo')]);
   const deckPath = path.join(require('os').tmpdir(), 'awd_deck_' + process.pid + '.pptx'); await d2.saveAs(deckPath);
+  await pg.waitForTimeout(300); const warnTxt = await pg.textContent('#awdWarns');
   const madeReqs = reqs.slice(reqBefore);
   const z = unzip(fs.readFileSync(deckPath)), SL = slidesOf(z), ALL = SL.map(s => textOf(s.x)).join(' | ');
   /* 장의 바탕 그림 — [7] 에서 빛깔을 본다 */
@@ -160,18 +173,32 @@ const SHEETS = [
   is(/환산 —/.test(ALL), '사업단 리뷰 — 모르는 숫자는 「—」 (0 으로 채우지 않는다)');
 
   sec('[4] 사람이 다 들어간다');
-  is(NM.every(n => ALL.includes(n)) && ALL.includes('왕관예시') && ALL.includes('견본지점'), '넣은 이름 ' + (NM.length + 2) + '개가 전부 PPT 글에 있다 (그림 아님 · 고칠 수 있음)');
+  is(NM.every(n => ALL.includes(n)) && ALL.includes('왕관예시') && ALL.includes('견본지점'), '넣은 이름 ' + (NM.length + 2) + '개가 전부 PPT 에 있다 (새긴 그림의 대체 글 · 발표자 메모)');
   const nob = SL.filter(s => (s.x.match(/descr="NOBLESS CLUB"/g) || []).length && NM.some(n => textOf(s.x).includes(n)));
   const per = nob.map(s => NM.filter(n => textOf(s.x).includes(n)).length);
   is(nob.length === 2 && per.every(c => c <= 12) && per.reduce((a, b) => a + b, 0) === NM.length, 'NOBLESS 14분 → 두 장에 고르게 (' + per.join(' + ') + ') · 한 장 12분 넘지 않음');
   is(SL.some(s => /descr="ROYAL CLUB"/.test(s.x) && /왕관예시/.test(textOf(s.x))), '맨 위 등급(ROYAL)도 선다');
   is(/견본 공지 한 줄/.test(ALL), '공지 시트가 들어간다');
-  is(SL.some(s => /gradFill/.test(s.x) && /홍길동/.test(textOf(s.x))), '이름 글은 금빛 그라데이션 (표식 색이 남지 않음)');
+  const eng = SL.filter(s => /descr="홍길순 TFA · /.test(s.x));
+  is(eng.length > 0 && eng.every(s => !/홍길순/.test(runsOf(s.x))), '★ 이름은 무대와 같은 명조 금속 그림으로 새긴다 — 맑은 고딕 글로 떠 있지 않다 (판 X993)');
+  is(NM.every(n => SL.some(s => new RegExp('descr="' + n + '[^"]*"').test(s.x))), '새긴 이름마다 대체 글에 「성함 직함 · 소속」 이 남는다 (읽어 주기 · 찾기)');
   is(!SL.some(s => /C0FFE[12]/.test(s.x)), '표식 색(C0FFE1·C0FFE2)이 하나도 안 남았다');
 
+  const sr = await pg.evaluate(() => AWD.serifReady());
+  is(sr || /명조/.test(warnTxt), '명조를 못 받으면 그렇다고 알린다 (조용히 고딕으로 새기지 않는다) — ' + (sr ? '받음' : '못 받음 · 알림'));
+
   sec('[5] 발표자 보기 — 클릭 애니메이션 없음 · 넘김만');
-  is(SL.every(s => /<p:transition\b[^>]*>[\s\S]*?<\/p:transition>/.test(s.x)), '장마다 넘김(페이드)이 있다 — ' + SL.length + '장');
-  is(!SL.some(s => /<p:bldLst>|presetClass="(entr|emph|exit|path)"|nodeType="clickEffect"/.test(s.x)), '클릭 애니메이션이 하나도 없다');
+  is(SL.every(s => /<p:transition\b[^>]*>[\s\S]*?<\/p:transition>/.test(s.x)), '장마다 넘김이 있다 — ' + SL.length + '장');
+  is(!SL.some(s => /<p:bldLst>|presetClass="(emph|exit|path)"|nodeType="clickEffect"/.test(s.x)), '클릭 애니메이션이 하나도 없다 (누를 때 뜨는 것 0)');
+  const nodesOf = (x) => (x.match(/<p:cTn id="\d+" presetID="\d+" presetClass="entr"[^>]*>/g) || []);
+  const fxSl = SL.filter(s => nodesOf(s.x).length);
+  is(fxSl.length >= SL.length / 2 && fxSl.every(s => nodesOf(s.x).every(n => /nodeType="(afterEffect|withEffect)"/.test(n)) && /<p:cond evt="onBegin" delay="0"><p:tn val="2"\/><\/p:cond>/.test(s.x)),
+    '등장 효과는 모두 저절로 (After/With Previous · 장이 열리면 시작) — 효과 있는 장 ' + fxSl.length + '/' + SL.length);
+  is(SL.every(s => (s.x.match(/name="awd-(title|photo|band|name|line)-\d+"/g) || []).length === nodesOf(s.x).length), '이름표 붙은 그림 하나마다 효과 하나 (빠지거나 겹치지 않는다)');
+  const fancy = SL.filter(s => /<mc:AlternateContent\b/.test(s.x));
+  is(fancy.length >= 3 && fancy.every(s => /<mc:Choice [^>]*Requires="p1[45]">\s*<p:transition\b[\s\S]*?<\/mc:Choice>\s*<mc:Fallback>\s*<p:transition\b/.test(s.x)),
+    '화려한 넘김(프레스티지·커튼·반짝·번쩍) ' + fancy.length + '장 — 모두 페이드로 물러설 자리(mc:Fallback)가 있다');
+  is(/prst="prestige"/.test(SL[0].x), '표지는 프레스티지로 연다');
 
   sec('[8] 서버로 안 나간다');
   is(madeReqs.length === 0, '만드는 동안 요청 0 — ' + madeReqs.length + (madeReqs.length ? ' · ' + madeReqs[0].u.slice(0, 60) : ''));
@@ -179,22 +206,45 @@ const SHEETS = [
   sec('[6] MVP 소개 영상');
   await pg.evaluate(() => { document.getElementById('awdVideo').checked = true; });
   const r6 = await pg.evaluate(async () => {
-    const D = awdData(); const o = await AWD.build(D, { theme: 'noir', video: true });
+    const D = awdData(); const o = await AWD.build(D, { theme: 'noir', video: true, fx: { open: true, tier: true, close: true } });
     const u8 = new Uint8Array(await o.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-    return { b64: btoa(s), videos: o.videos, audio: o.videoAudio, how: o.videoHow, warns: o.warns, mvps: D.mvps.length, wc: !!(await AWD.wcSupport()) };
+    return { b64: btoa(s), videos: o.videos, clips: o.clips, audio: o.videoAudio, how: o.videoHow, warns: o.warns, mvps: D.mvps.length, tiers: new Set(D.clubs.map(p => p.tier)).size, wc: !!(await AWD.wcSupport()) };
   });
   const vz = unzip(Buffer.from(r6.b64, 'base64')), VS = slidesOf(vz);
-  const vidIdx = VS.map((s, i) => /<a:videoFile\b/.test(s.x) ? i : -1).filter(i => i >= 0);
+  const kindIdx = (k) => VS.map((s, i) => new RegExp('name="awd-vid-' + k + '-').test(s.x) ? i : -1).filter(i => i >= 0);
+  const vidIdx = kindIdx('mvp'), allVid = VS.map((s, i) => /<a:videoFile\b/.test(s.x) ? i : -1).filter(i => i >= 0);
   is(r6.videos === r6.mvps && vidIdx.length === r6.mvps, 'MVP 부문마다 영상 한 편 — ' + vidIdx.length + '/' + r6.mvps);
   is(vidIdx.every(i => VS[i + 1] && /MVP/.test(VS[i + 1].x) && !/<a:videoFile\b/.test(VS[i + 1].x)), '영상 장 바로 다음이 발표 장');
-  is(vidIdx.every(i => /presetClass="mediacall"[\s\S]*cmd="playFrom\(0\.0\)"/.test(VS[i].x) && /<p:cMediaNode\b/.test(VS[i].x) && /nodeType="afterEffect"/.test(VS[i].x)), '장이 열리면 저절로 튼다 (누르지 않아도)');
+  is(allVid.every(i => /presetClass="mediacall"[\s\S]*cmd="playFrom\(0\.0\)"/.test(VS[i].x) && /<p:cMediaNode\b/.test(VS[i].x) && /nodeType="afterEffect"/.test(VS[i].x)), '영상은 모두 장이 열리면 저절로 튼다 (누르지 않아도) — ' + allVid.length + '편');
+  const op = kindIdx('open'), tv = kindIdx('tier'), cl = kindIdx('close');
+  is(op.length === 1 && op[0] === 0 && /AWARDS/.test(textOf(VS[1].x)) && /prst="prestige"/.test(VS[1].x), '오프닝 영상은 맨 앞 — 바로 다음이 표지');
+  is(tv.length === r6.tiers && tv.every(i => VS[i + 1] && !/<a:videoFile\b/.test(VS[i + 1].x) && /<p:pic>/.test(VS[i + 1].x)), '등급마다 입장 영상 한 편 — 그 등급 표지 바로 앞 (' + tv.length + '/' + r6.tiers + ')');
+  is(cl.length === 1 && cl[0] === VS.length - 1 && /repeatCount="indefinite"/.test(VS[cl[0]].x) && /CONGRATULATIONS/.test(textOf(VS[cl[0]].x)), '마지막 장 — 축하 글 뒤에서 불꽃이 되풀이된다 (멈추지 않는다)');
+  const esc = await pg.evaluate(async () => {   /* 같은 무대 · 같은 글자 — 등급 높이(L)만 바꾼다 */
+    const T = AWD.THEMES.apex, D = { year: 2026, monthEn: 'DECEMBER', brand: 'ONTOP', org: '견본본부', month: 12 };
+    const lv = [0, 0.5, 1].map(L => AWD._clips.tier(T, D, 'ROYAL CLUB', 'navySpot', 3, L)), lum = [], rms = [];
+    for (const c of lv) {
+      const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; const x = cv.getContext('2d'); let s = 0, n = 0;
+      for (const t of [c.hit + 0.25, c.hit + 0.9, c.hit + 1.6]) { c.frame(x, t); const d = x.getImageData(0, 0, 1280, 720).data; for (let i = 0; i < d.length; i += 4 * 97) { s += d[i] + d[i + 1] + d[i + 2]; n++; } }
+      lum.push(Math.round(s / n));
+      const oac = new OfflineAudioContext(2, Math.round(48000 * c.dur), 48000); c.audio(oac, oac.destination, 0); const bf = await oac.startRendering(), ch = bf.getChannelData(0);
+      let q = 0; const a = Math.round(48000 * (c.hit + 1.0)), e = Math.round(48000 * (c.dur - 0.6)); for (let i = a; i < e; i++) q += ch[i] * ch[i]; rms.push(+Math.sqrt(q / (e - a)).toFixed(4));
+    }
+    return { dur: lv.map(c => c.dur), lum, rms };
+  });
+  const up = (a, k) => a[1] > a[0] * k && a[2] > a[1] * k;
+  is(up(esc.dur, 1.05), '등급이 오를수록 입장 영상이 길다 — ' + esc.dur.join(' → ') + '초');
+  is(up(esc.lum, 1.08), '등급이 오를수록 화면이 화려하다 (빛·불꽃 밝기 ' + esc.lum.join(' → ') + ')');
+  is(up(esc.rms, 1.05) && esc.rms[2] > esc.rms[0] * 1.5, '등급이 오를수록 소리가 웅장하다 (「쿵」 뒤 소리 크기 ' + esc.rms.join(' → ') + ')');
   const mp4n = Object.keys(vz).filter(n => /^ppt\/media\/.*\.mp4$/.test(n));
-  const mp4 = mp4n.length ? vz[mp4n[0]] : Buffer.alloc(0);
+  const relMp4 = (i) => { const t = i == null ? null : (VS[i].rel.match(/Target="\.\.\/media\/([^"]+\.mp4)"/) || [])[1]; return t ? vz['ppt/media/' + t] : null; };
+  const mp4 = relMp4(vidIdx[0]) || Buffer.alloc(0);   /* 소리 있는 MVP 영상으로 잰다 (불꽃은 소리가 없다) */
   const at = (t) => mp4.indexOf(Buffer.from(t));
   /* 이 브라우저가 H.264 를 빨리 구울 수 있으면(WebCodecs) 반드시 그 길 · 그냥 MP4.
      못 구우면(CI 의 Playwright 크롬이 그렇습니다 — 2026-12-16 #1128) 녹화 길로 가되 「조각 MP4 라 안 열릴 수 있다」 고 <b>알려야</b> 합니다.
      둘 다 받는 것이 아니라 <b>브라우저마다 정해진 하나</b>만 받습니다 — 구울 수 있는데 녹화로 가면 빨간불 (8번) */
-  is(mp4n.length === r6.mvps && at('ftyp') >= 0, 'MP4 가 부문마다 들어 있다');
+  is(mp4n.length === r6.mvps + r6.tiers + 2 && r6.clips === mp4n.length && at('ftyp') >= 0, 'MP4 — MVP ' + r6.mvps + ' + 등급 ' + r6.tiers + ' + 오프닝 · 불꽃 = ' + mp4n.length + '편');
+  const cm = relMp4(cl[0]); is(!!cm && cm.indexOf(Buffer.from('mp4a')) < 0 && cm.indexOf(Buffer.from('Opus')) < 0, '불꽃 영상은 소리 없이 (발표자 말소리를 덮지 않는다)');
   if (r6.wc) is(r6.how === 'webcodecs' && at('moov') >= 0 && at('moov') < at('mdat') && at('moof') < 0, 'H.264 를 구울 수 있는 브라우저 → 그냥 MP4 — moov 가 앞 · 조각(moof) 아님 (' + r6.how + ')');
   else is(r6.how === 'recorder' && (r6.warns || []).some(w => /조각 MP4/.test(w)), 'H.264 를 못 굽는 브라우저 → 녹화로 대신하고 「조각 MP4 라 안 열릴 수 있다」 고 알린다 (' + r6.how + ')');
   is(at('avc1') >= 0 || at('avcC') >= 0, '그림은 H.264');
@@ -208,7 +258,7 @@ const SHEETS = [
   is(tb.length === 6 && tb[0] === 'apex:true', '화면에 테마 여섯 칸 · 맨 앞 APEX 가 기본으로 골라져 있다 — ' + tb[0]);
   const art = await pg.evaluate(async () => ({ miss: await AWD.loadArt(), have: Object.keys(AWD.ART).length }));
   const artFiles = fs.readdirSync(path.join(ROOT, 'app/awards-art'));
-  is(art.miss.length === 0 && art.have === 9 && artFiles.length === 9, 'APEX 바탕·로고 그림 아홉을 우리 서버(app/awards-art)에서 다 받는다' + (art.miss.length ? ' — 못 받음 ' + art.miss.join(',') : ''));
+  is(art.miss.length === 0 && art.have === 9 && artFiles.length === 9, 'APEX 바탕·로고 그림 아홉을(APEX 로고는 판 X995 에서 빼고 ONTOP 로고를 판 X1029 에 넣음) 우리 서버(app/awards-art)에서 다 받는다' + (art.miss.length ? ' — 못 받음 ' + art.miss.join(',') : ''));
   const tone = await pg.evaluate(async (us) => Promise.all(us.map(u => new Promise(res => { if (!u) return res(null); const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 48; c.height = 27; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 48, 27); const d = x.getImageData(0, 0, 48, 27).data; let r = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; } res({ r: r / (d.length / 4), b: b / (d.length / 4) }); }; im.onerror = () => res(null); im.src = u; }))), [bgRoyal, bgNob]);
   is(!!tone[0] && tone[0].r > tone[0].b * 1.25, '기본(APEX)으로 만든 PPT — 맨 위 등급(ROYAL) 장은 금빛 실크 (따뜻한 빛 ' + (tone[0] ? Math.round(tone[0].r) + '/' + Math.round(tone[0].b) : '없음') + ')');
   is(!!tone[1] && tone[1].b > tone[1].r * 1.1, '맨 아래 등급(NOBLESS) 장은 남색 무대 (찬 빛 ' + (tone[1] ? Math.round(tone[1].r) + '/' + Math.round(tone[1].b) : '없음') + ')');
@@ -220,6 +270,8 @@ const SHEETS = [
     { name: '김예시_프로필.png', mimeType: 'image/png', buffer: png },     /* 이름으로 */
     { name: '이예시.png', mimeType: 'image/png', buffer: png }, { name: '이예시 (2).png', mimeType: 'image/png', buffer: png },   /* 둘 — 안 고름 */
     { name: 'IMG_0001.png', mimeType: 'image/png', buffer: png }]);
+  /* 사진은 고르는 순간 HEIC 인지 한 번 보고(판 X1110 · heic-fix.js) 들어옵니다 — 다 들어올 때까지 기다립니다 */
+  await pg.waitForFunction(() => awd.files.length === 5, null, { timeout: 30000 });
   const m9 = await pg.evaluate(() => { const f = (k, n) => awd.parsed.parts[k].rows.find(r => r.name === n);
     return { file: awdPhotoFor(f('w3', '홍길동')).how, name: awdPhotoFor(f('clubs', '김예시')).how, dup: awdPhotoFor(f('clubs', '이예시')).how, miss: awdPhotoFor(f('clubs', '박예시')).how,
       sel: document.querySelectorAll('#awdList select[data-k]').length, dataPhoto: !!awdData().clubs.find(p => p.name === '김예시').photo, noPhoto: !awdData().clubs.find(p => p.name === '이예시').photo }; });
@@ -247,7 +299,7 @@ const SHEETS = [
   is(T.tiers.join('>') === 'NOBLESS CLUB>ROYAL CLUB' && T.roy === '견본사업단', '비운 등급(PREMIUM)은 장을 안 세우고 · 사업단이 PPT 로 넘어간다 — ' + T.tiers.join('>'));
   is(/「3W」 칸 2번째 줄 넣지 않음 — 「3W 주수」/.test(T.list), '주수가 빠진 줄은 넣지 않고 「어느 칸 몇 번째 줄」 인지 말한다 (지어내지 않음 · 1번)');
   await pg.setInputFiles('#awdPh', [{ name: 'IMG_0001.png', mimeType: 'image/png', buffer: png }]);
-  await pg.waitForFunction(() => document.querySelectorAll('#awdList select[data-k]').length > 0);
+  await pg.waitForFunction(() => awd.files.length === 1 && document.querySelectorAll('#awdList select[data-k]').length > 0);
   await pg.evaluate(() => { const s = Array.from(document.querySelectorAll('#awdList select[data-k]')).find(x => /박예시/.test(x.getAttribute('data-k'))); s.value = '0'; s.dispatchEvent(new Event('change', { bubbles: true })); });
   await pg.fill(ta(2), '정예시 지점장 견본지점');
   await pg.waitForFunction(() => awd.parsed && awd.parsed.rows.length === 7);
@@ -262,12 +314,14 @@ const SHEETS = [
 
   sec('[10] 도구 메뉴');
   const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
-  is(/\{id:'awards_ppt',[^}]*title:'시상식 PPT'/.test(IX), 'TABS 에 「시상식 PPT」');
+  /* 판 X1095 — 시상식 PPT 는 🏆 회사 시상 한 판 안으로 들어갔습니다(3W 축하 배너와 같이). 지킬 것은 <b>메뉴에서 가는 길</b>입니다.
+     판을 실제로 눌러 오가는 것은 check-awardhub 가 잽니다 */
+  is(/\{id:'awards_ppt',[^}]*title:'시상식 PPT'/.test(IX), 'TABS 에 「시상식 PPT」 (찾기 · 옛 주소)');
   const hub = (IX.match(/org_hub:\{band:1[\s\S]*?\]\}\]\},/) || [''])[0];
-  is(/\{id:'awards_ppt',d:'[^']+'\}/.test(hub), '🏢 팀 운영 — 축하 · 기록 칸에 선다');
-  is(/\bawards_ppt:'run'/.test(IX) && /else if\(tab==='awards_ppt'\)dyn\.innerHTML=renderAwardsPptPage\(\);/.test(IX), '누르면 renderAwardsPptPage 로 열린다');
-  const rf = (IX.match(/function renderAwardsPptPage\(\)\{[\s\S]*?\n\}/) || [''])[0];
-  is(/<iframe src=\\?"awards\.html\\?"/.test(rf), '몸은 awards.html 한 파일');
+  is(/\{id:'award_hub',d:'[^']*시상식 PPT[^']*'\}/.test(hub), '🏢 팀 운영 — 축하 · 기록 칸의 🏆 회사 시상에 「시상식 PPT」 가 섭니다');
+  is(/\bawards_ppt:'run'/.test(IX) && /else if\(tab==='awards_ppt'\)dyn\.innerHTML=renderAwardsPptPage\(\);/.test(IX) && /function renderAwardsPptPage\(\)\{ return renderAwardHubPage\('awards'\); \}/.test(IX), '옛 화면(awards_ppt)도 같은 판을 시상식 쪽으로 연다');
+  const awh = (IX.match(/var AWH_ITEMS=\{[\s\S]*?\n\};/) || [''])[0];
+  is(/awards:\{[^}]*src:'awards\.html'/.test(awh), '몸은 awards.html 한 파일');
 
   sec('[0] 화면 오류');
   is(!errs.length, '화면 오류 0' + (errs.length ? ' — ' + errs[0] : ''));

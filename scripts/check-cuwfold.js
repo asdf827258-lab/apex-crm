@@ -6,9 +6,9 @@
 
    재는 것 (폰 390×844 · 견본 서버는 check-crmsave 의 것 · 가짜 이름)
      [1] ★★ 「✍ 기록 한 칸」 과 「📌 다음 할 일 · 약속」 이 <b>내리지 않고</b> 첫 화면 안에 선다
-     [2] ★ 「🔎 한눈에」 · 「🧵 한 줄기」 는 처음엔 <b>한 줄로 접힘</b> — 안 글이 안 보이고, 그 한 줄은 44px 이상
+     [2] ★ 「🔎 한눈에」 · 「🧵 한 줄기」 는 처음부터 <b>펴져 있다</b> (판 X1137 — 사장님 말씀 「숨기지 말고」) · 머리 줄은 44px 이상
      [3] ★ 접은 창이 편 창보다 짧다 — 접는 것이 실제로 창을 줄인다
-     [4] 한 줄을 누르면 펴지고 안 글이 보인다 · 다른 분을 열어도 <b>편 채</b>(이 기기 기억) · 다시 접으면 접힌 채
+     [4] 머리를 누르면 접히고 안 글이 숨는다 · 다른 분을 열어도 <b>접은 채</b>(이 기기 기억) · 다시 펴면 편 채
      [5] ★ 인쇄에는 접힌 칸도 다 나온다(지우지 않았습니다)
      [6] 콘솔 에러 0건 */
 const { chromium } = require('playwright');
@@ -72,7 +72,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await page.waitForFunction(() => window.AR && AR.loaded && (AR.db || []).length >= 5 && document.querySelector('.hv2'), null, { timeout: 60000 }).catch(() => {});
     await page.waitForTimeout(600);
     await page.addStyleTag({ content: '#arBriefOvl,#mcPop{display:none!important}' });
-    await page.evaluate(() => { try { localStorage.removeItem('apex_cuw_open_v1'); } catch (e) {} });
+    await page.evaluate(() => { try { localStorage.removeItem('apex_cuw_shut_v1'); } catch (e) {} });
     const open = async () => { await page.evaluate(() => { try { cusOverClose(); } catch (e) {} }); await page.waitForTimeout(250);
       await page.evaluate(() => cusGo({ db: 'd4' })); await page.waitForFunction(() => document.querySelector('#cusOver.on #cusWin #cuwCompose'), null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300); };
     await open();
@@ -87,24 +87,29 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     const a = await M();
     is(a.compose[0] >= 0 && a.compose[1] <= a.vh, '[1] 「✍ 기록 한 칸」 이 첫 화면 안 — ' + a.compose.join('~') + 'px (화면 ' + a.vh + ')');
     is(a.next[0] >= 0 && a.next[1] <= a.vh, '[1] 「📌 다음 할 일 · 약속」 도 첫 화면 안 — ' + a.next.join('~') + 'px');
-    is(a.sum && !a.sum.open && !a.sum.inVis && a.sum.sumH >= 44, '[2] 「🔎 한눈에」 는 한 줄로 접힘 — ' + JSON.stringify(a.sum));
-    is(a.tl && !a.tl.open && !a.tl.inVis && a.tl.sumH >= 44, '[2] 「🧵 한 줄기」 는 한 줄로 접힘 — ' + JSON.stringify(a.tl));
-    /* [4] 펴기 */
+    /* 👁 판 X1137 — 사장님 말씀 (2026-12-23) 「숨기지 말고 직관적으로 볼 수 있는지」.
+       X847 에서는 <b>처음엔 접힘</b>이 맞았습니다. 그런데 그때 지키려던 것은 「창 줄이기」 가 아니라
+       <b>「✍ 기록 한 칸이 첫 화면 안에 선다」</b>([1])였고, 다시 재어 보니 셋을 다 펴도 기록 한 칸은
+       445px 그대로였습니다 — 접는 칸들이 그 <b>밑</b>에 있어서입니다. 그래서 기본을 폈습니다.
+       [1] 은 그대로 둡니다 — <b>그쪽이 진짜 약속</b>이고, 펴도 지켜지는지 매번 잽니다. */
+    is(a.sum && a.sum.open && a.sum.inVis && a.sum.sumH >= 44, '[2] 「🔎 한눈에」 는 <b>처음부터 펴져</b> 있다 — ' + JSON.stringify(a.sum));
+    is(a.tl && a.tl.open && a.tl.inVis && a.tl.sumH >= 44, '[2] 「🧵 한 줄기」 도 처음부터 펴져 있다 — ' + JSON.stringify(a.tl));
+    /* [4] 접기 — 접으면 접히고, 그 기기가 기억한다 */
     await page.$eval('#cusWin details[data-fold="sum"]>summary', e => e.click());
     await page.$eval('#cusWin details[data-fold="tl"]>summary', e => e.click());
     await page.waitForTimeout(250);
     const b = await M();
-    is(b.sum.open && b.sum.inVis && b.tl.open && b.tl.inVis, '[4] 누르면 펴지고 안 글이 보인다');
-    is(a.H < b.H, '[3] 접은 창이 편 창보다 짧다 — ' + a.H + 'px < ' + b.H + 'px');
+    is(!b.sum.open && !b.sum.inVis && !b.tl.open && !b.tl.inVis, '[4] 누르면 접히고 안 글이 숨는다');
+    is(b.H < a.H, '[3] 접은 창이 편 창보다 짧다 — ' + b.H + 'px < ' + a.H + 'px');
     await open();
     const c = await M();
-    is(c.sum.open && c.tl.open, '[4] 다른 분을 다시 열어도 편 채(이 기기 기억) — ' + JSON.stringify({ sum: c.sum.open, tl: c.tl.open }));
+    is(!c.sum.open && !c.tl.open, '[4] 다른 분을 다시 열어도 <b>접은 채</b>(이 기기 기억) — ' + JSON.stringify({ sum: c.sum.open, tl: c.tl.open }));
     await page.$eval('#cusWin details[data-fold="sum"]>summary', e => e.click());
     await page.$eval('#cusWin details[data-fold="tl"]>summary', e => e.click());
     await page.waitForTimeout(200);
     await open();
     const d = await M();
-    is(!d.sum.open && !d.tl.open, '[4] 다시 접으면 접힌 채 기억');
+    is(d.sum.open && d.tl.open, '[4] 다시 펴면 편 채 기억');
     /* [5] 인쇄 */
     await page.emulateMedia({ media: 'print' });
     const pr = await page.evaluate(() => ['cusCard', 'cuwTl'].map(id => { const e = document.getElementById(id); return !!(e && e.checkVisibility()); }));

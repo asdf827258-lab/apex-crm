@@ -22,6 +22,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>보험추천</title>
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -84,6 +85,7 @@ textarea{min-height:140px;resize:vertical}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .facts>div{background:var(--t-bg);border-radius:var(--t-r-sm);padding:12px 14px}
 .facts .k{font-size:14px;color:var(--t-sub);font-weight:800}
+.facts .s.bun{margin-top:6px;color:var(--t-neg);font-weight:700;line-height:1.45}.facts .s.bun b{color:inherit}.facts .src{margin-top:4px;font-size:12px;line-height:1.4}
 .facts .v{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.3;margin-top:2px}
 .facts .s{font-size:14px;color:var(--t-sub);margin-top:2px}
 .v.ok{color:var(--t-pos)}.v.pt{color:var(--t-point)}
@@ -210,7 +212,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 @media print{.bar,.fprep,.fsw .seg,.key{display:none!important}.box{break-inside:avoid}body{background:#fff}}
 /* 🧭 상담 레일 (판 X991) — A안: 넓은 화면 오른쪽 목록 · B안: 좁은 화면 아래 띠 · 순서는 상담자료/fam-rail.js 한 곳 */
 .rl{display:none}body.rlon .rl{display:block}
-.rla{position:fixed;top:68px;right:12px;bottom:12px;width:300px;z-index:19;background:var(--t-card);border:1px solid var(--t-line);border-radius:18px;padding:14px 12px 12px;overflow:auto}
+.rla{position:fixed;top:68px;right:12px;bottom:calc(12px + var(--rlsafe,0px));width:300px;z-index:19;background:var(--t-card);border:1px solid var(--t-line);border-radius:18px;padding:14px 12px 12px;overflow:auto}
 .rla h3{margin:0 4px 8px;font-size:16px}
 .rlph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:10px}
 .rlph span{font-size:12px;font-weight:800;text-align:center;padding:6px 2px;border-radius:8px;background:var(--t-bg);color:var(--t-sub)}
@@ -227,17 +229,37 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 .rlnav button{min-height:48px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;padding:4px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis}
 .rlnav button.nx{background:var(--t-point);color:var(--t-point-on);border-color:var(--t-point);text-align:right}
 .rlnav button:disabled{opacity:.45;cursor:default}.rlnav small{display:block;font-size:11px;font-weight:600;opacity:.85}
-.rlb{position:fixed;left:0;right:0;bottom:0;z-index:19;background:var(--t-card);border-top:1px solid var(--t-line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.rlb{position:fixed;left:0;right:var(--rlright,0px);bottom:var(--rlsafe,0px);z-index:19;background:var(--t-card);border-top:1px solid var(--t-line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .rlb .top{display:flex;gap:8px;align-items:center;max-width:760px;margin:0 auto}.rlb .rlask,.rlb .rlnav{max-width:760px;margin-left:auto;margin-right:auto}
 .rlb .cnt{border:1px solid var(--t-line);background:var(--t-bg);color:var(--t-ink);border-radius:999px;padding:4px 12px;min-height:40px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;flex:none}
 .rlbar{flex:1;display:flex;gap:2px}.rlbar i{flex:1;height:6px;border-radius:3px;background:var(--t-line)}.rlbar i.dn{background:var(--t-point-l)}.rlbar i.on{background:var(--t-point)}
 .rlb .rlask{margin:6px auto;padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rlb .rlask b{display:inline;margin-right:6px}
-.rlsheet{position:fixed;left:8px;right:8px;bottom:150px;max-width:520px;margin:0 auto;max-height:60vh;overflow:auto;z-index:21;background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.rlsheet{position:fixed;left:8px;right:8px;bottom:calc(150px + var(--rlsafe,0px));max-width:520px;margin:0 auto;max-height:60vh;overflow:auto;z-index:21;background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
 #railT[aria-pressed="true"]{background:var(--t-point-l);color:var(--t-point-d)}
-#famDeck{position:fixed;inset:0;z-index:40;background:#fff;display:none}#famDeck iframe{width:100%;height:100%;border:0;display:block}
+#famDeck{position:fixed;inset:0;bottom:calc(var(--rlsafe,0px) + var(--rlbh,0px));z-index:40;background:#fff;display:none}#famDeck iframe{width:100%;height:100%;border:0;display:block}
 @media (min-width:1280px){body.rlon{padding-right:324px}body.rlon .rlb,body.rlon .rlsheet{display:none!important}body.rlon #famDeck{right:324px}}
-@media (max-width:1279px){body.rlon .rla{display:none}body.rlon .wrap{padding-bottom:170px}body.rlon .key{bottom:160px}}
+@media (max-width:1279px){body.rlon .rla{display:none}body.rlon .wrap{padding-bottom:calc(170px + var(--rlsafe,0px))}body.rlon .key{bottom:calc(160px + var(--rlsafe,0px))}}
 @media print{.rl,.rlsheet,#famDeck,#railT{display:none!important}body.rlon{padding:0!important}}
+/* ══ 판 X1065 — 보장분석 전·후(ba.html)와 같은 옷 · 글씨 한 단 작게 ══════════════════
+   사장님 말씀 (2026-12-18) 「보험추천 … 글씨도 너무 크고 해서, 보장분석 전후 상담자료에 테마로 만들어, 똑같이」
+   · 색은 ba.html 이 화면에 실제로 찍는 값(브라우저로 재어 옮김 · 2026-12-18) — ba.html 의 편집판 --e-* 는 그 파일 안에만 있어 가리킬 수 없다.
+     ba.html 의 색을 바꾸면 여기도 — check-recotheme 가 두 화면의 계산된 색을 견준다 (5번)
+   · 글꼴은 Pretendard, 바탕 글씨 14px — ba.html 과 같은 크기. 눌리는 칸은 44px 를 지킨다 */
+:root{--t-point:#5025FF;--t-point-l:#F2EEFF;--t-point-d:#5025FF;--t-sub:#6B7684;--t-sub2:#8B95A1;
+ --t-pos:#2E7D64;--t-pos-l:#EAF4EF;--t-warn:#C98A2B;--t-warn-l:#FBF3E4;--t-neg:#C8463D;--t-neg-l:#FBEFED}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:14px;line-height:1.6}
+.bar h1{font-size:17px}
+.vw button{font-size:14px;padding:0 14px}
+h2{font-size:18px}
+.lead{font-size:13.5px}
+.lb{font-size:13px}
+.seg button,.btn{font-size:14px}
+input[type=number],select,textarea{font-size:15px}
+.msg{font-size:14px}.note{font-size:12.5px}
+.lines table{font-size:13.5px}.lines th{font-size:12.5px}
+.tg{font-size:12.5px}
+/* 요약 세 칸 — 옅은 회색은 종이에서 대비가 모자라(4.19) 한 톤 진하게 · 글씨도 전·후 옷 크기로 */
+.csum div{font-size:13.5px;color:#4E5968}.csum b{font-size:26px}
 </style>
 </head>
 <body>
@@ -258,7 +280,8 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
   <div><span class="lb">심사</span><div class="seg" id="uw"><button data-v="std">표준체</button><button data-v="simple">간편(유병자)</button></div><div class="note" id="uwh"></div></div>
 </div></section>
 
-<section class="box"><h2>2. 보장분석 넣기</h2><p class="lead">없으면 건너뛰세요. 넣으면 이미 있는 것은 빼고 빈칸만 채웁니다.</p>
+<div class="box gapb" id="gapBox" hidden></div>
+<section class="box" id="sec2"><h2>2. 보장분석 넣기</h2><p class="lead">없으면 건너뛰세요. 넣으면 이미 있는 것은 빼고 빈칸만 채웁니다.</p>
 <div class="seg" id="src"><button data-v="pdf" class="on">PDF 올리기</button><button data-v="txt">글 붙여넣기</button><button data-v="clr">비우기</button></div>
 <div id="pdfBox"><div class="drop" id="drop" tabindex="0" role="button">보장분석 PDF를 끌어 놓거나 눌러서 고르세요<br><span class="note">글자가 든 PDF만 읽습니다 · 사진으로 찍은 것은 「글 붙여넣기」나 3번에 직접</span></div><input type="file" id="file" accept="application/pdf" hidden></div>
 <div id="txtBox" hidden><textarea id="txt" aria-label="보장분석 글" placeholder="보장분석표의 담보 줄을 그대로 붙여넣으세요. 예)&#10;암진단비 3,000만원&#10;뇌졸중진단비 1,000만원&#10;질병수술비 30만원&#10;간병인사용일당 10만원"></textarea><button class="btn p" id="parse" style="margin-top:8px">읽기</button></div>
@@ -272,7 +295,7 @@ footer{font-size:14px;color:var(--t-sub);margin-top:24px;line-height:1.7}
 <p class="lead">「지금」은 보장분석에서 읽은 값이고 직접 고쳐도 됩니다. 목표는 교육 기준(예시)입니다.</p>
 <div class="cov" id="cov"></div>
 <div class="note" id="silson"></div>
-<details class="tg2"><summary>목표 금액 바꾸기 (팀 기준으로)</summary><div class="scr"><table class="tgt"><thead id="tgtH"></thead><tbody id="tgtB"></tbody></table></div><button class="btn" id="tgtReset" style="margin-top:8px">교육 기준으로 되돌리기</button></details>
+<details class="tg2" id="tgtBox"><summary>목표 금액 바꾸기 (팀 기준으로)</summary><div class="scr"><table class="tgt"><thead id="tgtH"></thead><tbody id="tgtB"></tbody></table></div><button class="btn" id="tgtReset" style="margin-top:8px">교육 기준으로 되돌리기</button></details>
 </section>
 
 <section><h2 style="margin:20px 4px 4px">4. 빈칸별 추천</h2><p class="lead" id="recoLead" style="margin:0 4px 12px"></p>
@@ -311,17 +334,17 @@ const SEED_URL = 'insight/index.html';
 
 /* ── 담보 칸 — 한 벌. u: m 만원 · d 일당(만원) · y 있음/없음 ── */
 const G = [
-  { k: 'ctreat', nm: '항암약물 · 방사선 치료비', cn: '암 치료받을 때마다', cs: '항암약물 · 방사선', u: 'm', re: /항암|방사선|암\s*통합\s*치료|암\s*주요\s*치료|표적|면역항암/, nd: 'cancer_main' },
-  { k: 'cnon', nm: '비급여 암 치료비', cn: '비싼 암 치료', cs: '표적 · 면역 · 로봇수술 같은 비급여', u: 'm', re: /비급여\s*암|비급여암|하이클래스|비통치/, nd: 'cancer_nonpay' },
-  { k: 'cdiag', nm: '암 진단비 (유사암 제외)', cn: '암 진단 때 목돈', cs: '치료 동안의 생활비', u: 'm', re: /암\s*진단|5회\s*암|일반\s*암|암진단/, nd: 'cancer_diag' },
-  { k: 'care', nm: '간병인 일당', cn: '간병인 쓴 날마다', cs: '하루 간병비', u: 'd', re: /간병인/, nd: 'care' },
-  { k: 'kids', nm: '어린이 종합 (메인)', cn: '아이 종합 보장', cs: '아플 때 · 다칠 때 기본', u: 'y', re: /어린이|자녀|태아|청소년/, cat: 'kids' },
-  { k: 'brain', nm: '뇌혈관 진단비', cn: '뇌혈관 진단 때 목돈', cs: '뇌졸중보다 넓은 이름', u: 'm', re: /뇌혈관|뇌졸중|뇌출혈|[235]대\s*(질병|진단)|통합\s*2대/, nd: 'brain' },
-  { k: 'heart', nm: '허혈성 심장 진단비', cn: '심장 진단 때 목돈', cs: '급성심근경색보다 넓은 이름', u: 'm', re: /허혈|심근경색|심장|[235]대\s*(질병|진단)|통합\s*2대/, nd: 'heart' },
-  { k: 'circ', nm: '순환계 치료비', cn: '뇌 · 심장 치료받을 때마다', cs: '검사 · 시술 · 중환자실', u: 'm', re: /순환계|순통치|순주치/, nd: 'circ' },
-  { k: 'surg', nm: '질병 · N대 수술비 (큰 것 1건)', cn: '수술받을 때', cs: '병으로 받는 수술', u: 'm', re: /\d+\s*대\s*(질병)?\s*수술|종\s*수술|질병\s*수술|수술비/, nd: 'surgery' },
-  { k: 'hosp', nm: '입원비 (자녀 · 30세 만기)', cn: '아이 입원할 때', cs: '입원 하루마다', u: 'd', re: /입원\s*일당|입원비|질병\s*입원|상해\s*입원/ },
-  { k: 'ltc', nm: '장기요양 · 치매', cn: '요양 · 치매 돌봄', cs: '집에서 · 시설에서', u: 'y', re: /장기요양|치매|재가|요양\s*등급/, nd: 'care' }];
+  { k: 'ctreat', nm: '항암약물 · 방사선 치료비', cn: '암 치료받을 때마다', cs: '항암약물 · 방사선', u: 'm', re: /항암|방사선|암\s*통합\s*치료|암\s*주요\s*치료|표적|면역항암/, nd: 'cancer_main', kw: /항암|약물|방사선/, say: '암 치료(항암약물 · 방사선)를 받을 때마다 정해 둔 금액이 나와요.' },
+  { k: 'cnon', nm: '비급여 암 치료비', cn: '비싼 암 치료', cs: '표적 · 면역 · 로봇수술 같은 비급여', u: 'm', re: /비급여\s*암|비급여암|하이클래스|비통치/, nd: 'cancer_nonpay', kw: /비급여/, say: '건강보험이 안 되는 비싼 암 치료를 받은 해마다 정해 둔 금액이 나와요.' },
+  { k: 'cdiag', nm: '암 진단비 (유사암 제외)', cn: '암 진단 때 목돈', cs: '치료 동안의 생활비', u: 'm', re: /암\s*진단|5회\s*암|일반\s*암|암진단/, nd: 'cancer_diag', kw: /암.{0,10}진단|진단.{0,6}암|일반\s*암|치\.?단\.?비/, say: '암 진단을 받으면 치료하는 동안 쓸 생활비를 목돈으로 받아요.' },
+  { k: 'care', nm: '간병인 일당', cn: '간병인 쓴 날마다', cs: '하루 간병비', u: 'd', re: /간병인/, nd: 'care', kw: /간병/, say: '입원해서 간병인을 쓴 날마다 하루 간병비가 나와요.' },
+  { k: 'kids', nm: '어린이 종합 (메인)', cn: '아이 종합 보장', cs: '아플 때 · 다칠 때 기본', u: 'y', re: /어린이|자녀|태아|청소년/, cat: 'kids', kw: /아이|어린이|자녀/, say: '아이가 아프거나 다쳤을 때 기본 치료비를 받는 어린이 종합 보장이에요.' },
+  { k: 'brain', nm: '뇌혈관 진단비', cn: '뇌혈관 진단 때 목돈', cs: '뇌졸중보다 넓은 이름', u: 'm', re: /뇌혈관|뇌졸중|뇌출혈|[235]대\s*(질병|진단)|통합\s*2대/, nd: 'brain', kw: /뇌/, say: '뇌혈관 질환 진단을 받으면 목돈을 받아요 — 뇌졸중보다 넓은 이름이에요.' },
+  { k: 'heart', nm: '허혈성 심장 진단비', cn: '심장 진단 때 목돈', cs: '급성심근경색보다 넓은 이름', u: 'm', re: /허혈|심근경색|심장|[235]대\s*(질병|진단)|통합\s*2대/, nd: 'heart', kw: /심장|허혈|심근/, say: '허혈성 심장 질환 진단을 받으면 목돈을 받아요 — 급성심근경색보다 넓은 이름이에요.' },
+  { k: 'circ', nm: '순환계 치료비', cn: '뇌 · 심장 치료받을 때마다', cs: '검사 · 시술 · 중환자실', u: 'm', re: /순환계|순통치|순주치/, nd: 'circ', kw: /순환계|순통치|순주치/, say: '뇌 · 심장 치료(검사 · 시술 · 중환자실)를 받을 때마다 정해 둔 금액이 나와요.' },
+  { k: 'surg', nm: '질병 · N대 수술비 (큰 것 1건)', cn: '수술받을 때', cs: '병으로 받는 수술', u: 'm', re: /\d+\s*대\s*(질병)?\s*수술|종\s*수술|질병\s*수술|수술비/, nd: 'surgery', kw: /\d+\s*대\s*(질병)?\s*수술|종\s*수술|질병\s*수술/, say: '병으로 수술을 받으면 수술 종류에 따라 정해 둔 금액이 나와요.' },
+  { k: 'hosp', nm: '입원비 (자녀 · 30세 만기)', cn: '아이 입원할 때', cs: '입원 하루마다', u: 'd', re: /입원\s*일당|입원비|질병\s*입원|상해\s*입원/, kw: /입원/, say: '아이가 입원하면 입원한 날마다 정해 둔 금액이 나와요.' },
+  { k: 'ltc', nm: '장기요양 · 치매', cn: '요양 · 치매 돌봄', cs: '집에서 · 시설에서', u: 'y', re: /장기요양|치매|재가|요양\s*등급/, nd: 'care', kw: /요양|치매/, say: '장기요양 등급이나 치매 진단을 받으면 돌봄 비용을 받아요.' }];
 const GK = Object.fromEntries(G.map(g => [g.k, g]));
 const ROLES = [['earn', '가장 · 싱글'], ['sp2', '맞벌이 배우자'], ['sp1', '주부 배우자'], ['kid', '자녀'], ['par', '부모님 60대+']];
 /* 교육 기준 목표(예시) — [목표, 순위] · 1 치료비와 곁 / 2 가장의 소득 / 3 배우자 완성 / 4 부모님 */
@@ -351,13 +374,16 @@ const teamOf = k => ((S.role === 'par' ? TEAM_PAR : S.role === 'kid' ? TEAM_KID 
 const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 function pts(texts) {   // 「40세 여 9,622원 / 남 5,082원」 → [나이, 성별, 원, 그 글]
   const out = [];
-  for (const t of texts) { if (!t) continue; let age = null, sex = null;
+  const anyKw = x => G.some(g => g.kw.test(x) || g.re.test(x));   /* 판 X1032 — 이 값이 어느 담보 것인지: 값 바로 앞 글(lab) */
+  for (const t of texts) { if (!t) continue; let age = null, sex = null, from = 0, lab = '';
     const re = /(\d{1,2})\s*세(?!\s*(?:만기|납|까지|형|이상|이하|부터|~))|(?<![가-힣])(남아|여아|남성|여성|남|여)(?![가-힣])|([\d]{1,3}(?:,\d{3})+)\s*원/g; let m;
     while ((m = re.exec(t))) {
       if (m[1]) { const a = +m[1]; if (a <= 85) { age = a; sex = null; } }
       else if (m[2]) sex = /남/.test(m[2]) ? 'M' : 'F';
-      else if (m[3]) { const pre = t.slice(Math.max(0, m.index - 14), m.index); if (/[A-Z]사|평균|최고|대비|타사|vs|비교|최저/.test(pre)) continue;
-        const w = +m[3].replace(/,/g, ''); if (age != null && sex && w >= 1000 && w < 2000000) out.push([age, sex, w, cut(t, 150)]); } } }
+      else if (m[3]) { const pre = t.slice(Math.max(0, m.index - 14), m.index), seg = t.slice(from, m.index); from = m.index + m[0].length; if (/[A-Z]사|평균|최고|대비|타사|vs|비교|최저/.test(pre)) continue;
+        { const o = t.lastIndexOf('(', m.index); if (o > t.lastIndexOf(')', m.index) && /[A-Z]사|평균|최고|대비|타사|vs|비교|최저/.test(t.slice(o, m.index))) continue; }   /* 판 X1032 — 「(타사 … 20,480~23,760원)」 괄호 안 남의 값은 이 상품 값이 아니다 */
+        const w = +m[3].replace(/,/g, ''); if (anyKw(seg)) lab = seg;
+        if (age != null && sex && w >= 1000 && w < 2000000) out.push(Object.assign([age, sex, w, cut(t, 150)], { lab: lab || seg })); } } }
   const seen = new Set(); return out.filter(p => { const k = p[0] + p[1] + p[2]; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 12);
 }
 function ageRange(texts) { for (const t of texts) { const m = String(t || '').match(/가입\s*나이[^0-9]{0,8}(\d{1,2})\s*세?\s*[~∼\-]\s*(\d{2,3})/); if (m) return [+m[1], +m[2]]; } return null; }
@@ -446,6 +472,8 @@ function current() { const c = {}, nar = {}; for (const g of G) { c[g.k] = 0; na
     if (u === 'y') c[o.g] = 1; else if (o.g === 'surg') c[o.g] = Math.max(c[o.g], o.v); else c[o.g] += o.v; }
   for (const k in S.edit) c[k] = S.edit[k]; return { c, nar }; }
 function rows() { const { c, nar } = current();
+  if (S.gap) return Object.keys(S.gap).map(k => { const tgt = S.gap[k], cur = S.edit[k] || 0, t = TG[S.role][k];   /* 뺀 만큼 (판 X1035) — 목표 대신 줄어든 금액 */
+    return { k, tgt, cur, gap: GK[k].u === 'y' ? (cur ? 0 : 1) : Math.max(0, tgt - cur), nar: 0, tier: t ? t[1] : 1 }; }).sort((a, b) => a.tier - b.tier || b.tgt - a.tgt);
   return Object.keys(TG[S.role]).map(k => { const tgt = TG[S.role][k][0], cur = c[k] || 0;
     let tier = TG[S.role][k][1]; if (S.role === 'earn' && k === 'cdiag' && cur >= 3000) tier = 2;
     const gap = GK[k].u === 'y' ? (cur ? 0 : 1) : Math.max(0, tgt - cur);
@@ -459,7 +487,7 @@ function strength(p, g) { if (g.cat) return p.cat === g.cat ? 3 : 0;
   if (g.re.test(p.nm + ' ' + p.full)) return 3; if (p.kf.slice(0, 2).some(t => g.re.test(t))) return 2; if (p.kf.some(t => g.re.test(t))) return 1; return 0; }
 function near(p) { const L = p.pts.filter(x => x[1] === S.sex), A = L.length ? L : p.pts; if (!A.length) return null;
   return A.map(x => [...x, Math.abs(x[0] - S.age) + (x[1] === S.sex ? 0 : 100)]).sort((a, b) => a[4] - b[4])[0]; }
-function cands(r) { const g = GK[r.k], tm = teamOf(r.k), L = [];
+function cands(r) { const g = GK[r.k], tm = r.part === 'base' ? [] : teamOf(r.k), L = [];   /* 바닥(비갱신)은 팀 우선(갱신 암진단)을 안 씁니다 */
   for (const p of P) { let s = strength(p, g); const team = tm.includes(p.id); if (team) s = Math.max(s, 3); if (s < 2) continue;
     if (p.ar && (S.age < p.ar[0] || S.age > p.ar[1])) continue;
     if (S.role === 'kid' && p.cat !== 'kids' && !team) continue;
@@ -467,14 +495,40 @@ function cands(r) { const g = GK[r.k], tm = teamOf(r.k), L = [];
     const sim = isSimple(p); if (S.uw === 'simple' && !sim) continue; if (S.uw === 'std' && sim) s -= 3;
     if (r.k === 'ctreat' && /비급여/.test(p.nm + p.full) && !/항암|방사선/.test(p.nm)) s -= 1;
     if (r.k === 'cdiag' && /유사암/.test(p.nm) && !/일반암|암진단|5회/.test(p.nm)) s -= 2;
-    if (r.k === 'cdiag' && S.role === 'earn' && r.cur >= 3000 && /갱신/.test(p.nm + p.full + p.pe)) s += 3;
+    if (r.k === 'cdiag' && S.role === 'earn' && !r.part && r.cur >= 3000 && /갱신/.test(p.nm + p.full + p.pe)) s += 3;
+    if (r.k === 'cdiag' && !/진단/.test(p.nm + p.full)) s -= 3; if (r.k === 'cdiag' && /특정암/.test(p.nm + p.full)) s -= 2;   /* 진단비 칸에 치료비 상품 · 좁은 특정암이 1번으로 서지 않게 */
+    if (r.part === 'base' && renews(p)) s -= 4; if (r.part === 'top') s += renews(p) ? 3 : -1;
     if (S.role === 'par' && (p.cat === 'care' || sim)) s += 1;
     s += ((+p.sc.coverage || 0) + (+p.sc.price || 0)) / 3;
     const n = near(p); if (n) s += n[4] === 0 ? 2 : n[4] <= 5 ? 1.2 : n[4] <= 10 ? .5 : 0; else s -= 1;
     if (p.rules.length) s += .8; if (p.isnew) s += .2; if (team) s += 10 - 2 * tm.indexOf(p.id); if (S.role === 'kid' && p.cat === 'kids') s += 4;
     L.push([s, p]); }
   return L.sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]); }
-const chosen = r => { const L = cands(r); return L.length ? L[Math.min(S.pick[r.k] || 0, L.length - 1)] : null; };
+const chosen = r => { const L = cands(r); return L.length ? L[Math.min(S.pick[pkOf(r)] || 0, L.length - 1)] : null; };
+/* ── 판 X1032 — 암 진단비는 두 줄로 (사장님 설계 「100세 만기 암진단비 3천(65세 이후 소득손실 없음) + 경제활동기 갱신형 5천~1억」) ──
+   가장(earn)의 「암 진단비」 한 칸을 카드에서만 둘로 나눕니다 — 평생 가는 바닥(100세 · 비갱신)과 경제활동기에 얹는 갱신형.
+   셈(rows · 가족 한 장)은 그대로 한 칸이라 가족 생활비 개월 수는 안 바뀝니다 (5번 — 셈하는 곳은 하나). */
+const CD_BASE = 3000;
+const renews = p => /갱신/.test((p.nm + ' ' + p.full).replace(/비갱신/g, ''));
+const pkOf = r => r.part ? r.k + '_' + r.part : r.k;
+const rowNm = r => r.part === 'base' ? '암 진단비 · 평생 바닥 (100세 · 비갱신)' : r.part === 'top' ? '암 진단비 · 경제활동기 (갱신형)' : GK[r.k].nm;
+function splitRows(R) { const out = [];
+  for (const r of R) { if (S.gap || !(S.role === 'earn' && r.k === 'cdiag' && r.tgt > CD_BASE)) { out.push(r); continue; }
+    const bc = Math.min(r.cur, CD_BASE), tc = Math.max(0, r.cur - CD_BASE);
+    out.push({ ...r, part: 'base', tgt: CD_BASE, cur: bc, gap: Math.max(0, CD_BASE - bc), tier: 1 });
+    out.push({ ...r, part: 'top', tgt: r.tgt - CD_BASE, cur: tc, gap: Math.max(0, r.tgt - CD_BASE - tc), nar: 0 }); }
+  return out; }
+const recoGaps = () => splitRows(rows()).filter(r => r.gap > 0);
+/* ── 판 X1032 — 카드의 보험료 · 한 줄 · 이유는 「이 칸」 것만 ──
+   전에는 상품 전체의 첫 예시를 그대로 찍어, 항암 1억 칸에 「약물 5천 + 뇌 4천 + 심장 4천」 묶음 값이 섰습니다(1번 — 신입이 「항암 1억이 7만 원」 으로 읽음). */
+const relTo = (k, t) => { const g = GK[k], x = String(t || ''); return g.re.test(x) || g.re.test(x.replace(/\s/g, '')) || g.kw.test(x); };
+function slotPt(p, k) { const A0 = p.pts.filter(x => relTo(k, x.lab || x[3])); if (!A0.length) return null;
+  const L = A0.filter(x => x[1] === S.sex), A = L.length ? L : A0;
+  const x = A.map(x => [x, Math.abs(x[0] - S.age) + (x[1] === S.sex ? 0 : 100)]).sort((a, b) => a[1] - b[1])[0], n = [...x[0], x[1]];
+  n.with = G.filter(o => o.k !== k && !o.cat && o.kw.test(x[0].lab || '')).map(o => o.nm.replace(/\s*\(.*\)$/, ''));
+  n.lab = cut(String(x[0].lab || x[0][3]).replace(/[\s·:,(]*(\d{1,2}\s*세)?\s*(남성|여성|남|여)?\s*월?\s*$/, '').replace(/^[\s),·/]+/, ''), 64); return n; }
+const slotOne = (p, k) => [p.cu.one, ...p.cu.get].find(t => t && relTo(k, t)) || '';
+const slotWhy = (p, k) => [p.price, p.why, ...p.kf].find(t => t && relTo(k, t) && !/\d\s*세\s*(남|여)[^]*원/.test(t)) || p.why || p.price;
 
 /* ── 💰 한장 보험료 비교 — 상품전략기와 같은 길 (check-reco 가 insight 의 ocPlan 과 같은 답인지 잰다) ── */
 const OC_URL = 'https://apex-hb-onecompare.netlify.app/', OC_ORIGIN = 'https://apex-hb-onecompare.netlify.app';
@@ -540,19 +594,23 @@ function ocBox(p, r) { if (!ocPlan(p)) return `<div class="oc"><div class="s">�
        ${a.best ? `<div><div class="s">같은 구성 최저</div><div class="amt" style="color:var(--t-point)">월 ${won(a.best.t)}</div><div class="s">${esc(a.best.co)}</div></div>` : ''}</div>
        <div class="s">${when} 한장비교 · ${esc(x.pt)} · 담보별 한도 · 스코어링이 빠진 단순 보험료</div>`;
   return `<div class="oc"><div class="t">💰 한장 보험료 비교 <span class="s">· 설계사용 · 고객에게 보여 주지 마세요</span></div>${body}
-    <div class="r"><button class="btn${x ? '' : ' p'}" data-oc="${r.k}">${x ? '다시 받기' : '금액 받기'}</button></div></div>`; }
+    <div class="r"><button class="btn${x ? '' : ' p'}" data-oc="${pkOf(r)}">${x ? '다시 받기' : '금액 받기'}</button></div></div>`; }
 
 /* ── 설계사 카드 ── */
 function reasonHtml(r, p, dup) { const g = GK[r.k];
   const have = g.u === 'y' ? (r.cur ? '있음' : '없음') : unit(r.k, r.cur);
-  let s = `<b>${esc(g.nm)}</b> — 목표 ${esc(unit(r.k, r.tgt))} 중 지금 ${esc(have)}, <b>${esc(g.u === 'y' ? '준비가 필요' : unit(r.k, r.gap) + ' 비어 있음')}</b>`;
+  let s = `<b>${esc(rowNm(r))}</b> — ${S.gap ? '뺀 만큼' : '목표'} ${esc(unit(r.k, r.tgt))} 중 지금 ${esc(have)}, <b>${esc(g.u === 'y' ? '준비가 필요' : unit(r.k, r.gap) + ' 비어 있음')}</b>`;
   if (r.nar) s += `<br>뇌졸중 · 급성심근경색처럼 <b>좁은 진단 ${esc(fm(r.nar))}</b>은 따로 있어요 — 넓은 이름으로 바꾸는 게 먼저입니다.`;
-  if (S.role === 'earn' && r.k === 'cdiag' && r.cur >= 3000) s += '<br>바닥 3천은 있으니, 나머지는 <b>경제활동기에만 갱신형</b>으로 얹습니다.';
+  if (S.role === 'earn' && r.k === 'cdiag' && !r.part && r.cur >= 3000) s += '<br>바닥 3천은 있으니, 나머지는 <b>경제활동기에만 갱신형</b>으로 얹습니다.';
+  if (r.part === 'base') s += '<br>65세 뒤에도 남아야 하는 몫 — <b>100세 만기 · 비갱신</b>으로 둡니다. 재발 · 전이에 다시 받을 수 있는지 약관에서 확인하세요.';
+  if (r.part === 'top') s += '<br>소득이 멈추면 안 되는 기간에만 크게 — <b>갱신형</b>으로 싸게 얹고, 은퇴 즈음 줄입니다. 갱신 때 보험료가 오를 수 있다고 꼭 말씀드리세요.';
   if (dup) s += `<br><b>위 「${esc(dup)}」 칸과 같은 상품</b> — 한 번 가입으로 두 칸을 채웁니다. 보험료를 두 번 더하지 마세요.`;
   return s; }
-function priceFact(p) { const n = near(p);
-  if (!n) return `<div><div class="k">이 나이 보험료</div><div class="v">설계서로</div><div class="s">소식지 예시 없음</div></div>`;
-  return `<div><div class="k">소식지 보험료 예시</div><div class="v ${n[4] === 0 ? 'ok' : ''}">월 ${won(n[2])}</div><div class="s">${n[0]}세 ${n[1] === 'M' ? '남' : '여'} · ${n[4] === 0 ? '이 고객과 같은 나이' : n[4] >= 100 ? '성별이 다른 예시' : n[4] + '살 차이 예시'}</div></div>`; }
+function priceFact(p, r) { const n = slotPt(p, r.k);
+  if (!n) return `<div class="pf"><div class="k">이 칸 보험료</div><div class="v">설계서로</div><div class="s">소식지에 이 담보만의 예시가 없어요${p.pts.length ? ' — 다른 담보 예시는 아래 「전부」 에' : ''}</div></div>`;
+  return `<div class="pf"><div class="k">소식지 보험료 예시</div><div class="v ${n[4] === 0 ? 'ok' : ''}">월 ${won(n[2])}</div><div class="s">${n[0]}세 ${n[1] === 'M' ? '남' : '여'} · ${n[4] === 0 ? '이 고객과 같은 나이' : n[4] >= 100 ? '성별이 다른 예시' : n[4] + '살 차이 예시'}</div>`
+    + (n.with.length ? `<div class="s bun">⚠ <b>${esc(n.with.join(' · '))}</b>까지 함께 든 값 — 이 칸만의 값이 아닙니다</div>` : '')
+    + `<div class="s src">${esc(n.lab)} → ${esc(n[0] + '세 ' + (n[1] === 'M' ? '남' : '여') + ' 월 ' + won(n[2]))}</div></div>`; }
 function termsHtml(p, r) { const g = GK[r.k], rel = t => g.re.test(String(t).replace(/\s/g, '')) || g.re.test(String(t));
   const rr = p.rules.filter(x => rel(x[2] + x[3])), cc = p.cl.filter(c => rel(c[1] + c[2] + c[4])), on = rr.length + cc.length > 0;
   if (!p.rules.length && !p.cl.length) return '<div class="note">원문과 대조된 약관 줄이 아직 없습니다 — 공시실 약관으로 확인하세요.</div>';
@@ -566,17 +624,18 @@ function ptsHtml(p) { if (!p.pts.length) return '<div class="note">소식지 보
     + p.pts.filter(x => n && x[0] === n[0] && x[1] === n[1]).map(x => `<div class="q"><span class="k">${won(x[2])}</span> · ${esc(x[3])}</div>`).join(''); }
 let USED = {};
 function card(r) { const L = cands(r), T = TIER[r.tier];
-  if (!L.length) return `<article class="card" style="--c:${T[1]}"><div class="ch"><div><div class="g">${T[0]} · ${esc(GK[r.k].nm)}</div><div class="pn">이 조건에 맞는 소식지 상품이 없습니다</div></div></div>
+  if (!L.length) return `<article class="card" style="--c:${T[1]}"><div class="ch"><div><div class="g">${T[0]} · ${esc(rowNm(r))}</div><div class="pn">이 조건에 맞는 소식지 상품이 없습니다</div></div></div>
     <div class="why">${S.role === 'kid' ? '자녀는 어린이 종합(메인)에 이 담보를 특약으로 넣습니다 — 한장비교 「어린이」 유형으로 확인하세요.' : S.uw === 'simple' ? '간편 상품 중에 없습니다 — 한장비교에서 회사별로 찾아보세요.' : '표준체로 찾았습니다. 한장비교에서 회사별로 찾아보세요.'}</div></article>`;
-  const i = Math.min(S.pick[r.k] || 0, L.length - 1), p = L[i], dup = USED[p.id]; USED[p.id] = USED[p.id] || GK[r.k].nm;
-  const alts = L.length > 1 ? L.map((q, j) => `<button class="btn${j === i ? ' p' : ''}" data-pk="${r.k}" data-i="${j}">${j === i ? '추천' : '대안'} · ${esc(q.co)}</button>`).join('') : '';
+  const i = Math.min(S.pick[pkOf(r)] || 0, L.length - 1), p = L[i], dup = USED[p.id]; USED[p.id] = USED[p.id] || rowNm(r);
+  const one = slotOne(p, r.k);
+  const alts = L.length > 1 ? L.map((q, j) => `<button class="btn${j === i ? ' p' : ''}" data-pk="${pkOf(r)}" data-i="${j}">${j === i ? '추천' : '대안'} · ${esc(q.co)}</button>`).join('') : '';
   return `<article class="card" style="--c:${T[1]}">
-  <div class="ch"><div><div class="g">${T[0]} · ${esc(GK[r.k].nm)}</div><div class="pn">${esc(p.nm)}</div>
+  <div class="ch"><div><div class="g">${T[0]} · ${esc(rowNm(r))}</div><div class="pn">${esc(p.nm)}</div>
     <div class="co">${teamOf(r.k).includes(p.id) ? '<span class="tg t4">팀 우선</span> ' : ''}${esc(p.co)}${isSimple(p) ? ' · 간편' : ''}${p.isnew ? ' · 이달 신상품' : ''}</div></div><div class="alts">${alts}</div></div>
   <div class="why">${reasonHtml(r, p, dup)}</div>
-  <div class="facts">${priceFact(p)}
-    <div><div class="k">왜 이 상품</div><div class="s" style="font-size:15px;color:var(--t-ink)">${esc(cut(p.price || p.why, 110))}</div></div>
-    <div><div class="k">고객에게 한 줄</div><div class="s" style="font-size:15px;color:var(--t-ink)">${esc(cut(p.cu.one || p.why, 110))}</div></div></div>
+  <div class="facts">${priceFact(p, r)}
+    <div class="pw"><div class="k">왜 이 상품</div><div class="s" style="font-size:15px;color:var(--t-ink)">${esc(cut(slotWhy(p, r.k), 110))}</div></div>
+    <div class="p1"><div class="k">고객에게 한 줄</div><div class="s" style="font-size:15px;color:var(--t-ink)">${esc(cut(one || GK[r.k].say, 110))}</div>${one ? '' : '<div class="s">이 칸 담보의 쉬운 설명 · 세부는 약관</div>'}</div></div>
   <div class="say"><b>이렇게 여쭙니다</b>${esc(p.tf[0] || '')}</div>
   ${ocBox(p, r)}
   <details class="more"><summary>약관 발췌 · 거절 답 · 확인할 것 · 보험료 예시 전부</summary>
@@ -591,7 +650,7 @@ function card(r) { const L = cands(r), T = TIER[r.tier];
 function custView(R, gaps) { const g = k => GK[k];
   /* 판 X990 — 사장님 말씀 2026-12-16 「고객과 함께보기부터 짧고 간결하게」: 막대 여덟 줄 → 한 줄 셈 + 칸 칩 · 칸마다 카드 → 상품마다 카드 한 장(설명은 접기) */
   const st = r => { const u = g(r.k).u; const pct = u === 'y' ? (r.cur ? 1 : 0) : r.cur / r.tgt;
-    return pct >= 1 ? ['ok', '충분해요', '✔'] : pct > 0 ? ['lo', '조금 모자라요', '△'] : ['no', '비어 있어요', '○']; };
+    return pct >= 1 ? ['ok', '충분해요', '✔'] : pct > 0 ? ['lo', '조금 모자라요', '△'] : ['no', S.gap ? '이번에 빠져요' : '비어 있어요', '○']; };
   const n = { ok: 0, lo: 0, no: 0 }; R.forEach(r => n[st(r)[0]]++);
   const chips = R.map(r => { const [c, w, ic] = st(r); return `<div class="cchip ${c}" title="${esc(g(r.k).cs)}"><span class="ic" aria-hidden="true">${ic}</span><span class="t">${esc(g(r.k).cn)}</span><span class="w">${w}</span></div>`; }).join('');
   /* 한 상품이 여러 칸을 채우면 카드 한 장에 칸 이름을 모읍니다 — 같은 상품 카드가 두 번 서지 않게 */
@@ -610,17 +669,17 @@ function custView(R, gaps) { const g = k => GK[k];
     const m1 = String(one).match(/^.+?[요다]\.(?=\s|$)/), short = m1 ? m1[0] : String(one), rest = short.length > 55 ? String(one) : String(one).slice(short.length).trim();   /* 두 줄에서 잘릴 만큼 길면 접힌 칸에 온 글을 — 잘린 채로 사라지지 않게 */
     const get2 = get.filter(x => String(x).trim() !== String(one).trim());   /* 카드 글과 같은 줄은 접힌 칸에 또 안 적습니다 */
     const more = rest || get2.length || not.length || nums.length;
-    return `<div class="cc">${rs.map(x => `<span class="tag">${esc(g(x.k).cn)}</span>`).join(' ')}<h3>${esc(head)}</h3><div class="one">${esc(short)}</div>
+    return `<div class="cc">${rs.map(x => `<span class="tag">${esc(x.part === 'base' ? '암 진단 목돈 · 평생' : x.part === 'top' ? '암 진단 목돈 · 일하는 동안' : g(x.k).cn)}</span>`).join(' ')}<h3>${esc(head)}</h3><div class="one">${esc(short)}</div>
       <div class="pr">${esc(p.co)} · ${esc(p.nm)}</div>
       ${more ? `<details class="cmore"><summary>언제 받고, 언제 안 나오나요</summary>
       ${rest ? `<div class="one" style="margin-top:6px">${esc(rest)}</div>` : ''}<div class="two">${get2.length ? `<div class="gt"><b>이럴 때 받아요</b><ul>${get2.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         ${not.length ? `<div class="nt"><b>이럴 땐 안 나와요</b><ul>${not.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>
       ${nums.length ? `<div class="nums">${nums.map(x => `<div>${esc(x.label)}<b>${esc(x.value)}</b></div>`).join('')}</div>` : ''}</details>` : ''}</div>`; }).join('');
   return `<section class="box"><h2>지금 보장, 한눈에</h2>
-    <div class="csum"><div class="no"><b>${n.no}</b>비어 있어요</div><div class="lo"><b>${n.lo}</b>조금 모자라요</div><div class="ok"><b>${n.ok}</b>충분해요</div></div>
+    <div class="csum"><div class="no"><b>${n.no}</b>${S.gap ? '이번에 빠져요' : '비어 있어요'}</div><div class="lo"><b>${n.lo}</b>조금 모자라요</div><div class="ok"><b>${n.ok}</b>충분해요</div></div>
     <div class="cchips">${chips}</div>
     ${S.silson === false && S.lines.length ? '<div class="cfoot"><b>실손(실비)이 안 보여요</b> — 병원비 기본이라 가장 먼저 확인해 드릴게요.</div>' : ''}</section>
-    <h2 style="margin:22px 4px 10px">비어 있는 칸, 이렇게 채워요</h2>
+    <h2 style="margin:22px 4px 10px">${S.gap ? '빠지는 칸, 이렇게 다시 채워요' : '비어 있는 칸, 이렇게 채워요'}</h2>
     <div class="cw ccards">${cards || '<div class="cc"><h3>비어 있는 칸이 없어요</h3><div class="one">지금 보장을 잘 지키시면 돼요. 갱신 시점과 만기만 함께 챙겨 드릴게요.</div></div>'}</div>
     <div class="cfoot">보험료와 보장은 <b>심사 결과와 약관에 따릅니다.</b> 월 보험료는 가입설계서로, 지금 보장은 증권으로 한 번 더 확인해 드릴게요.</div>`; }
 
@@ -640,16 +699,16 @@ function render() {
     const no = '<div class="none">나이를 넣으면 이 자리에 빈칸과 추천이 섭니다 — 짐작한 나이로는 만들지 않습니다.</div>';
     $('cov').innerHTML = no; $('cards').innerHTML = no; $('ocAll').innerHTML = ''; $('sum').textContent = ''; $('recoLead').textContent = '';
     if (S.view === 'c') $('cv').innerHTML = no; $('cvPrint').innerHTML = S.view === 'p' ? no : ''; if (S.view === 'f') famRender(); return; }
-  const R = rows(), gaps = R.filter(r => r.gap > 0);
+  const R = rows(), gaps = splitRows(R).filter(r => r.gap > 0);
   $('cov').innerHTML = R.map(r => { const u = GK[r.k].u, pct = u === 'y' ? (r.cur ? 100 : 0) : Math.min(100, r.cur / r.tgt * 100);
-    return `<div class="cv1">${tierTag(r.tier)}<div class="nm">${esc(GK[r.k].nm)}<small>목표 ${esc(unit(r.k, r.tgt))}</small>${r.nar ? `<div class="nar">좁은 진단 ${esc(fm(r.nar))} 별도</div>` : ''}</div>
+    return `<div class="cv1">${tierTag(r.tier)}<div class="nm">${esc(GK[r.k].nm)}<small>${S.gap ? '뺀 만큼' : '목표'} ${esc(unit(r.k, r.tgt))}</small>${r.nar ? `<div class="nar">좁은 진단 ${esc(fm(r.nar))} 별도</div>` : ''}</div>
       <div class="mm"><div class="meter"><i class="${pct >= 100 ? '' : 'lo'}" style="width:${pct}%"></i></div>
         <div class="num">지금 ${u === 'y' ? `<select data-e="${r.k}" aria-label="${esc(GK[r.k].nm)} 지금" style="width:auto;min-height:36px;padding:2px 8px"><option value="0"${r.cur ? '' : ' selected'}>없음</option><option value="1"${r.cur ? ' selected' : ''}>있음</option></select>` : `<input type="number" data-e="${r.k}" value="${r.cur}" aria-label="${esc(GK[r.k].nm)} 지금"> ${u === 'd' ? '만/일' : '만원'}`}</div></div>
       <div class="gap${r.gap ? '' : ' ok'}">${r.gap ? (u === 'y' ? '필요' : unit(r.k, r.gap) + ' 빔') : '충분'}</div></div>`; }).join('');
   $('silson').innerHTML = S.lines.length ? (S.silson ? '실손(실비)이 보장분석에 있습니다 — 위 칸은 실손이 못 메우는 목돈과 반복 치료입니다.' : '<b style="color:var(--t-neg)">실손(실비)이 보장분석에서 안 보입니다</b> — 다른 칸보다 먼저 확인하세요.') : '';
   $('tgtH').innerHTML = '<tr><th>담보</th>' + ROLES.map(r => `<th>${r[1]}</th>`).join('') + '</tr>';
   $('tgtB').innerHTML = G.map(g => `<tr><td>${esc(g.nm)}<div class="note">${g.u === 'd' ? '만원/일' : g.u === 'y' ? '1 = 있어야 함' : '만원'}</div></td>` + ROLES.map(r => `<td>${TG[r[0]][g.k] ? `<input type="number" data-t="${r[0]}|${g.k}" value="${TG[r[0]][g.k][0]}" aria-label="${esc(r[1] + ' ' + g.nm)}">` : '—'}</td>`).join('') + '</tr>').join('');
-  $('recoLead').textContent = gaps.length ? `빈칸 ${gaps.length}곳 — 순위가 높은 칸부터입니다. 칸마다 추천 1개와 대안을 골라 볼 수 있습니다.` : '빈칸이 없습니다 — 갱신 시점과 만기, 좁은 진단만 다시 확인하세요.';
+  $('recoLead').textContent = S.gap ? (gaps.length ? `컨설팅 자료에서 뺀 담보 ${gaps.length}곳 — 뺀 금액만큼 채울 상품입니다. 순위가 높은 칸부터입니다.` : '뺀 만큼 다 채웠습니다.') : gaps.length ? `빈칸 ${gaps.length}곳 — 순위가 높은 칸부터입니다. 칸마다 추천 1개와 대안을 골라 볼 수 있습니다.` : '빈칸이 없습니다 — 갱신 시점과 만기, 좁은 진단만 다시 확인하세요.';
   if (!D) return;
   USED = {}; $('cards').innerHTML = gaps.map(card).join('');
   /* 💰 모아서 — 같은 상품은 한 번만 더한다 */
@@ -661,12 +720,12 @@ function render() {
   $('cvPrint').innerHTML = S.view === 'p' ? custView(R, gaps) : '';
   if (S.view === 'f') famRender(); }
 function summary(R, gaps) { const tier = r => r.tier === 4 ? '부모님' : r.tier + '순위';
-  const L = [`[보장분석 → 상품 추천] ${S.age}세 ${S.sex === 'M' ? '남' : '여'} · ${ROLES.find(r => r[0] === S.role)[1]} · ${S.uw === 'std' ? '표준체' : '간편'}`, `기준: 상품전략기 ${D ? D.meta.month : ''} · 목표는 교육 기준(예시)`, '', '■ 지금 / 목표'];
+  const L = [`[${S.gap ? '컨설팅 자료 → 뺀 만큼 추천' : '보장분석 → 상품 추천'}] ${S.age}세 ${S.sex === 'M' ? '남' : '여'} · ${ROLES.find(r => r[0] === S.role)[1]} · ${S.uw === 'std' ? '표준체' : '간편'}`, `기준: 상품전략기 ${D ? D.meta.month : ''} · 목표는 교육 기준(예시)`, '', '■ 지금 / 목표'];
   R.forEach(r => L.push(`- ${GK[r.k].nm}: ${unit(r.k, r.cur)} / ${unit(r.k, r.tgt)}${r.gap ? '  → 빈칸 ' + (GK[r.k].u === 'y' ? '준비 필요' : unit(r.k, r.gap)) : '  (충분)'}`));
   L.push('', '■ 빈칸별 추천');
-  gaps.forEach(r => { const p = chosen(r); if (!p) { L.push(`- [${tier(r)}] ${GK[r.k].nm}: 맞는 소식지 상품 없음 → 한장비교`); return; }
-    const n = near(p), x = ocRec(p, r);
-    L.push(`- [${tier(r)}] ${GK[r.k].nm}: ${p.co} ${p.nm}${x && x.A && x.A.mine ? ` · 한장비교 월 ${won(x.A.mine.t)}` : n ? ` · 소식지 예시 ${n[0]}세 ${n[1] === 'M' ? '남' : '여'} ${won(n[2])}${n[4] ? ' (가까운 나이)' : ''}` : ' · 보험료 설계서'}`); });
+  gaps.forEach(r => { const p = chosen(r); if (!p) { L.push(`- [${tier(r)}] ${rowNm(r)}: 맞는 소식지 상품 없음 → 한장비교`); return; }
+    const n = slotPt(p, r.k), x = ocRec(p, r);
+    L.push(`- [${tier(r)}] ${rowNm(r)}${r.part ? ' ' + unit(r.k, r.gap) : ''}: ${p.co} ${p.nm}${x && x.A && x.A.mine ? ` · 한장비교 월 ${won(x.A.mine.t)}` : n ? ` · 소식지 예시 ${n[0]}세 ${n[1] === 'M' ? '남' : '여'} ${won(n[2])}${n[4] ? ' (가까운 나이)' : ''}${n.with.length ? ' (' + n.with.join('·') + ' 함께 든 값)' : ''}` : ' · 보험료 설계서'}`); });
   L.push('', '※ 설계사용 메모 · 보험료는 예시 · 실제는 가입설계서와 심사 결과, 약관에 따릅니다.'); return L.join('\n'); }
 function setView(v) { S.view = v; $('vwP').classList.toggle('on', v === 'p'); $('vwC').classList.toggle('on', v === 'c'); $('vwF').classList.toggle('on', v === 'f'); $('pv').hidden = v !== 'p'; $('cv').hidden = v !== 'c'; $('fv').hidden = v !== 'f'; render(); scrollTo(0, 0); if (typeof railOnView === 'function') railOnView(v); }
 
@@ -681,8 +740,8 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
     document.querySelectorAll('#src button').forEach(x => x.classList.toggle('on', x === b)); $('pdfBox').hidden = v !== 'pdf'; $('txtBox').hidden = v !== 'txt'; }
   else if (b.id === 'parse') setLines(readText($('txt').value), '붙여넣은 글');
   else if (b.dataset.pk) { S.pick[b.dataset.pk] = +b.dataset.i; render(); }
-  else if (b.dataset.oc) { const r = rows().find(x => x.k === b.dataset.oc), p = r && chosen(r); if (p) ocGo([[p, r]]); }
-  else if (b.id === 'ocAllGo') { const seen = new Set(), list = []; rows().filter(r => r.gap > 0).forEach(r => { const p = chosen(r); if (p && !seen.has(p.id)) { seen.add(p.id); list.push([p, r]); } }); ocGo(list); }
+  else if (b.dataset.oc) { const r = splitRows(rows()).find(x => pkOf(x) === b.dataset.oc), p = r && chosen(r); if (p) ocGo([[p, r]]); }
+  else if (b.id === 'ocAllGo') { const seen = new Set(), list = []; recoGaps().forEach(r => { const p = chosen(r); if (p && !seen.has(p.id)) { seen.add(p.id); list.push([p, r]); } }); ocGo(list); }
   else if (b.id === 'keyX') { OCQ.q = []; OCQ.cur = ''; OCQ.key = false; paintKey(); }
   else if (b.id === 'tgtReset') { TG = JSON.parse(JSON.stringify(TDEF)); try { localStorage.removeItem('apexRecoTg'); } catch (x) {} render(); }
   else if (b.id === 'copy') navigator.clipboard.writeText($('sum').textContent).then(() => { $('cmsg').textContent = ' 복사했습니다'; }, () => { $('cmsg').textContent = ' 복사가 막혔습니다 — 아래 글을 길게 눌러 복사하세요'; }); });
@@ -856,6 +915,28 @@ fetch(SEED_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(
   if (fr) { const bk = document.querySelector('.bar a.bk'), to = fr === 'home' ? 'home' : 'an_hub'; bk.textContent = fr === 'home' ? '← 오늘' : '← 보장분석';
     bk.addEventListener('click', e => { try { if (parent !== window && typeof parent.go === 'function') { e.preventDefault(); parent.go(to); } } catch (er) {} }); }
   if (fr === 'home') { S.noAge = true; const a = $('age'); $('ageHint').hidden = false; a.value = ''; a.focus(); render(); } }
+/* ══ ✂ 뺀 만큼 추천 — 보장분석 전·후 만들기에서 (판 X1035) ══════════════════
+   사장님 말씀 2026-12-18 「보장분석 전후 만들기에서도 … 뺀 보장만큼 보험을 비교해서 바로 화면에 추천 띄울수 있도록」
+   · ba.html 이 ?from=ba&age=&sex=&gap=칸:만원,… 으로 이 화면을 제 위에 띄운다 — 엔진은 여기 하나 (5번)
+   · 이름 · 생년월일은 주소에 안 싣는다 (3번) · 나이 · 성별을 모르면 짐작하지 않는다 (1번)
+   · 목표 대신 「뺀 금액」 이 칸의 크기다 — 팀 기준 목표와 섞지 않는다 */
+{ const q = new URLSearchParams(location.search);
+  if (q.get('from') === 'ba') {
+    const g = {}; (q.get('gap') || '').split(',').forEach(x => { const [k, v] = x.split(':'); const n = +v; if (GK[k] && n > 0 && isFinite(n)) g[k] = GK[k].u === 'y' ? 1 : Math.round(n); });
+    const miss = (q.get('miss') || '').split('|').filter(Boolean).slice(0, 20);
+    S.gap = g; const a = +q.get('age'), sx = q.get('sex');
+    if (q.get('age') && a >= 0 && a <= 85) { S.age = Math.round(a); S.role = roleOf(S.age); $('age').value = S.age; } else { S.noAge = true; $('age').value = ''; $('ageHint').hidden = false; }
+    if (sx === 'M' || sx === 'F') S.sex = sx;
+    $('sec2').hidden = true;
+    $('tgtBox').hidden = true;   /* 팀 목표 표는 이 모드와 상관없다 */
+    { const l3 = $('cov').previousElementSibling; if (l3) l3.textContent = '칸의 크기는 컨설팅 자료에서 뺀 금액입니다. 「지금」에 이미 채운 금액을 적으면 그만큼 빼고 추천합니다.'; }
+    const gb = $('gapBox'); gb.hidden = false;
+    gb.innerHTML = `<h2>✂ 컨설팅 자료에서 뺀 만큼</h2><p class="lead">해지 · 배서로 줄어든 담보입니다. 아래 칸의 크기는 팀 목표가 아니라 <b>뺀 금액</b>입니다. 보험료는 예시이고 심사 결과에 따릅니다.</p>` +
+      (Object.keys(g).length ? '' : '<div class="none">추천 칸에 맞는 담보가 없습니다 — 아래 담보는 설계서로 맞춰 주세요.</div>') +
+      (miss.length ? `<div class="note">추천 칸이 없는 담보 ${miss.length}건 — 설계서로 맞춥니다: ${miss.map(esc).join(' · ')}</div>` : '');
+    const bk = document.querySelector('.bar a.bk'); bk.textContent = '← 컨설팅 자료';
+    bk.addEventListener('click', e => { try { if (parent !== window && typeof parent.baRecoClose === 'function') { e.preventDefault(); parent.baRecoClose(); } } catch (er) {} });
+    render(); } }
 /* ══ 🧭 상담 레일 — A안 · B안 (판 X991) ═══════════════════════════════════════
    사장님 말씀 2026-12-16 「신입들이 전에 만들었던 상담자료도 쭉 이어갈수 있도록」 → 「A안이랑 B안이랑 둘다 앱에 넣어줘」
    · 순서는 상담자료/fam-rail.js 한 곳 — 가족 설계 상담자료도 같은 것을 읽는다 (5번)
@@ -869,6 +950,22 @@ const DECK_URL = '상담자료/가족설계_상담자료.html?from=reco';
 const deckNo = i => RAIL.slice(0, i + 1).filter(r => r.t).length;
 const railLab = i => { const r = RAIL[i]; return r ? (r.t ? deckNo(i) + ' ' : '') + r.nm : ''; };
 const deckOpen = () => $('famDeck').style.display === 'block';
+/* 판 X1000 — 앱(index.html) 안에서 열리면 앱이 이 틀 위에 띄워 둔 것들이 있다 — 폰에서 「← 앞 장 · 다음 장」 을 통째로 덮었다
+   (2026-12-17 설계사 동선 시험). 걸개는 여기 한 곳 (8번): 넓은 띠는 아래를, 동그란 단추는 오른쪽을 비킨다 */
+const RL_HOST = { bottom: ['.fin-float', '#tabBar'], side: ['#osVaFab', '#osGuideFab'] };
+function railSafe() {
+  let fe = null, pd = null; try { fe = window.frameElement; pd = parent.document; } catch (e) {}
+  let b = 0, r = 0;
+  if (fe && pd) {
+    const F = fe.getBoundingClientRect(), shown = el => { if (!el) return null; const s = parent.getComputedStyle(el), q = el.getBoundingClientRect();
+      return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 && q.width > 0 && q.height > 0 && q.right > F.left && q.left < F.right && q.bottom > F.top && q.top < F.bottom ? q : null; };
+    const all = sel => Array.from(pd.querySelectorAll(sel)).map(shown).filter(Boolean);
+    RL_HOST.bottom.forEach(sel => all(sel).forEach(q => { if (q.top > F.top + F.height / 2) b = Math.max(b, F.bottom - q.top + 4); }));
+    RL_HOST.side.forEach(sel => all(sel).forEach(q => { if (q.bottom > F.bottom - b - 170 && q.top < F.bottom - b) r = Math.max(r, F.right - q.left + 6); }));
+  }
+  /* 폰에서 덱이 덮여도 아래 띠(n/17 · 여쭐 말 · 앞뒤)는 그 아래에 남는다 — 넓은 화면 A안처럼 순서가 늘 보인다 */
+  const rb = $('rlb'), bh = rb && getComputedStyle(rb).display !== 'none' ? rb.offsetHeight : 0;
+  const d = document.documentElement.style; d.setProperty('--rlsafe', Math.round(b) + 'px'); d.setProperty('--rlright', Math.round(r) + 'px'); d.setProperty('--rlbh', bh + 'px'); }
 function railRender() {
   if (!RAIL.length) return;
   const cur = RAIL[RAIL_AT], phs = ['TA', 'AP', 'PC', 'CS'], pi = phs.indexOf(cur.ph);
@@ -877,21 +974,22 @@ function railRender() {
     if (r.ph !== ph) { ph = r.ph; list += `<div class="rlg">${ph} · ${esc(RPH[ph] || '')}</div>`; }
     list += `<button type="button" class="rli${i < RAIL_AT ? ' dn' : ''}${i === RAIL_AT ? ' on' : ''}" data-rl="${i}"${i === RAIL_AT ? ' aria-current="step"' : ''}><span class="mk">${i < RAIL_AT ? '✓' : i === RAIL_AT ? '●' : '○'}</span><span class="no">${r.t ? deckNo(i) : ''}</span><span>${esc(r.nm)}</span>${r.app ? '<span class="ap">앱 화면</span>' : ''}</button>`; });
   const pv = RAIL[RAIL_AT - 1], nx = RAIL[RAIL_AT + 1];
-  const nav = `<div class="rlnav"><button type="button" data-rlgo="-1"${pv ? '' : ' disabled'}><small>← 앞 장</small>${pv ? esc(railLab(RAIL_AT - 1)) : '처음'}</button><button type="button" class="nx" data-rlgo="1"${nx ? '' : ' disabled'}><small>다음 장 →</small>${nx ? esc(railLab(RAIL_AT + 1)) : '끝'}</button></div>`;
+  const fill = deckOpen() && !!cur.t && RAIL_LEFT > 0;
+  const nav = `<div class="rlnav"><button type="button" data-rlgo="-1"${pv ? '' : ' disabled'}><small>← 앞 장</small>${pv ? esc(railLab(RAIL_AT - 1)) : '처음'}</button>${fill ? `<button type="button" class="nx" data-rlgo="1"><small>다음 ▶</small>그림 채우기 · ${RAIL_LEFT}번 남음</button>` : `<button type="button" class="nx" data-rlgo="1"${nx ? '' : ' disabled'}><small>다음 장 →</small>${nx ? esc(railLab(RAIL_AT + 1)) : '끝'}</button>`}</div>`;
   const ask = cur.ask ? `<div class="rlask"><b>여쭐 말</b>「${esc(cur.ask)}」</div>` : '';
   $('rla').innerHTML = `<h3>🧭 상담 순서 — 이어가기</h3><div class="rlph">${phs.map((p, k) => `<span class="${k === pi ? 'on' : k < pi ? 'dn' : ''}" title="${esc(p === 'TA' ? RPH.TA || '' : RPH[p] || '')}">${k < pi ? '✓ ' : ''}${p}</span>`).join('')}</div>${ask}${nav}${list}<p class="note" style="font-size:12px;margin:10px 6px 0">위에서부터 차례로 누르면 됩니다. 「앱 화면」 칸은 이 화면에서 고객 숫자로 그려집니다.</p>`;
   $('rlb').innerHTML = `<div class="top"><button type="button" class="cnt" id="rlCnt" aria-expanded="${!$('rlsheet').hidden}">상담자료 ${RAIL_AT + 1}/${RAIL.length} ▾</button><div class="rlbar" aria-hidden="true">${RAIL.map((r, i) => `<i class="${i < RAIL_AT ? 'dn' : i === RAIL_AT ? 'on' : ''}"></i>`).join('')}</div></div>${ask}${nav}`;
-  $('rlsheet').innerHTML = list; }
-function railDeck(t) {
+  $('rlsheet').innerHTML = list; railSafe(); }
+function railDeck(t, whole) {
   const fr = $('famFrame'); $('famDeck').style.display = 'block';
   let w = null; try { w = fr.contentWindow; } catch (e) {}
-  if (fr.dataset.ok && w && w.APEX) { for (let k = 0; k < w.APEX.count; k++) if (w.APEX.title(k) === t) { w.APEX.goTo(k, true); break; } }
-  else { fr.dataset.ok = ''; fr.onload = () => { fr.dataset.ok = '1'; }; fr.src = DECK_URL + '&t=' + encodeURIComponent(t); }
+  if (fr.dataset.ok && w && w.APEX) { for (let k = 0; k < w.APEX.count; k++) if (w.APEX.title(k) === t) { w.APEX.goTo(k, true); if (whole) w.APEX.full(k); break; } }
+  else { fr.dataset.ok = ''; fr.onload = () => { fr.dataset.ok = '1'; }; fr.src = DECK_URL + '&t=' + encodeURIComponent(t) + (whole ? '&whole=1' : ''); }
   try { fr.focus(); } catch (e) {} }
-function railGo(i) {
+function railGo(i, whole) {
   const r = RAIL[i]; if (!r) return; RAIL_AT = i; $('rlsheet').hidden = true;
   if (r.app) { famDeckClose(); const v = r.app === 'fam' ? 'f' : (S.view === 'f' ? 'c' : S.view); if (S.view !== v) setView(v); }
-  else railDeck(r.t);
+  else railDeck(r.t, whole);
   railRender(); }
 /* 앱 화면을 직접 바꾸면(탭) 그 앱 칸이 「지금」 이다 — 덱이 덮여 있을 때는 덱 장이 「지금」 */
 function railOnView(v) { if (deckOpen()) return; const i = RAIL.findIndex(x => x.app === (v === 'f' ? 'fam' : 'reco')); if (i >= 0 && i !== RAIL_AT) { RAIL_AT = i; railRender(); } }
@@ -900,15 +998,25 @@ function famDeckClose() { $('famDeck').style.display = 'none'; }
 window.famDeckClose = famDeckClose;
 window.famDeckAt = t => { const i = RAIL.findIndex(r => r.t === t); if (i >= 0 && i !== RAIL_AT) { RAIL_AT = i; railRender(); } };
 window.famDeckExit = d => railGo(RAIL_AT + d);
+/* 덱이 덮여 있으면 앞 · 뒤는 덱의 것을 그대로 부른다 — 그림이 한 칸씩 차오르고, 다 차면 다음 장 · 앱 칸으로 (5번: 넘기는 법은 덱 한 곳) */
+let RAIL_LEFT = 0;
+window.famDeckStep = n => { if (n !== RAIL_LEFT) { RAIL_LEFT = n; railRender(); } };
+function railStep(d) {
+  let w = null; try { w = $('famFrame').contentWindow; } catch (e) {}
+  if (deckOpen() && RAIL[RAIL_AT] && RAIL[RAIL_AT].t && w && w.APEX && w.APEX.next) { d > 0 ? w.APEX.next() : w.APEX.prev(); return; }
+  railGo(RAIL_AT + d); }
+addEventListener('resize', railSafe); setTimeout(railSafe, 400); setTimeout(railSafe, 1500);
 document.addEventListener('click', e => { const b = e.target.closest('[data-rl],[data-rlgo],#rlCnt,#railT'); if (!b) return;
-  if (b.dataset.rl != null) railGo(+b.dataset.rl);
-  else if (b.dataset.rlgo) railGo(RAIL_AT + (+b.dataset.rlgo));
+  if (b.dataset.rl != null) railGo(+b.dataset.rl, true);
+  else if (b.dataset.rlgo) railStep(+b.dataset.rlgo);
   else if (b.id === 'rlCnt') { $('rlsheet').hidden = !$('rlsheet').hidden; railRender(); }
   else if (b.id === 'railT') { const on = document.body.classList.toggle('rlon'); b.setAttribute('aria-pressed', on); if (!on) $('rlsheet').hidden = true; } });
 if (RAIL.length) { document.body.classList.add('rlon'); $('railT').setAttribute('aria-pressed', 'true'); railRender(); } else $('railT').hidden = true;
-window.APEX_RECO = { S, rows, cands, readText, render, ocPlan: p => ocPlan(p), shape, setView, F, famPlan, famLoad, railGo, rail: () => RAIL_AT };
+if (S.gap) { document.body.classList.remove('rlon'); $('railT').setAttribute('aria-pressed', 'false'); }   /* 뺀 만큼(판 X1035) — 상담 순서 띠는 접어 두고 누르면 편다 */
+window.APEX_RECO = { S, rows, splitRows, recoGaps, slotPt, slotOne, rowNm, cands, readText, render, ocPlan: p => ocPlan(p), shape, setView, F, famPlan, famLoad, railGo, rail: () => RAIL_AT };
 if (/[?&]view=f\b/.test(location.search)) setView('f');
 }
 </script>
+<script src="apex-oc-login.js?v=20261218"></script>
 </body>
 </html>

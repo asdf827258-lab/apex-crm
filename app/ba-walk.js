@@ -66,9 +66,17 @@
     }
     if (!Fw.nb && n > 1) { say = '이 걸음은 <b>① 지금 보험</b>을 넣으면 열려요.'; acts = B('① 로 가기', 'bfwSel(1)', 'pri'); }
     return '<div class="bfw-b"><b class="bfw-t">' + NOn(n) + x.t + (x.done ? ' <i class="ok">✓ 됐어요</i>' : '') + (n !== Fw.cur && Fw.cur ? ' <i class="vw">지금 할 일은 ' + Fw.cur + '번</i>' : '') + '</b>' +
-      '<p class="bfw-say">' + say + '</p><div class="bfw-acts">' + acts + '</div></div>';
+      '<p class="bfw-say">' + say + '</p><div class="bfw-acts">' + acts + '</div>' + ask(n) + '</div>';
   }
 
+  /* 🤖 캐릭터 도우미 — 걸음마다 사용가이드에서 찾을 물음 둘 + 적어서 묻기 (판 X1043).
+     물음은 ba.html 의 BM_ASK 한 표, 줄 꼴은 bmAskHtml 하나를 부릅니다 (5번) — 여기서 새로 짓지 않습니다.
+     앱 밖에서 열어 자비스가 없으면 bmAskHtml 이 빈 글을 돌려 줄이 안 섭니다 */
+  function ask(n) {
+    if (typeof g.bmAskHtml !== 'function' || !g.BM_ASK) return '';
+    var h = g.bmAskHtml(g.BM_ASK[n] || []);
+    return h ? '<div class="bfw-ask">' + h + '</div>' : '';
+  }
   function bfwBand() {
     if (typeof g.bwkFlow !== 'function') return '';
     var Fw = g.bwkFlow();
@@ -169,6 +177,7 @@
       '.bfw-sen{display:block;height:0}',
       /* 띠 밑으로 붙는 것들 — 위 도구 띠 + 붙은 따라하기 띠 아래에 (안 그러면 띠에 깔려 안 눌립니다 · check-ppfix [9]) */
       '.bwk-main .card[class*="bk-"]>h2{top:calc(var(--barh,0px) + var(--bfwh,0px))}',   /* 제안서 넣기 단추 줄(.ppgo)은 ppGoTop 이 같은 값을 적습니다 */
+      '.bfw.stk .bfw-say,.bfw.stk .bfw-st,.bfw.stk .bfw-ask{display:none}.bfw-ask{margin-top:10px}.bfw-ask .bm-ask{margin:0}',
       '.bfw.stk .bfw-say,.bfw.stk .bfw-st{display:none}.bfw.stk .bfw-t{margin-bottom:6px}',
       '@keyframes bfwHi{0%,100%{box-shadow:0 0 0 0 rgba(80,37,255,0)}20%,60%{box-shadow:0 0 0 6px rgba(80,37,255,.40)}}',
       '.bfw-hi{animation:bfwHi 1.3s ease 2;border-radius:16px}',

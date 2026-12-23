@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light"/>
+<title>보험 상담 신청 · APEX</title>
+<!--
+  APEX YUN PRO — 광고에서 들어오신 분이 <b>고르고 신청하는 한 장</b> (판 X1136)
+  ─────────────────────────────────────────────────────────────────────────
+  사장님 말씀 (2026-12-21) 「내가 광고돌렸던 것들을 토대로 랜딩페이지를
+  제작해서 고객이 선택해서 신청할수 있도록 만들고 싶어 / 랜딩페이지는 이미
+  세가지 만들었어 리쿠르팅 말고!」
+
+  ★ 이 한 장이 서는 까닭 — 지금까지 광고는 <b>문이 넷</b>이었습니다.
+    광고 → 랜딩 → 카톡 단추 → 직원이 손으로 적기. 그중 카톡 단추가 잠겨
+    30일에 한 번만 열렸고, 그래서 들어온 분이 설계사까지 간 적이 0건입니다.
+    이 한 장은 <b>문이 하나</b>입니다 — 고르고, 연락처를 남기면, 그대로
+    「넘길 차례」에 섭니다. 메타 토큰이 없어도 <b>오늘 돕니다.</b>
+
+  ★ 세 가지는 <b>사장님이 실제로 돌리신 광고</b> 그대로입니다 (방문 수 기준) —
+    보장분석 2,051 · 직접비교 535 · 셀프점검 349. 새 주제를 지어내지
+    않았습니다 (CLAUDE.md 1번).
+
+  ⚠ 이 한 장은 <b>새 심의 대상</b>입니다. 세 랜딩이 각각 심의를 받았어도
+    이 한 장은 별개의 게시물입니다. 그래서 아래 REQ 다섯 칸이 비어 있으면
+    <b>보내기 단추가 서지 않습니다</b> — 주석이 아니라 코드로 막습니다.
+    준법감시인 확인 전에 고객에게 링크가 나가는 일이 없도록 (CLAUDE.md 2번).
+
+  ⚠ 서버는 <b>보내기를 누를 때 한 번만</b> 부릅니다. 여는 것만으로는 한 번도
+    안 부릅니다 (CLAUDE.md 7번). 그래서 바깥 추적 스크립트도 안 붙입니다 —
+    dbcompare 에서 그 스크립트가 카톡 단추를 덮어 막은 적이 있습니다.
+
+  ⚠ 실명·연락처는 이 화면과 서버 함수만 지납니다. 브라우저에 저장하지
+    않습니다 (CLAUDE.md 3번).
+-->
+<style>
+:root{ color-scheme:light;  /* 🌗 흰색 고정 (사장님 말씀 2026-10-03) */
+  --bg:#f4f6f9; --card:#fff; --ink:#0b1420; --mute:#5b6a7d; --line:#e4e9f0;
+  --key:#2b6ef6; --key-soft:#eaf1ff; --ok:#0f9d58; --warn:#b42318; --warn-soft:#fff2f0;
+  --r:18px; --sh:0 1px 2px rgba(11,20,32,.05),0 8px 24px rgba(11,20,32,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",
+    "Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  font-size:17px; line-height:1.62; letter-spacing:-.01em;
+  padding:0 0 120px;
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+/* ── 준법감시 확인 전에는 이 띠가 맨 위에 섭니다 ───────────────── */
+#gate{display:none;background:var(--warn-soft);border-bottom:1px solid #ffd9d4;padding:14px 16px}
+#gate.on{display:block}
+#gate b{color:var(--warn)}
+#gate ul{margin:8px 0 0;padding-left:20px;color:var(--warn);font-size:14px;line-height:1.7}
+
+header{padding:34px 0 8px}
+.kicker{font-size:14px;font-weight:700;color:var(--key);margin:0 0 10px}
+h1{font-size:28px;line-height:1.35;margin:0 0 10px;font-weight:800;letter-spacing:-.03em}
+h1 .soft{color:var(--mute);font-weight:700}
+.lead{margin:0;color:var(--mute);font-size:16px}
+
+h2{font-size:19px;margin:30px 0 4px;font-weight:800;letter-spacing:-.02em}
+.sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+
+/* ── 고르는 카드 셋 ──────────────────────────────────────────── */
+.picks{display:grid;gap:12px}
+.pick{
+  display:block;width:100%;text-align:left;cursor:pointer;
+  background:var(--card);border:2px solid var(--line);border-radius:var(--r);
+  padding:18px 18px 16px;box-shadow:var(--sh);
+  font:inherit;color:inherit;transition:border-color .15s,background .15s;
+}
+.pick:hover{border-color:#cfdcf2}
+.pick[aria-pressed="true"]{border-color:var(--key);background:var(--key-soft)}
+.pick .em{font-size:26px;line-height:1;display:block;margin-bottom:10px}
+.pick .t{font-size:18px;font-weight:800;display:block;letter-spacing:-.02em}
+.pick .d{display:block;color:var(--mute);font-size:15px;margin-top:6px}
+.pick .n{display:block;color:var(--mute);font-size:13px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.pick[aria-pressed="true"] .n{border-top-color:#cfdcf2}
+
+/* ── 신청 칸 ─────────────────────────────────────────────────── */
+#form{display:none;margin-top:26px}
+#form.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:12px}
+label.lab{display:block;font-size:14px;font-weight:700;margin:0 0 7px}
+label.lab .req{color:var(--key);margin-left:3px}
+input[type=text],input[type=tel],textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe;
+  padding:14px;font:inherit;font-size:17px;color:inherit;outline:none;
+}
+input:focus,textarea:focus{border-color:var(--key);background:#fff}
+textarea{min-height:84px;resize:vertical}
+.row+.row{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1.5px solid var(--line);background:#fbfcfe;border-radius:999px;
+  padding:10px 15px;font:inherit;font-size:15px;cursor:pointer;color:var(--mute);
+}
+.chip[aria-pressed="true"]{border-color:var(--key);background:var(--key-soft);color:var(--key);font-weight:700}
+
+.agree{display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+.agree input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--key);flex:0 0 auto}
+.agree span{font-size:14px;color:var(--mute);line-height:1.6}
+details.priv{margin-top:12px;font-size:13px;color:var(--mute)}
+details.priv summary{cursor:pointer;color:var(--key);font-weight:700}
+details.priv table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+details.priv th,details.priv td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+details.priv th{background:#f8fafc;width:34%;font-weight:700;color:var(--ink)}
+
+#go{
+  width:100%;border:0;border-radius:14px;background:var(--key);color:#fff;
+  padding:17px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;letter-spacing:-.02em;
+}
+#go[disabled]{background:#c8d2e0;cursor:not-allowed}
+#why{margin:10px 0 0;font-size:14px;color:var(--warn);min-height:1px}
+
+/* ── 보낸 뒤 ─────────────────────────────────────────────────── */
+#done{display:none;margin-top:26px}
+#done.on{display:block}
+#done .box{border-color:#bfe6cd;background:#f3fbf6}
+#done h3{margin:0 0 8px;font-size:21px;font-weight:800;letter-spacing:-.02em}
+#done ol{margin:12px 0 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.75}
+
+footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.75}
+footer p{margin:0 0 9px}
+footer .law{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+footer .law b{color:var(--ink)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0d1218;--card:#151c25;--ink:#e8eef6;--mute:#93a2b5;--line:#232d3a;
+        --key:#5b9bff;--key-soft:#16243c;--warn:#ff9c8f;--warn-soft:#2a1715;color-scheme:dark}
+  input[type=text],input[type=tel],textarea,.chip{background:#101722}
+  input:focus,textarea:focus{background:#131b26}
+  details.priv th{background:#111823}
+  #done .box{border-color:#1d4a30;background:#101e16}
+  footer .law{background:#151c25}
+  #gate{border-bottom-color:#4a2420}
+}
+
+:root[data-theme="dark"]{
+  --bg:#0d1218;--card:#151c25;--ink:#e8eef6;--mute:#93a2b5;--line:#232d3a;
+  --key:#5b9bff;--key-soft:#16243c;--warn:#ff9c8f;--warn-soft:#2a1715;
+  color-scheme:dark;
+}
+:root[data-theme="dark"] input[type=text],
+:root[data-theme="dark"] input[type=tel],
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .chip{background:#101722}
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] textarea:focus{background:#131b26}
+:root[data-theme="dark"] details.priv th{background:#111823}
+:root[data-theme="dark"] #done .box{border-color:#1d4a30;background:#101e16}
+:root[data-theme="dark"] footer .law{background:#151c25}
+:root[data-theme="dark"] #gate{border-bottom-color:#4a2420}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <b>⚠ 준법감시인 확인 전입니다 — 고객에게 이 링크를 보내지 마십시오.</b>
+  <div style="font-size:14px;margin-top:6px;color:var(--mute)">아래가 채워지면 신청 단추가 섭니다. <code>apply.html</code> 의 <code>REQ</code> 에 적습니다.</div>
+  <ul id="gateList"></ul>
+</div>
+
+<div class="wrap">
+
+<header>
+  <p class="kicker">A+에셋 · APEX</p>
+  <h1>지금 들고 계신 보험,<br><span class="soft">무엇부터 보고 싶으세요?</span></h1>
+  <p class="lead">고르시면 연락처만 남기시면 됩니다. 저희가 전화드립니다.</p>
+</header>
+
+<h2>① 무엇이 궁금하신가요</h2>
+<p class="sub">하나만 고르세요. 상담 때 그것부터 봅니다.</p>
+<div class="picks" id="picks"></div>
+
+<form id="form" autocomplete="on" novalidate>
+  <h2>② 연락받으실 곳</h2>
+  <p class="sub">전화 한 통이면 됩니다. 길게 안 여쭙습니다.</p>
+
+  <div class="box">
+    <div class="row">
+      <label class="lab" for="f_nm">성함<span class="req">*</span></label>
+      <input type="text" id="f_nm" name="name" placeholder="홍길동" autocomplete="name" maxlength="20">
+    </div>
+    <div class="row">
+      <label class="lab" for="f_ph">연락처<span class="req">*</span></label>
+      <input type="tel" id="f_ph" name="phone" placeholder="010-1234-5678" autocomplete="tel" inputmode="numeric" maxlength="20">
+    </div>
+    <div class="row">
+      <label class="lab" for="f_rg">사시는 지역</label>
+      <input type="text" id="f_rg" name="region" placeholder="예: 수원 영통구" maxlength="30">
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="row">
+      <label class="lab">언제쯤 상담받고 싶으세요?</label>
+      <div class="chips" data-ask="when"></div>
+    </div>
+    <div class="row">
+      <label class="lab">지금 보험에 가입돼 있으신가요?</label>
+      <div class="chips" data-ask="have"></div>
+    </div>
+    <div class="row">
+      <label class="lab">전화받기 편한 시간</label>
+      <div class="chips" data-ask="time"></div>
+    </div>
+    <div class="row">
+      <label class="lab" for="f_me">더 하고 싶은 말씀 (안 쓰셔도 됩니다)</label>
+      <textarea id="f_me" maxlength="300" placeholder="예: 아이 보험도 같이 봐 주세요"></textarea>
+    </div>
+  </div>
+
+  <div class="box">
+    <label class="agree">
+      <input type="checkbox" id="f_ok">
+      <span><b style="color:var(--ink)">개인정보 수집·이용에 동의합니다</b> (필수) — 상담 연락을 위해 아래 항목을 받습니다. 동의하지 않으셔도 되며, 그때는 연락을 드릴 수 없습니다.</span>
+    </label>
+    <details class="priv">
+      <summary>무엇을, 왜, 얼마나 보관하는지 보기</summary>
+      <table>
+        <tr><th>받는 항목</th><td>성함, 연락처 / (쓰신 경우) 지역, 상담 희망 시기, 가입 여부, 통화 가능 시간, 남기신 말씀</td></tr>
+        <tr><th>받는 목적</th><td>보험 상담 신청 접수 및 상담 연락</td></tr>
+        <tr><th>보관 기간</th><td><span id="pKeep">—</span></td></tr>
+        <tr><th>안 주시면</th><td>신청 접수와 상담 연락이 되지 않습니다. 그 밖의 불이익은 없습니다.</td></tr>
+      </table>
+      <p style="margin:10px 0 0">⛔ 주민등록번호는 이 화면에서 받지 않습니다.</p>
+    </details>
+  </div>
+
+  <button type="submit" id="go">신청하기</button>
+  <p id="why"></p>
+</form>
+
+<div id="done">
+  <div class="box">
+    <h3>✅ 접수됐습니다</h3>
+    <p style="margin:0;color:var(--mute)">남겨 주신 번호로 저희가 연락드리겠습니다.</p>
+    <ol>
+      <li>담당 설계사가 정해집니다.</li>
+      <li>고르신 주제부터 준비해서 전화드립니다.</li>
+      <li>통화에서 보험료나 보장 금액을 확정해 말씀드리지는 않습니다 — <b>심사 결과에 따릅니다.</b></li>
+    </ol>
+  </div>
+</div>
+
+<footer>
+  <div class="law">
+    <p><b>준법감시필</b> <span id="lwNo">—</span> <span id="lwUntil"></span></p>
+    <p><b>모집인</b> <span id="lwAgent">—</span> · 등록번호 <span id="lwAgentNo">—</span> · <span id="lwOrg">—</span></p>
+  </div>
+  <p>이 화면은 <b>상담 신청을 접수하는 자리</b>입니다. 특정 상품의 가입을 권유하지 않습니다.</p>
+  <p>보험료·보장 내용은 <b>심사 결과에 따릅니다.</b> 상품마다 보장 범위와 면책 사항이 다르므로 가입 전 약관과 상품설명서를 반드시 확인하셔야 합니다.</p>
+  <p>세금 관련 사항은 <b>요건 충족 시</b>에만 적용되며, 개별 사정에 따라 달라집니다. 판단은 세무 전문가와 상의하십시오.</p>
+  <p>이 화면에서 보여 드리는 비교·정리는 <b>참고 자료</b>이며 진단이나 확정된 결과가 아닙니다.</p>
+</footer>
+
+</div>
+
+<script>
+/* ──────────────────────────────────────────────────────────────────
+ * REQ — 준법감시인·사장님만 채울 수 있는 다섯 칸.
+ *
+ * ★ 비어 있으면 <b>신청 단추가 서지 않습니다.</b> 주석으로 「확인받으세요」
+ *   라고 적어 두면 아무도 안 읽습니다. 코드가 막습니다 (CLAUDE.md 8번).
+ *
+ * ★ 제가 지어서 채우지 않았습니다 — 심의번호도, 등록번호도, 보관 기간도
+ *   밖에서 정해져 오는 값입니다. 모르는 값을 그럴듯하게 채우면 고객이
+ *   그것을 사실로 믿습니다 (CLAUDE.md 1번).
+ * ────────────────────────────────────────────────────────────────── */
+var REQ = {
+  no:      '',   /* 준법감시필 번호 — 예: 26-1222-1234 */
+  until:   '',   /* 유효기간 — 예: 2027-12-21 까지 (없으면 빈 칸으로 두지 말고 '없음') */
+  agent:   '',   /* 모집인 성명 */
+  agentNo: '',   /* 모집인 등록번호 */
+  org:     '',   /* 소속 — 예: 에이플러스에셋어드바이저(주) */
+  keep:    ''    /* 개인정보 보관 기간 — 예: 상담 종료 후 1년 */
+};
+var REQ_LAB = {
+  no:'준법감시필 번호', until:'심의 유효기간', agent:'모집인 성명',
+  agentNo:'모집인 등록번호', org:'소속', keep:'개인정보 보관 기간'
+};
+
+/* 무엇이 비었나 — 한 곳에서만 답합니다 (CLAUDE.md 5번) */
+function reqMissing(r) {
+  r = r || REQ;
+  var out = [], k;
+  for (k in REQ_LAB) if (Object.prototype.hasOwnProperty.call(REQ_LAB, k)) {
+    if (!String(r[k] == null ? '' : r[k]).trim()) out.push(REQ_LAB[k]);
+  }
+  return out;
+}
+function reqReady(r) { return reqMissing(r).length === 0; }
+
+/* ── 고를 것 셋 — 사장님이 실제로 돌리신 광고 그대로 ───────────────
+ * key 는 ad_landings.key 와 같은 글자를 씁니다. 그래야 광고성과 화면에서
+ * 「어느 광고로 들어와 신청했나」가 한 글자도 안 어긋나고 이어집니다.
+ * ───────────────────────────────────────────────────────────────── */
+var PICK = [
+  { key:'bojang', em:'📋', t:'내 보험 한 장으로 정리',
+    d:'지금 들고 계신 보험이 무엇을 보장하는지, 증권을 모아 한 장으로 정리해 드립니다.',
+    n:'새로 가입하지 않으셔도 됩니다.' },
+  { key:'dbcompare', em:'⚖️', t:'여러 회사 나란히 비교',
+    d:'같은 보장을 여러 보험회사 상품으로 나란히 놓고 보여 드립니다.',
+    n:'보험료·보장은 심사 결과에 따릅니다.' },
+  { key:'selfcheck', em:'✅', t:'몇 가지 질문으로 점검',
+    d:'짧은 질문 몇 개로, 빠진 곳이 있는지 함께 확인합니다.',
+    n:'참고 자료이며 진단이 아닙니다.' }
+];
+
+/* 묻는 것 셋 — 진성을 거르는 질문입니다. 답은 설계사 메모로 그대로 갑니다. */
+var ASK = {
+  when: { lab:'상담 희망 시기', opt:['이번 주 안에', '이번 달 안에', '천천히 알아보는 중'] },
+  have: { lab:'현재 가입 여부', opt:['가입돼 있어요', '없어요', '잘 모르겠어요'] },
+  time: { lab:'통화 편한 시간', opt:['오전', '점심때', '오후', '저녁', '아무때나'] }
+};
+
+var sel = { pick:'', when:'', have:'', time:'' };
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ── 광고에서 묻어 오는 것 — 어느 소재로 들어오셨나 ─────────────── */
+function qs(k) {
+  var m = new RegExp('[?&]' + k + '=([^&]*)').exec(location.search);
+  return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+}
+var FROM = {
+  code:   (qs('c') || qs('code') || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 24),
+  adset:  (qs('adset') || qs('adset_id') || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 40),
+  camp:   (qs('cmp') || qs('campaign') || '').slice(0, 80),
+  medium: (qs('med') || qs('utm_medium') || '').slice(0, 40)
+};
+
+/* ── 그립니다 ───────────────────────────────────────────────────── */
+function drawPicks() {
+  var h = '', i, p;
+  for (i = 0; i < PICK.length; i++) {
+    p = PICK[i];
+    h += '<button type="button" class="pick" data-k="' + esc(p.key) + '" aria-pressed="false">' +
+         '<span class="em">' + p.em + '</span>' +
+         '<span class="t">' + esc(p.t) + '</span>' +
+         '<span class="d">' + esc(p.d) + '</span>' +
+         '<span class="n">' + esc(p.n) + '</span></button>';
+  }
+  $('picks').innerHTML = h;
+}
+function drawChips() {
+  var boxes = document.querySelectorAll('.chips[data-ask]'), i, j, k, o, h;
+  for (i = 0; i < boxes.length; i++) {
+    k = boxes[i].getAttribute('data-ask'); o = ASK[k]; h = '';
+    if (!o) continue;
+    for (j = 0; j < o.opt.length; j++)
+      h += '<button type="button" class="chip" data-g="' + esc(k) + '" data-v="' +
+           esc(o.opt[j]) + '" aria-pressed="false">' + esc(o.opt[j]) + '</button>';
+    boxes[i].innerHTML = h;
+  }
+}
+function drawGate() {
+  var miss = reqMissing();
+  if (miss.length) {
+    $('gate').className = 'on';
+    $('gateList').innerHTML = miss.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
+  } else {
+    $('gate').className = '';
+  }
+  $('lwNo').textContent     = REQ.no || '—';
+  $('lwUntil').textContent  = REQ.until ? '(' + REQ.until + ')' : '';
+  $('lwAgent').textContent  = REQ.agent || '—';
+  $('lwAgentNo').textContent= REQ.agentNo || '—';
+  $('lwOrg').textContent    = REQ.org || '—';
+  $('pKeep').textContent    = REQ.keep || '—';
+}
+
+/* ── 보낼 수 있나 — 서버와 <b>같은 규칙</b>을 봅니다 ───────────────
+ * 두 곳이 각자 세면 화면은 되는데 서버가 막는 일이 생깁니다 (5번).
+ * 그래서 이 함수가 답하고, 서버는 이것과 같은 네 가지를 다시 봅니다
+ * (화면만 믿으면 안 되니 서버도 봅니다 — 둘은 같은 규칙입니다).
+ * ───────────────────────────────────────────────────────────────── */
+function applyValid(v) {
+  if (!reqReady(v && v.req)) return { ok:false, why:'준법감시인 확인 전입니다. 아직 보낼 수 없습니다.' };
+  var k = String((v && v.pick) || '').trim();
+  /* 「고른 것이 있나」 가 아니라 「우리가 아는 주제인가」 를 봅니다 —
+     서버도 같은 것을 봅니다. 두 곳이 다른 것을 보면 화면은 되는데
+     서버가 막는 일이 생깁니다 (CLAUDE.md 5번). */
+  var known = false, i;
+  for (i = 0; i < PICK.length; i++) if (PICK[i].key === k) known = true;
+  if (!known) return { ok:false, why:'무엇이 궁금하신지 하나만 골라 주세요.' };
+  if (!String((v && v.name) || '').trim()) return { ok:false, why:'성함을 적어 주세요.' };
+  var d = String((v && v.phone) || '').replace(/[^0-9]/g, '');
+  if (d.length < 9 || d.length > 11) return { ok:false, why:'연락처를 다시 확인해 주세요.' };
+  if (!(v && v.consent)) return { ok:false, why:'개인정보 수집·이용에 동의해 주셔야 접수됩니다.' };
+  return { ok:true, why:'' };
+}
+function nowVal() {
+  return {
+    req: REQ, pick: sel.pick,
+    name: $('f_nm').value.trim(), phone: $('f_ph').value,
+    consent: $('f_ok').checked
+  };
+}
+function sync() {
+  var r = applyValid(nowVal());
+  $('go').disabled = !r.ok;
+  $('why').textContent = (sel.pick && ($('f_nm').value || $('f_ph').value)) ? r.why : (reqReady() ? '' : r.why);
+}
+
+/* ── 누르기 ─────────────────────────────────────────────────────── */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('button') : null;
+  if (!b) return;
+  if (b.classList.contains('pick')) {
+    sel.pick = b.getAttribute('data-k');
+    var all = document.querySelectorAll('.pick'), i;
+    for (i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i] === b ? 'true' : 'false');
+    $('form').className = 'on';
+    sync();
+  } else if (b.classList.contains('chip')) {
+    var g = b.getAttribute('data-g');
+    sel[g] = (sel[g] === b.getAttribute('data-v')) ? '' : b.getAttribute('data-v');
+    var cs = document.querySelectorAll('.chip[data-g="' + g + '"]'), j;
+    for (j = 0; j < cs.length; j++)
+      cs[j].setAttribute('aria-pressed', cs[j].getAttribute('data-v') === sel[g] ? 'true' : 'false');
+  }
+});
+document.addEventListener('input', sync);
+document.addEventListener('change', sync);
+
+$('form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var r = applyValid(nowVal());
+  if (!r.ok) { $('why').textContent = r.why; return; }
+  var btn = $('go');
+  btn.disabled = true; btn.textContent = '보내는 중…';
+
+  var p = PICK.filter(function (x) { return x.key === sel.pick; })[0] || { t: sel.pick };
+  var body = {
+    consent: true,
+    pick: sel.pick, pickName: p.t,
+    name: $('f_nm').value.trim(),
+    phone: $('f_ph').value,
+    region: $('f_rg').value.trim(),
+    answers: { '상담 희망 시기': sel.when, '현재 가입 여부': sel.have, '통화 편한 시간': sel.time },
+    memo: $('f_me').value.trim(),
+    code: FROM.code, adset: FROM.adset, campaign: FROM.camp, medium: FROM.medium
+  };
+
+  fetch('/.netlify/functions/lead-apply', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  }).then(function (res) {
+    return res.json().then(function (j) { return { ok: res.ok, j: j }; });
+  }).then(function (o) {
+    if (!o.ok || !o.j || o.j.ok !== true) throw new Error((o.j && o.j.message) || '접수에 실패했습니다.');
+    /* 보낸 뒤에는 화면에서 지웁니다 — 남의 폰에서 열렸을 수도 있습니다 (3번) */
+    $('f_nm').value = ''; $('f_ph').value = ''; $('f_rg').value = ''; $('f_me').value = '';
+    $('form').className = ''; $('done').className = 'on';
+    $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  })['catch'](function (err) {
+    btn.disabled = false; btn.textContent = '신청하기';
+    $('why').textContent = (err && err.message) ? err.message : '접수에 실패했습니다. 잠시 후 다시 눌러 주세요.';
+  });
+});
+
+drawPicks(); drawChips(); drawGate();
+/* 광고가 주제를 들고 오면 그것부터 열어 드립니다 */
+(function () {
+  var want = (qs('p') || qs('pick') || '').trim(), b;
+  if (want) { b = document.querySelector('.pick[data-k="' + want.replace(/[^a-z0-9_-]/gi, '') + '"]'); if (b) b.click(); }
+  sync();
+})();
+</script>
+</body>
+</html>
