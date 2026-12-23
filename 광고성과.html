@@ -933,7 +933,7 @@ async function hoLoad() {
     SRC.lead = true;
     (data || []).forEach((x) => rows.push({
       src: "lead", id: "l" + x.id, raw: x, at: x.at,
-      from: "메타 양식" + (x.form_name ? " · " + x.form_name : ""),
+      from: hoFrom(x),
       code: x.creative_code || "",
       memo: [x.adset_name ? "세트 " + x.adset_name : "",
              x.answers ? Object.keys(x.answers).map(
@@ -955,6 +955,21 @@ async function hoLoad() {
     const b = document.getElementById("hoGo" + r.id);
     if (b) b.onclick = () => hoSend(r);
   });
+}
+
+/* ── 어디서 들어왔나 — 이 물음에 답하는 곳은 <b>여기 하나</b>입니다 (5번).
+ * 메타 양식(ad-lead)과 우리 신청 한 장(apply.html)은 <b>다른 길</b>입니다.
+ * 둘 다 「메타 양식」 이라 적으면 광고를 끄고 켤 때 엉뚱한 쪽을 봅니다 (1번).
+ * ────────────────────────────────────────────────────────────────── */
+var HO_FROM = { apply: "신청 한 장" };
+function hoFrom(x) {
+  const road = HO_FROM[String((x && x.form_id) || "")] || "메타 양식";
+  return road + (x && x.form_name ? " · " + x.form_name : "");
+}
+function hoWhat(r) {
+  return (r && r.src === "lead")
+    ? (String(r.from || "").indexOf("신청 한 장") === 0 ? "광고 신청" : "광고 리드")
+    : "광고 문의";
 }
 
 /* 며칠 묵었나 — 오래된 것이 위로 */
@@ -1012,7 +1027,7 @@ async function hoSend(r) {
       customer_name: nm,
       phone: (document.getElementById("hoPh" + r.id).value || "").trim() || null,
       region: (document.getElementById("hoRg" + r.id).value || "").trim() || null,
-      report_name: r.src === "lead" ? "광고 리드" : "광고 문의",
+      report_name: hoWhat(r),
       memo: [r.memo, r.code ? "소재 " + r.code : "",
              r.from ? "유입 " + r.from : ""].filter(Boolean).join(" · ") || null
     }]).select("id");
