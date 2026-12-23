@@ -182,7 +182,23 @@ async function run(role) {
 
   /* ── [5] 이음 ── */
   head('[5] 이음');
-  is(/helloHtml\(L\) \+ \(sh \? shortNote\(\) : ''\) \+\n\s*T\(function \(\) \{ return g\.TSTEP \? g\.TSTEP\.html\(\) : ''; \}, ''\) \+/.test(HV2), '새 「오늘」 인사 바로 밑에서 부름(못 그려도 화면은 안 깨짐 — T 로 감쌈)');
+  /* ★ 2026-12-23 (받아 붙이며) — 이 줄은 본채의 <b>소스 글자를 통째로</b> 못 박아 두었습니다 —
+       helloHtml(L) 바로 다음에 shortNote 가 오고 그 다음 줄이 TSTEP 이어야만 초록이었습니다.
+       그런데 main 의 <b>판 X1137</b> 이 인사 바로 밑에 자비스 말풍선(jvbHtml)을 넣었고,
+       그만큼 글자가 달라져 앞에서 <b>앨이 아니라 자가</b> 울었습니다 (CLAUDE.md 8번 ★).
+       그래서 <b>지키려던 것</b>으로 다시 재습니다 — ① T 로 감싸 부르고 ② 그 자리가 <b>인사 묶음 바로 밑</b>,
+       즉 helloHtml 뒤·어제 돌아보기(jvHtml · yrvHtml)와 칸(layCol) <b>앞</b>이며
+       ③ 그 사이에는 <b>인사 묶음의 것만</b>(whoHtml · jvbHtml · shortNote) 온다 — 느슨하게 두지 않습니다. */
+  /* ★ 짓는 줄 한 군데만 봅니다 — helloHtml · yrvHtml 은 <b>정의</b>가 파일 앞에 있어,
+       그냥 indexOf 하면 함수 정의 자리를 짚습니다 (실제로 그래서 한 번 헛울었습니다). */
+  var _ret = HV2.slice(HV2.indexOf('return topHtml()'));
+  _ret = _ret.slice(0, _ret.indexOf('layCol(LY.R') + 40).replace(/\/\*[\s\S]*?\*\//g, '');
+  var _st = _ret.search(/T\(function \(\) \{ return g\.TSTEP \? g\.TSTEP\.html\(\) : ''; \}, ''\)/);
+  var _he = _ret.indexOf('helloHtml(L)'), _yr = _ret.search(/\b(yrvHtml|jvHtml)\b/), _lc = _ret.indexOf('layCol(');
+  var _mid = _st > 0 && _he >= 0 ? _ret.slice(_he + 12, _st) : 'x(';
+  is(_st > 0 && _he >= 0 && _st > _he && (_yr < 0 || _st < _yr) && (_lc < 0 || _st < _lc) &&
+     !/[A-Za-z_$][\w$]*\s*\(/.test(_mid.replace(/\b(whoHtml|jvbHtml|shortNote)\s*\(\)/g, '')),
+     '새 「오늘」 인사 묶음 바로 밑에서 부름(못 그려도 화면은 안 깨짐 — T 로 감쌌)');
   const iH = IDX.indexOf('<script src="home-v2.js"></script>'), iQ = IDX.indexOf('<script src="today-quotes.js"></script>'), iS = IDX.indexOf('<script src="today-step.js"></script>');
   is(iH > 0 && iQ > iH && iS > iQ, 'index.html 이 home-v2 → today-quotes → today-step 차례로 실음');
   const code = STEP.replace(/\/\*[\s\S]*?\*\//g, '');
