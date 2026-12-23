@@ -182,7 +182,16 @@ async function run(role) {
 
   /* ── [5] 이음 ── */
   head('[5] 이음');
-  is(/helloHtml\(L\) \+ \(sh \? shortNote\(\) : ''\) \+\n\s*T\(function \(\) \{ return g\.TSTEP \? g\.TSTEP\.html\(\) : ''; \}, ''\) \+/.test(HV2), '새 「오늘」 인사 바로 밑에서 부름(못 그려도 화면은 안 깨짐 — T 로 감쌈)');
+  /* ★ 짓는 줄 한 군데만 봅니다 — helloHtml · yrvHtml 은 <b>정의</b>가 파일 앞에 있어,
+       그냥 indexOf 하면 함수 정의 자리를 짚습니다 (실제로 그래서 한 번 헛울었습니다). */
+  var _ret = HV2.slice(HV2.indexOf('return topHtml()'));
+  _ret = _ret.slice(0, _ret.indexOf('layCol(LY.R') + 40).replace(/\/\*[\s\S]*?\*\//g, '');
+  var _st = _ret.search(/T\(function \(\) \{ return g\.TSTEP \? g\.TSTEP\.html\(\) : ''; \}, ''\)/);
+  var _he = _ret.indexOf('helloHtml(L)'), _yr = _ret.search(/\b(yrvHtml|jvHtml)\b/), _lc = _ret.indexOf('layCol(');
+  var _mid = _st > 0 && _he >= 0 ? _ret.slice(_he + 12, _st) : 'x(';
+  is(_st > 0 && _he >= 0 && _st > _he && (_yr < 0 || _st < _yr) && (_lc < 0 || _st < _lc) &&
+     !/[A-Za-z_$][\w$]*\s*\(/.test(_mid.replace(/\b(whoHtml|jvbHtml|shortNote)\s*\(\)/g, '')),
+     '새 「오늘」 인사 묶음 바로 밑에서 부름(못 그려도 화면은 안 깨짐 — T 로 감쌌)');
   const iH = IDX.indexOf('<script src="home-v2.js"></script>'), iQ = IDX.indexOf('<script src="today-quotes.js"></script>'), iS = IDX.indexOf('<script src="today-step.js"></script>');
   is(iH > 0 && iQ > iH && iS > iQ, 'index.html 이 home-v2 → today-quotes → today-step 차례로 실음');
   const code = STEP.replace(/\/\*[\s\S]*?\*\//g, '');
