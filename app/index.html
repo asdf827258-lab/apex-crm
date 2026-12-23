@@ -16825,7 +16825,13 @@ var NAV_WHEN_G=[
 ];
 /* 화면 <b>하나하나</b>가 어느 때 것인가 — <b>전부</b> (하나라도 빠지면 check-nav 가 웁니다) */
 var NAV_WHEN={
-  recruit:'meet',        /* 「채용 대기열」 · 채용 */
+  recruit:'run',         /* 「채용 대기열」 · 채용 — 판 X1141 에 '고객 만나기' 에서 옮겼습니다.
+                            ⚠ 처음에 'team' 이라 적었다가 <b>그 칸이 통째로 사라졌습니다</b> —
+                            묶음 키는 NAV_WHEN_G 가 정하고 그 값은 <b>run</b> 입니다('팀 · 설정' 은
+                            보이는 이름일 뿐입니다). 재어 보고 잡았습니다 (check-nav 의 badBucket 도 봅니다).
+                            고객을 만나는 자리가 아니라 <b>조직</b>을 꾸리는 자리라, 「고객 만나기」
+                            맨 앞에 서 있으면 헷갈립니다 (사장님 말씀 「직관적으로」). 못 박은 자는
+                            없었습니다 — scripts 전체를 찾아보고 옮겼습니다. */
  /* 🌅 오늘 — 매일 여는 것 */
  home:'today', c600:'today', airep:'today', myperf:'today', mytodo:'today', crm:'today', clients:'today', mycal:'today', rjnews:'today',
  assistant:'today', voiceasst:'today', ckboard:'today',
@@ -17798,27 +17804,60 @@ function tlpCss(){
    '.tlp-lab i{font-style:normal;color:var(--t-sub2);font-weight:600}'+
    /* 📦 접는 칸 — 사용가이드(.man-sec)와 <b>같은 짜임</b>입니다 (5번).
       접힌 것은 두 칸씩, 편 것은 한 줄을 통째로 씁니다.                 */
-   '.tlp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;margin-top:13px}'+
+   /* ★ 판 X1142 — 카드가 커져 <b>폰은 한 칸</b>입니다. 두 칸으로 두었더니 390px 에서
+        칸이 175px 밖에 안 돼 이름이 「계약하고 / 나서」 로 쪼개지고 ▼ 와 겹쳤으며,
+        소제목 딱지가 한 줄에 하나씩 쌓였습니다 — 재어 보고 고쳤습니다. */
+   '.tlp-grid{display:grid;grid-template-columns:1fr;gap:9px;align-items:stretch;margin-top:13px}'+
+   '@media(min-width:700px){.tlp-grid{grid-template-columns:1fr 1fr}}'+
    '@media(min-width:1101px){.tlp-grid{grid-template-columns:repeat(3,1fr)}}'+
-   '.tlp-grid .tlp-c{margin-top:0;padding:0;overflow:hidden}'+
-   '.tlp-grid .tlp-c.on{grid-column:1/-1;border-color:#BFD4FB}'+
-   '.tlp-head{width:100%;display:flex;align-items:flex-start;gap:9px;min-height:64px;'+
-     'padding:13px 14px;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}'+
+   /* 🎨 판 X1143 — 묶음마다 제 색. ★ 색 <b>값</b>은 여기 없습니다 —
+        app/ui.css 의 색표 한 곳에만 있습니다 (CLAUDE.md 5번 · check-indigo 가 지킵니다).
+        여기 규칙들은 색 이름을 모르고 --g-bg / --g-tint / --g-deep 만 씁니다. */
+   '.tlp-grid .tlp-c{margin-top:0;padding:0;overflow:hidden;background:var(--g-bg);'+
+     'border-color:var(--g-tint)}'+
+   '.tlp-grid .tlp-c:hover{border-color:var(--g-deep)}'+
+   '.tlp-grid .tlp-c.on{grid-column:1/-1;border-color:var(--g-deep);background:var(--t-card)}'+
+   /* 🧰 판 X1142 — <b>큰 카드</b>로 (사장님 사진 꼴 · 2026-12-23).
+      ⚠ 재어 보니 카드가 <b>93px</b> 에 그림글자 19px · 이름 15px · 소제목 <b>13px</b> 이라,
+        소제목이 판 X1071 의 15px 바닥 아래였습니다. 크게 키우면서 같이 올립니다.
+      ★ 아래 .tlp-head .e / .t / .t i / .t b <b>있는 규칙을 고쳤습니다</b> — 새 규칙을
+        덧붙였다가 뒤에 있는 그것들에 져서 하나도 안 바뀌었습니다 (5번 · 두 곳에 두지 않기). */
+   '.tlp-head{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:3px 13px;'+
+     'align-items:start;min-height:84px;padding:14px;border:0;background:none;'+
+     'font-family:inherit;text-align:left;cursor:pointer}'+
    /* ⚠ 편 칸의 머리 바탕은 <b>--t-bg-b</b> 입니다 — 사용가이드에서 베껴 오며
       <b>날값으로 또 적었다가</b> check-indigo 가 잡았습니다. 색표에 이미
       있는 색이라 이름으로 부릅니다 (5번).
       ★ 그 날값을 <b>이 주석에 적는 것도 안 됩니다</b> — 자는 주석까지 세어,
         적어 두자 수가 그대로 8 이었습니다. 한 번 더 걸렸습니다.         */
-   '.tlp-c.on .tlp-head{align-items:center;background:var(--t-bg-b);min-height:52px}'+
-   '.tlp-head .e{flex:none;font-size:19px;line-height:1.2}'+
-   '.tlp-head .t{min-width:0;font-size:15px;font-weight:800;color:var(--t-ink);'+
+   '.tlp-c.on .tlp-head{align-items:center;background:var(--g-tint);min-height:52px}'+
+   '.tlp-head .e{grid-column:1;grid-row:1/3;align-self:start;width:48px;height:48px;display:flex;'+
+     'align-items:center;justify-content:center;border-radius:15px;background:var(--g-tint);'+
+     'font-size:26px;line-height:1}'+
+   '.tlp-head .t{grid-column:2;grid-row:1/3;justify-self:start;text-align:left;'+
+     'min-width:0;font-size:18px;font-weight:800;color:var(--t-ink);'+
      'line-height:1.35;letter-spacing:-.02em}'+
-   '.tlp-head .t i{display:block;font-style:normal;margin-top:3px;font-size:var(--t6);'+
+   '.tlp-head .t i{display:flex;flex-wrap:wrap;gap:5px;font-style:normal;margin-top:9px;font-size:15px;'+
      'font-weight:600;color:var(--t-sub)}'+
-   '.tlp-head .t b{display:block;margin-top:7px;font-size:var(--t6);font-weight:800;color:var(--t-point)}'+
+   '.tlp-head .t i em{font-style:normal;font-size:15px;font-weight:600;color:var(--g-deep);'+
+     'background:var(--t-card);border:1px solid var(--g-tint);'+
+     'border-radius:999px;padding:3px 10px;white-space:nowrap;line-height:1.35}'+
+   '.tlp-head .t b{display:inline;margin-left:9px;font-size:15px;font-weight:800;color:var(--g-deep)}'+
    '.tlp-c.on .tlp-head .t b{display:none}'+
-   '.tlp-head .ar{flex:none;margin-left:auto;font-size:var(--t6);color:var(--t-sub);font-weight:800}'+
-   '.tlp-body{padding:0 15px 13px}'+
+   '.tlp-head .ar{grid-column:3;grid-row:1;align-self:start;justify-self:end;'+
+     'font-size:15px;color:var(--g-deep);font-weight:800;opacity:.72}'+
+   /* 🧰 판 X1141 — 사장님 말씀 (2026-12-23) 「메뉴 간추리기」 · 「숨기지 말고 직관적으로 볼 수 있는지」.
+      ⚠ <b>재어 보고 알았습니다</b> — 묶음 하나(🤝 고객 만나기 36개)를 펴면 폰에서 <b>5.7화면</b>
+        (스크롤 3,966px · 맨 끝 줄이 4,355px 자리), PC 에서도 4.6화면이었습니다. 한 칸씩 세로로만
+        쌓던 탓입니다. <b>줄을 감추거나 덜 세우지 않고</b> 넓은 화면에서 옆으로 폅니다 —
+        PC 1280 이면 세 칸이라 36줄이 12줄 키로 섭니다.
+      ★ 넓은 쪽 기준선은 <b>1101</b> 입니다 — 위 띠가 한 줄이 되는 그 수 하나로 모읍니다.
+        1100 이라 적었다가 check-hmtwo [7] 이 울었습니다 (5번 · 기준선을 두 곳에 두지 않기).
+      ★ 폰(≤699px)은 <b>한 칸 그대로</b>입니다 — 390px 에서 두 칸으로 하면 「보장분석 컨설팅 자료」
+        같은 긴 이름이 잘립니다. 재는 자 check-tlpcols 가 폰이 한 칸인지도 같이 봅니다. */
+   '.tlp-body{padding:0 15px 13px;display:grid;grid-template-columns:1fr;gap:0 18px;align-items:start}'+
+   '@media(min-width:700px){.tlp-body{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+   '@media(min-width:1101px){.tlp-body{grid-template-columns:repeat(3,minmax(0,1fr))}}'+
    '.tlp-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}'+
    '.tlp-chip{border:1px solid var(--t-line);background:var(--t-bg-2);border-radius:var(--t-r-sm);'+
      'padding:8px 12px;font-family:inherit;font-size:var(--t6);font-weight:700;color:var(--t-ink);cursor:pointer}'+
@@ -17827,8 +17866,16 @@ function tlpCss(){
    '.tlp-row:first-of-type{border-top:0}'+
    '.tlp-row .e{flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:var(--t-point-l);'+
      'display:flex;align-items:center;justify-content:center;font-size:var(--t4)}'+
-   '.tlp-row .n{flex:1;min-width:0;font-size:var(--t5);font-weight:700;color:var(--t-ink);'+
+   /* ★ 판 X1141 — 글씨를 <b>15px</b> 로 올렸습니다. --t5 는 14px 이라 메뉴 이름 서른다섯 줄이
+        모두 바닥 아래였습니다(판 X1071 「작은 글씨 키우기」). 재어 보고 알았습니다 —
+        check-lowtrim · check-bigtext 는 이 화면을 안 봅니다. 토큰을 건드리면 다른 데까지
+        번지므로 이 줄에서만 올립니다. */
+   '.tlp-row .n{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--t-ink);'+
      'overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+   /* ★ 여러 칸일 때는 이름이 <b>두 줄로 흐릅니다</b> — 칸이 좁아져 「보장분석 컨설팅 자료」 같은
+        긴 이름이 … 로 잘리던 것을 재어 보고 고쳤습니다. 자르면 그만큼 숨는 것이라,
+        사장님 말씀 「숨기지 말고 직관적으로」 에 어긋납니다 (1번). */
+   '@media(min-width:700px){.tlp-row .n{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}}'+
    '.tlp-row .o{flex:0 0 auto;font-size:var(--t6);font-weight:700;color:var(--t-sub2);'+
      'background:var(--t-bg-2);border-radius:9px;padding:5px 10px}'+
    '.tlp-none{margin-top:13px;padding:22px 15px;text-align:center;font-size:var(--t5);'+
@@ -17904,11 +17951,22 @@ function tlpBodyHtml(){
   for(i=0;i<L.length;i++){
     g=L[i].g;
     var 폄=tlpIsOpen(g.k);
-    h+='<div class="tlp-c'+(폄?' on':'')+'">'+
+    /* 🎨 판 X1143 — 묶음마다 제 색. ★ 색표는 <b>CSS 한 곳</b>(.tlp-grid .tlp-c[data-g=…])에만
+         있고, 여기서는 <b>묶음 이름표만</b> 답니다 — 색을 두 곳에 적지 않습니다 (5번).
+         모르는 이름표면 CSS 의 기본값(회색)이 그대로 섭니다 (1번 — 지어내지 않습니다). */
+    h+='<div class="tlp-c'+(폄?' on':'')+'" data-g="'+osEsc(g.k)+'">'+
        '<button type="button" class="tlp-head" onclick="tlpToggle(\''+osEsc(g.k)+'\')">'+
          '<span class="e">'+g.e+'</span>'+
-         '<span class="t">'+osEsc(g.t)+'<i>· '+osEsc(g.s)+'</i>'+
-           '<b>'+L[i].rows.length+'개</b></span>'+
+         /* ★ 판 X1142 — 사장님 말씀 (2026-12-23) 「큰 카테고리 메뉴를 크게 · 이 안에 포함되게
+              소제목으로 넣어서」. 묶음 설명(g.s)은 이미 「준비하고 · 앞에서 쓰는 것」 처럼
+              가운뎃점으로 나뉘어 있어 <b>그대로 소제목 딱지</b>로 세웁니다 — 새로 지어내지
+              않습니다 (1번). 나누는 곳은 여기 한 곳입니다 (5번). */
+         '<span class="t">'+osEsc(g.t)+
+           '<b>'+L[i].rows.length+'개</b>'+
+           /* ⚠ 개수를 <b>이름 옆</b>에 둡니다 — 제 줄로 두었더니 접은 채로 1,265px 이 되어
+                check-toolfold([판 X181] 접으면 1,100px 안)가 울었습니다. 한 줄을 덜면 맞습니다. */
+           '<i>'+String(g.s).split('\u00B7').map(function(x){
+              x=x.replace(/^\s+|\s+$/g,''); return x?'<em>'+osEsc(x)+'</em>':''; }).join('')+'</i></span>'+
          '<span class="ar">'+(폄?'▲':'▼')+'</span></button>';
     if(폄){
       h+='<div class="tlp-body">';
@@ -23649,8 +23707,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-23 14:30';
-var APP_BUILD_NOTE='📝 <b>수기 채점표 뒷면에 🎓 전문가 2주를 넣었습니다.</b> 정착 4주 교과서 「📝 수기 채점표 A4」 를 열면 앞면은 그대로 44과제, <b>뒷면은 전문가 2주 열흘</b>(그날 공부 · 통과 기준 · 1~4 · 확인일 · 관리자 서명 · 열흘 모두 3점 이상이면 수료)입니다. 두 장 인쇄 · 앞면만 · 뒷면만 고를 수 있습니다. 🌱 그리고 교과서 <b>과제 43 · 300클럽</b> 장에서 「앱에서 300클럽 켜기 — 위촉일 넣기」 를 누르면 앱 홈의 그 칸으로 바로 갑니다. (판 X1140) ★ 같이 실려 나가는 판 — X1139 즐겨찾기 안내 · 그 앞 판들.';
+var APP_BUILD='2026-12-23 18:05';
+var APP_BUILD_NOTE='🎨 <b>메뉴에 색이 들어왔습니다.</b> 🧰 도구의 묶음 여섯이 저마다 제 색으로 섭니다 — 🌅 오늘 노랑 · 🤝 고객 만나기 파랑 · 📮 계약하고 나서 초록 · 📣 고객 늘리기 분홍 · 📚 찾아보고 배우기 보라 · ⚙️ 팀·설정 회색. 그 안에 <b>소제목이 딱지</b>로 들어가 열어 보지 않아도 무엇이 있는지 보입니다 — 「계약하고 나서 · 증권 · 청구 · 사후관리」. 이름 15 → 18px · 개수는 이름 옆 · 폰은 한 칸. 함께 — 묶음을 펴면 넓은 화면에서 <b>옆으로</b> 펴져 PC 스크롤이 <b>41% 줄었고</b>, 이름이 잘리던 것과 14px 글씨도 고쳤습니다. 아래 고정 띠에 <b>✍️ 콘텐츠</b>가 서는 것도 다시 재어 확인했습니다. 이 판에는 <b>판 X1140</b>(수기 채점표 뒷면 🎓 전문가 2주 · 교과서 300클럽 → 앱 홈)도 같이 들어 있습니다. (판 X1141·X1142·X1143 · 사장님 말씀 「메뉴 간추리기」 · 「큰 카테고리 메뉴를 크게」 · 「칸의 색상과 디자인을 다시 짜봐」)';
 
 
 
