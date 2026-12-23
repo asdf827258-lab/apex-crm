@@ -288,7 +288,10 @@ const CARD = () => {
              칸: { cmNextWhat:one('cmNextWhat'), cmBd:one('cmBd'), cmFam:one('cmFam'),
                    cmCd:one('cmCd'), cmRef:one('cmRef'), cmTouchNote:one('cmTouchNote') } };
   });
-  is(E.관계 && E.가족 && E.팩트 && E.통장, '  아래 네 칸(관계·빈 통장·가족·팩트파인딩)이 <b>그대로 있다</b>');
+  /* ✂️ 판 X730 — 사장님 말씀 「셋 다 고치고」: 예전 고객 창의 💼 빈 통장(8통장) 칸은 뺐습니다(8통장은 따로 탭에 그대로).
+     그래서 남은 세 칸이 그대로인지 · 빈 통장 칸이 고객 창에서 빠졌는지를 잽니다 */
+  is(E.관계 && E.가족 && E.팩트, '  아래 세 칸(관계·가족·팩트파인딩)이 <b>그대로 있다</b>');
+  is(!E.통장, '  💼 빈 통장 칸은 고객 창에서 <b>빠졌다</b>(판 X730)');
   const 둘 = Object.keys(E.칸).filter(k => E.칸[k] !== 1);
   is(둘.length === 0, '  ★ 적는 칸이 <b>하나씩</b>이다 — 두 벌이면 저장이 엉뚱한 칸을 읽는다 (5번)' +
      (둘.length ? ('\n      ✗ ' + 둘.map(k => k + ' ' + E.칸[k] + '개').join(' · ')) : ''));

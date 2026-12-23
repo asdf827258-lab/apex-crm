@@ -497,6 +497,41 @@ async function todoPush(h, opt) {
   return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
 }
 
+/* ══ 🟢 <b>네이버 일정</b> 알람 (판 X1015 · 사장님 말씀 2026-12-17 「각자 할일들을 알람을 미리 계속 띄어줘야만해」) ══
+   네이버 줄이 적힌 칸(apex_naver_cal_v1)의 주인 <b>본인 폰에만</b> — 사장님은 사장님 네이버 전부, 팀원은 이름이 든 줄만
+   (팀원 몫은 naver-run.js 가 나눠 적음). 아침 8시 「오늘 네이버 일정」 + 시각 있는 일정 30분 전 ⏰.
+   ★ 무엇을 언제 보낼지는 app/naver-rule.js(NVR) 한 곳. 칸이 깨졌으면 그 사람은 건너뜀(bad · 1번).
+   ★ 부르는 곳은 netlify/functions/promise-cron.js(30분마다). */
+async function naverPush(h, opt) {
+  opt = opt || {};
+  let V = null;
+  try { V = require('../app/naver-rule.js'); } catch (e) { V = null; }
+  if (!V) return { ok: false, reason: 'naver-rule.js 를 못 읽었습니다' };
+  const min = opt.min === 30 ? 30 : 0;
+  const slot = (h === V.SLOT_H && min === 0) || !!opt.force;
+  const today = opt.today || V.kstYmd();
+  const nowMin = opt.nowMin != null ? opt.nowMin : h * 60 + min;
+  const q = await sb('apex_user_kv?k=eq.' + encodeURIComponent(V.KEY) + '&select=user_id,v&limit=2000');
+  if (!q.ok || !Array.isArray(q.json)) return { ok: false, reason: '네이버 칸을 못 읽었습니다 — ' + String(q.text || '').slice(0, 120) };
+  const out = new Map();
+  let bad = 0, slotN = 0, soonN = 0;
+  for (const r of q.json) {
+    const d = V.parse(r.v);
+    if (!d || !r.user_id) { bad++; continue; }
+    const L = [];
+    if (slot) { const m = V.slotPush(d.items, V.SLOT_H, today, d.src === 'team'); if (m) { slotN++; L.push(m); } }
+    const s = V.soonPush(d.items, today, nowMin); if (s) { soonN++; L.push(s); }
+    if (L.length) out.set(r.user_id, L);
+  }
+  if (opt.dry) return { ok: true, dry: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, out: out };
+  if (!out.size) return { ok: true, people: 0, sent: 0, kv: q.json.length, bad: bad, slot: slot };
+  const dl = await deliver(out);
+  if (!dl.ok) return dl;
+  return { ok: true, people: out.size, kv: q.json.length, bad: bad, slot: slotN, soon: soonN, devices: dl.devices, sent: dl.sent, gone: dl.gone, failed: dl.failed };
+}
+
+/* ↓ 👥 아래 활동량 덩이는 이 갈래(판 X889)가 넣은 것입니다 — main 의 🟢 네이버 일정(판 X1015)과
+   같은 자리에 붙어 부딪혔으나 <b>서로 다른 새 덩이</b>라 둘 다 둡니다 (2026-12-23 · 받아 붙이며). */
 /* ══ 👥 <b>활동 없는 팀원</b> → EM 본인 할 일 칸 (판 X889 · 사업단장 2026-12-04 「EM 한테도 이거 뜨게하고,
    애들 활동량도 체크해서 알릴수 있도록 해」) ═══════════════════════════════════════════════════
    promise-cron 8:00 판이 부릅니다(약속 알림보다 먼저). 세는 규칙은 app/activity-rule.js(ACT) 한 곳.
@@ -760,7 +795,7 @@ module.exports = {
   keys, keysForget,
   b64u, unb64u, seal, vapidAuth, sendOne, sb, drop, touch, ready, kstHour, morning, onePerDevice,
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
-  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, activityRun,
+  promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, naverPush, activityRun,
   billPush, billLeft, BILL_DAYS, BILL_BOSS,
   claudePush, claudeNote, claudeIsDesk
 };

@@ -93,6 +93,7 @@ const 짝 = {
   mikki: 'MIKKI_URL', car_fault: 'CARFAULT_URL', mikki_talk: 'MKTALK_URL',
   sangdam: 'SANGDAM_URL', educal: 'EDUCAL_URL', pdel: 'PDEL_URL', insight: 'INSIGHT_URL',
   bohum: 'BOHUM_URL', frmake: 'BA_URL',
+  reco: 'RECO_URL',   /* 판 X985 · X967 — 🧩 보험추천 · 가족 한 장 (app/insight-reco.html) */
 };
 /* 메뉴에 적힌 한국말 이름 */
 const 이름표 = {};
@@ -113,6 +114,7 @@ for (const m of APP.matchAll(/id:'([a-z_0-9]+)'[^}]{0,140}?icon:'([^']*)',title:
 const 바탕빼기 = {
   sangdam: '슬라이드 덱 — 바탕이 --dark 이고 슬라이드가 그 위에 섭니다',
   apexmap: '자비스 HUD — 사장님이 고르신 검은 바탕 (판 X336 · 그 전에는 본체 바탕을 받는 투명이었습니다)',
+  finance: '재무설계 계산기 — 사장님이 고르신 프라이빗 테마 C 아이보리 바탕(--pb-ivory · 판 X725 「C로 가주고」) · 색은 app/재무설계/pb-theme.css 한 곳 · 글자색은 그대로 봅니다',
   frmake: '편집판 — 사장님 시안(미리비즈 보고서)의 바탕 회색 #E6E6E6 (판 X713 · 임자는 check-baed)',
 };
 const 바깥 = { onecmp: '바깥 사이트라 우리 파일이 아닙니다' };

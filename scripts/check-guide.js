@@ -106,13 +106,15 @@ const is = (c, m) => c ? ok(m) : no(m);
   /* 부르지 않는 메뉴가 너무 많으면 가이드가 앱을 못 따라간 것이다 */
   const cover = await page.evaluate(a => {
     var have = [];
-    TABS.forEach(function (g) { if (!g.hide) (g.items || []).forEach(function (it) { have.push(it.id); }); });
+    /* 판 X854 — 옮겨 간 칸(TAB_MOVED)은 따로 안내할 자리가 아닙니다 — go() 가 새 자리로 보내고, 가이드는 새 자리를 부릅니다 */
+    var moved = (typeof TAB_MOVED === 'object' && TAB_MOVED) || {};
+    TABS.forEach(function (g) { if (!g.hide) (g.items || []).forEach(function (it) { if (!moved[it.id]) have.push(it.id); }); });
     var miss = have.filter(function (x) { return a.indexOf(x) < 0; });
     return { total: have.length, miss: miss };
   }, links.called);
   is(cover.miss.length <= 20,
     '메뉴 ' + (cover.total - cover.miss.length) + ' / ' + cover.total + ' 개를 가이드가 안내한다' +
-    (cover.miss.length ? ' · 안 나온 것 ' + cover.miss.length + '개' : ''));
+    (cover.miss.length ? ' · 안 나온 것 ' + cover.miss.length + '개 — ' + cover.miss.join(' ') : ''));
 
   /* ── 2 ── */
   console.log('\n[2] 열두 칸이 메뉴 지도에 다 적혀 있는가');
@@ -152,11 +154,15 @@ const is = (c, m) => c ? ok(m) : no(m);
     }
     if (!hit) return { found: false };
     hit.click();
-    return { found: true, tab: (typeof lastTab !== 'undefined') ? lastTab : '' };
+    return { found: true, tab: (typeof lastTab !== 'undefined') ? lastTab : '',
+      /* 판 X787 — AI 리포트(bojang)는 걷어 「전·후 만들기 › 🧠 윤시현의 두뇌」 로 옮겼습니다.
+         옛 단추는 TAB_MOVED 를 따라 그 자리로 갑니다 — 옮겨 간 곳에 닿았는지를 봅니다 */
+      sub: String(window.BA_SUB || (document.getElementById('baFrame') && document.getElementById('baFrame').contentWindow.BA_SUB) || ''),
+      moved: (typeof TAB_MOVED === 'object' && TAB_MOVED) ? (TAB_MOVED.bojang || '') : '' };
   });
   await page.waitForTimeout(400);
-  is(jumped.found && jumped.tab === 'bojang',
-    '파란 버튼을 누르면 그 화면으로 간다 (' + (jumped.tab || '-') + ')');
+  is(jumped.found && (jumped.moved ? jumped.tab === 'frmake' : jumped.tab === 'bojang'),
+    '파란 버튼을 누르면 그 화면으로 간다 (' + (jumped.tab || '-') + (jumped.moved ? ' · 옮겨 간 곳 ' + jumped.moved : '') + ')');
 
   /* ── 4 ── */
   console.log('\n[4] 왼쪽 맨 위 고정 버튼');

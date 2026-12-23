@@ -518,6 +518,10 @@ body.in-crm{padding-bottom:84px}
 .jr-b button, .jr-b a{min-height:44px; display:inline-flex; align-items:center; padding:6px 14px; font:inherit; font-size:var(--t6);
   font-weight:700; border-radius:10px; cursor:pointer; text-decoration:none}
 .jr-copy, .jr-say, .jr-img{border:1px solid #DCE4F1; background:#fff; color:#33425C}
+/* 🗣 그 말로 다시 묻기 (판 X329) — 손가락 하나 44px */
+.jr-asks{display:flex; flex-wrap:wrap; gap:7px; margin-top:8px}
+.jr-ask{min-height:44px; padding:6px 12px; font:inherit; font-size:var(--t6); font-weight:700; border-radius:10px; cursor:pointer;
+  border:1px solid #D5E3FA; background:#F3F8FF; color:var(--blue); text-align:left; max-width:100%}
 .jf-more{margin-top:6px}
 /* 🖼 관련 그림 · 덱 장 (판 X417) — 폰에서도 세 장이 한 줄에 */
 .j-vis{margin-top:8px; padding:9px 10px; border:1px solid #DCE4F1; border-radius:11px; background:#F7FAFF}
@@ -903,15 +907,177 @@ body.dock .deck{display:none}
   .hud-svg .r0, .hud-svg .sweep, .hud-svg .glow, .msg.j .bub, .hud[data-st="listen"] .hud-mic{animation:none}
   .hud-boot{display:none !important}
 }
+/* ══ 🪵 <b>자비스 새 판</b> (판 X360 · docs/mokgak/자비스.html 그대로) ══════════════════════
+   ★ 모양만 바꿉니다 — 칸 이름(class)은 그대로라 자(check-jvfind · check-jvguide)가 보던 자리가 그대로입니다.
+   ★ 늘어놓기(위 띠 · 아래 묻는 칸 · 곁 칸)는 <b>자비스 모드에서만</b>(body:not(.dock)) — 아래 띠(독)는 그대로입니다.
+   ★ 글씨 13px · 단추 44px 바닥은 그대로 지킵니다 (check-read). 색은 이 쪽에 이미 있는 것만 씁니다. */
+:root{--jv-card:#FFFFFF; --jv-bg:#F2F4F6; --jv-bg2:#F5F7F9; --jv-line:#E5E8EB; --jv-sub:#4E5968}
+body:not(.dock){padding-bottom:170px}
+body:not(.dock) .bar{padding:10px 14px; gap:8px; flex-wrap:nowrap}
+body:not(.dock) .bar h1{font-size:var(--t4); min-width:0}
+body:not(.dock) .bar h1 small{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.jvb{min-height:44px; padding:0 12px; font-weight:800}
+.jvb.jvi{min-width:44px; padding:0 8px}
+/* 아래 묻는 칸 — 늘 바닥에 */
+body:not(.dock) .ask{position:fixed; left:0; right:0; bottom:0; z-index:65; max-width:none; margin:0;
+  padding:8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background:rgba(3,11,22,.96); border-top:1px solid var(--h-line2);
+  box-shadow:0 -1px 0 rgba(63,224,255,.18), 0 -10px 28px rgba(0,0,0,.45)}
+body:not(.dock) .ask > *{max-width:760px; margin-left:auto; margin-right:auto}
+/* 섞기 — 상황 단추(#chips)는 HUD 오른쪽 COMMAND 판에 그대로 섭니다 */
+body:not(.dock) .ask-h, body:not(.dock) .ask .lamp{display:none !important}
+body:not(.dock) .askrow{padding:0 0 0 12px; gap:7px; border-radius:14px}
+body:not(.dock) .askrow::before{content:'>'; font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:800; color:var(--h-cy); font-size:var(--t4)}
+body:not(.dock) #ask{background:transparent; border:0; border-radius:14px; min-height:48px; font-size:var(--t5); color:var(--h-ink)}
+#askMic{min-width:52px; min-height:48px; border-radius:14px; background:var(--blue); color:#fff; border:0; font-size:20px}
+#askMic.on{background:#DC2626}
+body:not(.dock) #askGo{min-height:48px; border-radius:12px}
+.jv-quick{display:flex; gap:7px; overflow-x:auto; padding:0 0 8px; scrollbar-width:none}
+.jv-quick::-webkit-scrollbar{display:none}
+.jv-quick button, .jv-sq button, .jv-hs2 button, .jv-nf .j-pick button{flex:none; min-height:44px; padding:6px 12px; border-radius:12px;
+  border:1px solid var(--jv-line); background:var(--jv-bg2); font:inherit; font-size:var(--t6); font-weight:700; color:var(--ink); cursor:pointer; text-align:left}
+/* 아래 묻는 칸의 자주 묻는 말 — HUD 판 색 (읽는 자리 밖이라 어둡게) */
+.ask .jv-quick button{background:var(--h-panel); border-color:var(--h-line); color:var(--h-ink)}
+.ask .jv-quick button:hover{border-color:var(--h-cy); color:var(--h-cy2)}
+body.dock .jv-quick, body.dock #jvSide{display:none}
+/* 대화 판 — 상자 없이 */
+/* 섞기 — 답 자리(#jarvis)는 HUD 아래 토스 회색 판 그대로(판 X353), 머리 · 이어 묻는 칸은 위 띠 · 아래 묻는 칸으로 */
+body:not(.dock) #jarvis{max-width:880px; margin:16px auto 20px}
+body:not(.dock) .j-top, body:not(.dock) #jFoot{display:none}
+body:not(.dock) #jLog{padding:4px 10px}
+.msg.me .bub{border-radius:16px 16px 4px 16px; padding:9px 13px; font-size:var(--t5)}
+/* 말풍선은 걷고 ⭐ 한 장이 카드 — 「J.A.R.V.I.S · 자비스의 답」 머리는 그대로 둡니다 */
+.msg.j .bub{background:transparent; border:0; box-shadow:none; padding:0 2px; color:#191F28}
+/* 섞기 — 카드가 <b>없는</b> 답(글만 · 길만)은 판 X353 의 흰 말풍선 그대로 두고, 카드가 든 답만 말풍선을 걷습니다(겹 하나) */
+.msg.j .bub:not(:has(.jf-best, .j-act, .j-pen, .jv-today, .jv-hi)){background:#fff; border-radius:16px; padding:14px 16px;
+  box-shadow:0 1px 2px rgba(0,27,55,.06), 0 6px 18px rgba(0,27,55,.06)}
+/* 답 하나 = 카드 하나 — 바깥 두 겹(.j-find)은 걷고 ⭐ 한 장(.jf-best)이 카드입니다 */
+.j-find{background:transparent; border:0; padding:0}
+.j-find > b{display:none}
+.jf-best{background:var(--jv-card); border:0; border-radius:18px; padding:14px 14px 12px; margin:6px 0 8px; box-shadow:0 1px 3px rgba(18,42,85,.08)}
+.jf-from{display:inline-block; background:var(--blue-bg); color:var(--blue); border-radius:7px; padding:2px 8px; font-size:var(--t6); margin-bottom:6px}
+.jf-best .jw-n{font-size:var(--t4); line-height:1.4; margin-bottom:6px}
+.jw-split{display:flex; gap:9px; padding:7px 0; border-top:1px solid #F1F3F5; margin:0}
+.jw-split:first-of-type{border-top:0}
+.jw-no{flex:none; min-width:24px; height:24px; border-radius:8px; background:var(--jv-bg2); color:#33425C; font-weight:900; display:inline-flex; align-items:center; justify-content:center; font-size:var(--t6)}
+.jw-t{flex:1; min-width:0}
+.jw-l{display:block; font-size:var(--t6); color:var(--jv-sub); font-weight:700}
+.jw-d{display:none}
+.jw-say{color:var(--ink); font-weight:700}
+.jf-best .jr-b{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px}
+.jf-best .jr-b > *{justify-content:center; min-height:48px; border-radius:13px; font-size:var(--t5)}
+.jf-best .jr-copy{background:var(--blue); color:#fff; border-color:var(--blue)}
+.jf-best .jr-say{background:var(--jv-bg2); border-color:transparent; color:var(--ink)}
+.jf-best .jr-open, .jf-best .jr-b > [data-cli]{grid-column:1 / -1; order:3; background:transparent; border:0; color:var(--blue); min-height:44px}
+.jf-best .jr-b > .jr-copy:only-child{grid-column:1 / -1}
+.jf-chips{margin:2px 0 8px}
+.jf-chips > b{display:block; font-size:var(--t6); color:var(--jv-sub); margin:0 2px 6px}
+.jf-hs{display:flex; gap:7px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
+.jf-hs::-webkit-scrollbar{display:none}
+.jf-chip{flex:none; max-width:240px; text-align:left; min-height:48px; padding:7px 11px; border-radius:12px; border:1px solid var(--jv-line); background:#fff;
+  font:inherit; font-size:var(--t6); font-weight:700; color:var(--ink); cursor:pointer; white-space:normal}
+.jf-chip small{display:block; font-size:var(--t6); color:var(--jv-sub); font-weight:700}
+.jf-more > summary{color:var(--jv-sub)}
+.jw-row.jv-flash{box-shadow:0 0 0 3px var(--blue-br); border-radius:12px; transition:box-shadow .3s}
+.j-way > summary, .j-extra > summary{color:var(--jv-sub)}
+/* 길(앱 쓰는 법) — 걸음 카드 */
+.msg.j .steps{background:var(--jv-card); border-radius:18px; padding:8px 12px; box-shadow:0 1px 3px rgba(18,42,85,.08)}
+/* 연금 · 일 · 일꾼 · AI — 카드 하나씩 */
+.j-pen, .j-act, .j-work{background:var(--jv-card); border:0; border-radius:18px; padding:14px; box-shadow:0 1px 3px rgba(18,42,85,.08)}
+.jp-big{font-size:var(--t2)}
+.ja-flds{margin:6px 0 4px}
+.ja-fld{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #F1F3F5}
+.ja-fld span{flex:none; width:44px; font-size:var(--t6); color:var(--jv-sub); font-weight:700}
+.ja-fld b{flex:1; font-size:var(--t5); min-width:0; word-break:keep-all}
+.ja-fld button, .ja-undo{min-height:44px; border:0; border-radius:10px; background:var(--jv-bg2); font:inherit; font-size:var(--t6); font-weight:800; color:#33425C; padding:0 12px; cursor:pointer}
+.ja-q{color:var(--jv-sub)}
+.j-act .st-b{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.j-act .ja-ok{justify-content:center; background:var(--blue); color:#fff; border-color:var(--blue)}
+.j-act .ja-no{justify-content:center}
+/* 아직 안 한 일은 <b>아래 확인 판</b>처럼 — 묻는 칸 바로 위에 붙어 있다가, 하고 나면 제자리로 (판 X360) */
+body:not(.dock) .msg:last-child .j-act:has(.ja-ok){position:sticky; bottom:150px; z-index:5; box-shadow:0 -10px 30px rgba(18,42,85,.18), 0 0 0 1px var(--jv-line)}
+.j-aiw{margin-top:10px}
+.j-aiw > summary{cursor:pointer; font-size:var(--t6); font-weight:700; color:var(--jv-sub); min-height:44px; display:flex; align-items:center; list-style:none}
+.j-aiw > summary::-webkit-details-marker{display:none}
+.jv-nf{margin-top:10px}
+.jv-nf > b{display:block; font-size:var(--t6); color:var(--jv-sub); margin-bottom:6px}
+.jv-nf .j-pick{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+/* 첫 화면 */
+.jv-hello .bub{white-space:normal}
+/* 섞기 — 인사 머리 · 할 수 있는 것 셋은 HUD(원자로 · SYSTEM 판)가 이미 말합니다. 한 화면이 같은 수를 두 번 말하지 않게 감춥니다(0-1번) */
+.jv-hello .jv-hi{display:none}
+.jv-hi{background:var(--jv-card); border-radius:18px; padding:16px 14px; margin-bottom:10px; box-shadow:0 1px 3px rgba(18,42,85,.08)}
+.jv-hi h3{font-size:var(--t3); margin:0 0 4px; color:var(--ink); letter-spacing:-.3px}
+.jv-hi p{margin:0; color:var(--jv-sub); font-size:var(--t6)}
+.jv-can{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-top:12px}
+.jv-can div{background:var(--jv-bg2); border-radius:12px; padding:9px 8px; font-size:var(--t6); color:#33425C; line-height:1.45}
+.jv-can b{display:block; color:var(--ink); font-size:var(--t5)}
+.jv-today{background:var(--jv-card); border-radius:18px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 3px rgba(18,42,85,.08)}
+.jv-th{display:inline-block; font-size:var(--t6); font-weight:800; color:#065F46; background:#ECFDF5; border-radius:7px; padding:2px 8px; margin-bottom:4px}
+.jv-tr{display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid #F1F3F5; font-size:var(--t6); color:var(--ink)}
+.jv-tr:first-of-type{border-top:0}
+.jv-tr i{font-style:normal; flex:none; width:30px; height:30px; border-radius:10px; background:var(--jv-bg2); display:flex; align-items:center; justify-content:center}
+.jv-tr i:empty{display:none}
+.jv-tr span{flex:1; min-width:0}
+.jv-tr small{display:block; color:var(--jv-sub); font-size:var(--t6)}
+.jv-tr button{min-height:44px; min-width:44px; border:0; border-radius:10px; background:var(--blue-bg); color:var(--blue); font:inherit; font-size:var(--t6); font-weight:800; padding:0 10px; cursor:pointer}
+.jv-wait{color:#78350F}
+.jv-stg > b{display:block; font-size:var(--t6); color:var(--jv-sub); margin:0 2px 7px}
+.jv-stab{display:flex; gap:6px; margin-bottom:7px}
+.jv-stab button{min-height:44px; min-width:52px; border:0; border-radius:10px; background:#fff; font:inherit; font-size:var(--t6); font-weight:900; color:var(--jv-sub); cursor:pointer}
+.jv-stab button.on{background:var(--ink); color:#fff}
+.jv-sq{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.jv-sq button{background:#fff; width:100%}
+.jv-hello .j-pick{margin-top:10px}
+.jv-know{margin-top:8px}
+.jv-know > summary{cursor:pointer; font-size:var(--t6); font-weight:700; color:var(--jv-sub); min-height:44px; display:flex; align-items:center; list-style:none}
+.jv-know > summary::-webkit-details-marker{display:none}
+.jv-know-t{white-space:pre-wrap; font-size:var(--t6); color:#33425C; line-height:1.65}
+#jvSide{display:none}
+/* 🖥 컴퓨터 — 가운데 대화 + 오른쪽 곁 칸 (그림의 「컴퓨터」 그대로).
+   섞기(판 X775) — HUD 판 셋(SYSTEM · 원자로 · COMMAND)이 나란히 서려면 1,180px 가 듭니다. 곁 칸(340px)은 그 자리가 남는
+   <b>넓은 화면(1,500px 부터)</b>에만 세우고, 그보다 좁으면 오늘 챙길 것은 폰처럼 첫 답 안에 둡니다 */
+@media (min-width:1500px){
+  body:not(.dock){padding-right:340px}
+  body:not(.dock) #jvSide{display:block; position:fixed; top:70px; right:0; bottom:0; width:340px; overflow-y:auto; padding:14px;
+    background:#F2F4F6; border-left:1px solid var(--h-line2); z-index:50}
+  body:not(.dock) .ask{right:340px}
+  body:not(.dock) .bar{position:sticky}
+  body:not(.dock) .jv-today-in{display:none !important}
+  .jv-sbox{margin-bottom:12px}
+  .jv-sbox.jv-today{box-shadow:none; border:1px solid var(--jv-line)}
+  .jv-sbox .jv-th{margin-bottom:6px}
+  .jv-hs2{display:flex; flex-direction:column; gap:6px}
+  .jv-hs2 button, .jv-hs2 .jf-chip{max-width:none; width:100%; background:#fff}
+  .jv-sq{grid-template-columns:repeat(4, minmax(0, 1fr))}
+}
+body:not(.dock) .bar .sp{display:none}
+body:not(.dock) .bar h1{flex:1 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.j-pen.jp-has:not(.jp-open) .jp-f{display:none}
+.jp-cond{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:2px 0 6px}
+.jp-cond .jf-from{margin:0}
+.jp-edit{min-height:44px; border:0; border-radius:10px; background:var(--jv-bg2); font:inherit; font-size:var(--t6); font-weight:800; color:#33425C; padding:0 12px; cursor:pointer}
+@media (max-width:520px){
+  /* 폰 — 이름은 「자비스 모드」 한 줄, 새로고침 · 새 탭은 폰에서 안 씁니다(당겨서 새로고침 · 탭이 없음) */
+  body:not(.dock) .bar{padding:8px 10px; gap:6px}
+  body:not(.dock) .bar h1 small, body:not(.dock) .jv-ap, body:not(.dock) #jvRe, body:not(.dock) #jvTab{display:none}
+  body:not(.dock) #aiBtn{padding:0 9px}
+  .jv-can{grid-template-columns:1fr 1fr 1fr}
+}
 </style>
 </head>
 <body>
 
 <div class="bar">
-  <h1>APEX <b>자비스 모드</b><small>물으시면 앱 안에서 찾아 그 값을 보여 드립니다</small></h1>
+  <!-- 🪵 판 X360 — 「← 워크스페이스」 떠 있는 띠가 답을 가리던 것을 여기 위 띠로 (앱 안에서만 섭니다) -->
+  <button class="btn jvb" id="jvBack" hidden>← 업무</button>
+  <h1><span class="jv-ap">APEX </span><b>자비스 모드</b><small>물으시면 앱 안에서 찾아 그 값을 보여 드립니다</small></h1>
   <span class="sp"></span>
   <span class="hud-clock" id="hudClock" aria-label="지금 시각"></span>
   <button class="btn" id="aiBtn"><span class="dot"></span>AI 연결</button>
+  <button class="btn jvb" id="jvTts" title="답이 서면 바로 읽기 — 켜고 끄기">🔈</button>
+  <button class="btn jvb" id="jvNew" title="대화를 새로">새로</button>
+  <button class="btn jvb jvi" id="jvRe" hidden title="새로고침">↺</button>
+  <button class="btn jvb jvi" id="jvTab" hidden title="새 탭에서 열기">↗</button>
   <button class="btn" id="brainBtn" hidden>🧠 두뇌 지식</button>
   <button class="btn" id="bFit">한눈에</button>
   <button class="btn" id="bOpen">다 열기</button>
@@ -979,20 +1145,25 @@ body.dock .deck{display:none}
         <span>말로 묻기</span>
       </button>
     </div>
-    <div class="ask">
-      <div class="ask-h">무엇을 도와드릴까요?<small>화면 이름을 몰라도 됩니다 — 지금 하려는 일을 그대로 적어 주세요</small></div>
-      <div class="askrow">
-        <span class="lamp"></span>
-        <input id="ask" type="text" placeholder="예: 고객 등록은 어디서 해? · 증권 PDF 를 받았어">
-        <button class="btn go" id="askGo">물어보기</button>
-      </div>
-    </div>
   </div>
   <aside class="pane pane-r" aria-label="명령">
     <div class="pane-h">COMMAND <span>상황으로 고르기</span></div>
     <div class="chips" id="chips"></div>
   </aside>
   <div class="hud-boot" id="hudBoot" aria-hidden="true"></div>
+</div>
+
+<!-- 🪵 섞기(판 X775) — 묻는 칸은 판 셋 <b>밖</b>, 늘 바닥에(판 X360 새 판). 자리(id)는 그대로입니다 -->
+<div class="ask">
+  <div class="ask-h">무엇을 도와드릴까요?<small>화면 이름을 몰라도 됩니다 — 지금 하려는 일을 그대로 적어 주세요</small></div>
+  <!-- 자주 묻는 말 (누르면 그대로 묻습니다 · 자비스가 진짜 답할 줄 아는 물음만 — check-jvskin 이 잽니다) -->
+  <div class="jv-quick" id="jvQuick"></div>
+  <div class="askrow">
+    <span class="lamp"></span>
+    <input id="ask" type="text" placeholder="무엇이든 물어보세요 — 예: 처음 전화 뭐라고 해?">
+    <button class="btn mic" id="askMic" title="말로 물어보기">🎤</button>
+    <button class="btn go" id="askGo">보내기</button>
+  </div>
 </div>
 
 <div id="jarvis" class="on">
@@ -1014,6 +1185,9 @@ body.dock .deck{display:none}
     <div class="j-tip">「이 화면 열기」 를 누르면 그 화면으로 바로 갑니다 · 이어서 물으시면 앞의 이야기를 이어 갑니다</div>
   </div>
 </div>
+
+<!-- 🖥 판 X360 — 컴퓨터에서 오른쪽 칸: 오늘 챙길 것 · 방금 물은 것 · 같이 찾은 것 (폰에서는 안 섭니다) -->
+<aside id="jvSide" aria-label="자비스 곁 칸"></aside>
 
 <div id="stage">
   <div id="map">
@@ -1124,7 +1298,7 @@ body.dock .deck{display:none}
     <div class="bsec"><b>🧰 두뇌 도구</b></div>
     <div class="btools">
       <button type="button" class="btn" data-btool="call">🗄 우리 DB로 오늘 전화 순서</button>
-      <button type="button" class="btn" data-btool="consult">🎯 고객 컨설팅 · 팩트파인딩</button>
+      <button type="button" class="btn" data-btool="consult">🧠 팩트파인딩 → 상담 방향</button>
       <button type="button" class="btn" data-btool="deck">📊 주제로 발표자료(PPT)</button>
       <button type="button" class="btn" data-btool="thread">🗂 지난 대화 · Word · PPT</button>
       <button type="button" class="btn" data-btool="logo">🖼 Word · PPT 로고 넣기</button>
@@ -1181,11 +1355,11 @@ var DATA = {
        "id": null
       },
       {
-       "t": "DB 통합 CRM",
+       "t": "팀·DB 관리",
        "id": "crm"
       },
       {
-       "t": "고객 365일",
+       "t": "고객",
        "id": "clients"
       }
      ]
@@ -1275,7 +1449,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "고객 365일",
+       "t": "고객",
        "id": "clients"
       },
       {
@@ -1399,6 +1573,10 @@ var DATA = {
        "id": "med_disclosure"
       },
       {
+       "t": "고객관리 [600클럽]",
+       "id": "c600"
+      },
+      {
        "t": "TFA 업무관리",
        "id": "airep"
       },
@@ -1409,6 +1587,10 @@ var DATA = {
       {
        "t": "내 할 일",
        "id": "mytodo"
+      },
+      {
+       "t": "하루 도구",
+       "id": "day_hub"
       },
       {
        "t": "오늘의 AI 비서",
@@ -1428,8 +1610,12 @@ var DATA = {
      "t": "🗂 내 고객",
      "leaves": [
       {
-       "t": "고객 365일",
+       "t": "고객",
        "id": "clients"
+      },
+      {
+       "t": "고객 관리",
+       "id": "cust_hub"
       },
       {
        "t": "4년 유지관리",
@@ -1442,10 +1628,6 @@ var DATA = {
       {
        "t": "상담카드·팩트파인딩",
        "id": "fact_find"
-      },
-      {
-       "t": "DB 통합 CRM",
-       "id": "crm"
       }
      ]
     },
@@ -1453,16 +1635,24 @@ var DATA = {
      "t": "🛡 증권 분석",
      "leaves": [
       {
-       "t": "전&후 만들기 · AI 리포트",
+       "t": "보장분석 AI 리포트",
        "id": "bojang"
       },
       {
-       "t": "전&후 만들기 · 제안서 설명자료",
+       "t": "컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
        "id": "bapd"
       },
       {
-       "t": "보장분석 전&후 만들기",
+       "t": "보장분석",
+       "id": "an_hub"
+      },
+      {
+       "t": "보장분석 컨설팅 자료",
        "id": "frmake"
+      },
+      {
+       "t": "보험추천 · 가족 한 장",
+       "id": "reco"
       },
       {
        "t": "제안서 비교",
@@ -1500,6 +1690,22 @@ var DATA = {
       {
        "t": "상품전략기",
        "id": "insight"
+      },
+      {
+       "t": "상담자료",
+       "id": "cs_deck"
+      },
+      {
+       "t": "말하기",
+       "id": "cs_say"
+      },
+      {
+       "t": "AI 에게 묻기",
+       "id": "cs_ai"
+      },
+      {
+       "t": "계산기",
+       "id": "cs_calc"
       },
       {
        "t": "AI 상담 어시스턴트",
@@ -1567,8 +1773,8 @@ var DATA = {
      "t": "🌱 성장",
      "leaves": [
       {
-       "t": "성장 로드맵",
-       "id": "edu"
+       "t": "정착 4주 교과서",
+       "id": "sinip"
       },
       {
        "t": "APEX 사용가이드",
@@ -1607,6 +1813,10 @@ var DATA = {
        "id": "talkbook"
       },
       {
+       "t": "DB 영업 행동 가이드북",
+       "id": "db_guide"
+      },
+      {
        "t": "재무설계 실전화법서",
        "id": "fp_talk"
       },
@@ -1617,14 +1827,6 @@ var DATA = {
       {
        "t": "B·C·D 영업 강의",
        "id": "bcd_lec"
-      },
-      {
-       "t": "EM 전용 운영센터 ↗",
-       "id": "emcenter"
-      },
-      {
-       "t": "APEX 교육 캘린더",
-       "id": "educal"
       },
       {
        "t": "APEX ACADEMY | 노션",
@@ -1648,6 +1850,10 @@ var DATA = {
      "t": "📈 투자·경제",
      "leaves": [
       {
+       "t": "경제동향 실시간",
+       "id": "inv_econ"
+      },
+      {
        "t": "주식관리",
        "id": "inv_stock"
       },
@@ -1658,16 +1864,16 @@ var DATA = {
       {
        "t": "성과·자산배분",
        "id": "inv_perf"
-      },
-      {
-       "t": "경제동향 실시간",
-       "id": "inv_econ"
       }
      ]
     },
     {
      "t": "📁 계약·청구",
      "leaves": [
+      {
+       "t": "계약 · 청구",
+       "id": "cc_hub"
+      },
       {
        "t": "증권 전달",
        "id": "pdel"
@@ -1705,6 +1911,14 @@ var DATA = {
     {
      "t": "🔎 자료 조회",
      "leaves": [
+      {
+       "t": "수수료·시책 찾기",
+       "id": "fee_find"
+      },
+      {
+       "t": "찾아보기",
+       "id": "ref_find"
+      },
       {
        "t": "보험사 전산",
        "id": "ref_jeonsan"
@@ -1801,6 +2015,10 @@ var DATA = {
      "t": "📣 광고·유입",
      "leaves": [
       {
+       "t": "광고 · 유입",
+       "id": "mkt_hub"
+      },
+      {
        "t": "메타 광고 가이드",
        "id": "mkt_meta"
       },
@@ -1838,6 +2056,14 @@ var DATA = {
      "t": "🏢 조직 관리",
      "leaves": [
       {
+       "t": "팀·DB 관리",
+       "id": "crm"
+      },
+      {
+       "t": "팀 운영",
+       "id": "org_hub"
+      },
+      {
        "t": "채용 대기열",
        "id": "recruit"
       },
@@ -1854,8 +2080,24 @@ var DATA = {
        "id": "audit"
       },
       {
+       "t": "EM 전용 운영센터 ↗",
+       "id": "emcenter"
+      },
+      {
+       "t": "APEX 교육 캘린더",
+       "id": "educal"
+      },
+      {
        "t": "3W 축하 배너",
        "id": "banner3w"
+      },
+      {
+       "t": "시상식 PPT",
+       "id": "awards_ppt"
+      },
+      {
+       "t": "회사 시상",
+       "id": "award_hub"
       },
       {
        "t": "TEAM 총괄 관리 🔓",
@@ -1889,6 +2131,10 @@ var DATA = {
       {
        "t": "공지사항",
        "id": "notice"
+      },
+      {
+       "t": "설정 · 안내",
+       "id": "sys_hub"
       },
       {
        "t": "설정",
@@ -1942,12 +2188,32 @@ var DATA = {
      "t": "🔓 메뉴에서 뺐지만 열리는 곳",
      "leaves": [
       {
+       "t": "알릴의무/보험금찾아줌",
+       "id": "med_disclosure"
+      },
+      {
        "t": "보험금 찾아줌",
        "id": "ref_hidden"
       },
       {
        "t": "예외질환 인수확인",
        "id": "ref_underwrite"
+      },
+      {
+       "t": "보험사 전산",
+       "id": "ref_jeonsan"
+      },
+      {
+       "t": "질병코드·특약",
+       "id": "ref_kcd"
+      },
+      {
+       "t": "수술명 검색",
+       "id": "ref_surgery"
+      },
+      {
+       "t": "건강보험심사평가원",
+       "id": "ref_hira"
       },
       {
        "t": "미끼상품&접촉전략",
@@ -1958,12 +2224,48 @@ var DATA = {
        "id": "brain"
       },
       {
-       "t": "전&후 만들기 · AI 리포트",
+       "t": "보장분석 AI 리포트",
        "id": "bojang"
       },
       {
-       "t": "전&후 만들기 · 제안서 설명자료",
+       "t": "컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
        "id": "bapd"
+      },
+      {
+       "t": "보장분석 컨설팅 자료",
+       "id": "frmake"
+      },
+      {
+       "t": "보험추천 · 가족 한 장",
+       "id": "reco"
+      },
+      {
+       "t": "제안서 비교",
+       "id": "compare"
+      },
+      {
+       "t": "한장 보험료 비교",
+       "id": "onecmp"
+      },
+      {
+       "t": "AI 제안서 생성",
+       "id": "ai_prop"
+      },
+      {
+       "t": "제안서 카톡설명",
+       "id": "katalk"
+      },
+      {
+       "t": "보험 해석",
+       "id": "interpret"
+      },
+      {
+       "t": "치료비 지급지도",
+       "id": "treatpay"
+      },
+      {
+       "t": "8통장 진단지도",
+       "id": "wallets"
       },
       {
        "t": "TEAM 총괄 관리",
@@ -1996,6 +2298,322 @@ var DATA = {
       {
        "t": "내 폰에 설치",
        "id": "phone_app"
+      },
+      {
+       "t": "AI 상담 어시스턴트",
+       "id": "cs_assist"
+      },
+      {
+       "t": "니즈 시뮬레이터",
+       "id": "cs_needs"
+      },
+      {
+       "t": "보험 비서",
+       "id": "ins_asst"
+      },
+      {
+       "t": "금소법 AI",
+       "id": "cs_gso"
+      },
+      {
+       "t": "보장분석 상담자료",
+       "id": "sangdam"
+      },
+      {
+       "t": "보험의 기준 · 셀프 점검",
+       "id": "kijun"
+      },
+      {
+       "t": "재무&보장 상담자료",
+       "id": "fp_deck"
+      },
+      {
+       "t": "TA 스크립트",
+       "id": "ta_script"
+      },
+      {
+       "t": "보낼 말 모음",
+       "id": "saybook"
+      },
+      {
+       "t": "30초 TA · 무사고 할인",
+       "id": "silson5"
+      },
+      {
+       "t": "재무설계 계산기",
+       "id": "finance"
+      },
+      {
+       "t": "실무 계산기",
+       "id": "calc"
+      },
+      {
+       "t": "고객에게 전할 뉴스",
+       "id": "news_live"
+      },
+      {
+       "t": "정책·상품 뉴스",
+       "id": "biz_news"
+      },
+      {
+       "t": "블로그",
+       "id": "blog"
+      },
+      {
+       "t": "Threads",
+       "id": "threads"
+      },
+      {
+       "t": "인스타그램",
+       "id": "insta"
+      },
+      {
+       "t": "유튜브&릴스",
+       "id": "video"
+      },
+      {
+       "t": "콘텐츠 캘린더",
+       "id": "calendar"
+      },
+      {
+       "t": "외부글 심의필터",
+       "id": "simui"
+      },
+      {
+       "t": "메타 광고 가이드",
+       "id": "mkt_meta"
+      },
+      {
+       "t": "키워드 검색량",
+       "id": "mkt_volume"
+      },
+      {
+       "t": "키워드 조합기",
+       "id": "mkt_combine"
+      },
+      {
+       "t": "리드 랜딩페이지",
+       "id": "mkt_landing"
+      },
+      {
+       "t": "디지털 명함",
+       "id": "mkt_card"
+      },
+      {
+       "t": "소상공인 AI 답글",
+       "id": "ext_reply"
+      },
+      {
+       "t": "스레드 반자동발행",
+       "id": "ext_thread"
+      },
+      {
+       "t": "네이버 광고 대량등록기",
+       "id": "ext_naver"
+      },
+      {
+       "t": "APEX 사용가이드",
+       "id": "manual"
+      },
+      {
+       "t": "APEX 마스터 과정",
+       "id": "apexmaster"
+      },
+      {
+       "t": "거절 근육 훈련",
+       "id": "rej_gym"
+      },
+      {
+       "t": "보험 마스터 아카데미",
+       "id": "bohum"
+      },
+      {
+       "t": "90일 아카데미",
+       "id": "academy"
+      },
+      {
+       "t": "신입 TA 교육",
+       "id": "ta_train"
+      },
+      {
+       "t": "TA 전체 대본",
+       "id": "ta_say"
+      },
+      {
+       "t": "지인 8주 성장 프로그램",
+       "id": "jiin_grow"
+      },
+      {
+       "t": "화법 한 권",
+       "id": "talkbook"
+      },
+      {
+       "t": "DB 영업 행동 가이드북",
+       "id": "db_guide"
+      },
+      {
+       "t": "재무설계 실전화법서",
+       "id": "fp_talk"
+      },
+      {
+       "t": "내 코칭",
+       "id": "mycoach"
+      },
+      {
+       "t": "B·C·D 영업 강의",
+       "id": "bcd_lec"
+      },
+      {
+       "t": "APEX ACADEMY | 노션",
+       "id": "academy_notion"
+      },
+      {
+       "t": "조직도",
+       "id": "org"
+      },
+      {
+       "t": "채용 대기열",
+       "id": "recruit"
+      },
+      {
+       "t": "출근 현황",
+       "id": "attend"
+      },
+      {
+       "t": "대표 브리핑",
+       "id": "report"
+      },
+      {
+       "t": "APEX 교육 캘린더",
+       "id": "educal"
+      },
+      {
+       "t": "EM 전용 운영센터 ↗",
+       "id": "emcenter"
+      },
+      {
+       "t": "3W 축하 배너",
+       "id": "banner3w"
+      },
+      {
+       "t": "시상식 PPT",
+       "id": "awards_ppt"
+      },
+      {
+       "t": "회사 시상",
+       "id": "award_hub"
+      },
+      {
+       "t": "감사로그",
+       "id": "audit"
+      },
+      {
+       "t": "정책자금",
+       "id": "biz_fund"
+      },
+      {
+       "t": "세금컨설팅",
+       "id": "biz_tax"
+      },
+      {
+       "t": "보험 솔루션",
+       "id": "biz_ins"
+      },
+      {
+       "t": "퇴직금 관리",
+       "id": "biz_retire"
+      },
+      {
+       "t": "직원관리",
+       "id": "biz_staff"
+      },
+      {
+       "t": "주식관리",
+       "id": "inv_stock"
+      },
+      {
+       "t": "펀드관리",
+       "id": "inv_fund"
+      },
+      {
+       "t": "성과·자산배분",
+       "id": "inv_perf"
+      },
+      {
+       "t": "증권 전달",
+       "id": "pdel"
+      },
+      {
+       "t": "계약관리 판단",
+       "id": "contracts"
+      },
+      {
+       "t": "배서 안내서",
+       "id": "endorse"
+      },
+      {
+       "t": "청구·사후관리",
+       "id": "claims"
+      },
+      {
+       "t": "AI 실비계산기",
+       "id": "med_silbi"
+      },
+      {
+       "t": "AI 건강검진",
+       "id": "med_checkup"
+      },
+      {
+       "t": "자동차사고 과실·보상",
+       "id": "car_fault"
+      },
+      {
+       "t": "설정",
+       "id": "settings"
+      },
+      {
+       "t": "요금제·구독",
+       "id": "pricing"
+      },
+      {
+       "t": "약관·개인정보",
+       "id": "terms"
+      },
+      {
+       "t": "출발 점검",
+       "id": "ready"
+      },
+      {
+       "t": "시스템 점검",
+       "id": "health"
+      },
+      {
+       "t": "오늘의 AI 비서",
+       "id": "assistant"
+      },
+      {
+       "t": "음성 비서",
+       "id": "voiceasst"
+      },
+      {
+       "t": "내 업적 입력",
+       "id": "myperf"
+      },
+      {
+       "t": "TFA 업무관리",
+       "id": "airep"
+      },
+      {
+       "t": "4년 유지관리",
+       "id": "keep4"
+      },
+      {
+       "t": "거절 고객 소식",
+       "id": "rjnews"
+      },
+      {
+       "t": "상담카드·팩트파인딩",
+       "id": "fact_find"
       }
      ]
     }
@@ -2030,7 +2648,7 @@ var DATA = {
      "t": "설계사가 하는 것 — 기록과 결과",
      "leaves": [
       {
-       "t": "DB 통합 CRM",
+       "t": "팀·DB 관리",
        "id": "crm"
       },
       {
@@ -2117,7 +2735,7 @@ var DATA = {
        "id": "mkt_landing"
       },
       {
-       "t": "DB 통합 CRM",
+       "t": "팀·DB 관리",
        "id": "crm"
       }
      ]
@@ -2130,7 +2748,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "DB 통합 CRM",
+       "t": "팀·DB 관리",
        "id": "crm"
       },
       {
@@ -2171,7 +2789,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "고객 365일",
+       "t": "고객",
        "id": "clients"
       },
       {
@@ -2243,7 +2861,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "고객 365일",
+       "t": "고객",
        "id": "clients"
       }
      ]
@@ -2273,7 +2891,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "DB 통합 CRM",
+       "t": "팀·DB 관리",
        "id": "crm"
       }
      ]
@@ -2358,7 +2976,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "DB 통합 CRM",
+       "t": "팀·DB 관리",
        "id": "crm"
       }
      ]
@@ -2413,7 +3031,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "고객 365일",
+       "t": "고객",
        "id": "clients"
       }
      ]
@@ -2452,7 +3070,7 @@ var DATA = {
        "id": null
       },
       {
-       "t": "DB 통합 CRM",
+       "t": "팀·DB 관리",
        "id": "crm"
       }
      ]
@@ -2493,9 +3111,10 @@ var DATA = {
  "menu": {
    "emcenter": {
     "n": "EM 전용 운영센터",
-    "g": "성장",
+    "g": "조직 관리",
     "d": "팀 업적·시책·월급을 다루는 따로 선 사이트로 간다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "insight": {
     "n": "상품전략기",
@@ -2503,17 +3122,36 @@ var DATA = {
     "d": "보험사 GA 소식지·약관을 달마다 읽어 이번 달 결론·추천 순위·조합 세트·약관 비교를 한 쪽에 모은다 — 🎣 문 열기(첫 마디·5분 대본) · 📘 약관 원문 직접 비교까지",
     "k": []
    },
-   "edu": {
-    "n": "성장 로드맵",
-    "g": "성장",
-    "d": "입사부터 경력자까지 레벨 하나씩 — 한 길(열두 주제 합격까지) · 매번 · 고객 앞",
+   "cs_deck": {
+    "n": "상담자료",
+    "g": "상담 도구",
+    "d": "고객 앞에서 펴 놓는 자료 셋(보장분석 상담자료 · 재무&보장 · 보험의 기준)을 고르는 판",
+    "k": []
+   },
+   "cs_say": {
+    "n": "말하기",
+    "g": "상담 도구",
+    "d": "전화 · 문자로 건네는 말 셋(TA 스크립트 · 30초 TA · 보낼 말 모음)을 고르는 판",
+    "k": []
+   },
+   "cs_ai": {
+    "n": "AI 에게 묻기",
+    "g": "상담 도구",
+    "d": "상담 앞뒤로 AI 에게 묻는 넷(상담 어시스턴트 · 니즈 시뮬레이터 · 보험 비서 · 금소법 AI)을 고르는 판",
+    "k": []
+   },
+   "cs_calc": {
+    "n": "계산기",
+    "g": "상담 도구",
+    "d": "재무설계 계산기 · 실무 계산기 둘을 고르는 판",
     "k": []
    },
    "educal": {
     "n": "APEX 교육 캘린더",
-    "g": "성장",
+    "g": "조직 관리",
     "d": "월간 교육 일정·신입 교육 주간·팀별 교육·운영표를 한 장에 모은다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "mikki": {
     "n": "미끼 레이더",
@@ -2531,13 +3169,21 @@ var DATA = {
     "n": "TFA 업무관리",
     "g": "하루 시작",
     "d": "밀린 일과 빨간 글씨를 잡아 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "myperf": {
     "n": "내 업적 입력",
     "g": "하루 시작",
     "d": "신계약을 넣으면 담당 EM 업적 입력에 들어가고 다음 달 받을 돈이 보인다 (EM 운영센터 새 탭)",
-    "k": []
+    "k": [],
+    "hide": true
+   },
+   "c600": {
+    "n": "고객관리 [600클럽]",
+    "g": "하루 시작",
+    "d": "오늘 600클럽 점수 · 오늘 권유([했어요]) · 포지션별 오늘 걸 분 · 이번 달 600P — 홈 「오늘의 미션」 과 같은 셈을 한 화면에",
+    "k": ["🏆 오늘 점수 · 자비스 권유", "🎯 오늘 권유 [했어요]", "👥 포지션별 오늘 걸 분", "📅 이번 달 600P"]
    },
    "mytodo": {
     "n": "내 할 일",
@@ -2549,13 +3195,15 @@ var DATA = {
     "n": "오늘의 AI 비서",
     "g": "하루 시작",
     "d": "오늘 뭘 하면 되는지 AI 가 짚어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "voiceasst": {
     "n": "음성 비서",
     "g": "하루 시작",
     "d": "말로 물어보고 말로 답을 듣는다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "brain": {
     "n": "윤시현의 두뇌",
@@ -2565,90 +3213,119 @@ var DATA = {
     "hide": true
    },
    "clients": {
-    "n": "고객 365일",
+    "n": "고객",
     "g": "내 고객",
-    "d": "고객 한 사람의 1년치가 다 들어 있다",
+    "d": "내 고객 한 명단 — 365일 고객과 CRM 배정 분이 다음 연락일 차례로",
     "k": []
    },
    "rjnews": {
     "n": "거절 고객 소식",
     "g": "내 고객",
     "d": "거절하신 분께 팔지 않고 매일 바뀌는 소식 한 통 — 보험 점검 · 경제 · 연금 · 보험 · 지원금, 그만 받기까지",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "keep4": {
     "n": "4년 유지관리",
     "g": "내 고객",
     "d": "계약일부터 48개월 — 매달 보낼 말과 석 달마다 전화로 확인·전달할 것을 지금 와 있는 달 하나씩 세운다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "fact_find": {
     "n": "상담카드·팩트파인딩",
     "g": "내 고객",
     "d": "상담 전에 물어볼 것을 정리해 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "crm": {
-    "n": "DB 통합 CRM",
-    "g": "내 고객",
-    "d": "명단·통화·약속·단계를 굴리는 본진",
+    "n": "팀·DB 관리",
+    "g": "조직 관리",
+    "d": "팀 배정·지역 동선·통계 — 고객 한 분은 「고객」 한 곳",
+    "k": []
+   },
+   "org_hub": {
+    "n": "팀 운영",
+    "g": "조직 관리",
+    "d": "사람 · 교육·브리핑 · 축하·기록 — 여덟 화면을 고르는 판 (열 수 있는 것만 섭니다)",
     "k": []
    },
    "bojang": {
-    "n": "전&후 만들기 · AI 리포트",
+    "n": "보장분석 AI 리포트",
     "g": "증권 분석",
     "d": "보장분석 PDF 를 상담용 리포트로 바꾼다",
     "k": [],
     "hide": true
    },
    "bapd": {
-    "n": "전&후 만들기 · 제안서 설명자료",
+    "n": "컨설팅 자료 · 윤시현의 두뇌 · 제안서 요약 · 카톡 요약",
     "g": "증권 분석",
-    "d": "보장분석·제안서 PDF 로 컨셉을 잡고 대본이 붙은 16:9 설명자료를 만든다",
+    "d": "🧠 팩트파인딩으로 상담 방향 · 📄 제안서를 설명자료로 요약 · 💬 제안서마다 카톡 한 통",
     "k": [],
     "hide": true
+   },
+   "an_hub": {
+    "n": "보장분석",
+    "g": "증권 분석",
+    "d": "고객 증권 보기 · 제안서 · 상담 순서 — 세 화면을 고르는 판 (열 수 있는 것만 섭니다)",
+    "k": []
    },
    "compare": {
     "n": "제안서 비교",
     "g": "증권 분석",
     "d": "여러 회사 제안서를 한 표로 비교한다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "frmake": {
-    "n": "보장분석 전&후 만들기",
+    "n": "보장분석 컨설팅 자료",
     "g": "증권 분석",
-    "d": "기존 보험과 새 제안을 한 화면에서 만들어 고객 화면으로 넘긴다",
-    "k": []
+    "d": "지금 보험을 정리하고 새 제안과 전·후로 나란히 견줘 고객 화면으로 넘긴다 — 보장분석 전&후 비교자료",
+    "k": [],
+    "hide": true
+   },
+   "reco": {
+    "n": "보험추천 · 가족 한 장",
+    "g": "증권 분석",
+    "d": "보장분석이나 나이만 넣으면 빈칸마다 이번 달 상품과 약관 원문을 보여 주고, 가족 전체의 설계 전후를 한 장으로 본다",
+    "k": [],
+    "hide": true
    },
    "onecmp": {
     "n": "한장 보험료 비교",
     "g": "증권 분석",
     "d": "같은 담보를 어느 회사가 제일 싸게 주는지 한 장으로 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ai_prop": {
     "n": "AI 제안서 생성",
     "g": "증권 분석",
     "d": "조건을 넣으면 제안서를 만들어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "katalk": {
     "n": "제안서 카톡설명",
     "g": "증권 분석",
     "d": "제안서를 카톡으로 보낼 말로 바꿔 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "interpret": {
     "n": "보험 해석",
     "g": "증권 분석",
-    "d": "약관에 뭐라 적혔는지 찾아 읽어 준다",
-    "k": []
+    "d": "고객의 첫 목표에 맞춰 무엇을 · 왜 물어야 하는지 단계별로 안내한다 (가이드 상담)",
+    "k": [],
+    "hide": true
    },
    "treatpay": {
     "n": "치료비 지급지도",
     "g": "증권 분석",
     "d": "병에 걸리면 돈이 얼마나 드는지 보여 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "wallets": {
     "n": "8통장 진단지도",
@@ -2663,37 +3340,43 @@ var DATA = {
      "은퇴·연금 통장",
      "간병·장기요양 통장",
      "자산이전·상속 통장"
-    ]
+    ],
+    "hide": true
    },
    "cs_assist": {
     "n": "AI 상담 어시스턴트",
     "g": "상담 도구",
     "d": "상담 준비와 상담 뒤 복기를 도와준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "cs_needs": {
     "n": "니즈 시뮬레이터",
     "g": "상담 도구",
     "d": "고객이 왜 필요한지 눈앞에서 보여 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "bohum": {
     "n": "보험 마스터 아카데미",
     "g": "성장",
     "d": "질병백과·수술분류·치료비·화법을 스스로 익힌다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ins_asst": {
     "n": "보험 비서",
     "g": "상담 도구",
     "d": "보험 관련 궁금한 것을 물어보는 곳",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "cs_gso": {
     "n": "금소법 AI",
     "g": "상담 도구",
     "d": "금소법에 맞게 말했는지 봐 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "utphoto": {
     "n": "비대면 상담사진·멘트",
@@ -2716,19 +3399,22 @@ var DATA = {
      "사례 + 한 줄 스토리",
      "프리미엄 — 촘촘 20단계",
      "마무리 — 보험, 그리고 사람"
-    ]
+    ],
+    "hide": true
    },
    "fp_deck": {
     "n": "재무&보장 상담자료",
     "g": "상담 도구",
     "d": "고객 앞에서 여는 재무설계 화면",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "fp_talk": {
     "n": "재무설계 실전화법서",
     "g": "성장",
     "d": "재무설계 상담에서 쓸 말을 모아 뒀다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "dz_guide": {
     "n": "질병 보험가이드",
@@ -2742,7 +3428,8 @@ var DATA = {
     "d": "상황마다 보낼 문자·카톡을 한자리에서 — 미접촉·부재·거절·TA·AP·PC·CS·기고객·입원·약속",
     "k": [
      "대본은 apex-stage.js 한 표에서 옵니다 (고객 카드·CRM 과 같은 글)"
-    ]
+    ],
+    "hide": true
    },
    "ta_script": {
     "n": "TA 스크립트",
@@ -2750,7 +3437,17 @@ var DATA = {
     "d": "전화로 무엇을 말할지 — 첫 마디부터 거절처리까지",
     "k": [
      "DB 통합 CRM 이 보는 것과 같은 글 (한 파일)"
-    ]
+    ],
+    "hide": true
+   },
+   "db_guide": {
+    "n": "DB 영업 행동 가이드북",
+    "g": "성장",
+    "d": "TA 약속 직후부터 AP · PC · 청약 · 소개 · 월목 관리 · 고객 기록까지 언제 무엇을 할지 — 복사하는 문구 · 장마다 그 일을 하는 APEX 화면으로",
+    "k": [
+     "부록 — 보험계약 3대 기본 지키기 · 보험 용어 15 · A4 로 뽑으면 장마다 새 쪽"
+    ],
+    "hide": true
    },
    "talkbook": {
     "n": "화법 한 권",
@@ -2758,7 +3455,8 @@ var DATA = {
     "d": "첫 연락부터 소개까지 상담 차례대로 — 장마다 목표 · 그대로 읽는 대본 · 니즈환기 · 질문 포인트 · 거절 · 카톡 · 더 깊게 · 연습",
     "k": [
      "글은 TA 스크립트 · 거절 28 · 카톡 묶음 · 미끼 걱정 10 과 같은 한 표 (apex-stage.js · mikki-talk-data.js)"
-    ]
+    ],
+    "hide": true
    },
    "ta_say": {
     "n": "TA 전체 대본",
@@ -2766,7 +3464,8 @@ var DATA = {
     "d": "화제 일곱 · 여는 말부터 거절처리까지 — 두 자리 중 하나로 약속을 정한다",
     "k": [
      "TA 스크립트와 같은 한 파일 (거절처리 표도 한 곳)"
-    ]
+    ],
+    "hide": true
    },
    "ta_train": {
     "n": "신입 TA 교육",
@@ -2774,7 +3473,8 @@ var DATA = {
     "d": "신입이 첫 전화를 걸 수 있게 — 6단계 스크립트 · 질문지 · 거절이 나오면 한 술 원하고 다시 끌고 오기",
     "k": [
      "거절 멘트는 TA 스크립트·거절 근육 훈련과 같은 한 표 (apex-stage.js)"
-    ]
+    ],
+    "hide": true
    },
    "silson5": {
     "n": "30초 TA · 무사고 할인",
@@ -2784,7 +3484,8 @@ var DATA = {
      "숫자는 금융위원회 보도자료 원문에서만 — 11월 제도는 예정·예시로",
      "뼈대는 사장님 이미지의 보장분석디비 스크립트 6단계 — 원문 줄은 신입 TA 교육과 한 글자씩 같게",
      "찾아 드린 사례는 직접 적은 것만, 이름 없이, 이 기기에만"
-    ]
+    ],
+    "hide": true
    },
    "rej_gym": {
     "n": "거절 근육 훈련",
@@ -2792,7 +3493,8 @@ var DATA = {
     "d": "거절을 어떻게 해석하고 다룰지 배우고, 10일 연속 과정 목표 · 거절 역할극 · 거절 일기로 익숙해진다",
     "k": [
      "역할극 멘트는 TA 스크립트와 같은 거절처리 표 (한 곳)"
-    ]
+    ],
+    "hide": true
    },
    "kijun": {
     "n": "보험의 기준 · 셀프 점검",
@@ -2802,6 +3504,16 @@ var DATA = {
      "덱은 한 벌 — 코스는 순서·숨김만 이 기기에 담는다(코스 파일로 주고받기)",
      "셀프 점검의 문항·판정과 「약관·심사」 문구는 모두 같은 한 벌 — 각자 정하는 것은 문항 고르기·순서·보내는 이름·첫인사",
      "고객 이름은 링크에 안 넣는다 · 아무것도 서버로 보내지 않는다"
+    ],
+    "hide": true
+   },
+   "sinip": {
+    "n": "정착 4주 교과서",
+    "g": "성장",
+    "d": "성장 대표 칸 — 신입 TFA 개인별 육성관리표(엑셀) 그대로 · 통과하면 📈 변액 과정으로 · 맨 아래 📚 전체 과목 — 44과제를 1~4점으로 매기는 채점표(3점 이상 완료 · 확인일 저절로) · 역량 5줄 초기/4주차 · 준법 · 최종 판정(통과 / 보완교육·재평가) · 4주 구성(주마다 과제와 보험 마스터 아카데미 · TA · 화법 한 권 · 담보 사전의 그 쪽) · 주간 체크인 · 월간 피드백 · 30·60·90일 · 인쇄 · 엑셀 받기",
+    "k": [
+     "과제 글은 엑셀 그대로 한 곳(sinip-data.js) — 앱에 맞는 자료가 없는 과제는 비워 두고 지어 넣지 않는다",
+     "교육생마다 서버 표 sinip_card 한 줄 — 관리자(팀을 보는 역할)가 같이 본다"
     ]
    },
    "jiin_grow": {
@@ -2811,7 +3523,8 @@ var DATA = {
     "k": [
      "명단은 비어서 온다 — 실명은 이 기기에만, 인쇄·CSV 는 이름을 가린 채가 기본",
      "다리 대본에 그 고객의 찾은 금액·단서가 들어가고, 없으면 지어 채우지 않는다"
-    ]
+    ],
+    "hide": true
    },
    "bcd_lec": {
     "n": "B·C·D 영업 강의",
@@ -2820,7 +3533,8 @@ var DATA = {
     "k": [
      "강사 이야기 · 타임라인은 비어서 온다 — 안 적은 장은 발표에서 건너뛰고 지어 넣지 않는다",
      "인생 곡선 · 증명의 계단 · 장면 장은 타임라인 한 벌에서 그린다 · 적은 글은 이 기기에만"
-    ]
+    ],
+    "hide": true
    },
    "mikki_talk": {
     "n": "미끼상품&접촉전략",
@@ -2848,7 +3562,8 @@ var DATA = {
      "🧭 상담 가이드 — 계약으로 잇는 말",
      "🧾 종합 재무설계 — 한 장으로 정리",
      "└ 투자 안: ETF(여러 종목을 묶은 상품)·주식 / 배당주 / 메트라이프 변액 / 카디프 변액 / 투자 컨설팅 / 변액 컨설팅"
-    ]
+    ],
+    "hide": true
    },
    "calc": {
     "n": "실무 계산기",
@@ -2862,25 +3577,29 @@ var DATA = {
      "연금 소득공백 계산기",
      "간병·요양 자금 계산기",
      "상속세 개산 계산기"
-    ]
+    ],
+    "hide": true
    },
    "inv_stock": {
     "n": "주식관리",
     "g": "투자·경제",
     "d": "고객 주식을 정리해 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "inv_fund": {
     "n": "펀드관리",
     "g": "투자·경제",
     "d": "고객 펀드를 정리해 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "inv_perf": {
     "n": "성과·자산배분",
     "g": "투자·경제",
     "d": "수익이 어땠는지, 어떻게 나눌지 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "inv_econ": {
     "n": "경제동향 실시간",
@@ -2888,11 +3607,18 @@ var DATA = {
     "d": "지금 경제가 어떤지 실시간으로 본다",
     "k": []
    },
+   "cc_hub": {
+    "n": "계약 · 청구",
+    "g": "계약·청구",
+    "d": "계약하고 나서 · 청구 — 일곱 화면을 고르는 판 (열 수 있는 것만 섭니다)",
+    "k": []
+   },
    "pdel": {
     "n": "증권 전달",
     "g": "계약·청구",
     "d": "증권을 직접 전해 드리는 자리 — 전달 화법과 속지·안내장",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "contracts": {
     "n": "계약관리 판단",
@@ -2916,49 +3642,69 @@ var DATA = {
      "품질보증해지",
      "실효(효력상실)",
      "승환계약(갈아타기)"
-    ]
+    ],
+    "hide": true
    },
    "endorse": {
     "n": "배서 안내서",
     "g": "계약·청구",
     "d": "계약 내용을 바꿀 때 안내서를 만든다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "claims": {
     "n": "청구·사후관리",
     "g": "계약·청구",
     "d": "보험금 청구와 그 뒤 관리를 챙긴다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "med_silbi": {
     "n": "AI 실비계산기",
     "g": "계약·청구",
     "d": "실비가 얼마 나올지 계산해 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "med_checkup": {
     "n": "AI 건강검진",
     "g": "계약·청구",
     "d": "건강검진 결과를 읽어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "med_disclosure": {
     "n": "알릴의무/보험금찾아줌",
     "g": "하루 시작",
     "d": "심평원 PDF 하나로 알릴의무를 거르고, 예외질환에 맞는 가입 가능한 회사·상품과 못 받은 보험금까지 한 번에",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "car_fault": {
     "n": "자동차사고 과실·보상",
     "g": "계약·청구",
     "d": "자동차 사고 과실과 보상을 따져 준다",
+    "k": [],
+    "hide": true
+   },
+   "fee_find": {
+    "n": "수수료·시책 찾기",
+    "g": "자료 조회",
+    "d": "EM센터 수수료표(익월 · 총 %)와 이번 달 시책을 회사 · 상품 · 구분으로 찾는다 — 설계사 내부용",
+    "k": ["💰 수수료(익월 · 총)", "🎯 이번 달 시책"]
+   },
+   "ref_find": {
+    "n": "찾아보기",
+    "g": "자료 조회",
+    "d": "보험사 전산 · 질병코드 · 수술명 · 심평원을 한 칸에서 찾는다",
     "k": []
    },
    "ref_jeonsan": {
     "n": "보험사 전산",
     "g": "자료 조회",
     "d": "보험사 전산 사이트를 한곳에서 연다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ref_underwrite": {
     "n": "예외질환 인수확인",
@@ -2971,19 +3717,22 @@ var DATA = {
     "n": "질병코드·특약",
     "g": "자료 조회",
     "d": "질병코드와 맞는 특약을 찾는다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ref_surgery": {
     "n": "수술명 검색",
     "g": "자료 조회",
     "d": "수술 이름으로 보장 여부를 찾는다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ref_hira": {
     "n": "건강보험심사평가원",
     "g": "자료 조회",
     "d": "건강보험심사평가원 자료를 찾아본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ref_hidden": {
     "n": "보험금 찾아줌",
@@ -3002,31 +3751,36 @@ var DATA = {
     "n": "정책자금",
     "g": "법인 컨설팅",
     "d": "받을 수 있는 정책자금을 찾아 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "biz_tax": {
     "n": "세금컨설팅",
     "g": "법인 컨설팅",
     "d": "세금 줄일 방법을 정리해 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "biz_ins": {
     "n": "보험 솔루션",
     "g": "법인 컨설팅",
     "d": "법인에 맞는 보험을 설계한다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "biz_retire": {
     "n": "퇴직금 관리",
     "g": "법인 컨설팅",
     "d": "퇴직금을 어떻게 쌓을지 잡아 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "biz_staff": {
     "n": "직원관리",
     "g": "법인 컨설팅",
     "d": "직원 관련 챙길 것을 정리한다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "content": {
     "n": "콘텐츠 제작",
@@ -3040,103 +3794,126 @@ var DATA = {
     "d": "고객에게 보낼 만한 뉴스를 골라 준다",
     "k": [
      "그날그날 바뀝니다 — 고객에게 보낼 뉴스 다섯 꼭지"
-    ]
+    ],
+    "hide": true
    },
    "biz_news": {
     "n": "정책·상품 뉴스",
     "g": "콘텐츠 제작",
     "d": "정책과 상품이 뭐가 바뀌었는지 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "blog": {
     "n": "블로그",
     "g": "콘텐츠 제작",
     "d": "검색에 걸리는 블로그 글을 써 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "threads": {
     "n": "Threads",
     "g": "콘텐츠 제작",
     "d": "스레드 글을 여러 개 만들어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "insta": {
     "n": "인스타그램",
     "g": "콘텐츠 제작",
     "d": "인스타 글과 해시태그를 만들어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "video": {
     "n": "유튜브&릴스",
     "g": "콘텐츠 제작",
     "d": "유튜브·릴스 제목과 대본을 만들어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "calendar": {
     "n": "콘텐츠 캘린더",
     "g": "콘텐츠 제작",
     "d": "한 달치 올릴 거리를 짜 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "simui": {
     "n": "외부글 심의필터",
     "g": "콘텐츠 제작",
     "d": "쓴 글이 광고 규정에 걸리는지 봐 준다",
+    "k": [],
+    "hide": true
+   },
+   "mkt_hub": {
+    "n": "광고 · 유입",
+    "g": "광고·유입",
+    "d": "광고 내기 · 키워드 찾기 · 나를 알리기 — 여덟 도구를 고르는 판",
     "k": []
    },
    "mkt_meta": {
     "n": "메타 광고 가이드",
     "g": "광고·유입",
     "d": "메타(인스타·페북) 광고 거는 법",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "mkt_volume": {
     "n": "키워드 검색량",
     "g": "광고·유입",
     "d": "그 단어를 사람들이 얼마나 찾나 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "mkt_combine": {
     "n": "키워드 조합기",
     "g": "광고·유입",
     "d": "쓸 만한 검색어를 잔뜩 만들어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "mkt_landing": {
     "n": "리드 랜딩페이지",
     "g": "광고·유입",
     "d": "문의가 들어오는 소개 페이지를 만든다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "mkt_card": {
     "n": "디지털 명함",
     "g": "광고·유입",
     "d": "링크·QR 로 보내는 모바일 명함",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ext_reply": {
     "n": "소상공인 AI 답글",
     "g": "광고·유입",
     "d": "사장님 가게 리뷰에 답글을 달아 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ext_thread": {
     "n": "스레드 반자동발행",
     "g": "광고·유입",
     "d": "스레드에 반자동으로 올려 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ext_naver": {
     "n": "네이버 광고 대량등록기",
     "g": "광고·유입",
     "d": "네이버 광고를 한 번에 등록한다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "recruit": {
     "n": "채용 대기열",
     "g": "조직 관리",
     "d": "후보가 링크로 넣은 접수를 모아 보고, 누구부터 연락할지 정한다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "banner3w": {
     "n": "3W 축하 배너",
@@ -3144,36 +3921,79 @@ var DATA = {
     "d": "사진·주수·성함·소속을 넣으면 금박 축하 배너로 뽑는다 — 얼굴 위주 사진은 팔짱 상반신으로 합성(얼굴은 크기만)",
     "k": [
      "사진은 이 기기 안에서만 처리 — 서버로 안 감 (banner.html · 재료 app/banner/)"
-    ]
+    ],
+    "hide": true
    },
+   "awards_ppt": {
+    "n": "시상식 PPT",
+    "g": "조직 관리",
+    "d": "엑셀에 사람만 넣으면 시상식 PPT 한 벌 — 3W · 클럽 등급 · 사업단 리뷰 · MVP(영화식 소개 영상 → 발표) · 테마 다섯",
+    "k": [
+     "엑셀·사진·PPT 는 이 기기 안에서만 — 서버로 안 감 (awards.html · awards-deck.js)"
+    ],
+    "hide": true
+   },
+   "award_hub": {
+    "n": "회사 시상",
+    "g": "조직 관리",
+    "d": "시상식 PPT 와 3W 축하 배너를 한 칸에서 — 위 단추로 오가고, 오가도 적던 명단 · 넣던 사진은 그대로",
+    "k": [
+     "몸은 그대로 둘 (awards.html · banner.html) — 엑셀·사진은 이 기기 안에서만"
+    ],
+    "hide": true
+   },
+
    "org": {
     "n": "조직도",
     "g": "조직 관리",
     "d": "우리 조직이 어떻게 생겼는지 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "attend": {
     "n": "출근 현황",
     "g": "조직 관리",
     "d": "누가 나왔는지 오늘 출근을 본다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "audit": {
     "n": "감사로그",
     "g": "조직 관리",
     "d": "누가 무엇을 했는지 기록이 남는다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "manual": {
     "n": "APEX 사용가이드",
     "g": "성장",
     "d": "APEX 를 처음 쓸 때 보는 설명서",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "academy_notion": {
     "n": "APEX ACADEMY | 노션",
     "g": "성장",
     "d": "노션에 정리된 교육 자료",
+    "k": [],
+    "hide": true
+   },
+   "day_hub": {
+    "n": "하루 도구",
+    "g": "하루 시작",
+    "d": "AI 에게 묻기 · 기록 — 네 화면을 고르는 판 (열 수 있는 것만 섭니다)",
+    "k": []
+   },
+   "cust_hub": {
+    "n": "고객 관리",
+    "g": "내 고객",
+    "d": "4년 유지관리 · 거절 고객 소식 · 상담카드 — 세 화면을 고르는 판",
+    "k": []
+   },
+   "sys_hub": {
+    "n": "설정 · 안내",
+    "g": "시스템",
+    "d": "설정·점검 · 요금·약속 — 다섯 화면을 고르는 판 (열 수 있는 것만 섭니다)",
     "k": []
    },
    "notice": {
@@ -3186,31 +4006,36 @@ var DATA = {
     "n": "설정",
     "g": "시스템",
     "d": "API 키 같은 기본 설정",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "pricing": {
     "n": "요금제·구독",
     "g": "시스템",
     "d": "요금제와 구독 상태",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "terms": {
     "n": "약관·개인정보",
     "g": "시스템",
     "d": "약관과 개인정보 안내",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "ready": {
     "n": "출발 점검",
     "g": "시스템",
     "d": "쓰기 전에 준비가 됐는지 점검",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "health": {
     "n": "시스템 점검",
     "g": "시스템",
     "d": "시스템이 잘 도는지 점검",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "me": {
     "n": "나 — 알람 · 내 숫자",
@@ -3242,7 +4067,8 @@ var DATA = {
     "n": "대표 브리핑",
     "g": "조직 관리",
     "d": "숫자 셋으로 정리된 대표용 보고",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "daily": {
     "n": "매일 취합",
@@ -3282,19 +4108,22 @@ var DATA = {
     "n": "내 코칭",
     "g": "성장",
     "d": "나에게 필요한 코칭 거리를 짚어 준다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "apexmaster": {
     "n": "APEX 마스터 과정",
     "g": "성장",
     "d": "하루 한 장씩 실제로 만들어 보며 익힌다 — 열넷이면 끝난다",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "academy": {
     "n": "90일 아카데미",
     "g": "성장",
     "d": "90일 로드맵 · 12주 커리큘럼 · 졸업 기준을 스스로 점검",
-    "k": []
+    "k": [],
+    "hide": true
    },
    "growboard": {
     "n": "성장판",
@@ -4290,6 +5119,15 @@ if (inCrm){
      입니다 (5번). 이 쪽은 「내려앉혀 달라」 고 말할 뿐입니다.
    ★ 본체가 옛 판이라 jvDock 이 없으면 <b>지금까지 하던 대로</b> 그 화면으로
      갑니다 — 새 길이 막히면 옛 길로 (6번).                              */
+/* 🧹 판 X787 — 본체가 걷은 화면(TAB_MOVED)이면 옮겨 간 화면 id · 🧠📄💬(bapd:*)는 「전·후 만들기」(frmake) 안에 있습니다 */
+function jvMv(id){
+  try { if (inCrm && typeof window.parent.tabMovedTo === 'function') return window.parent.tabMovedTo(id) || id; } catch(e){}
+  return id;
+}
+/* 판 X854 — 본체 TAB_MOVED 에서 「칸:탭」 으로 옮겨 간 것인가(보장분석 bapd:… 은 빼고) — 열 때 옛 id 를 들고 가야 그 탭에 앉습니다 */
+function jvSub(id){
+  try { return !!(inCrm && typeof window.parent.navMovedSub === 'function' && window.parent.navMovedSub(id)); } catch(e){ return false; }
+}
 function jvHere(id){
   if (!id) return;
   if (!inCrm){ window.open(BASE + id, '_blank', 'noopener'); return; }
@@ -4664,7 +5502,9 @@ var VOICE_PREF = ['InJoon','인준','Minsu','민수','Hyunsu','현수','Male','�
                   'Google 한국의','Google 한국어','Google Korean','Yuna','유나',
                   'SunHi','선히','Heami','혜미','Microsoft'];
 var VOICE_MALE = /InJoon|인준|Minsu|민수|Hyunsu|현수|Male|남성/i;
-var TTS = {on:(LS.get('map_voice','1') === '1'), v:null};
+/* 🔊 판 X360 — 답이 서면 <b>저절로 읽지 않습니다</b>(사장님이 고르신 「누를 때만」). 🔊 단추를 누르면 그 줄을 읽고,
+   위 띠의 🔈 를 켜 두면 예전처럼 답마다 읽습니다(AI 남자 목소리 · 판 X336 그대로) */
+var TTS = {on:(LS.get('map_voice','0') === '1'), v:null};
 function ttsVoices(){
   try { return window.speechSynthesis ? (window.speechSynthesis.getVoices() || []) : []; }
   catch(e){ return []; }
@@ -4895,8 +5735,9 @@ function speakDev(t, seq){
   } catch(e){}
 }
 /* opt.priv — 앱에 시켜 읽어 온 값(고객·팀원)이 든 답. 서버로 안 보냅니다 (3번) */
+/* opt === true — 🔊 를 <b>누른 것</b>은 저절로 읽기를 꺼 둬도 읽습니다 (판 X360) */
 function speak(text, opt){
-  if (!TTS.on) return;
+  if (!TTS.on && opt !== true && !(opt && opt.force)) return;
   var t = ttsClean(text);
   if (!t) return;
   ttsStop();
@@ -5160,10 +6001,16 @@ function addJ(res, isErr){
   dropThinking();
   var d = document.createElement('div');
   d.className = 'msg j' + (isErr ? ' err' : '');
-  var h = '<div class="bub">' + esc(res.answer || '');
+  /* 👋 첫 인사 (판 X360) — 여덟 줄을 다 읽어야 시작하던 것을 <b>한 줄 + 할 수 있는 것 셋 + 오늘 챙길 것 + 단계마다 물어볼 말</b>로.
+     ★ 인사 글(jvHello().answer)은 지우지 않고 「자비스가 아는 것」 에 접어 둡니다 — 세어 말하는 수가 그대로 남습니다 (5번) */
+  var h = '<div class="bub">' + (res.how === 'hello' ? jvHiHtml(res) : esc(res.answer || ''));
   if (res.scan) h += jvScanHtml(res.scan);
   /* 🔎 <b>찾아 온 값이 맨 위</b> — 길보다 먼저 (판 X270) */
-  var fd = res.found || [], anyRow = fd.some(function(f){ return (f.rows || []).length; });
+  var fd = res.found || [], anyRow;
+  /* 🧮 연금을 셈했으면 <b>셈 카드만</b> (판 X360) — 「50세」 가 장 제목에 걸려 「전립선비대증 보상기준」 이 셈 밑에 붙던 자리.
+     고객 · 코드 · 계약관리(고정 갈래)는 그대로 둡니다 */
+  if (res.pen) fd = fd.filter(function(f){ return !f.know; });
+  anyRow = fd.some(function(f){ return (f.rows || []).length; });
   var hasFound = fd.some(function(f){ return f.strong && (f.rows || []).length; }) || (anyRow && res.how === 'none') || (anyRow && res.how === 'ext');
   if (res.act){ h += jvActHtml(res.act); hasFound = true; }
   if (res.pen){ h += jvPenHtml(res.pen); hasFound = true; }    /* 🧮 연금 계산 (판 X276) */      /* 🛠 시키신 일이 맨 위 (판 X271) */
@@ -5185,7 +6032,11 @@ function addJ(res, isErr){
 
   /* 화면이 없는 걸음(「이름 · 연락처 · 메모 한 줄이면 충분」)도 순서의 일부다 —
      없는 화면 id 만 거른다 (1번 · 없는 곳으로 안 보낸다) */
-  var steps = (res.steps || []).filter(function(s){ return s && (!s.id || MENU[s.id]) && (s.id || s.do); });
+  /* 🧹 판 X787 — 걷은 보장분석 화면(본체 TAB_MOVED)을 가리키는 걸음은 옮겨 간 화면으로 바꿔 보여 줍니다 — 걷은 이름을 다시 꺼내지 않게 */
+  /* 판 X854 — 「칸:탭」 으로 옮겨 간 것(찾아보기의 질병코드 탭 등)은 <b>새 자리 이름</b>으로 보여 주되, 여는 단추는 옛 id 를 들고 갑니다 —
+     본체 go() 가 그 탭을 골라 앉힙니다(open). 보장분석(bapd:…)은 예전 그대로 */
+  var steps = (res.steps || []).map(function(s){ var mv = s && s.id && jvMv(s.id); return (mv && mv !== s.id) ? Object.assign({}, s, {id: mv, open: jvSub(s.id) ? s.id : ''}) : s; })
+    .filter(function(s){ return s && (!s.id || MENU[s.id]) && (s.id || s.do); });
   var shown = {}, nFold = 0;      /* 첫 걸음의 「자세히」 만 펴 둡니다 (판 X245) */
   /* ★ 값을 찾았으면 길은 <b>접어 둡니다</b> — 지우지는 않습니다 (판 X270 · 6번).
      그 화면에서 더 하실 일이 있으면 한 번 눌러 펴십니다. */
@@ -5217,8 +6068,8 @@ function addJ(res, isErr){
           /* 🪟 <b>여기서 보기</b> — 화면은 열되 자비스는 아래 띠로 남습니다 (판 X245).
              「이 화면 열기 ›」 는 <b>그대로 둡니다</b> — 길은 안 지웁니다 (6번). */
           h += '<div class="st-b">' +
-               '<button type="button" class="st-here" data-here="' + s.id + '">🪟 여기서 보기</button>' +
-               '<a href="' + BASE + s.id + '" data-id="' + s.id + '" target="_blank" rel="noopener">이 화면 열기 ›</a></div>';
+               '<button type="button" class="st-here" data-here="' + (s.open || s.id) + '">🪟 여기서 보기</button>' +
+               '<a href="' + BASE + (s.open || s.id) + '" data-id="' + (s.open || s.id) + '" target="_blank" rel="noopener">이 화면 열기 ›</a></div>';
       }
       h += '</div></li>';
     });
@@ -5264,8 +6115,13 @@ function addJ(res, isErr){
   }
   if (res.from) h += '<div class="j-src">근거 — ' + esc(res.from) + (res.title ? ' 「' + esc(res.title) + '」' : '') + '</div>';
   if (foldX) h += '</details>';
-  /* 🤖 AI 의견 자리 — 같은 카드 안에서 기다렸다가 채운다 (한 번에 · 판 X221) */
-  if (res.aiWait) h += '<div class="j-ai" data-ai="1"><b>🤖 AI 의견</b><span class="think"><i></i><i></i><i></i></span></div>';
+  /* 🔎 못 찾았으면 <b>못 찾았다고 먼저</b>, 그다음 이렇게 물으면 찾는다는 칩 (판 X360) — 칩은 자비스가 정말 답하는 물음만 */
+  if (res.how === 'none' && !anyRow && !res.act && !res.pen)
+    h += '<div class="jv-nf"><b>이렇게 물어보시면 찾습니다</b><div class="j-pick">' + JV_NF_Q.map(function(t){
+      return '<button type="button" data-q="' + esc(t[1]).replace(/"/g, '&quot;') + '">' + esc(t[0]) + '</button>'; }).join('') + '</div></div>';
+  /* 🤖 AI 의견 자리 — 같은 카드 안에서 기다렸다가 채운다 (한 번에 · 판 X221).
+     판 X360 — 맨 아래에 <b>접어</b> 둡니다(사장님이 고르신 쪽). AI 의 말은 앱 자료가 아니라서 앱의 답 뒤에 섭니다 */
+  if (res.aiWait) h += '<details class="j-aiw"><summary>🤖 AI 의견 보기 ▾</summary><div class="j-ai" data-ai="1"><b>🤖 AI 의견</b><span class="think"><i></i><i></i><i></i></span></div></details>';
   /* 🧠 윤시현의 두뇌 · 자세히 — 같은 카드 안에서 기다렸다가 채웁니다 (판 X371) */
   if (res.brainWait) h += '<div class="j-brain" data-brain="1"><div class="jb-h"><b>🧠 윤시현의 두뇌 · 자세히</b></div>' +
     '<div class="jb-wait"><span class="think"><i></i><i></i><i></i></span> 두뇌가 자세히 쓰는 중입니다 — 화법 · 순서 · 표까지 10~30초 걸립니다</div></div>';
@@ -5273,7 +6129,9 @@ function addJ(res, isErr){
     '<div class="jb-s">' + esc(res.brainOff) + '</div></div>';
   h += '</div>';
   d.innerHTML = h;
+  if (res.how === 'hello') d.classList.add('jv-hello');
   jLog.appendChild(d);
+  try { jvSidePaint(); } catch(e){}
 
   Array.prototype.forEach.call(d.querySelectorAll('[data-q]'), function(b){
     b.onclick = function(){ ask(b.getAttribute('data-q')); };
@@ -5452,6 +6310,8 @@ function jvBrainTool(k){
   if (k === 'gpt'){ try { P.bgptCopy(); } catch(e){} return; }
   box.classList.remove('on');
   if (k === 'call'){ ask('오늘 전화 순서 짜줘'); return; }
+  /* 🧭 판 X787 — 팩트파인딩 → 상담 방향은 「전·후 만들기 › 🧠 윤시현의 두뇌」 한 곳(두뇌 화면의 옛 컨설팅 칸은 안내 한 줄만 남음) */
+  if (k === 'consult'){ try { P.go('bapd:brain'); if (typeof P.jvDock === 'function') P.jvDock(); } catch(e){} return; }
   jvBrainGoCard(P, k);
 }
 function jvBrainKbSay(P, t){
@@ -5904,6 +6764,14 @@ function jvMissesTop(way, top, words){
   var hitTop = (words || []).filter(function(w){ return jvScore(top, [w], JV_SYN).s > 0; });
   return hitTop.length > 0 && !hitTop.some(function(w){ return jvScore(way, [w], JV_SYN).s > 0; });
 }
+/* 점수가 <b>똑같을 때</b>만 — 이름이 물은 말과 <b>통째로 같은</b> 화면을 앞에 (판 X882).
+   「설정」 은 설정 화면도 「⚙️ 설정 · 안내」 묶음 판도 제목에 들어 19.5 로 같았고, 자료에 먼저 실린 판이 이겼습니다
+   (check-jvhud [11]). 실린 순서에 기대면 다음 묶음 판에서 또 그럽니다. */
+function jvSameName(d, words){
+  /* 「열어줘」 같은 하는 말은 빼고 견줍니다 — 「설정 열어줘」 도 설정 화면으로 */
+  var w = (words || []).filter(function(x){ return JV_ACT.indexOf(x) < 0; });
+  return (d && d.nT && w.length && d.nT === w.join('|')) ? 1 : 0;
+}
 /* ── 답을 짠다 ──────────────────────────────────────────────────── */
 function jvRank(q){
   var words = jvWords(q), K = kb();
@@ -5911,7 +6779,7 @@ function jvRank(q){
                    .filter(function(r){ return r.s > 0; })
                    /* 줄 세울 때는 <b>이름(제목·찾기 낱말)이 맞은 것</b>을 앞에 — 본문에만 스친 것은
                       한 눈금 뒤로 (「약속 잡힌 고객 일정 넣기」 가 본문에 「약속」 이 든 순서표로 새던 자리) */
-                   .sort(function(a, b){ return b.s * (b.hitTU ? 1 : 0.75) - a.s * (a.hitTU ? 1 : 0.75); });
+                   .sort(function(a, b){ return (b.s * (b.hitTU ? 1 : 0.75) - a.s * (a.hitTU ? 1 : 0.75)) || (jvSameName(b.d, words) - jvSameName(a.d, words)); });
   return {words:words, list:list, qn:kbN(q)};
 }
 /* 화면 하나를 걸음 하나로 — 가는 길과 자세한 줄을 같이 싣는다 */
@@ -6202,6 +7070,9 @@ function jvNear(q){
       }); });
     });
   });
+  /* 판 X854 — 옮겨 간 칸(TAB_MOVED)이 같이 걸리면 <b>그쪽을 앞에</b> — 더 좁은 이름이고, 누르면 go() 가 그 탭(질병코드 · 🧠 두뇌)에 앉힙니다.
+     옮겨 간 자리(찾아보기 · 컨설팅 자료)는 옛 낱말을 같이 들고 있어 늘 같이 걸립니다 */
+  out = out.filter(function(id){ return jvMv(id) !== id; }).concat(out.filter(function(id){ return jvMv(id) === id; }));
   return out.slice(0, 4);
 }
 function jvOne(q){
@@ -6521,7 +7392,7 @@ var JV_FIND = [
 /* 찾을 말에서 빼는 말 — 「무엇을 보여 달라」 는 말이지 찾을 거리가 아닙니다 */
 var JV_FIELD = ['화법','멘트','대본','설명','설명해','뜻','정의','의미','차이','알려','말','말해',
   '방법','뭔지','뭐지','뭐예요','뭐에요','뭡니까','정리','내용','자료','보여','보여줘','찾아','찾아줘','관련',
-  '나와','나와요','나오나','나오나요','나옵니까','받아','받나','받을','되나','될까','라고','뭐라고','하면','어떡해','거절',
+  '나와','나와요','나오나','나오나요','나옵니까','받아','받나','받을','받는','받은','되나','될까','라고','뭐라고','하면','어떡해','거절',
   '이상','이하','미만','초과','정도','경우','찾기','찾는',
   /* 판 X280 — 「다른 설계사도 만나본대」 의 「다른」 이 「크기가 다른 그물」 강의를 끌고 오던 자리 */
   '다른','같은','이런','그런','저런','모든','어떤','많이','조금','정말','진짜','그냥','다시','먼저',
@@ -6589,13 +7460,42 @@ function jvKnowWords(q){
   }).map(function(w){ return [w].concat(JV_KSYN[w] || []); });
 }
 /* 한 벌의 셈 — f.t 이름 · f.k 찾기 말 · f.b 본문 */
+/* 🗣 <b>고객이 한 말을 옮겨 물을 때</b> — 「보험 필요 없다고 해」 · 「필요 없대」 · 「다른 데서도 알아본대」.
+   거절 처리 표의 이름은 고객의 한 마디 그대로(「필요 없어요」)라, 옮겨 말한 꼴(…다고 해 · …대)로는 낱말이
+   안 맞아 엉뚱한 설계 가이드가 서거나 빈손이었습니다 (판 X329).
+   ★ 여기는 <b>표에 이미 있는 이름</b>만 가리킵니다 — 새 대본을 만들지 않습니다. to 는 표의 이름 그대로이고,
+     check-jvfind 가 그 이름이 표에 정말 있는지 잽니다(없는 이름을 가리키면 빨간불).
+   ★ 넓게 잡지 않습니다 — 끝말(…어 · 다 · 대 · 댔 · 으)까지 맞아야 합니다. 「필요 서류」 같은 말은 안 걸립니다 (8번). */
+/* ⚠ 끝말은 <b>옮겨 말한 꼴</b>(…대 · …다고 · …단다 · …어요)만 — 맨 「…어?」 는 묻는 말입니다. 「외계인 보험 있어?」 ·
+   「진단서 필요 없어?」 가 「보험 이미 있어요」 · 「필요 없어요」 대본을 끌고 오던 자리 (판 X329 · 목각을 그리다 잡음) */
+var JV_SAID_E = '(?:대|댔|다고|단|답|다는|다며|어요|으시|다\\s*(?:하|해|그러))';
+var JV_SAID = [
+  {re:new RegExp('필요\\s*(?:가|는|도)?\\s*없' + JV_SAID_E), to:'필요 없어요'},
+  {re:/다른\s*(?:설계사|데|곳|회사|분|사람)\S*\s*(?:도\s*)?(?:만나|알아|비교|받아|들어\s*보|상담)|비교\s*(?:해|하)\s*(?:보|볼|본)|여러\s*(?:군데|곳|명)/, to:'다른 설계사도 만나 볼게요'},
+  {re:/생각\s*(?:좀\s*)?(?:해|하)\s*(?:보|볼|본)/, to:'생각해 볼게요'},
+  {re:/(?:가족|남편|아내|와이프|부모님?)\S*\s*(?:상의|의논|물어\s*보|얘기해\s*보)/, to:'가족과 상의할게요'},
+  {re:new RegExp('(?:돈|여유)\\s*(?:이|가)?\\s*없' + JV_SAID_E + '|보험료\\s*(?:가|이)?\\s*(?:부담|비싸)'), to:'돈 여유 없어요'},
+  {re:new RegExp('보험\\s*(?:은|이|도)?\\s*(?:(?:이미|벌써|충분히)\\s*(?:있|많)(?:어|다)|(?:다\\s*)?(?:있|많)' + JV_SAID_E + ')'), to:'보험 이미 있어요'},
+  {re:new RegExp('(?:담당|아는)\\s*(?:설계사|자|분|사람)?\\s*(?:가|이)?\\s*있' + JV_SAID_E), to:'담당자 있어요'}
+];
+function jvSaidOf(q){
+  var s = String(q || ''), out = [];
+  JV_SAID.forEach(function(x){ if (x.re.test(s)) out.push(x.to); });
+  return out.join(' ');
+}
 function jvKnowPick(q, list, f, max){
-  var W = jvKnowWords(q), out = [], nq = kbN(q);
+  var said = jvSaidOf(q);
+  if (said) q = q + ' ' + said;
+  var W = jvKnowWords(q), out = [], nq = kbN(q), raw = String(q).split(/\s+/).map(kbN).filter(Boolean);
   if (!W.length || !list || !list.length) return out;
   var jw = W.length >= 2 ? W.map(function(ws){ return ws[0]; }).join('') : '';
   list.forEach(function(x){
     var al = jvAlias(f.t(x)), keys = f.k ? String(f.k(x) || '').split(/[\s·,\/]+/).map(kbN).filter(Boolean) : [];
     var body = null, sc = 0, firm = 0, got = 0;
+    /* 찾기 말이 <b>쉰 개 넘는</b> 장(「60분 완결 상담 대본」 101개 · 「보상 사례」 64개)은 무슨 말에든 걸립니다.
+       그런 장은 찾기 말로는 가볍게(3) 칩니다 — 「연금 얘기 어떻게 꺼내」 에 이름이 곧 그 말인 「연금 화법」 보다
+       60분 대본이 먼저 서던 자리 (판 X329 · 시뮬레이션 17번). 이름 · 본문은 그대로 칩니다 */
+    var kcap = keys.length > 50 ? 3 : 99;
     W.forEach(function(ws){
       var best = 0;
       ws.forEach(function(w){
@@ -6612,10 +7512,10 @@ function jvKnowPick(q, list, f, max){
           else if (a.length >= 2 && JV_KBROAD.indexOf(a) < 0 && w.indexOf(a) >= 0) best = Math.max(best, 7);
         });
         keys.forEach(function(k){
-          if (k === w) best = Math.max(best, 5);
+          if (k === w) best = Math.max(best, Math.min(kcap, 5));
           else if (w.length >= 2 && k.indexOf(w) === 0) best = Math.max(best, 3);
           /* 찾기 말이 물은 낱말의 <b>머리</b>면 — 「부재중이면」 의 「부재중」 (판 X280) */
-          else if (k.length >= 2 && w.indexOf(k) === 0) best = Math.max(best, JV_TAIL.test(w.slice(k.length)) ? 5 : 4);
+          else if (k.length >= 2 && w.indexOf(k) === 0) best = Math.max(best, Math.min(kcap, JV_TAIL.test(w.slice(k.length)) ? 5 : 4));
         });
         if (!best && w.length >= 2 && f.b){
           if (body === null) body = kbN(f.b(x));
@@ -6635,6 +7535,18 @@ function jvKnowPick(q, list, f, max){
                 (jw.length >= 3 && al.some(function(a){ if (al.frag[a]) return false; var at = a.indexOf(jw); return at === 0 || (at > 0 && jw.length * 2 >= a.length); }));
     /* ↑ 붙인 말이 이름의 <b>머리</b>이거나 <b>반은</b> 돼야 통째로 칩니다 — 「청구 서류」 가 「치아보험금 청구서류」 장을
        굳은 답으로 세워 청구 화면 길을 접던 자리 (판 X280 · check-jvfind [5] 가 잡음) */
+    /* 🧷 <b>띄어 쓴 두 낱말이 붙은 찾기 말</b> — 「계약하고 나서」 → 계약하고나서 · 「소개 부탁」 → 소개부탁. 낱말 하나로는
+       못 쓰는 찾기 말을 물은 사람이 <b>그 말 그대로</b> 친 것이라 굳은 답입니다. 낱말 하나 안에 든 것(「보장분석」)은 안 칩니다.
+       ⚠ <b>영업 단계 표(f.phrase)에만</b> — 그 찾기 말은 일부러 붙여 적은 말입니다. 아카데미 장의 「청구서류」 같은 낱말에
+       걸면 「청구 서류 어떻게 받아?」 가 굳은 장이 되어 청구 화면 길을 접습니다(판 X280 의 자가 잡음).
+       또 이름의 <b>머리</b>를 두 낱말로 띄어 친 것(「실비 청구만」 → 실비청구만해주세요) — 다섯 글자부터 (판 X329) */
+    if (!whole && raw.length >= 2){
+      var phrase = f.phrase && kcap > 5 && keys.some(function(k){ return k.length >= 4 && nq.indexOf(k) >= 0 && !raw.some(function(w){ return w.indexOf(k) >= 0; }); });
+      var head = al.some(function(a){ if (al.frag[a]) return false;
+        for (var i = 0; i + 1 < raw.length; i++){ var j2 = raw[i] + raw[i + 1]; if (j2.length >= 5 && a.indexOf(j2) === 0) return true; } return false; });
+      if (phrase || head) sc += 8;
+      if (phrase || head) firm = Math.max(firm, 2);
+    }
     if (whole) sc += 12;
     /* 이름·찾기 말에 <b>한 번은</b> 걸려야 하고, 물은 낱말의 반은 어딘가에 맞아야 한다.
        f.strict(거절 처리) — 이름이 고객의 한 마디라 낱말 하나로는 안 맞춥니다.
@@ -6714,6 +7626,23 @@ JV_FIND.push(
     function(x){ return {t:'🛡 「' + jvPlain(x.q) + '」', s:['이렇게 — 「' + jvPlain(x.say) + '」', '이어서 — 「' + jvPlain(x.next) + '」',
       '피할 말 — ' + jvPlain(x.avoid), '멈출 때 — ' + jvPlain(x.stop)], say:jvPlain(x.say) + ' ' + jvPlain(x.next)}; }, '')
 );
+/* 🛡 <b>「거절 화법」 · 「거절 처리」 만 물으면</b> — 어떤 거절인지가 빠져 있어 낱말이 하나도 안 남고 빈손이었습니다
+   (판 X329). 지어내지 않고 <b>앱의 두 표</b>(전화 TA · 마주 앉아서)에 있는 고객의 말을 그대로 늘어놓고, 누르면
+   그 말로 다시 물어 그 대본이 섭니다. 거절을 익히는 화면(거절 근육 훈련)도 엽니다 */
+var JV_REJQ = /^\s*(?:고객\s*(?:의|이)?\s*)?거절\s*(?:화법|처리|대본|대응|응대|멘트|모음|받는\s*법|받을\s*때)?\s*(?:은|는|을)?\s*(?:어떻게\s*(?:해|받아|해요|하지|하나요|받나요)|뭐라고\s*(?:해|하지|해요))?\s*[?？]?\s*$/;
+JV_FIND.push({k:'rejidx', id:'rej_gym', n:'거절 처리 — 어떤 거절인가요', find:function(q, P){
+  if (!JV_REJQ.test(q)) return null;
+  var ta = [], dz = [];
+  try { ta = ((P.APEX_STAGE && P.APEX_STAGE.obj) || []).map(function(o){ return jvPlain(o.title); }); } catch(e){ ta = []; }
+  try { dz = ((jvDz(P) || {}).rej || {}).all.map(function(o){ return jvPlain(o.q); }); } catch(e){ dz = []; }
+  if (!ta.length && !dz.length) return null;
+  var s = [];
+  if (ta.length) s.push('📞 전화(TA)에서 — ' + ta.length + '가지 · 아래에서 그 말을 누르세요');
+  if (dz.length) s.push('🤝 마주 앉아서 — ' + dz.join(' · '));
+  return {rows:[{t:'🛡 고객이 뭐라고 하셨나요? — 그 말을 누르시면 그 대본이 바로 섭니다', s:s,
+    asks:ta.slice(0, 12).concat(dz.map(function(t){ return t.split(' · ')[0]; })),
+    open:MENU.rej_gym ? {local:1, fn:'jvHere', to:['rej_gym'], label:'🪟 ' + MENU.rej_gym.n + ' 열기'} : null}], more:0, unit:'건'};
+}});
 
 /* ══ 🎓 <b>보험 마스터 아카데미 · 📕 재무설계 실전화법서도 찾는다</b> (판 X269) ══════════
    사장님 말씀 2026-10-31 — 「아카데미랑 실전화법서도 찾게 붙여줘」.
@@ -6777,6 +7706,173 @@ function jvFptParse(html){
   });
   return out;
 }
+/* ══ 🔎 <b>한 달 새로 들어온 자료까지 찾는다</b> (판 X776) ══════════════════════════════════════
+   사장님 말씀 2026-12-07 — 「자비스가 이제 모든것까지 안에 있는 내용들을 활용해서 도와줄수 있는거지?」 → 「응 잘 풀어줘~!」.
+   라이브 자비스에 분야마다 물어보니 지난 한 달 새로 들어온 자료를 못 꺼냈습니다(「통합암 진단비가 뭐야」 → 덱 한 장만 ·
+   「600클럽이 뭐야」 → 빈손 · 「이번 달 신상품」 → 길만 · 「아는 설계사 있대」 → 엉뚱한 마디). 그 자료를 <b>원본 그대로</b> 읽습니다 —
+     📚 보험의 기준 · 담보 사전(app/kijun-dict.js) · 🛡 TA 실제 반론 사례(ta-best.js) · ☎️ 화제별 전화 대본(ta-trend.js) ·
+     🎣 걱정 열 가지 물꼬(상담자료/mikki-talk-data.js) · 🧭 상품전략기 이달 상품 · 🌱 지인 영업 거절 응대(apex-jv-extra.js 색인) ·
+     📕 보험 마스터 교재 열세 권(덱 색인) · 🏆 600클럽(홈의 셈 그대로).
+   ★ 옮겨 적지 않습니다 — 표 한 곳을 읽습니다(5번). 큰 원본(상품전략기 3MB)은 scripts/jv-extra-index.js 가 뽑은 색인으로.
+   ★ 상품 글은 회사 소식지에서 온 것 — 「소식지 기준 · 보험료 · 환급률 · 가입은 설계서와 심사로」 를 붙입니다(1번 · 2번).
+   ★ 화제별 전화 대본은 <b>날짜가 있는 화제</b>라, 표가 정한 날 수(stale)를 넘겼으면 「지금도 맞는지 확인」 을 붙입니다(1번). */
+var JV_XFILES = [['kijun-dict.js', '담보 사전'], ['../ta-best.js', 'TA 반론 사례'], ['../ta-trend.js', '화제별 전화 대본'],
+  ['상담자료/mikki-talk-data.js', '걱정 물꼬'], ['apex-jv-extra.js', '상품전략기 · 지인 영업 색인']];
+/* 쪽지를 <b>물을 때</b> 셉니다 — 날짜가 지나면 달라지는 말(화제 기준일 · 이달 소식지) */
+function jvNoteAt(fn, S){ var f0 = S.find; S.find = function(q, P){ var r = f0(q, P); if (r) r.note = fn() || r.note; return r; }; return S; }
+function jvOpenUrl(u){ try { window.open(u, '_blank', 'noopener'); } catch(e){} }
+var JV_STRIP = function(t){ return String(t == null ? '' : t).replace(/\*\*/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); };
+/* 📚 담보 사전 — 담보마다 「이런 거예요 · 왜 필요하냐면 · 이렇게 나와요 · 꼭 볼 것」 (금액을 적지 않는 사전 · 1번) */
+/* 찾기 말 — 담보의 다른 이름(a)에서 <b>그 담보다운 낱말</b>만. 「연금처럼 나눠 받는 형태」 의 「받는」 처럼 여러 담보에 두루 나오는
+   말(세 담보 넘게)은 뺍니다 — 「소개 받는 화법」 에 「치매 간병 생활자금」 이 서던 자리 (판 X776 · 8번) */
+var JV_KJ = {D:null, L:[]};
+function jvKjList(){
+  var D = jvA('KJ_DICT');
+  if (!D) return [];
+  if (JV_KJ.D === D) return JV_KJ.L;
+  /* 낱말은 자비스가 물음을 쪼개는 법(jvWords — 끝말 · 군말을 걷음) 그대로 — 「받는」 은 「받」 이 되어 빠집니다 */
+  var df = {}, words = function(a){ return jvWords(String(a || '').replace(/[()·,\/]/g, ' ')).map(kbN).filter(function(w){ return w.length >= 2; }); };
+  D.forEach(function(g){ (g.d || []).forEach(function(x){ words(x.a).filter(function(w, i, A){ return A.indexOf(w) === i; }).forEach(function(w){ df[w] = (df[w] || 0) + 1; }); }); });
+  var L = [];
+  D.forEach(function(g){ (g.d || []).forEach(function(x){ L.push({x:x, g:JV_STRIP(g.t), kw:words(x.a).filter(function(w){ return df[w] < 3; }).join(' ')}); }); });
+  JV_KJ.D = D; JV_KJ.L = L;
+  return L;
+}
+JV_FIND.push(jvKnowSrc('kjdict', 'kijun', '담보 사전', function(){ return jvKjList(); },
+  {t:function(o){ return o.x.n; }, k:function(o){ return o.kw + ' ' + o.g; }, b:function(o){ return o.x.w + ' ' + o.x.y + ' ' + o.x.h + ' ' + o.x.c; }},
+  function(o){ var x = o.x;
+    return {t:'📚 ' + JV_STRIP(x.n), s:['갈래 — ' + o.g + (x.a ? ' · ' + JV_STRIP(x.a) : ''), '이런 거예요 — ' + JV_STRIP(x.w), '왜 필요하냐면 — ' + JV_STRIP(x.y),
+      '이렇게 나와요 — ' + JV_STRIP(x.h), '꼭 볼 것 — ' + JV_STRIP(x.c)], say:JV_STRIP(x.w) + ' ' + JV_STRIP(x.y),
+      open:{local:1, fn:'jvOpenUrl', to:['kijun-dict.html#' + x.id], label:'📚 담보 사전에서 이 담보 열기'}};
+  }, JV_PAYNOTE, 2, 1));
+/* 🛡 TA 실제 반론 사례 — 고객이 한 말과 받는 말 그대로(출처는 표가 적어 둔 것) */
+JV_FIND.push(jvKnowSrc('tabest', 'ta_script', 'TA 반론 사례', function(){ var T = jvA('TA_BEST'); return (T && T.list) || []; },
+  {t:function(x){ return x.ask; }, k:function(x){ return x.key; }, b:function(x){ return (x.lines || []).join(' ') + ' ' + (x.point || ''); }, strict:1},
+  function(x){ var L = (x.lines || []).map(JV_STRIP);
+    return {t:'🛡 「' + JV_STRIP(x.ask) + '」', s:L.map(function(l, i){ return (i + 1) + '. 「' + l + '」'; }).concat(x.point ? ['핵심 — ' + JV_STRIP(x.point)] : []),
+      say:L.join(' '), open:{local:1, fn:'jvHere', to:['ta_script'], label:'☎️ TA 스크립트 열기'}};
+  }, '', 2, 1));
+/* ☎️ 화제별 전화 대본 — 요즘 화제로 여는 말 · 이어 가는 말 · 피할 말 */
+function jvTrendNote(){
+  var T = jvA('TA_TREND'); if (!T || !T.asOf) return '';
+  var d = Math.floor((Date.now() - Date.parse(T.asOf + 'T00:00:00+09:00')) / 864e5);
+  return (T.stale && d > T.stale) ? '⚠ 이 화제들은 ' + T.asOf + ' 기준입니다(' + d + '일 전) — 지금도 맞는 화제인지 확인하고 쓰십시오.' : '화제 기준일 ' + T.asOf + '.';
+}
+JV_FIND.push(jvNoteAt(jvTrendNote, jvKnowSrc('tatrend', 'ta_script', '화제별 전화 대본', function(){ var T = jvA('TA_TREND'); return (T && T.list) || []; },
+  /* 찾기 말 — 표의 열쇠(flu 같은 영문)만으로는 「독감 화제로 전화」 가 안 걸려, 제목의 낱말 · 「화제 · 요즘」 도 씁니다 */
+  {t:function(x){ return x.t; }, k:function(x){ return x.key + ' ' + (x.st || '') + ' 화제 요즘 ' + jvWords(x.t).join(' '); }, b:function(x){ return x.open + ' ' + x.bridge; }},
+  function(x){ var sy = x.say || {};
+    return {t:'☎️ ' + (x.ic ? x.ic + ' ' : '') + JV_STRIP(x.t), s:['여는 말 — 「' + JV_STRIP(x.open) + '」', '이어 가는 말 — 「' + JV_STRIP(x.bridge) + '」',
+      sy.open ? '전화 대본 — 「' + JV_STRIP(sy.open) + '」' : '', '피할 말 — ' + JV_STRIP(x.avoid)].filter(Boolean),
+      say:JV_STRIP(x.open) + ' ' + JV_STRIP(x.bridge), open:{local:1, fn:'jvHere', to:['ta_script'], label:'☎️ TA 스크립트 열기'}};
+  }, '', 2, 1)));
+/* 🎣 걱정 열 가지 물꼬 — 그 걱정으로 여는 말 · 사례 · 빈자리 · 같이 볼 담보 */
+JV_FIND.push(jvKnowSrc('mktalk', 'mikki_talk', '걱정 물꼬', function(){
+    var M = jvA('MK_TALK'), C = (M && M.CATS) || {};
+    return Object.keys(C).map(function(k){ return Object.assign({key:k}, C[k]); });
+  },
+  {t:function(x){ return x.label; }, k:function(x){ return (x.kw || []).join(' ') + ' ' + (x.dambo || []).join(' '); }, b:function(x){ return x.hook + ' ' + x.gap; }},
+  function(x){
+    return {t:'🎣 ' + JV_STRIP(x.label) + ' — 걱정으로 여는 말', s:['여는 말 — 「' + JV_STRIP(x.hook) + '」', x.cs ? '사례로 — 「' + JV_STRIP(x.cs) + '」' : '',
+      x.gap ? '빈자리 — 「' + JV_STRIP(x.gap) + '」' : '', (x.dambo || []).length ? '같이 볼 담보 — ' + x.dambo.join(' · ') : ''].filter(Boolean),
+      say:JV_STRIP(x.hook) + ' ' + JV_STRIP(x.gap), open:{local:1, fn:'jvHere', to:['mikki_talk'], label:'🎣 미끼상품 & 접촉전략 열기'}};
+  }, '', 2, 1));
+/* 🧭 상품전략기 — 이달 상품(회사 소식지에서) · 갈래 말은 찾기 말로만 씁니다(화면에 안 찍음) */
+var JV_INS_CAT = {life:'종신 사망 생명', dollar:'달러 외화', simple:'간편 유병자 간편심사', health:'건강 종합', driver:'운전자 자동차',
+  cancer:'암', brainheart:'뇌 심장 뇌혈관 심혈관', care:'간병 치매 요양', annuity:'연금 노후', kids:'어린이 자녀 태아', etc:''};
+function jvIns(){ var X = jvA('JV_X'); return (X && X.insight) || null; }
+/* 상품을 묻는 물음에만 이달 상품을 꺼냅니다 — 상품 이름에 「질병코드 · 보험료 비교 · 암치료」 같은 흔한 말이 들어 있어
+   「보험료 비교해달래」 · 「암 치료 3가지 방법 슬라이드」 에 상품이 굳은 답으로 서던 자리 (판 X776 · check-jvfind 가 잡음).
+   상품을 묻는 말 · 회사 이름 · 상품 이름(머리 다섯 글자)이 물음에 있어야 찾습니다 */
+var JV_INS_ASK = /상품|신상|플랜|이달|이번\s*달|출시|추천/;
+function jvInsAsk(q){
+  var I = jvIns(), n = String(q || '').replace(/\s+/g, '');
+  if (!I) return false;
+  if (JV_INS_ASK.test(q)) return true;
+  return I.companies.some(function(c){ return c.co && n.indexOf(c.co.replace(/\s+/g, '')) >= 0; }) ||
+    I.products.some(function(p){ var s = String(p.n || '').replace(/\(.*?\)|\s+/g, ''); return s.length >= 5 && n.indexOf(s.slice(0, 5)) >= 0; });
+}
+function jvInsGate(S){ var f0 = S.find; S.find = function(q, P){ return jvInsAsk(q) ? f0(q, P) : null; }; return S; }
+function jvInsNote(){ var I = jvIns(); return I ? I.month + ' 회사 소식지 기준(상품전략기) — 보험료 · 환급률 · 가입은 설계서와 보험사 심사 결과로 확인하십시오.' : ''; }
+/* 📜 약관 질문 — 「메리츠 요양병원 돼?」 「KB 간병 재발해도 또 줘?」 (판 X834 · 사장님 말씀 「다음 좋은 아이디어 또 제출해」 → 「응 순서대로…」)
+   상품전략기 「📋 질문 10개 × 상품 한 장 표」 를 색인(JV_X.terms)에 상품전략기 찾기 코드 그대로 뽑아 둔 것 — 여기서 다시 찾지 않습니다.
+   회사 이름이나 상품 이름이 물음에 있어야 섭니다(「갱신」 같은 흔한 말만으로는 안 섬). 문장은 약관 발췌 그대로 · 쪽까지.
+   ★ 발췌에 없으면 「없다」 가 아니라 「발췌에 없음 — 약관 원문·설계서 확인」 */
+var JV_TQ = [/요양\s*병원/, /바로\s*보장|언제\s*부터|보장\s*개시|책임\s*개시|90\s*일|대기\s*기간|면책\s*기간/, /몇\s*번|횟수|한\s*번만|매번|최초\s*1\s*회|연간\s*1\s*회/,
+  /재발|전이|재진단/, /통원|외래/, /갱신/, /제자리|경계성|유사\s*암/, /상급\s*(?:종합\s*)?병원|종합\s*병원|어느\s*병원|병원\s*(?:어디|가야|에서만)/,
+  /안\s*주는|못\s*받|면책|지급\s*(?:하지|안)|보상\s*(?:하지|안)|제외/, /1\s*년\s*(?:안|이내|미만)|첫\s*해|감액|절반|깎/];
+var JV_CO_CORE = function(c){ return String(c || '').replace(/\s+/g, '').replace(/(손해보험|화재해상|화재|해상|생명보험|생명|손보|라이프|보험)$/, ''); };
+function jvTermsAsk(q){
+  var I = jvIns(), X = jvA('JV_X'), T = X && X.terms;
+  if (!I || !T) return null;
+  var n = String(q || '').replace(/\s+/g, ''), qi = [];
+  JV_TQ.forEach(function(re, i){ if (re.test(q) && !(i === 7 && /요양\s*병원/.test(q) && !/상급|종합|어느/.test(q))) qi.push(i); });
+  if (!qi.length) return null;
+  var ps = I.products.filter(function(p){ var s = String(p.n || '').replace(/\(.*?\)|\s+/g, ''); return s.length >= 5 && n.indexOf(s.slice(0, 5)) >= 0; });
+  if (!ps.length) ps = I.products.filter(function(p){ var c = JV_CO_CORE(p.co); return c.length >= 2 && n.indexOf(c) >= 0; });
+  if (!ps.length) return null;
+  return { I: I, T: T, qi: qi, ps: ps };
+}
+JV_FIND.push({k:'insterms', id:'insight', n:'상품전략기 · 약관 질문', know:1, ext:1, find:function(q){
+  var A = jvTermsAsk(q); if (!A) return null;
+  var rows = [], none = [];
+  A.ps.forEach(function(p){
+    var R = (A.T.rows[p.id] || []).filter(function(r){ return r[3].some(function(i){ return A.qi.indexOf(i) >= 0; }); });
+    if (!R.length) { if (A.T.rows[p.id]) none.push(p.n); return; }
+    rows.push({t:'📜 ' + p.co + ' · ' + p.n + ' — ' + A.qi.map(function(i){ return A.T.qs[i]; }).join(' · '),
+      s:R.slice(0, 2).map(function(r){ return '「' + r[1] + '」 — ' + r[0] + (r[2] ? ' · ' + r[2] : ''); }),
+      say:p.co + ' ' + p.n + ' 약관' + (R[0][2] ? '(' + R[0][2] + ')' : '') + '에 이렇게 적혀 있어요. 「' + R[0][1] + '」',
+      open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 약관 탭에서 원문끼리 보기'}});
+  });
+  if (!rows.length && !none.length) return null;
+  if (none.length) rows.push({t:'📭 약관 발췌에서 이 말을 못 찾은 상품 ' + none.length + '개', s:[none.slice(0, 6).join(' · ') + (none.length > 6 ? ' 외 ' + (none.length - 6) : ''),
+    '발췌에 없다고 보장을 안 하는 것은 아닙니다 — 약관 원문 · 설계서로 확인하십시오.'], open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}});
+  return {rows:rows.slice(0, 5), more:Math.max(0, rows.length - 5), unit:'개 상품',
+    note:A.I.month + ' 상품전략기 약관 발췌 기준 — 문장은 약관 그대로, 지급 여부 · 금액은 약관 원문과 설계서로 확인하십시오.'};
+}});
+JV_FIND.push(jvInsGate(jvNoteAt(jvInsNote, jvKnowSrc('insp', 'insight', '상품전략기 · 이달 상품', function(){ var I = jvIns(); return I ? I.products : []; },
+  {t:function(p){ return p.n; }, k:function(p){ return p.full + ' ' + p.co + ' ' + (JV_INS_CAT[p.cat] || '') + ' ' + String(p.sub || '').split(' ').map(function(s){ return JV_INS_CAT[s] || ''; }).join(' ') + (p.nw ? ' 신상품 새상품' : ''); },
+   b:function(p){ return p.target + ' ' + p.why + ' ' + (p.feat || []).join(' '); }},
+  function(p){
+    return {t:(p.nw ? '🆕 ' : '🧭 ') + p.co + ' · ' + p.n, s:['누구에게 — ' + p.target, '왜 좋은가 — ' + p.why].concat((p.feat || []).map(function(f){ return '핵심 — ' + f; }))
+      .concat((p.flow || []).length ? ['여는 말 — 「' + p.flow[0] + '」'] : []).concat((p.warn || []).map(function(w){ return '조심 — ' + w; })),
+      say:(p.flow || []).join(' '), open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}};
+  }, '', 2, 1))));
+/* 이달 신상품 · 회사 소식 — 「이번 달 신상품 뭐 있어」 · 「삼성생명 이번 달」 */
+var JV_INS_NEW = /신\s*상품|새\s*(?:로\s*나온\s*)?상품|이번\s*달\s*(?:상품|소식|뭐\s*나왔)|이달\s*(?:상품|소식)|소식지/;
+JV_FIND.push({k:'insnew', id:'insight', n:'상품전략기 · 이달 소식', know:1, ext:1, find:function(q){
+  var I = jvIns(); if (!I || !JV_INS_NEW.test(q)) return null;
+  var co = I.companies.filter(function(c){ return c.co && q.replace(/\s+/g, '').indexOf(c.co.replace(/\s+/g, '')) >= 0; })[0];
+  if (co) return {rows:[{t:'📰 ' + co.co + ' — ' + I.month + ' 소식', s:co.issues.map(function(t){ return '· ' + t; }).concat([jvInsNote()]),
+    open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}}], more:0, unit:'건'};
+  var N = I.products.filter(function(p){ return p.nw; }), byCo = {};
+  N.forEach(function(p){ (byCo[p.co] = byCo[p.co] || []).push(p.n); });
+  var cos = Object.keys(byCo);
+  return {rows:[{t:'🆕 ' + I.month + ' 신상품 ' + N.length + '가지 — ' + cos.length + '개 회사', s:cos.slice(0, 8).map(function(c){ return c + ' — ' + byCo[c].slice(0, 3).join(' · ') + (byCo[c].length > 3 ? ' 외 ' + (byCo[c].length - 3) : ''); })
+    .concat(cos.length > 8 ? ['외 ' + (cos.length - 8) + '개 회사 — 상품전략기에서 다 보실 수 있습니다'] : []).concat([jvInsNote()]),
+    asks:N.slice(0, 12).map(function(p){ return p.n; }), open:{local:1, fn:'jvHere', to:['insight'], label:'🧭 상품전략기 열기'}}], more:0, unit:'건'};
+}});
+/* 🌱 지인 영업 거절 응대 — {PREVS} 는 그 설계사의 이전 회사 자리라 [이전 회사] 로 보이게 둡니다(지어 넣지 않음 · 1번) */
+var JV_PREV = function(t){ return JV_STRIP(t).replace(/\{PREVS(?::[^}]*)?\}/g, '[이전 회사]').replace(/^"|"$/g, ''); };
+JV_FIND.push(jvKnowSrc('jiin', 'jiin_grow', '지인 영업 거절 응대', function(){ var X = jvA('JV_X'); return (X && X.jiin && X.jiin.list) || []; },
+  {t:function(o){ return JV_PREV(o.q); }, k:function(o){ return o.cat; }, b:function(o){ return o.why + ' ' + o.a + ' ' + o.b; }, strict:1},
+  function(o){
+    return {t:'🌱 「' + JV_PREV(o.q) + '」', s:['속마음 — ' + JV_PREV(o.why), o.ask ? '되물을 말 — 「' + JV_PREV(o.ask) + '」' : '', '첫 마디 — 「' + JV_PREV(o.a) + '」',
+      '이어서 — 「' + JV_PREV(o.b) + '」', o.c ? '다음 걸음 — 「' + JV_PREV(o.c) + '」' : '', o.back ? '물러설 때 — 「' + JV_PREV(o.back) + '」' : '', '하지 말 말 — ' + JV_PREV(o.no)].filter(Boolean),
+      say:[o.a, o.b, o.c].filter(Boolean).map(JV_PREV).join(' '), open:{local:1, fn:'jvHere', to:['jiin_grow'], label:'🌱 지인 8주 성장 열기'}};
+  }, '', 2, 1));
+/* 🏆 600클럽 — 홈이 세는 그 점수(home-v2 의 c6Info) 그대로. 자비스가 다시 세지 않습니다(5번). 못 읽으면 0 이라 하지 않습니다(1번) */
+var JV_C6Q = /600\s*클럽|600\s*[Pp]\b|활동\s*(?:량|점수)/;
+var JV_C6N = {ta:'통화', meet:'만남', con:'계약', pol:'증권 전달', sns:'SNS'};
+JV_FIND.push({k:'c600', id:'home', n:'600클럽', find:function(q, P){
+  if (!JV_C6Q.test(q)) return null;
+  var I = null; try { I = P && typeof P.c6Info === 'function' ? P.c6Info() : null; } catch(e){ I = null; }
+  if (!I) return {rows:[{t:'🏆 600클럽', s:['홈의 600클럽 셈을 못 읽었습니다 — 홈을 한 번 열면 셉니다. (없다고 하지 않습니다)'], open:{local:1, fn:'jvHere', to:['home'], label:'🏠 홈 열기'}}], more:0, unit:'건'};
+  var pt = Object.keys(I.pt || {}).map(function(k){ return (JV_C6N[k] || k) + ' ' + I.pt[k]; }).join(' · ');
+  var s = ['이번 달 목표 — ' + I.mon.def + 'P' + (I.mon.branch_manager ? ' (지점장 ' + I.mon.branch_manager + 'P)' : ''), '점수표 — ' + pt + ' (그날 남은 기록으로 저절로 셉니다)'];
+  if (I.now) s.unshift('오늘 — ' + I.now.say); else s.push('오늘 점수 — 오늘 기록(통화 장부)을 아직 못 읽었습니다. 홈을 열면 셉니다.');
+  return {rows:[{t:'🏆 600클럽 — 활동을 점수로 · 이번 달 ' + I.mon.def + 'P', s:s, say:I.now ? I.now.say : '', open:{local:1, fn:'jvHere', to:['home'], label:'🏠 홈에서 600클럽 보기'}}], more:0, unit:'건'};
+}});
 function jvExtLoad(){
   if (JV_EXT.st || !jvFetch0) return;
   JV_EXT.st = 'busy';
@@ -6793,7 +7889,13 @@ function jvExtLoad(){
   var fpt = jvGet(JV_FPT_URL).then(function(t){
     try { JV_EXT.fp = jvFptParse(t); } catch(e){ bad.push('실전화법서'); }
   }, function(e){ bad.push('실전화법서(' + e.message + ')'); });
-  Promise.all([acad, fpt, deck]).then(function(){
+  /* 🔎 한 달 새로 들어온 자료(판 X776) — 담보 사전 · 반론 사례 · 화제 대본 · 걱정 물꼬 · 상품전략기 · 지인 영업 색인 */
+  var xtra = Promise.all(JV_XFILES.map(function(f){
+    return jvGet(f[0]).then(function(t){
+      try { (new Function('window', t))(JV_EXT.A); } catch(e){ bad.push(f[1]); }
+    }, function(e){ bad.push(f[1] + '(' + e.message + ')'); });
+  }));
+  Promise.all([acad, fpt, deck, xtra]).then(function(){
     JV_EXT.why = bad.join(' · ');
     JV_EXT.st = (JV_EXT.fp || JV_EXT.A.TERMS) ? 'ok' : 'fail';
     /* 기다리시던 물음이 있으면 <b>더 찾은 것만</b> 이어서 띄운다 */
@@ -6855,11 +7957,26 @@ function jvLessonRows(){
        file    시네마틱 스토리 — 한 파일이 한 장, 그 파일을 새 창으로
      덱이 다 뜰 때까지 <b>잠깐씩 기다려</b> 봅니다(최대 10초 · 서버는 안 부릅니다). */
 function jvDecks(){ return (JV_EXT.st === 'ok' && JV_EXT.A.APEX_DECKS) || []; }
-function jvDeckRows(){
+/* 덱의 장 · 교재의 장 — 교재(권 이름 bk 가 있는 장)는 갈래를 따로 둡니다 (판 X776 · 아래 jvBmWeigh) */
+function jvDeckSlides(book){
   var out = [];
-  jvDecks().forEach(function(d){ (d.slides || []).forEach(function(sl){ out.push({t:sl.t, x:sl.x, id:sl.id, n:sl.n, d:d}); }); });
+  jvDecks().forEach(function(d){ (d.slides || []).forEach(function(sl){ if (!!sl.bk === book) out.push({t:sl.t, bk:sl.bk || '', x:sl.x, id:sl.id, n:sl.n, d:d}); }); });
   return out;
 }
+function jvDeckRows(){ return jvDeckSlides(false); }
+function jvBmRows(){ return jvDeckSlides(true); }
+/* 찾는 셈 · 그리는 법은 덱과 교재가 <b>한 벌</b>을 씁니다 (5번) */
+var JV_DECK_F = {t:function(x){ return x.t; }, k:function(x){ return x.d.n + ' ' + x.bk; }, b:function(x){ return x.x; }};
+function jvDeckRow(x){
+  /* 교재의 권 이름(bk)은 찾기 말로만 칩니다 — 제목에 넣으면 576장이 모두 「보험」 이름을 달고 앞에 섭니다 (판 X776) */
+  return {t:'🎞 ' + (x.bk ? x.bk + ' · ' : '') + x.t, s:[(x.bk ? '교재 — ' : '덱 — ') + x.d.n + ' · ' + x.n + '번째 장', '내용 — ' + (x.x.length > 260 ? x.x.slice(0, 260) + '…' : x.x)]
+    .concat(JV_TAXW.test(x.t + x.x) ? ['⚠ 세금은 요건 충족 시의 이야기입니다 — 판단은 세무 전문가에게 맡기십시오.'] : []),
+    open:{local:1, fn:'jvDeckOpen', to:[x.d.k, x.id], label:'🎞 이 장 바로 열기'}};
+}
+/* 📗 보험 마스터 교재는 <b>칠 할</b>로 칩니다 — 576장 · 장마다 긴 풀이라 무슨 물음에든 걸려, 상담자료 덱 · 원본 슬라이드 ·
+   팀이 넣은 자료를 밀어냈습니다(「간병보험 그림」 · 「영수증 보는 법」 · 「홍길동 연락처」 — 판 X776 에서 자가 잡음).
+   「마스터 · 교재」 라고 콕 집어 물으면 깎지 않습니다. 찾기 말이 쉰 개 넘는 장을 가볍게 치는 것(kcap)과 같은 뜻입니다 */
+function jvBmWeigh(S){ var f0 = S.find; S.find = function(q, P){ var r = f0(q, P); if (r && r.score != null && !/마스터|교재/.test(q)) r.score = Math.round(r.score * 7) / 10; return r; }; return S; }
 function jvDeckJump(w, d, id){
   if (!w || !w.document || w.document.readyState === 'loading') return false;
   if (d.jump === 'goToId'){ if (typeof w.goToId !== 'function' || !w.document.getElementById(id)) return false; w.goToId(id); }
@@ -6987,13 +8104,9 @@ JV_FIND.push(
     function(x){ return {t:'🖼 ' + jvPlain(x.title), s:['자료 — ' + x.dn + (x.s ? ' · ' + x.s + '번째 장' : '')],
       img:(x.im || [])[0] ? '보험아카데미/img/' + x.im[0] : ''}; }, '', 2, 1),
   /* 🎞 상담자료 덱의 장 (판 X273) */
-  jvKnowSrc('deck', '', '상담자료 덱', jvDeckRows,
-    {t:function(x){ return x.t; }, k:function(x){ return x.d.n; }, b:function(x){ return x.x; }},
-    function(x){
-      return {t:'🎞 ' + x.t, s:['덱 — ' + x.d.n + ' · ' + x.n + '번째 장', '내용 — ' + (x.x.length > 260 ? x.x.slice(0, 260) + '…' : x.x)]
-        .concat(JV_TAXW.test(x.t + x.x) ? ['⚠ 세금은 요건 충족 시의 이야기입니다 — 판단은 세무 전문가에게 맡기십시오.'] : []),
-        open:{local:1, fn:'jvDeckOpen', to:[x.d.k, x.id], label:'🎞 이 장 바로 열기'}};
-    }, '', 2, 1),
+  jvKnowSrc('deck', '', '상담자료 덱', jvDeckRows, JV_DECK_F, jvDeckRow, '', 2, 1),
+  /* 📗 보험 마스터 교재 13권 (판 X776) — 덱 색인에 같이 들어 있고, 칠 할로 칩니다(jvBmWeigh) */
+  jvBmWeigh(jvKnowSrc('bm', '', '보험 마스터 교재', jvBmRows, JV_DECK_F, jvDeckRow, '', 2, 1)),
   /* 📥 팀이 넣은 자료 — 마스터 아카데미 「자료 넣기」 칸 (판 X438). 본체가 세션에 한 번 받아 둔 것(P.ALIB)을 찾습니다 —
      자비스가 따로 서버를 부르지 않습니다 (7번 · 5번). 그림은 서명한 주소로, PDF 는 누르면 그때 엽니다 */
   jvKnowSrc('ulib', '', '팀이 넣은 자료', function(P){ return (P.ALIB && P.ALIB.loaded && P.ALIB.list) || []; },
@@ -7044,18 +8157,22 @@ function jvStageRows(){
   if (!S) return out;
   var W = function(st){ return st + ' ' + (JV_STAGE_W[st] || ''); };
   Object.keys(S.map || {}).forEach(function(st){ var m = S.map[st];
-    out.push({kind:'map', st:st, t:st + ' 단계 — ' + jvPlain(m.aim), k:W(st) + ' 단계 목표', b:jvPlain(m.way) + ' ' + (m.q || []).join(' '), m:m}); });
+    /* 「청약할 때 뭐 챙겨」 — 「챙겨 · 챙기」 도 단계 지도의 찾기 말로 (판 X360 · 새 판 단계 칩이 약하게 서던 자리) */
+    out.push({kind:'map', st:st, t:st + ' 단계 — ' + jvPlain(m.aim), k:W(st) + ' 단계 목표 챙겨 챙기', b:jvPlain(m.way) + ' ' + (m.q || []).join(' '), m:m}); });
   Object.keys(S.touch || {}).forEach(function(st){ (S.touch[st] || []).forEach(function(x){
     out.push({kind:'touch', st:st, t:x.t, k:W(st) + ' ' + (x.ch || '') + ' 문자 카톡 보낼 글', b:jvPlain(x.when) + ' ' + jvPlain(x.how), x:x}); }); });
   Object.keys(S.say || {}).forEach(function(k){ var x = S.say[k];
     out.push({kind:'say', t:x.t, k:k + ' ' + (JV_STAGE_W[k] || '') + ' ' + (x.chip || ''), b:x.say + ' ' + (x.next || ''), x:x}); });
   (S.appt || []).forEach(function(x){ out.push({kind:'appt', t:x.t, k:'약속 안내 문자 약속문자 ' + (x.k || ''), b:x.text, x:x}); });
-  (S.chk || []).forEach(function(c){ out.push({kind:'chk', st:c.k, t:c.t, k:W(c.k) + ' 점검 챙길 준비 증권 사진 가져 안가져', b:jvPlain(c.aim) + ' ' + c.none + ' ' + c.ask, x:c}); });
-  if ((S.pdel || []).length) out.push({kind:'pdel', t:'증권 전달 — 말하는 차례', k:'증권 전달 증권전달 전할때 소개 가족 계약후', b:S.pdel.map(function(p){ return jvPlain(p.t) + ' ' + p.say; }).join(' '), x:S.pdel});
+  (S.chk || []).forEach(function(c){ out.push({kind:'chk', st:c.k, t:c.t, k:W(c.k) + ' 점검 챙길 준비 증권 사진 가져 안가져 안가져온 안가져왔 못가져온 깜빡', b:jvPlain(c.aim) + ' ' + c.none + ' ' + c.ask, x:c}); });
+  if ((S.pdel || []).length) out.push({kind:'pdel', t:'증권 전달 — 말하는 차례', k:'증권 전달 증권전달 전할때 소개 가족 계약후 소개부탁 소개받기 소개요청', b:S.pdel.map(function(p){ return jvPlain(p.t) + ' ' + p.say; }).join(' '), x:S.pdel});
   if ((S.taFrame || []).length) out.push({kind:'frame', t:'전화를 여는 다섯 마디', k:'TA 첫통화 첫마디 처음 전화 여는말 전화대본 첫 전화 DB 디비', b:S.taFrame.map(function(f){ return f.t + ' ' + f.s; }).join(' '), x:S.taFrame});
   return out;
 }
-function jvStageRow(r){
+/* 「증권 안 가져온대 · 없대 · 못 받았어」 — 그 자리의 답은 <b>아직 안 읽었으면</b> 줄입니다. 「읽었으면」 이 먼저 서서
+   신입이 「[비어 있는 담보] 쪽이 비어 있습니다」 를 읽게 되던 자리 (판 X329 · 시뮬레이션 10번) */
+var JV_NOPOL = /증권\S*\s*(?:을|은|이)?\s*(?:안|못|없|깜빡|두고|놓고)/;
+function jvStageRow(r, q){
   var x = r.x, open = function(tab, lab){ return (tab && MENU[tab]) ? {local:1, fn:'jvHere', to:[tab], label:'🪟 ' + (lab || MENU[tab].n) + ' 열기'} : null; };
   if (r.kind === 'map'){
     var kn = (r.m.know || []).filter(function(k){ return MENU[k.tab]; }).slice(0, 3);
@@ -7075,7 +8192,8 @@ function jvStageRow(r){
   }
   if (r.kind === 'appt'){ var at = jvStageFill(x.text); return {t:'📅 ' + jvPlain(x.t), s:['보낼 글 — ' + at, JV_ADNOTE], say:at}; }
   if (r.kind === 'chk'){
-    return {t:'✅ ' + jvPlain(x.t) + ' — ' + jvPlain(x.aim), s:['증권을 읽었으면 — ' + jvStageFill(x.had), '아직 안 읽었으면 — ' + jvStageFill(x.none), '여쭐 말 — 「' + jvStageFill(x.ask) + '」'],
+    var had = '증권을 읽었으면 — ' + jvStageFill(x.had), none = '아직 안 읽었으면 — ' + jvStageFill(x.none), askL = '여쭐 말 — 「' + jvStageFill(x.ask) + '」';
+    return {t:'✅ ' + jvPlain(x.t) + ' — ' + jvPlain(x.aim), s:JV_NOPOL.test(q || '') ? [none, askL, had] : [had, none, askL],
       say:jvStageFill(x.ask), open:open(x.tool)};
   }
   if (r.kind === 'pdel'){
@@ -7098,17 +8216,52 @@ JV_FIND.push({k:'uw', id:'ref_underwrite', n:'가입(인수) 확인', find:funct
        '자비스는 「됩니다 · 안 됩니다」 를 말하지 않습니다. 알릴 것은 사실대로 알리고, 결과는 심사로 확인합니다.'],
     open:{local:1, fn:'jvHere', to:['ref_underwrite'], label:'🪟 ' + MENU.ref_underwrite.n + ' 열기'}}], more:0, unit:'건'};
 }});
+/* 💰 수수료·시책 · 🔎 애스크나우 받아 둔 답 — 판 X1051 · 사장님 2026-12-18 「애스크나우와 + 자비스를 합쳐서 무엇이든 물어보면 가져올 수 있을 만큼 가져오고 싶고,
+   em센터의 수수료와 시책도 물어보면 찾을 수 있도록」. 자료는 본체(app/apex-fee-find.js)가 한 번 읽어 둔 것 — 여기서 서버를 부르지 않고 본체 함수를 부릅니다(5번).
+   숫자는 EM센터 · 애스크나우가 준 그대로이고, 자비스가 지어 보태지 않습니다(1번). 새로 묻는 것은 🔎 상품찾아줌 창(애스크나우 탭이 열려 있어야 함). */
+var JV_FEE_RE = /수수료|시책|시상금?|익월\s*%|수당/;
+function jvFeeHost(P){ P = P || jvBrainHost(); return (P && typeof P.feeSearch === 'function') ? P : null; }
+JV_FIND.push({k:'fee', id:'fee_find', n:'수수료 · 시책', know:1, find:function(q, P){
+  if (!JV_FEE_RE.test(q)) return null;
+  P = jvFeeHost(P); if (!P) return null;
+  var F = P.FEE || {}, open = {local:1, fn:'jvHere', to:['fee_find'], label:'💰 수수료·시책 찾기 열기'};
+  if (F.st !== 'ok'){
+    try { P.feeLoad(); } catch(e){}
+    return {rows:[{t:'💰 수수료 · 시책', s:[F.st === 'deny' ? 'CRM 에 로그인한 팀원만 볼 수 있어요.' : 'EM센터 자료를 읽는 중이에요 — 한 번 더 물어봐 주세요.'], open:open}], more:0, unit:'건'};
+  }
+  var R = P.feeSearch(q);
+  return {rows:[{t:'💰 ' + (R.cos.length ? R.cos.join(' · ') + ' ' : '') + (R.wantFee && !R.wantPro ? '수수료' : (R.wantPro && !R.wantFee ? '시책' : '수수료 · 시책')),
+    s:P.feeLines(R, 6), open:open}], more:0, unit:'건'};
+}});
+var JV_ASK_RE = /상품|인수|가입|보장|담보|간편|종신|건강보험|치료비|진단비|유병|특약|판매|비교|라인업/;
+JV_FIND.push({k:'asknow', id:'med_disclosure', n:'애스크나우 받아 둔 답', know:1, find:function(q, P){
+  if (!JV_ASK_RE.test(q) || JV_FEE_RE.test(q)) return null;
+  P = jvFeeHost(P); if (!P || typeof P.askSnapFind !== 'function') return null;
+  var A = P.ASKSNAP || {}, open = {fn:'askOpen', to:[], label:'🔎 상품찾아줌에서 새로 묻기'};
+  if (A.st !== 'ok'){ try { P.askSnapLoad(); } catch(e){} return null; }
+  var L = P.askSnapFind(q);
+  if (!L.length) return {rows:[{t:'🔎 애스크나우에 물어볼까요?', s:['팀이 받아 둔 애스크나우 답 중에는 맞는 것이 없어요.',
+    '🔎 상품찾아줌에서 물으면 애스크나우 답과 이번 달 소식지 상품이 같이 나와요 — 애스크나우 탭이 열려 있어야 해요.'], open:open}], more:0, unit:'건'};
+  return {rows:L.map(function(v){
+    var t = String(v.answer || '').replace(/[#*|>`]/g, ' ').replace(/[ \t]+/g, ' ').split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var d = new Date(new Date(v.fetched_at).getTime() + 9 * 3600e3);
+    return {t:'🔎 애스크나우 · ' + v.q, s:t.slice(0, 4).map(function(x){ return x.length > 120 ? x.slice(0, 119) + '…' : x; })
+      .concat([(d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일에 받아 둔 답 · 팀 공용 · 설계사 내부용 — 고객에게 보이지 마세요']), open:open};
+  }), more:0, unit:'건'};
+}});
+/* 자비스를 열면 한 번 미리 읽어 둡니다 — 로그인돼 있을 때만, 한 창에 한 번(본체가 기억) */
+setTimeout(function(){ try { var P = jvFeeHost(); if (P && P.OS && P.OS.session){ P.feeLoad(); P.askSnapLoad(); } } catch(e){} }, 1500);
 /* 두 갈래로 — 「무엇을 · 어떻게」(단계 지도 · 점검) 와 「뭐라고 말하나 · 보내나」(대본 · 보낼 글 · 증권 전달 · 다섯 마디).
    한 갈래로 두면 「증권 전달할 때 뭐라고 해」 에 말 없는 단계 카드가 먼저 섰습니다 (판 X280) */
 var JV_STAGE_SAY = ['touch', 'say', 'appt', 'pdel', 'frame'];
 JV_FIND.push(jvKnowSrc('stage', '', '영업 단계', function(){ return jvStageRows().filter(function(r){ return JV_STAGE_SAY.indexOf(r.kind) < 0; }); },
-  {t:function(x){ return x.t; }, k:function(x){ return x.k; }, b:function(x){ return x.b; }},
-  function(x){ return jvStageRow(x); }, '', 2));
+  {t:function(x){ return x.t; }, k:function(x){ return x.k; }, b:function(x){ return x.b; }, phrase:1},
+  function(x, P, q){ return jvStageRow(x, q); }, '', 2));
 function jvSsList(mid){ return function(){ return jvStageRows().filter(function(r){
   return JV_STAGE_SAY.indexOf(r.kind) >= 0 && (!mid || ((r.kind === 'touch' || r.kind === 'appt') ? 'text' : 'call') === mid); }); }; }
 function jvSsSrc(mid){ return jvKnowSrc('stagesay', '', '할 말 · 보낼 글', jvSsList(mid),
-  {t:function(x){ return x.t; }, k:function(x){ return x.k; }, b:function(x){ return x.b; }},
-  function(x){ return jvStageRow(x); }, '', 2); }
+  {t:function(x){ return x.t; }, k:function(x){ return x.k; }, b:function(x){ return x.b; }, phrase:1},
+  function(x, P, q){ return jvStageRow(x, q); }, '', 2); }
 /* 📞 / ✉️ — <b>무엇으로 하나</b>를 물은 대로. main 판 X275 가 미접촉 · 부재에 보낼 글을 더한 뒤로
    「처음 전화 뭐라고 해?」 에 「배정받고 못 건 분 · 문자 → 전화」 글이 다섯 마디보다 먼저 섰습니다.
    문자도 좋은 답이지만 물은 것은 <b>전화에서 할 말</b>입니다 — 전화만 물으면 대본 · 차례(☎️ 📵 📮)
@@ -7399,9 +8552,18 @@ function jvFind(q){
   try { kb().docs.forEach(function(d){ if (d.kind === 'scr') sc.scr++; }); } catch(e){}
   JV_SCAN = sc;
   if (!P) return out;
+  /* 🙅 <b>고객 이름은 자료를 찾는 말이 아닙니다</b> (판 X776) — 고객 명단(맨 앞 갈래)이 이름으로 집은 말은
+     보험 자료(know)에 넘기지 않습니다. 보험 마스터 교재는 견본 이름 「홍길동」 을 쓰므로, 안 빼면
+     「홍길동 연락처」 에 교재 장이 「더 찾은 것」 으로 끼어듭니다. 자료 쪽에는 이름을 뺀 물음(qk)이 갑니다 */
+  var qk = q;
   JV_FIND.forEach(function(f){
     var r = null;
-    try { r = f.find(q, P); } catch(e){ r = null; }
+    try { r = f.find(f.know ? qk : q, P); } catch(e){ r = null; }
+    if (r && f.k === 'cli' && r.used && r.used.length)
+      r.used.forEach(function(w){ if (!/^[0-9]+$/.test(w)) qk = qk.split(w).join(' '); });
+    /* 같은 뜻 — 질병코드 갈래가 맡은 「질병코드」 라는 말로 자료를 찾지 않습니다. 「김치찌개 질병코드」 에 코드가 적힌
+       교재 장이 「혹시 이것도」 로 서면 「코드를 지어내지 않는다」 가 무너집니다 (판 X776 · check-jvfind 가 잡음) */
+    if (r && f.k === 'kcd') qk = qk.replace(/질병\s*코드|질병분류|분류기호|코드|kcd/ig, ' ');
     if (!r) return;
     /* 갈래가 <b>제 화면</b>을 말하면 그것을 씁니다 — 팀 코칭은 「내 코칭」 이 아니라 「팀 코칭」 화면 (판 X337) */
     r.k = f.k; r.id = r.id || f.id; r.n = f.n; r.know = !!f.know; r.ext = !!f.ext;
@@ -7469,7 +8631,8 @@ document.addEventListener('toggle', function(e){
      이름이나 자료 이름에 있어야 합니다(본문에만 스친 것은 안 세웁니다). 그림 없는 장은 그림 띠에 안 세웁니다.
    ★ 찾을 것이 없으면 <b>띠를 안 세웁니다</b> — 그림을 지어 붙이지 않습니다 (1번).                      */
 var JV_VISW = /그림|이미지|슬라이드|사진|장표|도해|자료|보여|발표|덱|ppt/i;
-var JV_VIS_SAY = ['atalk', 'fpch', 'fpobj', 'fpsec', 'obj', 'rej', 'stage', 'stagesay'];
+/* 판 X776 — 새로 이은 「할 말」 갈래(반론 사례 · 화제 대본 · 걱정 물꼬 · 지인 영업 · 이달 소식)도 여기 — 그것만 찾은 물음에 질병 장을 붙이지 않습니다 */
+var JV_VIS_SAY = ['atalk', 'fpch', 'fpobj', 'fpsec', 'obj', 'rej', 'stage', 'stagesay', 'tabest', 'tatrend', 'mktalk', 'jiin', 'insnew'];
 var JV_VISCUT = /그림|이미지|슬라이드|사진|장표|도해|자료|보여\s*줘?|발표|덱|ppt|화면|설명/gi;
 function jvVisPick(q, s, P, max, needImg){
   var W = jvKnowWords(String(q || '').replace(JV_VISCUT, ' '));
@@ -7602,19 +8765,38 @@ function jvSafeQ(q, F){
    ★ 원본 슬라이드는 <b>그림 그대로</b> — 눌러 크게 보여 드리면 됩니다.               */
 var JV_ROWS = {}, JV_ROW_N = 0;
 function jvRowText(r){ return [r.t].concat(r.s || []).join('\n'); }
+/* 🪵 판 X360 (자비스 새 판) — 「① 첫 3초 — 밝게 — 「고객님…」」 를 <b>번호 · 꼬리표(언제) · 말(무엇을)</b> 셋으로 나눠 그립니다.
+   보면서 그대로 말하기 쉽게. ★ 글자는 하나도 바꾸지 않습니다 — 나눈 조각을 이어 붙이면 원래 글 그대로입니다
+   (자가 견주는 글 · 복사 · 읽어 주기가 그대로). 꼬리표 뒤의 「 — 」 는 눈에서만 감춥니다. */
+var JV_LNUM = /^\s*(?:[①②③④⑤⑥⑦⑧⑨]|\d{1,2}\.)\s*/;
+function jvLineHtml(t){
+  t = String(t == null ? '' : t);
+  var m = JV_LNUM.exec(t), no = m ? m[0] : '', rest = m ? t.slice(no.length) : t, lab = '', sep = '', say = rest, q = rest.indexOf(' — 「');
+  if (q > 0 && q <= 30){ lab = rest.slice(0, q); sep = ' — '; say = rest.slice(q + 3); }
+  else { var d = rest.indexOf(' — '); if (d > 0 && d <= 20){ lab = rest.slice(0, d); sep = ' — '; say = rest.slice(d + 3); } }
+  return '<div class="jw-s' + (lab || no ? ' jw-split' : '') + '">' + (no ? '<span class="jw-no">' + esc(no) + '</span>' : '') +
+    '<span class="jw-t">' + (lab ? '<small class="jw-l">' + esc(lab) + '<i class="jw-d">' + sep + '</i></small>' : '') +
+    '<span class="jw-q' + (/^「/.test(say) ? ' jw-say' : '') + '">' + esc(say) + '</span></span></div>';
+}
 function jvRowHtml(r, f, big){
   var id = 'r' + (++JV_ROW_N), b = '';
   JV_ROWS[id] = r;
-  var h = '<div class="jw-row' + (big ? ' jf-best' : '') + '">';
+  var h = '<div class="jw-row' + (big ? ' jf-best' : '') + '" id="jv' + id + '">';
   if (big) h += '<div class="jf-from">⭐ 바로 쓰실 것 · ' + esc(f.n) + '</div>';
   h += '<div class="jw-n">' + esc(r.t) + '</div>';
   if (r.img) h += '<a class="jf-img" href="' + esc(r.img) + '" target="_blank" rel="noopener"><img src="' + esc(r.img) + '" alt="' + esc(r.t) + '" loading="lazy"></a>';
-  (r.s || []).forEach(function(t){ h += '<div class="jw-s">' + esc(t) + '</div>'; });
+  (r.s || []).forEach(function(t){ h += jvLineHtml(t); });
   if (r.cli) b += '<button type="button" class="st-here" data-cli="' + esc(r.cli) + '">🪪 이 분 창 열기</button>';
   if (r.open) b += '<button type="button" class="st-here jr-open" data-r="' + id + '">' + esc(r.open.label) + '</button>';
   if (!r.cli) b += '<button type="button" class="jr-copy" data-r="' + id + '">📋 ' + (r.say ? '말 복사' : '복사') + '</button>';
   if (r.say) b += '<button type="button" class="jr-say" data-r="' + id + '">🔊 읽어 주기</button>';
   if (r.img) b += '<a class="jr-img" href="' + esc(r.img) + '" target="_blank" rel="noopener">🖼 크게 보기</a>';
+  /* 🗣 그 말로 다시 묻기 — 고를 것을 늘어놓는 줄(「거절 화법」 · 판 X329)은 <b>누르면 묻습니다</b>. 그 줄은 복사할 말이 없습니다.
+     누르는 길은 답 카드의 [data-q] 를 묶는 <b>한 곳</b>(그 아래 「되물음」 단추와 같은 길)이 맡습니다 — 여기서 또 묶지 않습니다 (5번) */
+  if ((r.asks || []).length){
+    b = (r.open ? '<button type="button" class="st-here jr-open" data-r="' + id + '">' + esc(r.open.label) + '</button>' : '');
+    h += '<div class="jr-asks">' + r.asks.map(function(t){ return '<button type="button" class="jr-ask" data-q="' + esc(t).replace(/"/g, '&quot;') + '">「' + esc(t) + '」</button>'; }).join('') + '</div>';
+  }
   return h + '<div class="st-b jr-b">' + b + '</div></div>';
 }
 /* 갈래 하나의 꼬리 — 외 N건 · 안내 · 그 화면 열기 */
@@ -7641,14 +8823,17 @@ function jvFoundHtml(F, weak, V){
     var restN = withRows.reduce(function(n, f, i){ return n + folded(f, i).length; }, 0);
     if (!restN) h += jvSrcTail(f0);
     else {
-      h += '<details class="jf-more"><summary>더 찾은 것 ' + restN + '개 ▾</summary>';
+      /* 🪵 판 X360 — 「같이 찾은 것」 은 <b>칩</b>으로 바로 보이고, 누르면 접힌 칸을 펴 그 줄로 갑니다. 줄은 그대로 접혀 있습니다 */
+      var mh = '', chips = [];
       withRows.forEach(function(f, i){
         var rows = folded(f, i), m = MENU[f.id];
-        if (rows.length) h += '<div class="jf-src">' + esc(f.n) + (m && m.n !== f.n ? ' · ' + esc(m.n) : '') + '</div>';
-        rows.forEach(function(r){ h += jvRowHtml(r, f, false); });
-        h += jvSrcTail(f);
+        if (rows.length) mh += '<div class="jf-src">' + esc(f.n) + (m && m.n !== f.n ? ' · ' + esc(m.n) : '') + '</div>';
+        rows.forEach(function(r){ mh += jvRowHtml(r, f, false); chips.push({id:'jvr' + JV_ROW_N, n:f.n, t:r.t}); });
+        mh += jvSrcTail(f);
       });
-      h += '</details>';
+      h += '<div class="jf-chips"><b>같이 찾은 것</b><div class="jf-hs">' + chips.map(function(c){
+        return '<button type="button" class="jf-chip" data-to="' + c.id + '"><small>' + esc(c.n) + '</small>' + esc(c.t) + '</button>'; }).join('') + '</div></div>';
+      h += '<details class="jf-more"><summary>더 찾은 것 ' + restN + '개 ▾</summary>' + mh + '</details>';
     }
   }
   notes.forEach(function(f){
@@ -7661,6 +8846,17 @@ function jvFoundHtml(F, weak, V){
   });
   return h + '</div>';
 }
+/* 같이 찾은 것 칩 — 그 줄이 든 접힌 칸을 펴고 그 줄로 (판 X360) */
+document.addEventListener('click', function(e){
+  var c = e.target.closest && e.target.closest('.jf-chip');
+  if (!c) return;
+  e.preventDefault();
+  var row = document.getElementById(c.getAttribute('data-to'));
+  if (!row) return;
+  var dt = row.closest('details'); if (dt) dt.open = true;
+  try { row.scrollIntoView({behavior:'smooth', block:'center'}); } catch(err){ row.scrollIntoView(); }
+  row.classList.add('jv-flash'); setTimeout(function(){ row.classList.remove('jv-flash'); }, 1600);
+});
 /* 바로 쓰는 단추 — 복사 · 읽어 주기 · 그 자리 열기 */
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('.jr-copy, .jr-say, .jr-open');
@@ -7676,7 +8872,7 @@ document.addEventListener('click', function(e){
     b.textContent = '✅ 복사했습니다';
     setTimeout(function(){ b.textContent = '📋 ' + (r.say ? '말 복사' : '복사'); }, 1800);
   } else if (b.classList.contains('jr-say')){
-    speak(r.say);
+    speak(r.say, true);                  /* 누른 것은 늘 읽습니다 (판 X360) */
   } else if (b.classList.contains('jr-open') && r.open){
     /* 덱은 자비스가 직접 엽니다(jvDeckOpen) — 화면마다 그 장으로 가는 법이 달라서 */
     if (r.open.local){ try { window[r.open.fn].apply(null, r.open.to); } catch(err){} return; }
@@ -7777,6 +8973,9 @@ function jvActHtml(A){
     if (o.tel) b += '<a class="ja-tel" href="tel:' + esc(String(o.tel).replace(/[^0-9+]/g, '')) + '">📞 ' + esc(o.tel) + ' 걸기</a>';
     if (o.cli) b += '<button type="button" class="st-here" data-cli="' + esc(o.cli) + '">🪪 이 분 창 열기</button>';
     else if (o.go && MENU[o.go]) b += '<button type="button" class="st-here" data-here="' + o.go + '">🪟 ' + esc(MENU[o.go].n) + ' 여기서 보기</button>';
+    /* ↩ 되돌리기 — 그 일이 <b>되돌리는 길을 돌려줄 때만</b> 섭니다(지금은 고객 다음 할 일). 길이 없는 일에 단추를 세우지 않습니다 (6번) */
+    if (A.st === 'done' && o.undo && !o.undone && !o.fail && P && typeof P[o.undo.fn] === 'function') b += '<button type="button" class="ja-undo">↩ 되돌리기</button>';
+    if (o.undone) h += '<div class="jw-s">↩ ' + esc(o.undo.say || '되돌렸습니다.') + '</div>';
     if (b) h += '<div class="st-b">' + b + '</div>';
     return h + '</div>';
   }
@@ -7789,10 +8988,33 @@ function jvActHtml(A){
   var a = P.vaActOf(A.k), vals = [];
   (a.v || []).forEach(function(k){ if (A.args[k]) vals.push(k === 'who' && nd.who ? nd.who + '님' : A.args[k]); });
   if (!A.ask){ return h + '<div class="jw-s">하는 중입니다…</div></div>'; }
-  h += '<div class="jw-s">' + esc(vals.join(' · ') || A.n) + ' — 이대로 할까요?</div>' +
+  /* 🪵 판 X360 — 한 줄(「홍길동님 · 내일 3시 통화」)을 <b>칸마다</b> 나눠 보여 드리고, 칸마다 「바꾸기」.
+     칸은 그 일이 <b>실제로 읽는 값</b>입니다(VA_ACT 의 v) — 「언제」 는 그 일이 날짜를 읽는 경우에만(jvActFields) */
+  h += '<div class="ja-flds">' + jvActFields(A, a, nd).map(function(f){
+    return '<div class="ja-fld"><span>' + esc(f.l) + '</span><b>' + esc(f.v) + '</b>' +
+      (f.k ? '<button type="button" class="ja-edit" data-k="' + f.k + '">바꾸기</button>' : '') + '</div>'; }).join('') + '</div>';
+  h += '<div class="jw-s ja-q">' + esc(vals.join(' · ') || A.n) + ' — 이대로 할까요?</div>' +
        '<div class="st-b"><button type="button" class="st-here ja-ok">✅ 이대로 하기</button>' +
        '<button type="button" class="ja-no">취소</button></div>';
   return h + '</div>';
+}
+/* 확인 판의 칸 — 그 일이 읽는 값(v) 그대로. 「고객할일」 은 무엇 안의 날짜를 읽으므로(vaDueOf) 무엇 · 언제로 나눠 보입니다.
+   ★ 나눠 <b>보이기만</b> 합니다 — 넘기는 값(A.args)은 그대로라 하는 일이 바뀌지 않습니다 */
+var JV_FLD_L = {who:'누구', what:'무엇', due:'언제', how:'어떻게', note:'메모', n:'몇'};
+function jvActFields(A, a, nd){
+  var P = kbApp(), out = [];
+  (a.v || []).forEach(function(k){
+    var v = A.args[k]; if (!v) return;
+    if (k === 'who'){ out.push({k:k, l:'누구', v:(nd.who || v) + '님'}); return; }
+    if (k === 'what' && A.k === '고객할일' && P && typeof P.vaDueOf === 'function'){
+      var d = {}; try { d = P.vaDueOf(v) || {}; } catch(e){ d = {}; }
+      out.push({k:k, l:'무엇', v:d.rest || v});
+      out.push({k:'', l:'언제', v:d.due ? (typeof P.vaDayName === 'function' ? P.vaDayName(d.due) : d.due) : '날짜를 말씀 안 하셔서 오늘로 잡습니다'});
+      return;
+    }
+    out.push({k:k, l:JV_FLD_L[k] || '내용', v:v});
+  });
+  return out;
 }
 function jvActPaint(A){
   var el = document.querySelector('[data-act="' + A.id + '"]');
@@ -7836,6 +9058,18 @@ document.addEventListener('click', function(e){
   /* 결과 단추는 카드가 선 <b>뒤에</b> 그려져 addJ 가 붙인 손잡이가 없습니다 — 여기서 받습니다 */
   if (t.closest('[data-cli]')){ e.preventDefault(); jvHereCli(t.closest('[data-cli]').getAttribute('data-cli')); return; }
   if (t.closest('.ja-ok')){ e.preventDefault(); jvActRun(A); }
+  else if (t.closest('.ja-edit')){
+    /* 바꾸기 — 그 칸을 비우면 원래 있던 「무엇을 할까요?」 묻는 칸이 섭니다(jvActNeed) · 새 길을 만들지 않습니다 */
+    e.preventDefault(); A.args[t.closest('.ja-edit').getAttribute('data-k')] = ''; jvActPaint(A);
+    var iv = document.querySelector('[data-act="' + A.id + '"] .ja-v'); if (iv) try { iv.focus(); } catch(err){}
+  }
+  else if (t.closest('.ja-undo')){
+    e.preventDefault();
+    var P0 = kbApp(), u = A.out && A.out.undo;
+    if (!u || !P0 || typeof P0[u.fn] !== 'function') return;
+    try { P0[u.fn].apply(P0, u.args || []); A.out.undone = 1; } catch(err){ A.out.undone = 0; }
+    jvActPaint(A);
+  }
   else if (t.closest('.ja-no')){ e.preventDefault(); A.st = 'no'; jvActPaint(A); }
   else if (t.closest('.ja-put')){
     e.preventDefault();
@@ -7966,7 +9200,9 @@ function jvPenHtml(S){
   }
   var R = jvPenCalc(S, B), W = B.APEX_WON.txt, one = null, i;
   var head = (v.age + '세 ' + v.sex + ' · 월 ' + W(v.monthly) + ' · ' + v.pay + '년 납 · ' + v.start + '세부터');
-  h += '<div class="jf-from">' + esc(head) + '</div>';
+  /* 🪵 판 X360 — 셈이 서면 입력 칸은 접고 <b>조건 한 줄</b>만(바꿀 때만 「✏️ 바꾸기」). 값은 칸에 그대로 있습니다 */
+  h = h.replace('<div class="j-pen" data-pen=', '<div class="j-pen jp-has" data-pen=');
+  h += '<div class="jp-cond"><span class="jf-from">' + esc(head) + '</span><button type="button" class="jp-edit">✏️ 바꾸기</button></div>';
   if (S.pid){ for (i = 0; i < R.ok.length; i++) if (R.ok[i].p.id === S.pid) one = R.ok[i]; }
   if (S.pid && !one){
     var nb = R.no.filter(function(x){ return x.p.id === S.pid; })[0];
@@ -8019,7 +9255,7 @@ function jvPenTail(S, say){
   if (canFin && S.fin !== 'sent') b += '<button type="button" class="st-here jp-fin">' + (S.fin === 'busy' ? '넘기는 중…' : '📊 계산기로 이 값 넘기기') + '</button>';
   if (S.fin === 'sent') b += '<button type="button" class="jp-undo">↩ 계산기 값 되돌리기</button>';
   var note = '';
-  if (S.fin === 'sent') note = '✅ 계산기 「연금 시뮬레이션」 으로 넘겼습니다 — ' + jvPenDiff(S) + '.';
+  if (S.fin === 'sent') note = '✅ 계산기로 넘기고 연금 발표덱을 열었습니다 — ' + jvPenDiff(S) + '.';
   else if (S.fin === 'undone') note = '↩ 계산기 값을 넘기기 전으로 되돌렸습니다.';
   else if (S.fin === 'fail') note = '⚠ 계산기가 답하지 않아 넘기지 못했습니다 — 계산기 화면을 한 번 열고 다시 눌러 주세요.';
   else if (canFin) note = '계산기의 나이 · 성별 · 은퇴 나이 칸도 이 값으로 바뀝니다 — 넘긴 뒤 「되돌리기」 로 돌릴 수 있습니다.';
@@ -8055,7 +9291,8 @@ document.addEventListener('click', function(e){
     try { if (P && typeof P.copyText === 'function') P.copyText(S.out); else if (navigator.clipboard) navigator.clipboard.writeText(S.out); } catch(err){}
     b2.textContent = '✅ 복사했습니다'; setTimeout(function(){ b2.textContent = '📋 결과 복사'; }, 1800); return;
   }
-  if (t.closest('.jp-say')){ e.preventDefault(); speak(S.say); return; }
+  if (t.closest('.jp-say')){ e.preventDefault(); speak(S.say, true); return; }
+  if (t.closest('.jp-edit')){ e.preventDefault(); var pb = t.closest('.j-pen'); if (pb) pb.classList.toggle('jp-open'); return; }
   if (t.closest('.jp-fin')){ e.preventDefault(); jvPenToFin(S, false); return; }
   if (t.closest('.jp-undo')){ e.preventDefault(); jvPenToFin(S, true); }
 });
@@ -8535,6 +9772,7 @@ function ask(raw){
   openJ();
   hudSet('think'); hudBeep();
   addMe(q);
+  JV_ASKED = [q].concat(JV_ASKED.filter(function(x){ return x !== q; })).slice(0, 6);     /* 🕘 방금 물은 것 (판 X360) */
   document.getElementById('ask').value = '';
   document.getElementById('jSay').value = '';
   /* 📁 PC 자료(바탕화면 · APEX 운영자료)를 찾는 말이면 PC 의 도우미에게 (판 X416) */
@@ -8737,6 +9975,116 @@ function chipsIn(g){
 }
 chipsTop();
 /* 처음 열면 <b>무엇을 할 줄 아는지</b>부터 — 센 수로 말한다 (5번) */
+/* ══ 🪵 <b>자비스 새 판</b> (판 X360) ══════════════════════════════════════════
+   사장님 말씀 2026-11-04 — 「자비스 목각 버전으로 우선 만들자」 → 「응 그림에 그린쪽으로 해서 다 적용해줘」.
+   그림(docs/mokgak/자비스.html)대로 <b>겉모습만</b> 바꿉니다. 찾는 두뇌(jvFind · 고르기 · JV_SAID)는 그대로입니다.
+   ★ 고르신 넷 — 묻는 칸은 아래 · 첫 화면은 오늘 챙길 것 + 단계마다 물어볼 말 · 읽어 주기는 누를 때만 · AI 의견은 맨 아래 접어서.
+   ★ 칩의 물음은 <b>자비스가 정말 답하는 물음만</b> 적습니다 — check-jvskin 이 하나하나 물어 맞는 답이 굳게 서는지 잽니다 (1번). */
+var JV_QUICK = [['☎️ 첫 전화 뭐라고', '처음 전화 뭐라고 해?'], ['📵 부재중 문자', '부재중이면 문자 뭐라고 보내?'],
+  ['📅 약속 문자', '약속 잡고 문자 뭐라고 보내'], ['🛡 거절 화법', '거절 화법'], ['📮 증권 전달', '증권 전달할 때 뭐라고 해'],
+  ['🧮 연금 셈', '50세 남자 월 50만원 10년납 65세부터 연금 얼마']];
+var JV_STAGE_Q = {
+  TA:['처음 전화 뭐라고 해?', '부재중이면 문자 뭐라고 보내?', '지금 바빠요 라고 끊으려 해', '고객이 거절했는데 다시 연락해도 돼'],
+  AP:['만나기 전에 뭐 준비해?', '고객이 증권 안 가져온대', '약속 잡고 문자 뭐라고 보내', '보험 필요 없다고 해'],
+  PC:['협심증 있는 고객 가입돼?', '다른 설계사도 만나본대', '노후 걱정하는 고객한테 연금 얘기 어떻게 꺼내', '유사암 진단비가 뭐야?'],
+  CS:['청약할 때 뭐 챙겨', '증권 전달할 때 뭐라고 해', '소개 부탁 어떻게 해', '계약하고 나서 뭐 해야 돼']
+};
+/* 못 찾았을 때 — 어떻게 물으면 찾는지 (보기도 진짜 답하는 물음) */
+var JV_NF_Q = [['담보 이름으로 — 「유사암 진단비」', '유사암 진단비가 뭐야?'], ['고객이 한 말로 — 「필요 없대」', '고객이 보험 필요 없대'],
+  ['하려는 일로 — 「첫 전화」', '처음 전화 뭐라고 해?'], ['조건으로 — 「연금 얼마」', '50세 남자 월 50만원 10년납 65세부터 연금 얼마']];
+var JV_ASKED = [];
+function jvChipsHtml(L, attr){ return L.map(function(t){ var q = typeof t === 'string' ? t : t[1], n = typeof t === 'string' ? t : t[0];
+  return '<button type="button" ' + attr + '="' + esc(q).replace(/"/g, '&quot;') + '">' + esc(n) + '</button>'; }).join(''); }
+function jvHiHtml(res){
+  var kn = jvKnowCount(), an = jvActCount(), mn = Object.keys(MENU).length;
+  return '<div class="jv-hi"><h3>무엇을 도와드릴까요?</h3><p>화면 이름을 몰라도 됩니다 — 하려는 일을 그대로 말씀하세요.</p>' +
+    '<div class="jv-can"><div><b>🔎 찾기</b>' + (kn ? '보험 자료 ' + kn + '가지 · ' : '') + '화면 ' + mn + '개</div>' +
+    '<div><b>🛠 하기</b>' + (an ? '일 ' + an + '가지 · ' : '') + '확인 뒤에만</div><div><b>🧮 셈하기</b>연금 · 계산기로</div></div></div>' +
+    '<div class="jv-today jv-today-in"></div>' +
+    '<div class="jv-stg"><b>이렇게 물어보세요 — 단계마다</b><div class="jv-stab">' + Object.keys(JV_STAGE_Q).map(function(k, i){
+      return '<button type="button" data-stg="' + k + '"' + (i ? '' : ' class="on"') + '>' + k + '</button>'; }).join('') + '</div>' +
+    '<div class="jv-sq">' + jvChipsHtml(JV_STAGE_Q.TA, 'data-tq') + '</div></div>' +
+    '<details class="jv-know"><summary>자비스가 아는 것 ▾</summary><div class="jv-know-t">' + esc(res.answer || '') + '</div></details>';
+}
+/* 📌 오늘 챙길 것 — 본체의 cmTodo <b>한 곳</b>이 셉니다(「오늘 챙길 고객」 일꾼 · 고객 화면과 같은 셈 · 5번). 여기서 또 세지 않습니다.
+   고객 명단을 아직 안 읽었으면 <b>0 이라 하지 않고</b> 안 읽었다고 말합니다 (1번). 서버를 안 부릅니다 — 읽어 둔 것만 (7번).
+   이름은 이 화면에만 섭니다 — AI 로는 안 갑니다 (3번) */
+function jvTodayHtml(){
+  var P = kbApp();
+  if (!P || typeof P.cmTodo !== 'function') return '';
+  var h = '<b class="jv-th">📌 오늘 챙길 것 — 고객 명단에서</b>';
+  if (!P.OSC || !P.OSC.loaded || !P.CM || !P.CM.loaded) return h + '<div class="jv-tr jv-wait">고객 명단을 아직 안 읽었습니다 — 고객 365일을 한 번 열면 셉니다. (없다고 하지 않습니다)</div>';
+  var t; try { t = P.cmTodo(P.OSC.list || []); } catch(e){ return ''; }
+  if (!t || !t.n) return h + '<div class="jv-tr">오늘 급히 챙길 고객은 없습니다.</div>';
+  var nm = function(c){ try { return P.cmName(c); } catch(e){ return c.name_masked || ''; } };
+  var today = ''; try { today = P.cmToday(); } catch(e){}
+  var row = function(ic, t1, t2, btn){ return '<div class="jv-tr"><i>' + ic + '</i><span><b>' + esc(t1) + '</b>' + (t2 ? '<small>' + esc(t2) + '</small>' : '') + '</span>' + (btn || '') + '</div>'; };
+  var cliB = function(c){ return '<button type="button" data-cli="' + esc(c.id) + '">창</button>'; };
+  (t.due || []).slice(0, 3).forEach(function(c){
+    var x = null; try { x = (P.cmNextAll(c.id) || []).filter(function(n){ return n.due && n.due <= today; })[0]; } catch(e){}
+    h += row('📌', nm(c) + (x ? ' — ' + x.what : ''), x ? x.due + (x.due < today ? ' · 날이 지났습니다' : ' · 오늘') : '할 일 날짜가 됐습니다', cliB(c));
+  });
+  if ((t.due || []).length > 3) h += row('', '기한이 된 일 외 ' + (t.due.length - 3) + '명', '', '');
+  (t.bd || []).slice(0, 2).forEach(function(c){
+    var d = -1; try { d = P.cmBdIn(P.cmOf(c.id).bd); } catch(e){}
+    h += row('🎂', nm(c) + ' — 생일', d === 0 ? '오늘' : (d > 0 ? d + '일 뒤' : '이번 주'), cliB(c));
+  });
+  if ((t.cold || []).length) h += row('❄️', '예순 날 넘게 연락 없는 분 ' + t.cold.length + '명', '다시 연락드릴 때 보낼 글',
+    '<button type="button" data-tq="오랜만에 기존 고객한테 연락">글</button>');
+  return h;
+}
+function jvTodayPaint(){
+  var h = jvTodayHtml();
+  [].forEach.call(document.querySelectorAll('.jv-today'), function(el){ el.innerHTML = h; el.style.display = h ? '' : 'none'; });
+}
+/* 🖥 곁 칸 — 컴퓨터에서만 보입니다(폰에서는 CSS 로 감춥니다). 오늘 챙길 것 · 방금 물은 것 · 마지막 답의 같이 찾은 것 */
+function jvSidePaint(){
+  var sd = document.getElementById('jvSide');
+  if (!sd) return;
+  var chips = [].slice.call(document.querySelectorAll('#jLog .jf-chips .jf-hs')).pop();
+  sd.innerHTML = '<div class="jv-sbox jv-today"></div>' +
+    '<div class="jv-sbox"><b class="jv-th">🕘 방금 물은 것</b>' + (JV_ASKED.length ? '<div class="jv-hs2">' + jvChipsHtml(JV_ASKED, 'data-tq') + '</div>'
+      : '<div class="jv-tr jv-wait">아직 없습니다 — 물으시면 여기 쌓입니다.</div>') + '</div>' +
+    (chips ? '<div class="jv-sbox"><b class="jv-th">같이 찾은 것 — 마지막 답</b><div class="jv-hs2">' + chips.innerHTML + '</div></div>' : '');
+  jvTodayPaint();
+}
+/* 칩 손잡이 — 자주 묻는 말 · 단계마다 물어볼 말 · 방금 물은 것 · 오늘 챙길 것의 「창」 (한 곳 · 5번) */
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('[data-tq], [data-stg], .jv-today [data-cli]');
+  if (!t) return;
+  e.preventDefault();
+  if (t.hasAttribute('data-tq')){ ask(t.getAttribute('data-tq')); return; }
+  if (t.hasAttribute('data-cli')){ jvHereCli(t.getAttribute('data-cli')); return; }
+  var box = t.closest('.jv-stg'), k = t.getAttribute('data-stg');
+  [].forEach.call(box.querySelectorAll('[data-stg]'), function(b){ b.classList.toggle('on', b === t); });
+  box.querySelector('.jv-sq').innerHTML = jvChipsHtml(JV_STAGE_Q[k] || [], 'data-tq');
+});
+/* 위 띠 · 아래 묻는 칸의 단추 — 원래 단추(jX · jVoice · jMic)를 그대로 누릅니다. 새 길을 만들지 않습니다 */
+(function(){
+  var g = function(id){ return document.getElementById(id); };
+  var Q = g('jvQuick'); if (Q) Q.innerHTML = jvChipsHtml(JV_QUICK, 'data-tq');
+  if (inCrm){
+    ['jvBack', 'jvRe', 'jvTab'].forEach(function(id){ if (g(id)) g(id).hidden = false; });
+    g('jvBack').onclick = function(){ try { window.parent.exitApexMap(); } catch(e){} };
+    g('jvRe').onclick = function(){ try { window.parent.reloadApexMap(); } catch(e){} };
+    g('jvTab').onclick = function(){ try { window.parent.openApexMapNewTab(); } catch(e){} };
+  }
+  g('jvNew').onclick = function(){ g('jX').click(); };
+  var tts = g('jvTts');
+  var tp = function(){ tts.textContent = TTS.on ? '🔊' : '🔈'; tts.setAttribute('aria-pressed', TTS.on ? 'true' : 'false');
+    tts.title = TTS.on ? '답마다 읽기 — 켜짐 (누르면 끕니다)' : '답마다 읽기 — 꺼짐 · 🔊 읽어 주기 단추는 언제나 읽습니다'; };
+  tts.onclick = function(){ if (g('jVoice')) g('jVoice').click(); tp(); };
+  tp();
+  var mic = g('askMic'), jm = g('jMic');
+  if (!jm){ if (mic) mic.parentNode.removeChild(mic); }
+  else if (mic){
+    mic.onclick = function(){ jm.click(); };
+    try { new MutationObserver(function(){ mic.textContent = jm.textContent; mic.classList.toggle('on', jm.textContent !== '🎤'); }).observe(jm, {childList:true, characterData:true, subtree:true}); } catch(e){}
+  }
+  /* 본체가 고객 명단을 늦게 읽어 오면 오늘 챙길 것을 한 번씩 다시 그립니다 — 서버는 안 부릅니다(읽어 둔 것만 · 7번) */
+  setTimeout(jvSidePaint, 2500); setTimeout(jvSidePaint, 7000);
+})();
+
 addJ(jvHello());
 hudStats(); hudRun(); hudBoot();
 
@@ -8854,5 +10202,6 @@ redraw();
 /* 글꼴이 자리를 잡은 뒤 한 번 더 재고, 그다음 뇌를 한가운데로 */
 setTimeout(function(){ fitAll(); setTimeout(centerBrain, 340); }, 60);
 </script>
+<script src="apex-onm.js"></script><!-- 🏷 판 X984 — 조직 이름은 우리 조직에만(본체가 이 기기에 적은 판정을 읽기만) -->
 </body>
 </html>

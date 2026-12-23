@@ -19,25 +19,18 @@
      [1] 「성장」 묶음이 <b>상담 도구 바로 밑</b>이다 — 옛 이름 「교육」 이 안 남았다.
      [2] 교재 일곱이 <b>성장</b>에 있고, 현장에서 쥐는 일곱은 <b>상담 도구</b>에 남았다.
      [3] ★ <b>길이 하나도 안 사라졌다</b> (6번) — 일곱과 90일 아카데미가 그대로 열린다.
-     [4] 🌱 성장 로드맵이 선다 — 세 장(한 길 · 매번 · 고객 앞) · 레벨 다섯.
-         사장님 말씀 (2026-11-14) — 「교육은 한칸에서 순차적으로 하는건데」 — 익히기 장을 걷고
-         열두 주제를 한 길 안으로.
-         사장님 말씀 (2026-11-11) — 「…순차적으로 성장 가능하고 매번 사용할 수 있는 것들에
-         분류까지」 · 「고객에게 필요한 내용들을 선별해서」.
-     [5] ★ 표가 <b>성장 묶음을 다 들고</b> 있다 — 빠짐 0 · 헛것 0 · 겹침 0 (5번).
-         교재 장 이름은 <b>교재 원본</b>(data1 · data2 · EXTRA)과 같다 (1번).
-     [6] ★ <b>단순화</b> — 「지금 할 것 하나」 가 서고, 끝냈다고 하면 다음으로 넘어간다.
-         체크는 <b>이 브라우저</b>에만 — 서버로 안 간다.
-     [7] ★ <b>숙지</b> — 열두 주제가 <b>한 길 안에 한 번씩</b>, 교재 그 장 뒤에 선다.
-         GB_CUR 에서 <b>그대로</b> 읽고, 합격은 성장판과
-         <b>같은 도장</b>(gbStamp)이다. 저장 자리를 따로 만들지 않았다 (5번).
-     [8] ★ <b>매번</b> — 병 이름으로 찾으면 질병 보험가이드가 서고, 「암」 은 교재
-         진단비 장을 찾는다. 찾기는 고객 앞도 같이 본다. 못 찾으면 못 찾았다고 한다 (1번).
-    [12] ★ <b>분류</b> — 한 화면은 「매번」 과 「고객 앞」 중 <b>한쪽</b>에만. 고객 앞은 상담
-         순서 다섯 마디이고, 설계사만 보는 것(소식지 · 대본 · 화법)은 고객 앞에 안 선다.
-         한 길의 걸음에는 끝낸 뒤 어디로 가는지 꼬리표가 붙는다. 「왜 이렇게 나눴나」 는
-         성장판 여섯 축(GB_AX)과 90일 구간(AC_ROAD)을 <b>그 표에서</b> 읽는다.
-     [9] <b>등급 문</b>이 산다 — 설계사에게는 EM 두 칸이 안 서고, 교육매니저에게는 선다.
+     ★ 판 X888 — 사장님 말씀 (2026-12-14) 「성장로드맵 다 지워버리고, 이거로(신입 4주 교과서) 하나
+       만들고 … 이어서 더욱 더 전문가로 성장하도록 변액교육 보험마스터아카데미에 변액교육으로」.
+       옛 [4]~[8] · [12](레벨 다섯 · 열두 주제 · 매번 찾기 · 고객 앞 분류)는 화면과 함께 걷었습니다.
+     ★ 판 X939 — 사장님 말씀 (2026-12-14) 「복잡하게 숨어있잖아. 성장과정 그딴거 없이 신입 4주 교과서
+       대표메뉴로 만들어라」. 🌱 성장 과정 화면은 걷고 메뉴 「성장」 에는 🎓 정착 4주 교과서 한 칸만.
+     [4] 🎓 대표 칸 — 성장 묶음에 서는 칸은 교과서 <b>하나</b> · 누르면 바로 교과서 · 옛 이름 edu 도 교과서로 ·
+         성장 과정 화면(지금 할 것 · 길 둘)은 <b>없다</b> · 전체 과목은 교과서 맨 아래 접혀.
+     [5] 교재 장 이름(GR_ACAD)은 <b>교재 원본</b>과 같다 (1번).
+     [6] ★ 지금 할 것 하나(grNow — 홈 「📚 공부」 가 부름) — 안 연 기기는 「아직 시작 전」(수를 지어내지 않음) ·
+         교과서 다음 과제 · 통과하면 변액 과정 다음 걸음 · 그 문은 아카데미 #VAR 로 · 서버 0번.
+     [7] ★ 진도는 그 화면이 남긴 요약을 읽기만 — 성장 과정은 과제 수 · 기준 · 걸음 표를 안 든다 (5번).
+     [9] <b>등급 문</b>이 산다 — 전체 과목에서 설계사에게는 EM 두 칸이 안 서고, 교육매니저에게는 선다.
     [10] 「언제 쓰는지」 분류(NAV_WHEN)는 <b>안 건드렸다</b>.
     [11] 누르는 칸 44px 이상 · 글씨 13px 이상 · 그림 파일 0 · 서버는 합격 한 줄을
          처음 한 번만 · 콘솔 조용 · 폰 폭에서 옆으로 안 밀린다.
@@ -98,7 +91,7 @@ const SEED = () => {
 };
 
 (async () => {
-  console.log('🌱 성장 — 입사부터 경력자까지 한 길로 (판 X379 · X380 → X409 → X467 → X475)');
+  console.log('🎓 성장 — 정착 4주 교과서가 대표 칸 (판 X379 · X380 → X409 → X475 → X888 → X939)');
 
   await new Promise(r => srv.listen(PORT, r));
   const br = await chromium.launch();
@@ -112,7 +105,7 @@ const SEED = () => {
   const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(String(e).slice(0, 160)));
   await pg.goto('http://127.0.0.1:' + PORT + '/app/', { waitUntil: 'domcontentloaded' });
-  await pg.waitForFunction(() => typeof go === 'function' && typeof renderGrow === 'function', { timeout: 60000 });
+  await pg.waitForFunction(() => typeof go === 'function' && typeof grAllPane === 'function', { timeout: 60000 });
   await pg.evaluate(SEED);
 
   sec('[1] 「성장」 묶음이 <b>상담 도구 바로 밑</b>이다');
@@ -153,61 +146,68 @@ const SEED = () => {
   const 옛낱말 = await pg.evaluate(() => /본인 점검란/.test((navItemOf('academy') || {}).ak || ''));
   is(옛낱말, '  옛 이름은 <b>찾기 낱말</b>에 남았다 — 옛 이름으로 찾아도 열린다');
 
-  sec('[4] 🌱 성장 로드맵이 선다 — 네 장 · 레벨 다섯');
+  sec('[4] 🎓 대표 칸 — 정착 4주 교과서 하나 · 성장 과정 화면은 없다 (판 X939)');
   const E = await pg.evaluate(() => new Promise(r => {
+    const g = TABS.filter(x => x.group === '성장')[0] || { items: [] };
+    const 선칸 = g.items.filter(x => !x.hide).map(x => x.id);
     go('edu');
-    setTimeout(() => r({
+    setTimeout(() => {
+      const all = document.querySelector('#dynPane details.gr-all');
+      const pane = document.querySelector('#dynPane');
+      try { if (typeof navMainPaint === 'function') navMainPaint(); } catch (e) {}
+      const 기둥 = document.querySelector('#navMain [data-go="sinip"]');
+      r({ 선칸, 기둥: 기둥 ? 기둥.innerText.replace(/\s+/g, ' ').trim() : '',
       제목: (document.querySelector('#dynPane .page-title') || {}).innerText || '',
-      장: [].slice.call(document.querySelectorAll('#dynPane .gr-seg button')).map(x => x.innerText.replace(/\s+/g, ' ')),
-      층: document.querySelectorAll('#dynPane .gr-lad button').length,
-      지금: (document.querySelector('#dynPane .gr-now .n') || {}).innerText || '',
-      목표: GR_LV.filter(L => !L.goal || !L.t || !L.s).length,
-      글: (document.querySelector('#dynPane') || { innerText: '' }).innerText,
+      틀: !!document.querySelector('#dynPane iframe[src="sinip.html"]'),
+      옛화면: document.querySelectorAll('#dynPane .gr-now, #dynPane .gr-pst, #dynPane .gr-seg, #dynPane .gr-lad').length,
+      그리개: typeof renderGrow,
+      전체: !!all, 접힘: all ? !all.open : false,
+      맨아래: !!(all && pane && pane.querySelector('.tab-pane, .page-hd') && (all.compareDocumentPosition(document.querySelector('#dynPane iframe')) & Node.DOCUMENT_POSITION_PRECEDING)),
+      글: pane ? pane.innerText : '',
       img: document.querySelectorAll('#dynPane img').length,
-      sw: document.documentElement.scrollWidth, iw: innerWidth }), 900);
+      sw: document.documentElement.scrollWidth, iw: innerWidth }); }, 900);
   }));
-  is(/성장 로드맵/.test(E.제목), '  화면이 선다 ← ' + E.제목);
-  /* 판 X644 — 넷째 장 「📚 전체 과목」(공부할 수 있는 것 전부를 과목으로 · 사장님 말씀 2026-12-01). 교육 순서는 여전히 한 길 한 칸 */
-  is(E.장.length === 4 && /한 길/.test(E.장[0]) && /매번/.test(E.장[1]) && /고객 앞/.test(E.장[2]) && /전체 과목/.test(E.장[3]),
-     '  네 장 — 교육은 한 길 한 칸 · 넷째는 전체 과목 ← ' + E.장.join(' · '));
-  is(E.층 === 5, '  레벨 <b>다섯</b>(Lv.0~4) ← ' + E.층);
-  is(E.목표 === 0, '  레벨마다 이름 · 한 줄 · 목표가 있다');
+  is(E.선칸.length === 1 && E.선칸[0] === 'sinip', '  메뉴 「성장」 에 서는 칸은 <b>🎓 정착 4주 교과서 하나</b> ← ' + E.선칸.join(' · '));
+  is(/정착 4주 교과서/.test(E.기둥), '  ☰ 서랍 맨 위 기둥(「오늘 하루」 위)에 <b>🎓 정착 4주 교과서</b>가 바로 선다 ← ' + (E.기둥 || '(없음)'));
+  is(/정착 4주 교과서/.test(E.제목) && E.틀, '  옛 이름(edu)으로 불러도 <b>교과서가 바로</b> 열린다 ← ' + E.제목);
+  is(E.옛화면 === 0 && E.그리개 === 'undefined', '  🌱 성장 과정 화면(지금 할 것 · 길 둘)이 <b>없다</b> (사장님 말씀 「성장과정 그딴거 없이」)');
+  is(E.전체 && E.접힘 && E.맨아래, '  📚 전체 과목은 교과서 <b>맨 아래 접혀</b> 있다 — 띠가 이 표로 열넷을 엽니다');
   is(!/undefined|NaN|\[object/.test(E.글), '  화면에 <b>부서진 값</b>이 없다');
   is(E.img === 0, '  <b>그림 파일을 안 받아 온다</b> — img ' + E.img + '개 (9번)');
   is(E.sw <= E.iw, '  폰 폭(' + E.iw + 'px)에서 <b>옆으로 안 밀린다</b> ← ' + E.sw + 'px');
 
-  sec('[5] ★ 표가 <b>성장 묶음을 다 들고</b> 있다 (5번)');
-  const D = await pg.evaluate(() => {
-    const g = TABS.filter(x => x.group === '성장')[0];
-    const 메뉴 = (g ? g.items : []).map(x => x.id).filter(x => x !== 'edu');
-    const 모든 = {}; TABS.forEach(x => (x.items || []).forEach(it => { 모든[it.id] = 1; }));
-    const 길 = [], 창고 = [], 길판 = [], 구간 = [];
-    GR_LV.forEach(L => L.st.forEach(s => { if (s.go) 길.push(s.go); if (s.acad) 길판.push(s.acad); if (s.road != null) 구간.push(s.road); }));
-    GR_KNOW.forEach(k => k.it.forEach(s => { 창고.push(s.go ? 'go:' + s.go : 'acad:' + s.acad); if (s.acad) 길판.push(s.acad); }));
-    const 고객 = []; GR_CUST.forEach(k => k.it.forEach(s => { 고객.push(s.go ? 'go:' + s.go : 'acad:' + s.acad); }));
-    const 창고go = 창고.filter(x => /^go:/.test(x)).map(x => x.slice(3));
-    const 다 = 길.concat(창고go, 고객.filter(x => /^go:/.test(x)).map(x => x.slice(3)));
-    return { 메뉴: 메뉴,
-             빠진: 메뉴.filter(x => 다.indexOf(x) < 0),
-             헛것: 다.filter(x => !모든[x]),
-             겹침: 창고.filter((x, i) => 창고.indexOf(x) !== i),
-             고객겹침: 고객.filter((x, i) => 고객.indexOf(x) !== i),
-             양쪽: 고객.filter(x => 창고.indexOf(x) >= 0),
-             판: 길판.filter((x, i) => 길판.indexOf(x) === i),
-             없는판: 길판.filter(x => !GR_ACAD[x]),
-             없는구간: 구간.filter(x => !AC_ROAD[x]),
-             구간수: AC_ROAD.length, 쓴구간: 구간.filter((x, i) => 구간.indexOf(x) === i).length };
-  });
-  is(D.빠진.length === 0, '  성장 묶음의 ' + D.메뉴.length + '칸이 <b>전부</b> 한 길 · 매번 · 고객 앞에 섰다' +
-     (D.빠진.length ? ' ← 빠짐: ' + D.빠진.join(', ') : ''));
-  is(D.헛것.length === 0, '  표에 <b>메뉴에 없는 화면</b>이 없다' + (D.헛것.length ? ' ← ' + D.헛것.join(', ') : ''));
-  is(D.겹침.length === 0 && D.고객겹침.length === 0, '  「매번」 · 「고객 앞」 안에서 같은 것이 <b>두 갈래에</b> 서지 않는다' +
-     (D.겹침.length || D.고객겹침.length ? ' ← ' + D.겹침.concat(D.고객겹침).join(', ') : ''));
-  is(D.양쪽.length === 0, '  ★ 한 화면은 「매번」 과 「고객 앞」 중 <b>한쪽</b>에만 선다' + (D.양쪽.length ? ' ← ' + D.양쪽.join(', ') : ''));
-  is(D.없는판.length === 0 && D.없는구간.length === 0, '  교재 장 · 90일 구간이 <b>있는 것만</b> 가리킨다' +
-     (D.없는판.length || D.없는구간.length ? ' ← ' + D.없는판.concat(D.없는구간).join(', ') : ''));
-  is(D.쓴구간 === D.구간수, '  90일 아카데미 <b>' + D.구간수 + '구간이 다</b> 한 길에 섰다 ← ' + D.쓴구간);
-  /* 교재 장 이름은 교재 원본과 같아야 합니다 — 옮겨 적은 이름이 낡으면 없는 장을 가리킵니다 (1번) */
+  /* ★ 판 X942 — 「서 있나」 가 아니라 <b>보이나</b>를 잽니다. 판 X939 에는 줄이 DOM 에 서 있어 [4] 가 초록이었는데,
+     라이브 폰(iPhone 13 · 화면 안쪽 664)에서 공지 칸(약 60px)이 서자 서랍 아래 띠(로그인 · 건의함)에 <b>가려</b> 내려야만
+     보였습니다. 공지 칸만큼 키를 세워 두고 서랍을 열어, 그 줄 한가운데를 누르면 <b>그 줄</b>이 받는지 봅니다 (8번). */
+  sec('[4-1] 🎓 교과서 줄이 폰 서랍을 <b>열자마자 보인다</b> — 공지 칸이 서도 아래 띠에 안 가린다 (판 X942)');
+  await pg.setViewportSize({ width: 390, height: 664 });   /* iPhone 13 브라우저 안쪽 높이 — 라이브에서 가린 그 키 */
+  await pg.waitForTimeout(300);
+  const V = await pg.evaluate(() => new Promise(r => {
+    const vp = { w: innerWidth, h: innerHeight };
+    const nt = document.getElementById('osNoticeNav');
+    if (nt) { nt.innerHTML = '<div style="height:80px">공지 자리</div>'; }
+    try { if (typeof navMainPaint === 'function') navMainPaint(); } catch (e) {}
+    const sb = document.querySelector('.sidebar');
+    const 열림전 = sb ? sb.className : '';
+    try { if (typeof toggleNav === 'function' && !(sb && /open/.test(sb.className))) toggleNav(); } catch (e) {}
+    setTimeout(() => {
+      const row = document.querySelector('#navMain [data-go="sinip"]');
+      const host = document.getElementById('navHost'); if (host) host.scrollTop = 0;
+      let 받음 = '', 자리 = null;
+      if (row) {
+        const b = row.getBoundingClientRect(); 자리 = [Math.round(b.top), Math.round(b.bottom)];
+        const el = document.elementFromPoint(Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2));
+        받음 = el ? (row.contains(el) ? 'row' : ((el.id || el.className || el.tagName) + '').slice(0, 40) + ' · ' + (el.textContent || '').trim().slice(0, 16)) : '(없음)';
+      }
+      try { if (typeof toggleNav === 'function') toggleNav(); } catch (e) {}
+      if (nt) nt.innerHTML = '';
+      r({ 받음, 자리, vp, 열림전 });
+    }, 700);
+  }));
+  await pg.setViewportSize({ width: 390, height: 844 });
+  is(V.받음 === 'row', '  서랍을 열고 그 줄을 누르면 <b>교과서 줄</b>이 받는다 (공지 칸 80px · 화면 ' + V.vp.w + '×' + V.vp.h + ') ← ' + V.받음 + (V.자리 ? ' @' + V.자리.join('~') + 'px' : ''));
+
+  sec('[5] 교재 장 이름은 <b>교재 원본</b>과 같다 (1번)');
   const 이름표 = {};
   (GROW.match(/GR_ACAD=\{[\s\S]*?\};/) || [''])[0].replace(/(\w+):'([^']+)'/g, (m, k, v) => { 이름표[k] = v; });
   const 어긋남 = Object.keys(이름표).filter(k => {
@@ -218,129 +218,44 @@ const SEED = () => {
   is(Object.keys(이름표).length >= 11 && 어긋남.length === 0,
      '  교재 장 이름 ' + Object.keys(이름표).length + '개가 <b>교재 원본</b>과 같다' + (어긋남.length ? ' ← ' + 어긋남.join(', ') : ''));
 
-  sec('[6] ★ <b>단순화</b> — 지금 할 것 하나 · 끝내면 다음으로');
-  const S = await pg.evaluate(() => new Promise(r => {
-    localStorage.removeItem('apex_grow_v1'); grLv(0); grTab('path');
-    const a = (document.querySelector('.gr-now .n') || {}).innerText || '';
+  sec('[6] ★ <b>지금 할 것 하나</b>(grNow · 홈 「📚 공부」) — 교과서 다음 과제 → 다 마치면 🎓 전문가 2주(판 X1038) · 모르면 모른다고');
+  const S = await pg.evaluate(() => {
     const 서버전 = window.__sbCalls;
-    document.querySelector('.gr-now .gr-b.ghost').click();
-    setTimeout(() => {
-      const b = (document.querySelector('.gr-now .n') || {}).innerText || '';
-      const 저장 = JSON.parse(localStorage.getItem('apex_grow_v1') || '{}');
-      const 걸음 = grSteps(0).length;
-      grLv(1);
-      const c = (document.querySelector('.gr-lad button.on') || {}).innerText || '';
-      r({ a, b, 저장: Object.keys(저장.done || {}).length, 서버: window.__sbCalls - 서버전,
-          걸음, 펼친: document.querySelectorAll('#dynPane .gr-st').length, c });
-    }, 200);
-  }));
-  is(!!S.a && S.a !== S.b, '  「끝냈어요」 를 누르면 <b>다음 걸음</b>으로 ← ' + S.a + ' → ' + S.b);
-  is(S.저장 === 1 && S.서버 === 0, '  체크는 <b>이 브라우저</b>에만 — 서버 ' + S.서버 + '번');
-  is(/Lv\.1/.test(S.c), '  레벨을 누르면 <b>그 레벨 하나만</b> 펴진다 ← ' + S.c.replace(/\s+/g, ' ') + ' · ' + S.펼친 + '걸음');
+    ['apex_sinip_sum_v1', 'apex_sinip_ex_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
+    const a = grNow();
+    localStorage.setItem('apex_sinip_sum_v1', JSON.stringify({ name: '홍길동', done: 12, of: 44, pass: false, text: '보완교육·재평가', next: { n: 13, t: '고객 니즈 질문' } }));
+    const b = grNow();
+    localStorage.setItem('apex_sinip_sum_v1', JSON.stringify({ name: '홍길동', done: 44, of: 44, pass: true, text: '통과', next: null }));
+    localStorage.setItem('apex_sinip_ex_sum_v1', JSON.stringify({ name: '홍길동', done: 3, of: 10, pass: false, text: '진행 중', next: { k: 'D4', t: '🛏️ 4일차 · 4권 — 입원 · 간병과 생활 담보' } }));
+    const c = grNow();
+    let 연곳 = ''; const 옛 = window.bohumAt; window.bohumAt = h => { 연곳 = h; };
+    try { (new Function(c.open))(); } catch (e) {} window.bohumAt = 옛;
+    ['apex_sinip_sum_v1', 'apex_sinip_ex_sum_v1', 'bohum_var_sum_v1'].forEach(k => localStorage.removeItem(k));
+    return { a, b, c, 연곳, 서버: window.__sbCalls - 서버전 };
+  });
+  is(/시작/.test(S.a.n) && /아직 시작 전/.test(S.a.d) && !/\d+ \/ \d+/.test(S.a.d), '  한 번도 안 연 기기 — 수를 <b>지어 적지 않고</b> 「아직 시작 전」 ← ' + S.a.n);
+  is(/13번 · 고객 니즈 질문/.test(S.b.n) && /12 \/ 44/.test(S.b.d) && S.b.i === 0, '  교과서 중이면 <b>교과서가 남긴 다음 과제</b> ← ' + S.b.n);
+  is(/4일차 · 4권/.test(S.c.n) && /3 \/ 10/.test(S.c.d) && S.c.i === 1, '  교과서를 통과하면 <b>전문가 2주의 다음 날</b> ← ' + S.c.n);
+  is(S.연곳 === 'EX', '  그 문은 보험 마스터 아카데미의 <b>전문가 2주(#EX)</b>로 ← ' + (S.연곳 || '(안 감)'));
+  is(S.서버 === 0, '  서버를 안 부른다 — ' + S.서버 + '번 (7번)');
 
-  sec('[7] ★ <b>숙지</b> — 열두 주제가 한 길 안에 · 성장판과 같은 도장');
-  const L = await pg.evaluate(() => new Promise(r => {
-    const 꽂힌 = [], 늦은 = [];
-    GR_LV.forEach((Lv, li) => Lv.st.forEach((s, si) => {
-      if (!s.cur) return;
-      꽂힌.push(s.cur);
-      const a = GB_ACAD[s.cur];
-      if (!a) return;
-      /* 읽고 나서 합격 — 교재 그 장이 앞 레벨이나 같은 레벨 앞에 섰나 */
-      let 앞 = false;
-      GR_LV.forEach((L2, lj) => L2.st.forEach((t, tj) => { if (t.acad === a.l && (lj < li || (lj === li && tj < si))) 앞 = true; }));
-      if (!앞) 늦은.push(s.cur);
-    }));
-    const 같다 = 꽂힌.slice().sort().join('|') === GB_CUR.map(c => c[0]).sort().join('|');
-    const 겹 = 꽂힌.filter((x, i) => 꽂힌.indexOf(x) !== i);
-    localStorage.removeItem('apex_grow_v1'); grTab('path'); grLv(1);
-    setTimeout(() => {
-      const 첫서버 = window.__sbCalls;
-      grTab('know'); grTab('path');
-      setTimeout(() => {
-        const 둘째서버 = window.__sbCalls;
-        const n = document.querySelectorAll('#dynPane .gr-cur').length;
-        const 이름 = [].slice.call(document.querySelectorAll('#dynPane .gr-cur .n')).map(x => x.innerText).join('|');
-        /* 주제 앞 걸음을 끝내면 「지금 할 것 하나」 가 그 주제 — 합격 단추가 선다 */
-        const st = grSteps(1); for (let i = 0; i < st.length && !st[i].cur; i++) grTick(st[i].k);
-        const 지금 = ((document.querySelector('.gr-now .k') || {}).innerText || '') + ' · ' +
-                     [].slice.call(document.querySelectorAll('.gr-now .gr-b')).map(x => x.innerText).join('/');
-        const id = st.filter(x => x.cur)[0].cur;
-        let 부름 = 0; const 원래 = window.gbStamp;
-        window.gbStamp = function (s) { 부름++; return 원래.apply(this, arguments); };
-        grStamp(id);
-        setTimeout(() => {
-          const 켜짐 = document.querySelectorAll('#dynPane .gr-cur.on').length;
-          const 다음 = (document.querySelector('.gr-now .n') || {}).innerText || '';
-          grStamp(id); window.gbStamp = 원래;
-          r({ 꽂힌: 꽂힌.length, 같다, 겹, 늦은, n, 이름, 지금, 다음, 첫서버, 둘째서버, 부름, 켜짐,
-              꺼짐: document.querySelectorAll('#dynPane .gr-cur.on').length,
-              책: document.querySelectorAll('#dynPane .gr-cur .gr-tool').length });
-        }, 150);
-      }, 300);
-    }, 300);
-  }));
-  is(L.꽂힌 === 12 && L.같다 && L.겹.length === 0, '  열두 주제가 <b>한 길 안에 한 번씩</b> 섰다 — GB_CUR 그대로 ← ' + L.꽂힌 + '개' + (L.겹.length ? ' · 겹침 ' + L.겹.join(',') : ''));
-  is(L.늦은.length === 0, '  교재가 있는 주제는 <b>교재 그 장 뒤에</b> 선다 — 읽고 나서 합격' + (L.늦은.length ? ' ← ' + L.늦은.join(', ') : ''));
-  is(L.n > 0 && /익히기 · 거절처리/.test(L.이름), '  Lv.1 에 주제 걸음 ' + L.n + '개 ← ' + L.이름.replace(/\s+/g, ' '));
-  is(/익히기/.test(L.지금) && /합격/.test(L.지금) && /화법서/.test(L.지금), '  주제가 「지금 할 것 하나」 면 <b>합격 단추</b>가 선다 ← ' + L.지금.replace(/\s+/g, ' '));
-  is(L.첫서버 === 1 && L.둘째서버 === 1, '  합격 기록은 <b>처음 한 번만</b> 읽는다 (7번) ← ' + L.첫서버 + ' · ' + L.둘째서버);
-  is(L.부름 === 2 && L.켜짐 === 1 && L.꺼짐 === 0, '  합격은 <b>gbStamp</b>(성장판과 같은 도장)로 켜지고 꺼진다 ← 부름 ' + L.부름 + ' · 켜짐 ' + L.켜짐 + ' · 꺼짐 ' + L.꺼짐);
-  is(!/거절처리/.test(L.다음), '  합격하면 <b>다음 걸음</b>으로 넘어간다 ← ' + L.다음.replace(/\s+/g, ' '));
-  is(!/upsert|daily_checks'\)\.insert/.test(GROW), '  apex-grow.js 가 <b>저장 자리를 따로</b> 안 만든다 (5번)');
-  is(L.책 >= L.n, '  주제마다 <b>교재 · 화법서</b>로 가는 단추가 있다');
-
-  sec('[8] ★ <b>매번</b> — 찾기');
-  const K = await pg.evaluate(() => new Promise(r => {
-    grTab('know');
-    const 줄 = () => [].slice.call(document.querySelectorAll('#grKnow .gr-row')).map(x => x.innerText.replace(/\s+/g, ' '));
-    const 전체 = 줄().length;
-    grFind('갑상선'); const a = 줄();
-    grFind('암'); const b = 줄();
-    grFind('명함'); const d = [].slice.call(document.querySelectorAll('#grKnow .t-card')).map(x => x.innerText.replace(/\s+/g, ' '));
-    grFind('ㅋㅋㅋ없는말'); const c = (document.querySelector('#grKnow .gr-none') || {}).innerText || '';
-    grFind('');
-    r({ 전체, a, b, c, d });
-  }));
-  is(K.전체 >= 35, '  매번 꺼내는 것이 <b>한 칸</b>에 — ' + K.전체 + '줄');
-  is(K.d.some(x => /명함/.test(x) && /고객 앞/.test(x)), '  찾기는 <b>고객 앞</b>도 같이 본다 — 「명함」 → 디지털 명함(🤝 고객 앞)');
-  is(K.a.some(x => /질병 보험가이드/.test(x) && /찾은 병/.test(x)), '  「갑상선」 → <b>질병 보험가이드</b> 와 찾은 병 이름');
-  is(K.b.some(x => /진단비/.test(x)), '  「암」 → 교재 <b>진단비</b> 장도 선다');
-  is(/찾은 것이 없습니다/.test(K.c), '  못 찾으면 <b>못 찾았다</b>고 한다 (1번)');
-
-  /* 판 X475 — 팀원이 처음 봐도 한 번에: 이 칸이 무엇인가 · 쓰는 법 · 「지금 어떤 때예요?」 */
-  const KG = await pg.evaluate(() => new Promise(r => {
-    grTab('know'); GR.kg = -1; grFind('');
-    const 카드 = (document.querySelector('#grHost .gr-intro') || { innerText: '' }).innerText.replace(/\s+/g, ' ');
-    const 칸 = () => [].slice.call(document.querySelectorAll('#grKnow .gr-tile')).map(x => x.innerText.replace(/\s+/g, ' '));
-    const 마디 = () => [].slice.call(document.querySelectorAll('#grKnow .t-card .gr-hd')).map(x => x.firstChild ? x.firstChild.textContent : '');
-    const 줄수 = () => document.querySelectorAll('#grKnow .gr-row').length;
-    const 처음 = 칸(), 전부줄 = 줄수(), 더보기 = document.querySelectorAll('#grKnow details.gr-more').length;
-    const i = GR_KNOW.findIndex(g => /상담 전날/.test(g.t));
-    grKg(i); const 고른 = 마디(), 고른줄 = 줄수(), 뒤로 = !!document.querySelector('#grKgOut .gr-back');
-    grKg(i); const 다시 = 줄수();
-    grKg(i); grFind('암'); const 찾기칸 = 칸().length; grFind(''); grKg(-1);
-    r({ 카드, 처음, 전부줄, 더보기, 고른, 고른줄, 뒤로, 다시, 찾기칸 });
-  }));
-  is(/일할 때마다/.test(KG.카드) && /①/.test(KG.카드) && /한 길/.test(KG.카드) && /고객 앞/.test(KG.카드),
-     '  맨 위 한 장 — <b>이 칸이 무엇인가 · 쓰는 법 세 걸음 · 세 칸의 차이</b>');
-  is(KG.처음.length >= 6 && /전부 보기/.test(KG.처음[0]) && KG.처음.every(x => /\d+개/.test(x)),
-     '  「지금 어떤 때예요?」 칸 ' + KG.처음.length + '개 — 칸마다 몇 개인지 ← ' + KG.처음.slice(0, 3).join(' / '));
-  is(KG.고른.filter(x => x !== '지금 어떤 때예요?').length === 1 && /상담 전날/.test(KG.고른.join(' ')) && KG.고른줄 < KG.전부줄 && KG.뒤로,
-     '  「상담 전날」 을 누르면 <b>그 때 펴는 것만</b> 남고 「다른 때 고르기」 가 붙는다 ← ' + KG.고른줄 + '/' + KG.전부줄 + '줄');
-  is(KG.다시 === KG.전부줄, '  같은 칸을 다시 누르면 <b>다 돌아온다</b>');
-  is(KG.더보기 >= 1, '  긴 갈래(교재 장별)는 넷만 펴고 <b>더 보기</b>로 접는다');
-  is(KG.찾기칸 === 0, '  찾을 때는 칸을 걷고 <b>전부에서</b> 찾는다');
+  sec('[7] ★ 진도를 <b>여기서 세지 않는다</b> — 그 화면이 남긴 요약을 읽기만 (5번)');
+  const SIN = fs.readFileSync(path.join(ROOT, 'app', 'sinip.html'), 'utf8');
+  const VC = fs.readFileSync(path.join(ROOT, 'app', '보험아카데미', 'varcourse.js'), 'utf8');
+  is(/function snSaveLocal\(\)\{[^\n]*snSumWrite\(\);\}/.test(SIN) && /var j=snJudge\(c\)/.test(SIN.slice(SIN.indexOf('function snSumWrite'))),
+     '  교과서는 저장할 때마다 <b>판정(snJudge) 그대로</b> 요약을 남긴다');
+  is(/function vcSave\(v[^)]*\)\{[^\n]*vcSumWrite\(v\b/.test(VC), '  변액 과정은 합격을 누를 때마다 요약을 남긴다');
+  is(!/SN_RULE|SN_TASKS|VC_STEPS|>= ?3\b/.test(GROW), '  apex-grow.js 는 과제 수 · 판정 기준 · 걸음 표를 <b>따로 들고 있지 않다</b>');
 
   sec('[9] <b>등급 문</b> — 못 여는 칸은 안 그린다 (1번)');
   const 문 = await pg.evaluate(() => new Promise(r => {
-    const 센다 = () => [].slice.call(document.querySelectorAll('#dynPane .gr-st .n'))
+    const 센다 = () => [].slice.call(document.querySelectorAll('#dynPane .gr-sb .n'))
                         .map(x => x.innerText.replace(/\s+/g, ' ').trim()).join(' | ');
-    OS.profile.role = 'fp'; go('edu'); grTab('path'); grLv(4);
+    OS.profile.role = 'fp'; go('sinip'); GR.allOpen = true; GR.subj = {}; GR_SUBJ.forEach((x, i) => { GR.subj[i] = 1; }); grPaint();
     setTimeout(() => {
       const 설계사 = 센다();
       OS.profile.role = 'education_manager'; grPaint();
-      setTimeout(() => { const em = 센다(); OS.profile.role = 'fp'; r({ 설계사, 교육매니저: em }); }, 300);
+      setTimeout(() => { const em = 센다(); OS.profile.role = 'fp'; GR.subj = {}; GR.allOpen = false; grPaint(); r({ 설계사, 교육매니저: em }); }, 300);
     }, 300);
   }));
   is(!/운영센터|교육 캘린더/.test(문.설계사), '  설계사에게는 <b>EM 두 칸이 안 선다</b>');
@@ -350,43 +265,12 @@ const SEED = () => {
   const W = await pg.evaluate((o) => {
     const out = {};
     o.forEach(id => { out[id] = NAV_WHEN[id] || '(없음)'; });
-    return { 분류: out, edu: NAV_WHEN['edu'] || '(없음)' };
+    return { 분류: out, sinip: NAV_WHEN['sinip'] || '(없음)' };
   }, 옮긴것);
   const 바뀜 = 옮긴것.filter(id => W.분류[id] !== (id === 'bohum' ? 'know' : 'meet'));
   is(바뀜.length === 0, '  옮긴 일곱의 「언제 쓰는지」 가 <b>그대로</b>다' +
      (바뀜.length ? ' ← ' + 바뀜.map(x => x + '→' + W.분류[x]).join(', ') : ''));
-  is(W.edu === 'know', '  🌱 성장 로드맵은 <b>찾아보고 배우기</b> 다 ← ' + W.edu);
-
-  sec('[12] ★ <b>분류</b> — 고객 앞 · 꼬리표 · 왜 이렇게 나눴나');
-  const C = await pg.evaluate(() => new Promise(r => {
-    OS.profile.role = 'fp'; go('edu'); grTab('cust');
-    setTimeout(() => {
-      const 마디 = [].slice.call(document.querySelectorAll('#grHost .t-card .gr-hd')).map(x => x.firstChild ? x.firstChild.textContent : '');
-      const 글 = (document.querySelector('#grHost') || { innerText: '' }).innerText;
-      const 줄 = [].slice.call(document.querySelectorAll('#grHost .gr-row b')).map(x => x.innerText);
-      const 안됨 = (document.querySelector('#grHost .gr-no') || { innerText: '' }).innerText;
-      const 표안됨 = GR_CUST.some(g => g.it.some(s => ['insight', 'ta_script', 'ta_say', 'dz_guide', 'keep4', 'growboard', 'emcenter'].indexOf(s.go) >= 0));
-      grTab('path'); grLv(1);
-      const 꼬리 = [].slice.call(document.querySelectorAll('#grHost .gr-use')).map(x => x.innerText);
-      const why = document.querySelector('#grHost details.gr-why');
-      const 축 = why ? why.querySelectorAll('.gr-ax')[0] : null;
-      r({ 마디, 줄: 줄.length, 안됨, 표안됨, 꼬리, why: !!why, 접힘: why ? !why.open : false,
-          축: 축 ? 축.querySelectorAll('span').length : 0, 축수: GB_AX.length,
-          구간: why ? (why.querySelectorAll('.gr-ax')[1] || { children: [] }).children.length : 0,
-          구간수: AC_ROAD.filter(x => /→/.test(x.grow || '')).length, 글 });
-    }, 300);
-  }));
-  const 마디 = C.마디.filter(x => /^[①②③④⑤]/.test(x));
-  is(마디.length === 5 && 마디.every((x, i) => x.indexOf('①②③④⑤'[i]) === 0), '  고객 앞이 <b>상담 순서 다섯 마디</b>로 선다 ← ' + 마디.join(' · '));
-  is(C.줄 >= 15, '  고객과 같이 보거나 보내는 화면 ' + C.줄 + '개');
-  is(/고객 제시 불가/.test(C.안됨), '  상품전략기는 <b>그 화면에 적힌 말</b>(「고객 제시 불가」)로 막는다');
-  is(!C.표안됨, '  ★ 설계사만 보는 것(소식지 · 대본 · 화법 · 팀 숫자)은 <b>고객 앞 표에 없다</b>');
-  is(/상품전략기/.test(C.안됨) && /대본/.test(C.안됨), '  「고객 앞에 꺼내지 않는 것」 을 <b>까닭과 함께</b> 적는다');
-  is(C.꼬리.some(x => /매번/.test(x)), '  한 길의 걸음에 <b>끝낸 뒤 어디로 가나</b> 꼬리표 — ' + (C.꼬리[0] || '(없음)'));
-  is(C.why && C.접힘, '  「왜 이렇게 나눴나」 가 한 길 밑에 <b>접혀</b> 있다');
-  is(C.축 === C.축수 && C.구간 === C.구간수 && C.구간 > 0,
-     '  성장 기준은 <b>성장판 여섯 축 · 90일 구간</b>을 그 표에서 읽는다 ← 축 ' + C.축 + '/' + C.축수 + ' · 구간 ' + C.구간 + '/' + C.구간수);
-  is(!/undefined|NaN|\[object/.test(C.글), '  고객 앞에 <b>부서진 값</b>이 없다');
+  is(W.sinip === 'know', '  🎓 정착 4주 교과서(옛 성장 칸 자리)는 <b>찾아보고 배우기</b> 다 ← ' + W.sinip);
 
   sec('[11] 읽히나 · 누를 수 있나 · 조용한가');
   const R = await pg.evaluate(() => new Promise(r => {
@@ -398,25 +282,25 @@ const SEED = () => {
         if (e.offsetParent && [].some.call(e.childNodes, n => n.nodeType === 3 && n.textContent.trim()))
           out.fs.push(parseFloat(getComputedStyle(e).fontSize)); });
     };
-    ['path', 'know', 'cust'].forEach(t => { grTab(t); 잰다(); });
-    grLv(1); 잰다();
-    grTab('path'); const w = document.querySelector('#grHost details.gr-why'); if (w) { w.open = true; 잰다(); w.open = false; }
+    go('sinip'); 잰다();
+    GR.allOpen = true; GR.subj = { 0: 1, 1: 1 }; grPaint(); 잰다();
+    GR.allOpen = false; GR.subj = {}; grPaint();
     r({ h: Math.min.apply(null, out.h), fs: Math.min.apply(null, out.fs) });
   }));
   is(R.h >= 44, '  누르는 칸이 <b>44px 이상</b> — 가장 낮은 칸 ' + R.h + 'px');
   is(R.fs >= 13, '  글씨가 <b>13px 이상</b> — 가장 작은 글씨 ' + R.fs + 'px');
-  const 그리개 = ['renderGrow', 'grInnerHtml', 'grPathHtml', 'grStepHtml', 'grKnowHtml', 'grKnowList', 'grStamp', 'grCustHtml', 'grWhyHtml', 'grUseOf'];
+  const 그리개 = ['grAllPane', 'grInnerHtml', 'grNow', 'grStage', 'grSum', 'grAllHtml', 'grAllRows'];
   const 조용 = 그리개.filter(n => {
     const i = GROW.indexOf('function ' + n + '(');
     if (i < 0) return true;
     const j = GROW.indexOf('\nfunction ', i + 10);
     return /osClient\(|sb\.from\(|fetch\(/.test(GROW.slice(i, j < 0 ? GROW.length : j));
   });
-  is(조용.length === 0, '  그리는 함수가 <b>서버를 안 부른다</b> — 부르는 곳은 grPassLoad 하나 (7번)' + (조용.length ? ' ← ' + 조용.join(', ') : ''));
+  is(조용.length === 0, '  그리는 함수가 <b>서버를 안 부른다</b> (7번)' + (조용.length ? ' ← ' + 조용.join(', ') : ''));
   is(errs.length === 0, '  콘솔이 조용하다' + (errs.length ? ' ← ' + errs[0] : ''));
 
   await br.close(); srv.close();
   console.log('\n──────────────────────────────');
   if (bad) { console.log('✗ ' + bad + '가지가 어긋납니다'); process.exit(1); }
-  console.log('✓ 성장 — 도구 바로 밑에 서고, 교육은 한 길 한 칸(열두 주제까지) · 매번 · 고객 앞이 한 화면에 섰고, 길은 하나도 안 사라졌습니다.');
+  console.log('✓ 성장 — 도구 바로 밑에 🎓 정착 4주 교과서 한 칸 · 성장 과정 화면 없음 · 지금 할 것은 홈 공부가 · 전체 과목은 교과서 맨 아래, 길은 하나도 안 사라졌습니다.');
 })();

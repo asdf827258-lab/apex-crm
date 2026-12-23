@@ -68,11 +68,11 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
 
   const 터짐 = [];
   const br = await chromium.launch({ args: ['--no-sandbox'] });
-  const ctx = await br.newContext({ viewport: { width: 1400, height: 1000 } });
+  const ctx = await br.newContext({ viewport: { width: 1400, height: 1000 } }); await ctx.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   /* 바깥은 끊습니다 — 점검이 사장님 진짜 서버를 두드리면 안 됩니다 */
   await ctx.route('**://**', rt => rt.request().url().indexOf('127.0.0.1:' + P) >= 0
     ? rt.continue() : rt.abort());
-  const pg = await ctx.newPage();
+  const pg = await ctx.newPage(); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   await pg.addInitScript(() => { window.BA_BRAIN_DEFAULT = 'full'; });   /* 판 X630 이후 두뇌는 쉬운판이 먼저 — 이 자는 예전 다섯 구역을 잰다 */
   pg.on('pageerror', e => 터짐.push(String(e.message).slice(0, 100)));
   pg.on('dialog', d => d.accept());
@@ -96,10 +96,14 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
       더보기안: [].slice.call(document.querySelectorAll('#barMoreBox button')).map(x => (x.textContent || '').trim()) };
   });
   is(bar.있나 && bar.보이나, '  자료 띠가 <b>서 있다</b>');
-  const 꼭 = ['윤시현의 두뇌', '자동 보장분석', '보장분석 기준', '연령대별 기준', '담보 사전', '사용방법'];
+  /* 판 X807 — 사장님 말씀 2026-12-09 「윤시현의 두뇌 상담방향 이거 하나로 연령대별로, 직업에 따라, 니즈에 따라 …
+     나머지는 모두 지우고」. 「두뇌 · 말하기」 와 「연령대별 기준」 은 🧠 윤시현의 두뇌(도우미) 한 곳으로 들어갔다 —
+     연령대 글은 두뇌가 AGE_GUIDE 를 그대로 읽고, 고치는 화면은 두뇌의 「✏️ 이 연령대 기준 고치기」 로 간다. */
+  const 꼭 = ['자동 보장분석', '보장분석 기준', '담보 사전', '사용방법'];
   꼭.forEach(n => is((bar.이름 || []).some(x => x.indexOf(n) >= 0), '  「' + n + '」 이 띠에 있다'));
+  ['두뇌 · 말하기', '연령대별 기준'].forEach(n => is(!(bar.이름 || []).some(x => x.indexOf(n) >= 0), '  「' + n + '」 은 띠에서 걷었다 — 🧠 두뇌 하나로 (판 X807)'));
   is(bar.키 >= 44, '  손가락이 닿는 <b>44px</b> 이상 (' + bar.키 + 'px)');
-  is(!(bar.더보기안 || []).some(x => /보장분석 기준|연령대별 기준/.test(x)),
+  is(!(bar.더보기안 || []).some(x => /보장분석 기준/.test(x)),
     '  ★★ 기준·연령대가 <b>「⋯ 더보기」 안에 없다</b> — 숨지 않습니다');
 
   head('[2] 📊 엑셀로 내려받기가 파고들지 않아도 바로 보이나');
@@ -403,7 +407,7 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
   is(cl.nq겹침 === 0, '  그 질문이 구간끼리 <b>겹치지 않는다</b>');
   is(cl.화면nq >= 12, '  연령대 카드에 <b>화면으로 섰다</b> (' + cl.화면nq + '줄)');
 
-  head('[7] 📋 자동 보장분석 — 전부 펴기 길이 있나');
+  head('[7] 📋 자동 보장분석 — 칸 여섯이 늘 다 선다 (판 X773 · 「접는 칸 없이 전부다 메끄럽게」)');
   const ft = await pg.evaluate(() => {
     S.mode = 'edit'; S.panel = 'fit'; S.fitAll = false; render();
     const one = [].slice.call(document.querySelectorAll('.fitsec')).filter(x => x.offsetParent !== null).length;
@@ -414,9 +418,9 @@ const MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript;chars
     fitAllOpen();
     return { 기본: one, 전부: all, 칸: n, 길: has };
   });
-  is(ft.기본 === 1, '  기본은 <b>한 칸씩</b>이다 (' + ft.기본 + ') — 고객 앞 자리는 그대로 (6번)');
-  is(ft.길 === true, '  <b>전부 펴기</b> 길이 있다');
-  is(ft.전부 === ft.칸, '  누르면 <b>' + ft.칸 + '칸이 한꺼번에</b> 선다 (' + ft.전부 + ')');
+  is(ft.기본 === ft.칸 && ft.칸 >= 5, '  처음부터 <b>' + ft.칸 + '칸이 다</b> 선다 (' + ft.기본 + ') — 한 칸씩 접지 않는다');
+  is(ft.길 === false, '  「전부 펴기」 단추가 <b>없다</b> — 펼 것이 없으니');
+  is(ft.전부 === ft.칸, '  예전 부름(fitAllOpen)을 불러도 <b>' + ft.칸 + '칸이 그대로</b> 선다 (' + ft.전부 + ')');
 
   head('[8] 📋 가입설계 요청서 — 모르는 칸을 적는 자리로');
   const rq = await pg.evaluate(() => {

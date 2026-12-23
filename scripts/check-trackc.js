@@ -320,9 +320,12 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
      cp1x · cpmoney2 · cpcalc2 · cpcalc3 · cp5b 다섯이 늘었습니다.
      ★ 여기 차례를 못 박아 두는 까닭은 그대로입니다 — 쿠폰 트랙이 두 번
        조용히 빠진 적이 있어, <b>차례가 바뀌면 사람이 한 번 보게</b> 합니다. */
-  const want = ['coverC', 'cp1', 'cp1x', 'cp1a', 'cp1b', 'cp1c', 'cp2', 'cp3',
-                'cpmoney', 'cpmoney2', 'cpcalc', 'cpcalc2', 'cpcalc3',
-                'cp5', 'cp5b', 'cp6', 'close'];
+  /* 판 X866 — 사장님 말씀 (2026-12-13) 「발표덱에서 계산하는게 뒤에 있는게 그게 맨 앞으로 나오게 하고,
+     뒤에 고객을 이해시킬수 있도록 강의자료 다시 다듬어줘」 → 표지 뒤가 계산 셋, 그다음 이음 장(cbr), 강의.
+     열일곱 → 열여덟 (cbr 하나 늘어남). 계산이 맨 앞인지는 check-calcfirst 가 다섯 갈래 모두 봅니다. */
+  const want = ['coverC', 'cpcalc', 'cpcalc2', 'cpcalc3', 'cbr',
+                'cp1', 'cp1x', 'cp1a', 'cp1b', 'cp1c', 'cp2', 'cp3',
+                'cpmoney', 'cpmoney2', 'cp5', 'cp5b', 'cp6', 'close'];
   is(deck.length === want.length,
      '  ' + want.length + '장이다 — ' + deck.length + '장 (' + deck.map(d => d.id).join(' ') + ')');
   want.forEach((id, i) => {

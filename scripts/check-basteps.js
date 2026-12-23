@@ -30,7 +30,7 @@ const head = (t) => console.log('\n' + t);
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
   const br = await chromium.launch();
-  const pg = await br.newPage({ viewport: { width: 1360, height: 900 } });
+  const pg = await br.newPage({ viewport: { width: 1360, height: 900 } }); await pg.addInitScript(() => { window.BA_UI = 'pro'; });   /* 판 X746 — 이 자는 예전 네 걸음(자세히) 화면을 잽니다 · 작업대는 check-bawork */
   const errs = [], out = []; pg.on('pageerror', e => errs.push(e.message));
   pg.on('request', q => { if (q.method() !== 'GET') out.push(q.method() + ' ' + q.url()); });
   await pg.route('**://**', r => /^http:\/\/127\.0\.0\.1/.test(r.request().url()) ? r.continue() : r.abort());
@@ -47,7 +47,9 @@ const head = (t) => console.log('\n' + t);
   });
   is(/① 고객/.test(bar.t[0]) && /② 지금 보험/.test(bar.t[1]) && /③ 바꿀 것/.test(bar.t[2]) && /④ 보여주기/.test(bar.t[3]), '탭 셋(만들기 · 보여주기 · 요청서) 자리에 네 걸음 — ' + bar.t.slice(0, 4).join(' / '));
   /* ★ 11-29 main 을 합치며 — 사장님이 다른 판에서 「딱 보이게」 하신 단추는 네 걸음이 숨기지 않는다(X534 · X541 · X556 · X578) */
-  const KEEP = ['AI 리포트', '제안서 설명자료', '엑셀로 내려받기', '담보별 분리자료', '고객 365일', '파일로 저장', '최종 보고서', '인쇄 (가로)'];
+  /* 판 X787 (2026-12-08 「윤시현의 두뇌랑 AI제안서요약 / 카카오톡용 요약 이렇게만 만들자 다른 보장분석도구는 필요없어」) —
+     📑 AI 리포트는 걷고 🧠 제안서 설명자료는 「📄 제안서 요약」 이 됨 · 그 자리 첫 단추는 🧠 윤시현의 두뇌 · 상담 방향 */
+  const KEEP = ['윤시현의 두뇌 · 상담 방향', '제안서 요약', '엑셀로 내려받기', '담보별 분리자료', '고객 365일', '파일로 저장', '최종 보고서', '인쇄 (가로)'];
   /* ⚠ 전에는 <b>붙박이 띠(.bar) 안</b>에서만 찾았습니다. 판 X712 에서 사장님 말씀
      「메뉴 숨기지말고 다 보여주고 <b>칸 재배치해</b>」 에 따라 이 단추들이
      「📤 내보내기」·「💾 저장·불러오기」·「🧠 더 깊이」 묶음으로 내려가자 「안 보임」
@@ -86,7 +88,12 @@ const head = (t) => console.log('\n' + t);
        그대로 들어 있어야 통과합니다. 단추를 지우면 여전히 웁니다. */
   const ALT = (sel) => { const m = String(sel).match(/showPanel\('([a-z]+)'\)/);
     return m ? [sel, "bkGo('" + m[1] + "')"] : [sel]; };
-  const OLD2 = OLD.map(o => [o[0], ALT(o[1])]);
+  /* 판 X807 — 사장님 말씀 2026-12-09 「윤시현의 두뇌 상담방향 이거 하나로 … 나머지는 모두 지우고」 · 「카톡판 그림은,
+     너무 허접해」. 셋은 <b>자리를 넘겨받은 곳</b>으로 간다 — 🧠 두뇌 · 말하기와 👥 연령대별 기준은 🧠 윤시현의 두뇌
+     (도우미 · bapd:brain — 연령대 글은 AGE_GUIDE 를 그대로 읽는다), 💬 요약 한 장 이미지는 💬 카톡 정리(btkOpen).
+     ⚠ 느슨하게 안 한다 — 넘겨받은 곳의 부름이 <b>그대로</b> 있어야 통과하고, 그 단추를 지우면 여전히 운다. */
+  const MOVED = { "showPanel('brain')": "bapd:brain", "showPanel('age')": "bapd:brain", 'frImage()': 'btkOpen()' };
+  const OLD2 = OLD.map(o => [o[0], ALT(o[1]).concat(MOVED[o[1]] ? [MOVED[o[1]]] : [])]);
   const miss = await pg.evaluate(O => O.filter(o => !o[1].some(sel =>
     [].some.call(document.querySelectorAll('[onclick]'), e => (e.getAttribute('onclick') || '').indexOf(sel) >= 0)
   )).map(o => o[0]), OLD2);
@@ -148,7 +155,7 @@ const head = (t) => console.log('\n' + t);
 
   head('[6] 📚 보는 자료 줄 그대로');
   const doc = await pg.evaluate(() => { const d = document.getElementById('baDocBar'); return d ? [].map.call(d.querySelectorAll('button'), b => b.textContent.trim()).join(' / ') : ''; });
-  is(/두뇌/.test(doc) && /자동 보장분석/.test(doc) && /연령대별/.test(doc), '두 번째 줄(두뇌 · 자동 보장분석 · 기준) 그대로 — ' + doc.slice(0, 60));
+  is(/자동 보장분석/.test(doc) && /보장분석 기준/.test(doc) && !/연령대별|두뇌 · 말하기/.test(doc), '두 번째 줄(자동 보장분석 · 기준) 그대로 · 두뇌 · 연령대는 🧠 두뇌 하나로 (판 X807) — ' + doc.slice(0, 60));
   /* ⚠ 전에는 <b>⋯ 더보기를 눌러 열고</b> 그 안에 📜 한 장으로 다 보기가 있나를 봤습니다.
      판 X712 에서 사장님 말씀 「<b>메뉴 숨기지말고 다 보여주고</b>」 에 따라 <b>뚜껑을
      없앴으므로</b> 이제 눌러 열 것이 없습니다.

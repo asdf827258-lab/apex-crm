@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-skin="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>비과세, 그리고 큰 계약 — 요건 지도 · 세 문 · 고액계약 풀어 가기 20장 · 재무 마스터 아카데미</title>
+<!-- 🎓 판 X801 · 사장님 말씀 2026-12-07 「비과세에 대해 자세히, 그리고 어떤 식으로 고액계약을 풀어나가면 좋을지도」 — 「변액, 파는 사람의 확신 40장」 의 심화 편
+     요건은 소득세법 시행령 제25조(국가법령정보센터 조문정보)와 대조한 「무엇을 세나」 만 · 한도 · 나이 · 기간 숫자 0 (2번)
+     그림은 finacad-core.js (tf* · 계산기 없음) · 넘기기는 finacad-deck.js 한 곳 · 지키는 자 scripts/check-taxbook.js -->
+<!-- 판 X796 · 네이비 · 골드 옷의 제목 글꼴(명조) — 못 받으면 기기의 명조로 섭니다 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="../apex_report_icons.js"></script>
+<script src="finacad-core.js"></script>
+<link rel="stylesheet" href="finacad-deck.css">
+<style>
+/* 판 X801 — 교재의 옷 · 틀은 같이 쓰는 finacad-deck.css 한 곳. 이 교재만의 것만 여기에 둡니다 */
+
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+
+<section class="s cover" data-part="열기"><div class="m">
+  <span class="chip" style="align-self:flex-start">재무 마스터 아카데미 · 변액 확신 심화 편 · 20장 · 계산기 없음 · 법 조문과 한 줄씩 맞춰 본 조건</span>
+  <div style="flex:1;display:flex;align-items:center;gap:36px">
+    <div style="flex:1">
+      <div class="kick">비과세의 뿌리 → 세 문 → 큰 고객 → 풀어 가는 순서</div>
+      <h1 style="margin-top:10px">비과세,<br><span class="ac">그리고 큰 계약</span></h1>
+      <p class="sub" style="font-size:22px;margin-top:16px;line-height:1.55">「비과세 상품이에요」 대신 「이 조건을 지키면 세금이 안 붙어요」.<br>큰돈을 한 바구니에 다 넣지 않고 <b>문 셋에 나눠 담는 법</b>을 봐요.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:380px">
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="shield" alt=""><p><b>조건 지도</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="puzzle" alt=""><p><b>세 문</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="bank" alt=""><p><b>큰 고객</b></p></div>
+      <div class="card" style="text-align:center"><img class="ic xl" data-ic="speech" alt=""><p><b>바로 쓰는 말</b></p></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px"><span class="chip g">⌨ ← → · 스페이스</span><span class="chip g">P 발표자 보기(다음 장 미리보기) · N 대본 · G 목차 · T 옷</span><span class="chip g">🖨 인쇄하면 20쪽</span></div>
+  <aside class="note"><b>[0:00 · 1분]</b> 「변액, 파는 사람의 확신 40장」 의 심화 편이에요. 40장에서는 「비과세는 조건이 있어요」 한 장이었는데, 여기서는 스무 장으로 펼쳐요. 조건은 <b>소득세법 시행령 제25조</b>를 국가법령정보센터에서 한 줄씩 맞춰 보고, 「무엇을 세는지」 만 적었어요. 한도 금액 · 나이 · 기간 같은 숫자는 법이 바뀌면 같이 바뀌어서 적지 않아요 — 계약하는 날의 법으로 확인해요.</aside>
+</div></section>
+
+<section class="s" data-part="열기"><div class="m">
+  <div class="kick">시작하기 전에</div>
+  <h2>오늘 답할 질문 셋, 그리고 미리 풀어 두는 말</h2>
+  <div class="body" style="flex:none">
+    <div class="card col" style="border-top:6px solid var(--warn)"><h3>① 비과세는 정확히 뭘까?</h3><p>상품 이름이 아니라, 조건을 지킨 사람이 받는 결과예요.</p></div>
+    <div class="card col" style="border-top:6px solid var(--red)"><h3>② 언제 깨질까?</h3><p>오래 둔 시간이 처음으로 돌아가는 날이 있어요.</p></div>
+    <div class="card col" style="border-top:6px solid var(--ok)"><h3>③ 큰돈은 어떻게?</h3><p>돈마다 이름을 붙이고, 문 셋에 나눠요.</p></div>
+  </div>
+  <table class="t sm7" style="margin-top:12px"><thead><tr><th style="width:24%">어려운 말</th><th>쉽게 말하면</th></tr></thead><tbody>
+    <tr><td>비과세 · 요건 충족 시</td><td>세금이 안 붙어요 — 단, <b>정해진 조건을 다 지켰을 때만</b></td></tr>
+    <tr><td>보험차익</td><td>받은 돈에서 낸 돈을 뺀 <b>불어난 몫</b> — 세금은 이 몫에만 붙어요</td></tr>
+    <tr><td>최초납입일</td><td>보험료를 <b>처음 낸 날</b> — 「몇 년 뒀나」 는 이날부터 세요</td></tr>
+    <tr><td>계약자 1명당</td><td>상품 하나씩이 아니라 <b>그 사람 이름의 보험을 다 더해서</b> 봐요</td></tr>
+    <tr><td>일시납 · 월적립식 · 종신형</td><td>한 번에 넣기 · 매달 넣기 · 평생 연금으로만 받기 — <b>세금 없이 들어가는 문 셋</b></td></tr>
+    <tr><td>종합과세 · 피부양자</td><td>이자가 많으면 <b>월급 · 임대료와 합쳐</b> 더 비싼 세율 · 자녀 건보료에 <b>얹혀 있는 자격</b></td></tr></tbody></table>
+  <aside class="note"><b>[0:01 · 1분]</b> 큰 고객은 대개 비과세 이야기를 벌써 들어 봤어요. 그래서 「비과세예요」 한마디로는 안 움직여요. <b>「왜 안 붙는지, 언제까지, 무엇을 지키면 되는지」</b> 를 정확히 말해 주는 사람에게 움직여요. 아래 말들은 오늘 계속 나오니, 고객에게도 이 말 그대로 풀어 주세요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 비과세의 뿌리" data-logic="L6"><div class="m">
+  <div class="kick">Ⅰ-1 · 뿌리</div>
+  <h2>비과세는 「상품」 이 아니라 「조건을 지킨 결과」 예요</h2>
+  <div class="vis" data-fig="tfRoot"></div>
+  <p class="src">출처 · 소득세법 제16조 제1항 제9호 (이자소득 — 요건을 갖춘 저축성보험 차익은 제외) · 소득세법 시행령 제25조 · 국민건강보험법 시행령 제41조 (비과세소득은 소득월액에서 제외)</p>
+  <aside class="note"><b>[0:02 · 3분]</b> (스페이스로 갈래 하나씩) 뿌리는 하나예요. 보험에서 불어난 몫은 원래 <b>이자로 번 돈(이자소득)</b>으로 쳐요. 그런데 조건을 다 지키면 <b>그 줄에서 빠져요.</b> 소득으로 안 치니까 세금도 없고, 월급과 합쳐 매기는 세금(종합과세)에도, 건강보험료에도, 자녀 건보료에 얹혀 있는 자격(피부양자) 판정에도 안 들어가요(요건 충족 시). 하나라도 어긋나면 <b>예금 이자와 똑같이</b> 세금을 내요. 쉽게 말해 비과세는 「상품에 붙은 이름표」 가 아니라 「조건을 끝까지 지킨 사람이 받는 상」 이에요. 🧠 L 키로 논리 사슬을 펼칠 수 있어요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 비과세의 뿌리"><div class="m">
+  <div class="kick">Ⅰ-2 · 세 문</div>
+  <h2>세금 없이 들어가는 문은 셋이에요</h2>
+  <div class="vis" data-fig="tfDoors"></div>
+  <p class="src">출처 · 소득세법 시행령 제25조 제3항 제1호 · 제2호 · 제4항 (국가법령정보센터 조문정보 · 시행 2026.12.3 판과 대조) — 한도 · 나이 · 기간 숫자는 바뀔 수 있어 적지 않습니다</p>
+  <aside class="note"><b>[0:05 · 3분]</b> 세 문은 <b>따로따로</b>예요. 계약 하나는 문 하나를 골라, 그 문의 조건을 처음부터 끝까지 지켜야 해요. 외울 건 「무엇을 더해서 세나」 하나예요. 한 번에 넣는 문은 <b>그 사람 이름의 모으는 보험을 다 더해서</b> 한도를 봐요 — 매달 넣는 문 · 평생 연금 문의 보험료는 빼고요. 매달 넣는 문은 <b>더 넣은 돈(추가납입)까지</b> 매달 합계에 들어가요. 평생 연금 문은 <b>보험료를 합친 한도가 법 조문에 없어요</b> — 대신 연금으로만 받아야 해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 비과세의 뿌리"><div class="m">
+  <div class="kick">Ⅰ-3 · 일시납 문</div>
+  <h2>일시납 문 — 한 번에 넣는 돈, 한도는 「그 사람」 기준이에요</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="bank" alt=""><h3>다 더해서 세요</h3><p><b>계약자 1명당</b>, 그 사람 이름으로 든 <b>모든 저축성보험</b>(모으는 보험)의 보험료를 더해서 한도를 봐요. 다른 회사 계약도 들어가요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="puzzle" alt=""><h3>빼고 세는 것</h3><p><b>월적립식 · 종신형 보험료는 빼고</b> 더해요 — 매달 넣는 문 · 평생 연금 문으로 들어간 돈이에요. 그래서 문을 나누면 한 사람이 담을 수 있는 몫이 커져요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>나눠 받는 함정</h3><p>오래 두기 전에, 낸 돈을 <b>정한 기간 동안 연금처럼 나눠</b> 받기 시작하면 이 문에서 빠져요.</p></div>
+  </div>
+  <div class="cal warn">한도 금액은 언제 계약했느냐에 따라 달라요 — <b>계약하는 날의 법</b>으로 확인해요. 보험료 · 보장은 <b>심사 결과에 따릅니다</b>.</div>
+  <p class="src">출처 · 소득세법 시행령 제25조 제3항 제1호 (가목 · 나목 — 계약 시기별 한도 · 단서 — 정한 기간 연금으로 나눠 받는 경우)</p>
+  <aside class="note"><b>[0:08 · 2분]</b> 이렇게 물어보세요: 「혹시 다른 회사에 한 번에 넣어 두신 저축보험이나 연금보험 있으세요?」 — 큰 고객은 대개 <b>이미 한두 개</b> 있어요. 그걸 모르고 더 넣으면, 한도를 넘은 몫에는 세금이 붙어요. 그래서 첫 일은 <b>증권을 같이 펼쳐 보는 것</b>이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 비과세의 뿌리"><div class="m">
+  <div class="kick">Ⅰ-4 · 월적립식 문</div>
+  <h2>월적립식 문 — 「매달 같은 돈을, 오래」 가 조건이에요</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="calendar" alt=""><h3>매달, 오래</h3><p>처음 낸 날부터 <b>정한 기간 이상 매달</b> 넣어야 하고, 그 뒤에도 오래 둬야 해요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="bars" alt=""><h3>매달 같은 돈</h3><p>처음부터 매달 <b>같은 기본보험료</b>(매달 내기로 정한 돈)를 내요. 늘리는 건 정해진 배수 안에서만 「같다」 고 봐 줘요. 미리 당겨 내기(선납)도 짧게만.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="coin" alt=""><h3>더 넣은 돈도 셈</h3><p>한도는 <b>계약자 1명당 매달 내는 보험료를 다 더해</b> 봐요 — 기본보험료에 <b>추가납입까지</b>(여윳돈으로 더 넣은 돈) 들어가요.</p></div>
+  </div>
+  <div class="cal key">큰돈을 이 문에 넣으려고 <b>몇 해에 몰아서 내는</b> 모양으로 짜면 「매달 같게」 조건과 부딪힐 수 있어요. 그런 설계는 상품 구조와 세금 해석을 <b>먼저</b> 확인해요.</div>
+  <p class="src">출처 · 소득세법 시행령 제25조 제3항 제2호 가목 · 나목 · 다목 (다목 — 기본보험료 · 추가로 납입하는 보험료 등을 재정경제부령으로 정하는 방식에 따라 계산)</p>
+  <aside class="note"><b>[0:10 · 2분]</b> 「여윳돈 생기면 더 넣으시면 돼요(추가납입)」 는 좋은 말이에요. 다만 큰 고객에겐 <b>매달 합계 한도</b>와 같이 말해요. 더 넣은 돈이 한도를 넘기면 그 계약은 이 문의 조건을 못 지켜요. 이렇게 물어보세요: 「이 돈 중에 매달 같은 금액으로 오래 넣으실 수 있는 몫이 얼마쯤일까요?」</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 비과세의 뿌리"><div class="m">
+  <div class="kick">Ⅰ-5 · 종신형 연금 문</div>
+  <h2>종신형 연금 문 — 금액 한도 대신 「평생 연금으로만」</h2>
+  <table class="t" style="margin-top:12px"><thead><tr><th style="width:32%">법에 적힌 조건</th><th>쉽게 말하면</th></tr></thead><tbody>
+    <tr><td>정한 나이부터 · 돌아가실 때까지 연금으로</td><td>다 낸 뒤, 정해진 나이부터 <b>평생</b> 월급처럼 받아요</td></tr>
+    <tr><td>연금 말고 다른 꼴로 안 받음</td><td>목돈으로 찾거나 중간에 꺼내는 길이 <b>없어요</b></td></tr>
+    <tr><td>돌아가시면 계약 · 적립금이 끝남</td><td>보증 기간만 정해진 범위 안에서 — 자녀에게 남기는 게 목적이면 이 문이 아니에요</td></tr>
+    <tr><td>계약자 = 피보험자 = 수익자</td><td>내는 사람 · 보험 대상 · 받는 사람이 <b>모두 한 사람</b>이에요</td></tr>
+    <tr><td>연금 시작 뒤 깰 수 없음</td><td>받기 시작하면 되돌릴 수 없어요</td></tr>
+    <tr><td>해마다 받는 연금에 상한</td><td>법에 적힌 계산식보다 많이 받지 않아요</td></tr></tbody></table>
+  <div class="cal key" data-r="1">보험료 합계 한도가 조문에 없어서 <b>큰돈이 들어갈 수 있는 문</b>이에요. 대신 「묶이는 돈」 이에요 — <b>평생 연금으로만 받아도 괜찮은 몫</b>만 넣어요.</div>
+  <p class="src">출처 · 소득세법 시행령 제25조 제4항 제1호 ~ 제5호 (국가법령정보센터 조문정보)</p>
+  <aside class="note"><b>[0:12 · 3분]</b> 큰 고객에게 가장 많이 쓰는 문이면서, 가장 조심해서 말할 문이에요. 「한도가 없어요」 에서 멈추면 안 돼요. <b>「대신 평생 연금으로만, 중간에 못 꺼내요」</b> 까지 한 숨에 말해요. 이렇게 물어보세요: 「이 중에 앞으로 목돈으로 꺼낼 일 없이, 평생 매달 받으셔도 되는 돈은 얼마쯤일까요?」 상품이 이 조건에 맞게 만들어졌는지는 상품설명서로 확인해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 비과세의 뿌리"><div class="m">
+  <div class="kick">Ⅰ-6 · 문이 닫히는 날</div>
+  <h2>이런 날엔 시계가 처음부터 다시 돌아요</h2>
+  <div class="vis" data-fig="tfClock"></div>
+  <div class="cal warn">시계가 다시 돌면 「몇 년 뒀나」 를 <b>그날부터</b> 새로 세요. 또 조건 하나가 나중에 어긋나도 그 계약은 비과세에서 빠질 수 있어요. 꺼내기 · 줄이기 · 계약자 바꾸기 전에는 <b>세무 전문가와 먼저</b> 확인해요.</div>
+  <aside class="note"><b>[0:15 · 3분]</b> 큰 고객이 제일 많이 묻는 게 「나중에 자녀 이름으로 바꾸면 되죠?」 예요. 바꾸는 날이 <b>새 최초납입일</b>(새로 처음 낸 날)이 돼서, 그동안 오래 둔 시간이 사라질 수 있어요(돌아가셔서 바뀐 경우는 빼요). 자녀에게 돈을 준 것(증여)으로 볼 수도 있어요 — Ⅲ-4에서 봐요. (출처 · 소득세법 시행령 제25조 제5항 · 제6항)</aside>
+</div></section>
+
+<section class="s" data-part="Ⅰ 비과세의 뿌리"><div class="m">
+  <div class="kick">Ⅰ-7 · 비과세가 지키는 넷</div>
+  <h2>조건을 지키면 — 네 군데에서 한꺼번에 빠져요</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="money" alt=""><h3>① 세금</h3><p>불어난 몫에 이자 세금이 없어요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="bars" alt=""><h3>② 합쳐 매기는 세금</h3><p>월급 · 임대료와 합쳐 세금을 매기는 계산(종합과세)에 안 들어가요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="shield" alt=""><h3>③ 건보료</h3><p>건강보험료를 매기는 소득(소득월액)에서 빠져요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="target" alt=""><h3>④ 피부양자</h3><p>자녀 건보료에 얹혀 있는 자격을 따질 때 소득으로 안 쳐요.</p></div>
+  </div>
+  <div class="cal key">작은 고객에겐 ①이 크게 들리지만, <b>큰 고객에겐 ② · ③ · ④가 더 커요</b>. 이미 다른 소득이 많아서, 새로 더해진 돈이 제일 비싼 세율을 맞고 건보료까지 따라오거든요. 모두 <b>요건 충족 시</b>예요.</div>
+  <p class="src">출처 · 소득세법 제16조 제1항 제9호 · 국민건강보험법 시행령 제41조 — 피부양자 소득 기준 금액은 바뀔 수 있어 적지 않습니다</p>
+  <aside class="note"><b>[0:18 · 2분]</b> 여기서 Ⅱ로 넘어가요. 「세금이 없어요」 보다 「<b>지금 내고 계신 건보료와 세금 계산에 안 더해져요</b>(요건 충족 시)」 가 큰 고객 귀에는 훨씬 가깝게 들려요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 큰 고객" data-logic="D2"><div class="m">
+  <div class="kick">Ⅱ-1 · 숫자로 보는 큰 고객</div>
+  <h2>큰 고객은 몇 명이고, 무엇을 걱정할까</h2>
+  <div class="body">
+    <div class="card col" style="text-align:center"><p class="mute">금융자산 10억원 이상 개인</p><h3 style="font-size:40px;margin:8px 0">47만 6천 명</h3><p>인구의 0.92% · 이 보고서는 이분들을 「부자」 라고 불러요</p></div>
+    <div class="card col" style="text-align:center"><p class="mute">2024년 돌아가신 분 중 상속세를 내야 했던 분</p><h3 style="font-size:40px;margin:8px 0">5.91%</h3><p>약 17명 중 1명 · 2020년 3.34%에서 늘었어요</p></div>
+    <div class="card col" style="text-align:center"><p class="mute">같은 해 서울</p><h3 style="font-size:40px;margin:8px 0">14.67%</h3><p>약 7명 중 1명 — 집값이 오르며 대상이 늘었어요</p></div>
+  </div>
+  <div class="cal key">큰 고객의 걱정은 셋으로 모여요 — <b>세금 · 건보료 · 물려주기</b>. 비과세는 앞의 둘에, 「누구 이름 · 누구 돈으로 드나」 는 셋째에 닿아요.</div>
+  <p class="src">출처 · KB금융지주 경영연구소 「2025 한국 부자 보고서」 (2025.12.14) · 국세청 국세통계포털 (머니투데이 2025.7.7 · 뉴데일리 2025.7.8 보도)</p>
+  <aside class="note"><b>[0:20 · 2분]</b> 「5.91%」 로 말하면 멀게 들리고, 「<b>서울은 일곱 분 중 한 분</b>」 으로 말하면 가깝게 들려요. 이렇게 물어보세요: 「재산을 한 장에 적어 보신 적 있으세요?」 — 그게 Ⅲ의 첫 걸음이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 큰 고객" data-logic="L7"><div class="m">
+  <div class="kick">Ⅱ-2 · 합쳐 매기는 세금</div>
+  <h2>이자 · 배당이 많으면 — 넘는 몫이 제일 비싼 세율을 맞아요</h2>
+  <div class="vis" data-fig="tfTop"></div>
+  <p class="src">출처 · 소득세법 제62조 (이자소득 등 종합과세 시 세액 계산 특례 — 두 계산 중 큰 금액) · 기준 금액은 바뀔 수 있어 적지 않습니다</p>
+  <aside class="note"><b>[0:22 · 2분]</b> 쉽게 말해 이자 · 배당은 정해진 선까지는 떼고 끝나요. 그런데 선을 넘으면 <b>넘는 몫</b>이 사업 · 월세 소득 위에 얹혀서 제일 높은 세율 칸에 들어가요(종합과세). 예금이 큰 고객일수록 그래요. 조건을 지킨 보험의 불어난 몫은 처음부터 이 바구니 밖이에요(요건 충족 시). 이렇게 물어보세요: 「예금 이자 · 배당이 한 해 얼마쯤 나오세요? 해마다 들쭉날쭉하신가요?」 정확한 세금은 세무 전문가와 같이 봐요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 큰 고객" data-logic="L3"><div class="m">
+  <div class="kick">Ⅱ-3 · 건보료 · 피부양자</div>
+  <h2>은퇴한 큰 고객의 진짜 고지서 — 건강보험료</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="shield" alt=""><h3>소득 몫 + 재산 몫</h3><p>건보료를 직접 내는 분(지역가입자)은 <b>소득에 매기는 몫</b>과 <b>재산에 매기는 몫</b>을 더해서 내요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="bars" alt=""><h3>이자 · 배당도 소득</h3><p>이자 · 배당이 크면 소득 몫이 커져요. 연금도 종류마다 다르게 들어가요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="target" alt=""><h3>비과세는 처음부터 빠짐</h3><p>비과세소득은 <b>건보료를 매기는 소득(소득월액)에 넣지 않아요</b> — 요건 충족 시.</p></div>
+  </div>
+  <div class="cal warn">자녀 건보료에 얹혀 계신 분(피부양자)도 <b>소득 · 재산 기준</b>을 넘으면 직접 내는 분(지역가입자)으로 바뀌어요. 기준 금액은 바뀔 수 있어 그해 공단 기준으로 같이 확인해요. 「건보료 안 나와요」 로 단정하지 않아요.</div>
+  <p class="src">출처 · 국민건강보험법 시행령 제41조 (소득월액 — 비과세소득 제외) · 국민건강보험법 시행규칙 제44조</p>
+  <aside class="note"><b>[0:24 · 2분]</b> 이렇게 물어보세요: 「건보료 고지서 한번 같이 보실까요? 소득 몫과 재산 몫 중 어느 쪽이 더 큰지부터 보면 길이 보여요.」 소득 몫이 크면 비과세 그릇이 할 일이 있어요. 재산 몫이 크면 다른 이야기예요 — 솔직하게 말해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅱ 큰 고객" data-logic="L8"><div class="m">
+  <div class="kick">Ⅱ-4 · 물려주기</div>
+  <h2>보험금에 상속세가 붙는 자리 — 「실제로 누가 냈나」</h2>
+  <table class="t" style="margin-top:12px"><thead><tr><th>계약자 (실제로 낸 사람)</th><th>피보험자 (보험 대상)</th><th>수익자 (받는 사람)</th><th>상속세 재산에 들어가나</th></tr></thead><tbody>
+    <tr><td>아버지</td><td>아버지</td><td>자녀</td><td><b>들어가요</b></td></tr>
+    <tr><td>자녀 이름 · 아버지 돈</td><td>아버지</td><td>자녀</td><td><b>들어가요</b> — 증권에 적힌 이름이 아니라 실제로 낸 사람 기준</td></tr>
+    <tr><td>자녀 (자기 소득으로)</td><td>아버지</td><td>자녀</td><td>안 들어가요 · 다른 세금이 붙는지는 세무 전문가와</td></tr></tbody></table>
+  <div class="cal key" data-r="1">세금이 안 붙는 것(비과세 · 소득세)과 상속세는 <b>서로 다른 세금</b>이에요. 비과세 연금보험이라도 누구 이름 · 누구 돈으로 들었느냐에 따라 상속재산이 될 수 있어요. 그래서 큰 계약은 <b>처음부터 이름을 설계</b>해요.</div>
+  <p class="src">출처 · 상속세 및 증여세법 제8조 (상속재산으로 보는 보험금) · 같은 법 시행령 제4조 (낸 보험료 비율만큼)</p>
+  <aside class="note"><b>[0:26 · 2분]</b> 「보험금은 상속세가 없어요」 는 하지 않는 말이에요. 이렇게 물어보세요: 「보험료는 지금 누구 통장에서 나가고 있을까요?」 — 이 한 질문이 이름 설계의 시작이에요. 아버지가 일부만 냈다면, 낸 비율만큼만 상속재산으로 봐요. 세금 금액은 세무 전문가와.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 큰 계약 풀어 가기"><div class="m">
+  <div class="kick">Ⅲ-1 · 순서</div>
+  <h2>큰 계약은 다섯 걸음으로 풀어요</h2>
+  <div class="vis" data-fig="tfSteps"></div>
+  <aside class="note"><b>[0:28 · 2분]</b> 큰 고객은 상품 설명을 많이 들어 봤어요. 그래서 <b>「얼마 넣으세요?」 로 시작하면 지고</b>, 「재산을 한 장에 같이 정리해 볼까요?」 로 시작하면 이겨요. 넷째 걸음(문에 나눠 담기)은 앞의 세 걸음이 끝나야 답이 나와요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 큰 계약 풀어 가기"><div class="m">
+  <div class="kick">Ⅲ-2 · 걸음 ① · ② · ③</div>
+  <h2>재산 한 장 → 돈에 이름 → 세금 지도 — 질문으로 열어요</h2>
+  <div class="objs3">
+    <div class="ob3"><div class="bub c"><span>고객</span>비과세 되는 거 있다던데, 얼마까지 돼요?</div><div class="bub me"><span>나</span>좋은 질문이에요. 그 답은 <b>고객님 이름으로 이미 있는 계약</b>에 따라 달라져요. 혹시 다른 곳에 넣어 두신 저축보험 · 연금보험 증권, 같이 한번 펼쳐 볼 수 있을까요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>여기저기 좀 있긴 해요.</div><div class="bub me"><span>나</span>그럼 한 장에 적어 볼게요. 이 돈들 중에 <b>몇 해 안에 쓰실 돈, 오래 키울 돈, 물려주실 돈</b> — 셋으로 나눠 보면 어떨까요?</div></div>
+    <div class="ob3"><div class="bub c"><span>고객</span>세금은 얼마나 줄어요?</div><div class="bub me"><span>나</span>그 전에 여쭤볼게요. 이자 · 배당이 한 해 얼마쯤이시고, 건보료는 얼마쯤 나오세요? <b>지금 어디서 세금이 새는지</b>를 먼저 보고, 정확한 숫자는 세무 전문가와 같이 볼게요.</div></div>
+  </div>
+  <aside class="note"><b>[0:30 · 3분]</b> 세 질문 모두 <b>답을 바로 주지 않고 같이 보자</b>고 해요. 큰 고객은 「다 아는 척하는 설계사」 보다 「같이 정리해 주는 설계사」 를 믿어요. 이 대화에서 나온 숫자를 재산 한 장에 적어 두면, 그게 다음 만남의 이유가 돼요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 큰 계약 풀어 가기"><div class="m">
+  <div class="kick">Ⅲ-3 · 걸음 ④</div>
+  <h2>큰돈은 한 그릇에 다 넣지 않아요 — 이름별로 맞는 문에</h2>
+  <div class="vis" data-fig="tfSplit"></div>
+  <div class="cal key">문을 나누면 한 사람이 세금 없이 담을 수 있는 몫이 커지고(한 번에 넣는 문의 합계에서 매달 넣는 문 · 평생 연금 문은 빼고 세요), <b>깰 일 있는 돈이 묶이지 않아요</b>. 같은 문 안에서도 <b>지켜 주는 상품 · 키우는 상품</b>으로, 또 <b>시기를 나눠</b> 넣을 수 있어요.</div>
+  <aside class="note"><b>[0:33 · 3분]</b> 이렇게 말해 보세요: 「이 돈을 한 번에 다 넣으시는 것보다, 이름별로 나눠서 맞는 그릇에 담는 게 나을 것 같아요. 같이 나눠 볼까요?」 — 한 번에 큰 계약을 받는 것보다 <b>나눠서 오래 가는 계약</b>이 고객에게도, 우리에게도 남아요. 손실이 날 수 있다는 것도 같이 말해요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 큰 계약 풀어 가기"><div class="m">
+  <div class="kick">Ⅲ-4 · 가족에게 나누면?</div>
+  <h2>「가족 이름으로 나누면 되죠?」 — 세 가지를 먼저 봐요</h2>
+  <div class="body">
+    <div class="card col"><img class="ic lg" data-ic="puzzle" alt=""><h3>한도는 사람마다</h3><p>한도는 <b>계약자 1명당</b>이라, 배우자 · 자녀가 각자 계약자면 각자의 한도를 봐요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="money" alt=""><h3>돈을 건네면 증여</h3><p>부모가 보험료를 대신 내면 <b>실제로 낸 사람</b> 기준으로 봐요. 돈을 먼저 건넸다면 <b>증여 신고</b>(돈을 줬다고 나라에 알리기)가 필요할 수 있어요.</p></div>
+    <div class="card col"><img class="ic lg" data-ic="hourglass" alt=""><h3>나중에 바꾸면 다시</h3><p>있는 계약의 계약자를 나중에 바꾸면 <b>바꾼 날이 새 최초납입일</b>이에요(돌아가셔서 바뀐 건 빼고).</p></div>
+  </div>
+  <div class="cal warn">그래서 가족 계약은 <b>처음부터 그 사람 이름 · 그 사람 돈</b>으로 짜요. 증여 공제 · 세율 숫자는 적지 않아요 — 세무 전문가와 같이 확인해요.</div>
+  <p class="src">출처 · 소득세법 시행령 제25조 제3항 제1호 (계약자 1명당) · 제6항 제1호 (계약자 명의 변경) · 상속세 및 증여세법 제8조</p>
+  <aside class="note"><b>[0:36 · 3분]</b> 이렇게 물어보세요: 「자녀분 이름으로 하시면, 보험료는 자녀분 통장에서 나가게 하실 생각이세요?」 — 「아니, 내가 내야지」 라면 증여 · 상속 이야기를 세무 전문가와 같이 해요. 이 장을 먼저 말해 주는 설계사가 큰 고객에게 남아요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅲ 큰 계약 풀어 가기"><div class="m">
+  <div class="kick">Ⅲ-5 · 하지 않는 말</div>
+  <h2>큰 계약일수록 딱 잘라 말하지 않아요</h2>
+  <table class="t ng" style="margin-top:14px"><thead><tr><th style="width:40%">이렇게 말하지 않고</th><th>이렇게 말해요</th></tr></thead><tbody>
+    <tr><td><span class="xbad">✕</span> 「한도 안이면 무조건 비과세예요」</td><td><span class="xok">✓</span> 「한도에 더해 오래 두기 · 받는 방법 · 누구 이름인지까지 지켜야 해요. 처음부터 끝까지요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「종신형은 한도 없으니 다 넣으세요」</td><td><span class="xok">✓</span> 「종신형은 금액 한도 대신 평생 연금으로만 받아요. 그래도 되는 몫만 넣어요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「자녀 이름으로 하면 세금 없어요」</td><td><span class="xok">✓</span> 「실제로 누가 내느냐에 따라 증여 · 상속이 달라져요. 세무 전문가와 같이 볼게요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「건보료 안 나와요 · 상속세 안 내요」</td><td><span class="xok">✓</span> 「비과세소득은 건보료 매기는 소득에서 빠져요(요건 충족 시). 상속세는 누구 이름 · 누구 돈인지 같이 봐요.」</td></tr>
+    <tr><td><span class="xbad">✕</span> 「나중에 계약자 바꾸면 돼요」</td><td><span class="xok">✓</span> 「바꾸는 날부터 다시 세요. 그래서 처음 이름이 중요해요.」</td></tr></tbody></table>
+  <aside class="note"><b>[0:39 · 2분]</b> 큰 고객은 <b>세무사 · 은행 자산관리 담당(PB)에게 다시 물어봐요.</b> 그때 우리 말이 맞으면 믿음이 두 배가 되고, 틀리면 계약이 깨져요. 「제가 아는 건 여기까지고, 세금은 세무 전문가와 같이 확인해 드릴게요」 가 가장 센 말이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 마무리"><div class="m">
+  <div class="kick">Ⅳ-1 · 마무리 · 거울</div>
+  <h2>마무리 질문 넷, 그리고 나에게 묻는 넷</h2>
+  <div class="body" style="align-items:stretch">
+    <div class="card col"><h3>고객에게</h3>
+      <p>① 다른 회사 계약까지 더해 보니 남은 몫이 이만큼인데, 괜찮으세요?</p>
+      <p>② 이 중에 평생 연금으로만 받으셔도 되는 몫은 얼마쯤일까요?</p>
+      <p>③ 보험료는 누구 통장에서 나가게 할까요?</p>
+      <p>④ 세무 전문가와 같이 보는 날, 언제가 편하세요?</p></div>
+    <div class="card col"><h3>나에게</h3>
+      <p>① 다른 계약까지 더해서 한도를 확인했나?</p>
+      <p>② 계약자 = 실제로 돈을 내는 사람인가?</p>
+      <p>③ 깰 일 있는 돈을 묶이는 문에 넣지 않았나? (고객에게 맞는지 확인 — 적합성)</p>
+      <p>④ 「요건 충족 시」 를 빼고 말한 적 없나?<br><span class="mute">하나라도 「아니요」 면 — 오늘은 계약서를 꺼내지 않아요</span></p></div>
+  </div>
+  <aside class="note"><b>[0:41 · 2분]</b> 큰 계약은 <b>한 번에 끝나지 않아요.</b> 넷째 질문(세무 전문가와 같이 보는 날)이 다음 만남이고, 그 자리에서 계약이 단단해져요. 정하는 건 고객이에요.</aside>
+</div></section>
+
+<section class="s" data-part="Ⅳ 마무리"><div class="m">
+  <div class="kick">한 장 정리</div>
+  <h2>비과세 · 큰 계약 — 일곱 줄</h2>
+  <div class="seven">
+    <div class="g" data-r="1"><img class="ic" data-ic="shield" alt=""><i>①</i><h4>비과세는 결과</h4><p>조건을 다 지키면 이자 세금 줄에서 빠짐 — 요건 충족 시</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="puzzle" alt=""><i>②</i><h4>문은 셋</h4><p>한 번에 · 매달 · 평생 연금 — 한 문을 끝까지</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="bank" alt=""><i>③</i><h4>무엇을 세나</h4><p>계약자 1명당 합계 · 더 넣은 돈도 셈 · 종신형은 금액 한도 대신 연금으로만</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="hourglass" alt=""><i>④</i><h4>시계가 다시 도는 날</h4><p>계약자 바꿈 · 보장성 → 저축성 · 매달 내는 돈 크게 늘림</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="bars" alt=""><i>⑤</i><h4>큰 고객의 셋</h4><p>합쳐 매기는 세금 · 건보료 · 물려주기</p></div>
+    <div class="g" data-r="1"><img class="ic" data-ic="calendar" alt=""><i>⑥</i><h4>다섯 걸음</h4><p>재산 한 장 · 이름 · 세금 지도 · 문에 나눠 · 같이 확인</p></div>
+    <div class="g last" data-r="2"><img class="ic" data-ic="speech" alt=""><i>⑦</i><h4>딱 잘라 말하지 않는다</h4><p>요건 충족 시 · 세무 전문가와 · 심사 결과에 따릅니다</p></div>
+  </div>
+  <p class="src">이 편의 근거 — 소득세법 제16조 · 제62조 · 소득세법 시행령 제25조(국가법령정보센터 조문정보 · 시행 2026.12.3 판) · 국민건강보험법 시행령 제41조 · 상속세 및 증여세법 제8조 · KB 「2025 한국 부자 보고서」 · 국세청 국세통계포털 — 한도 · 나이 · 기간 · 기준 금액은 바뀔 수 있어 적지 않았습니다</p>
+  <aside class="note"><b>[0:43 · 1분]</b> 「비과세예요」 는 누구나 말해요. 「<b>이 조건을 이 순서로 지키면 세금이 안 붙어요. 그리고 큰돈은 이렇게 나눠요.</b>」 를 말할 수 있으면 큰 고객이 남아요.</aside>
+</div></section>
+
+</div></div>
+<script>
+(function(){
+  /* 판 X801 — 이 편만의 것은 목차 이름 · PPT 꼴(왼쪽 띠 없음) 뿐입니다. 계산기는 없습니다. 그림 · 논리(LOGIC) · 넘기기 · 발표자 보기 · 옷은 finacad-core.js · finacad-deck.js 한 곳 (5번) */
+  window.DECK={parts:['열기','Ⅰ 비과세의 뿌리','Ⅱ 큰 고객','Ⅲ 큰 계약 풀어 가기','Ⅳ 마무리'],brand:'비과세, 그리고 큰 계약 · 20장',chan:'apex-tax-book',win:'apexTaxPv',rail:false};
+})();
+</script>
+<script src="finacad-deck.js"></script>
+</body>
+</html>

@@ -69,7 +69,8 @@ const SEED = (o) => `
 
 /* 그 화면을 세우고 <b>정말 그 화면인지 확인한 뒤에</b> 띠를 읽습니다 */
 const 보기 = async (p, tab) => await p.evaluate(async (t) => {
-  try { go(t); } catch (e) { return { X: String(e.message).slice(0, 50) }; }
+  /* 판 X787 — 메뉴에서 걷은 화면(TAB_MOVED)은 go() 가 새 자리로 보냅니다. 코드는 되돌림용으로 남겨 두었으니 go._mv=1 로 옛 화면을 그대로 열어 잽니다 */
+  try { go._mv = 1; go(t); } catch (e) { go._mv = 0; return { X: String(e.message).slice(0, 50) }; } go._mv = 0;
   for (let i = 0; i < 28; i++) {
     await new Promise(r => setTimeout(r, 250));
     try { if (currentTab() === t) break; } catch (e) {}
@@ -157,7 +158,7 @@ const 보기 = async (p, tab) => await p.evaluate(async (t) => {
        (treatpay → fp_deck 으로 이어 갑니다). 여기서는 <b>거꾸로</b> 한 번 더. */
   }
   const r4 = await A.p.evaluate(async () => {
-    go('treatpay'); await new Promise(r => setTimeout(r, 2000));
+    go._mv = 1; go('treatpay'); go._mv = 0; await new Promise(r => setTimeout(r, 2000));
     const a = !!document.getElementById('csWhoBar');
     go('fp_deck'); await new Promise(r => setTimeout(r, 2600));
     const b = document.getElementById('csWhoBar');
@@ -171,7 +172,7 @@ const 보기 = async (p, tab) => await p.evaluate(async (t) => {
   const B = await open({ 아무도없이: true });
   const r5 = await B.p.evaluate(async () => {
     const o = { csNm: (typeof csNm === 'function') ? csNm() : '?' };
-    go('treatpay'); await new Promise(r => setTimeout(r, 2600));
+    go._mv = 1; go('treatpay'); go._mv = 0; await new Promise(r => setTimeout(r, 2600));
     o.띠 = !!document.getElementById('csWhoBar');
     return o;
   });

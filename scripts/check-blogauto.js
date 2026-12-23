@@ -2048,7 +2048,11 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
     S.rows[i].seed = { kind:'place', title:'○○동 칼국수집', src:'다녀온 곳' };
     const u = bare(userPrompt(S.rows[i]));
     out.rode   = /글 뼈대 — 이 차례를 빠짐없이/.test(u);
-    out.title  = /검색창에 실제로 칠 말/.test(u) && /아무도 안 치는 말/.test(u);
+    /* ⚠ 전에는 「검색창에 <b>실제로</b> 칠 말」 이라고 <b>글자를 못 박아</b> 두었다.
+         판 X789 에서 그 단계를 다시 쓰며 「실제로」 를 빼자 이 자가 울었다 — <b>앱이
+         아니라 자가 틀린</b> 것이다 (8번). 지키려던 것은 글자가 아니라
+         <b>「검색창에 칠 말로 고르라고 시키는가」</b> 다. 그렇게 넓힌다. */
+    out.title  = /검색창에[^.。]{0,24}칠 말/.test(u) && /아무도 안 치는 말/.test(u);
     out.sub    = /제목과 겹치지 않는 말/.test(u);
     out.noBad  = /「맛없다」 는 쓰지 않는다/.test(u);
     out.hours  = /영업시간·브레이크타임·라스트오더/.test(u);
@@ -2237,6 +2241,92 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(cmp.gam1 === '26-1234-5678' && cmp.stamp && cmp.warnGone,
      '  번호를 넣으면 <b>글 끝에 찍히고</b> 경고가 사라진다');
   is(cmp.foodNo, '  맛집 글에는 여전히 <b>안 붙는다</b> (판 X652)');
+
+  /* ══════════════════════════════════════════════════════════════════
+     [33] 제목 — 사장님 쪽지 2026-12-09 「제목은 블로그의 60%」
+     ★ 재는 것은 <b>주문서가 그렇게 시키는가</b>와 <b>화면이 어긋남을 짚는가</b>입니다.
+       글자꼴·함수 이름이 아니라 <b>눈에 보이는 결과</b>로 잽니다 (8번).
+     ══════════════════════════════════════════════════════════════════ */
+  console.log('\n[33] 제목 — 메인 1 + 서브 3 · 일반인의 시선 · 본문 일관성 (판 X789)');
+  const ttl = await page.evaluate(async () => {
+    const out = {}, bare = t => String(t).replace(/<\/?b>/g, '');
+    localStorage.clear(); S.comply = null; await comply(); S.perweek = 7; plan();
+    const i = todayAt();
+    S.rows[i].kind = 'ask';
+    S.rows[i].seed = { kind:'ask', title:'실손 청구 일부지급 이유', src:'상담에서 받은 질문' };
+    const u = bare(userPrompt(S.rows[i]));
+    /* ① 주문서가 <b>메인 하나 + 서브 셋</b>을 시킨다 */
+    out.main  = /메인키워드 하나 \+ 서브키워드 셋/.test(u);
+    /* ② <b>조합해도 검색될</b> 제목을 시키고 보기를 들어 준다 */
+    out.combo = /둘씩·셋씩 조합/.test(u) && /광주 상무지구/.test(u);
+    /* ③ ★ <b>설계사의 시선이 아니라 일반인의 시선</b> — 사장님 말씀 그대로 */
+    out.eye   = /설계사의 시선이 아니라 일반인의 시선/.test(u);
+    /* ④ <b>제목에 쓴 말은 본문에도</b> 쓰라고 시킨다 */
+    out.same  = /제목에 쓴 낱말은 본문에서도/.test(u);
+    /* ⑤ 상호명을 서브제목으로 보내는 말은 <b>다녀온 곳에만</b> 선다 —
+         보험 글에 「가게 상호명」 이라고 적으면 엉뚱한 주문이 된다 (8번 헛것) */
+    out.shopNo = !/가게 상호명은 제목 말고 서브제목에/.test(u);
+    S.rows[i].kind = 'place';
+    S.rows[i].seed = { kind:'place', title:'칼국수집', src:'다녀온 곳' };
+    out.shopYes = /가게 상호명은 제목 말고 서브제목에/.test(bare(userPrompt(S.rows[i])));
+    /* ⑥ 제목에만 있고 <b>본문에 없는 말</b>을 화면이 짚는다 */
+    S.rows[i].kind = 'ask';
+    S.rows[i].seed = { kind:'ask', title:'실손 청구 일부지급 이유', src:'상담에서 받은 질문' };
+    /* ★ 제목 후보 칸 뒤에 <b>빈 줄</b>을 둔다 — pickTitle 이 그것까지 보고서야 이 줄을
+         집는다. 빼면 글감 제목으로 떨어져 <b>재려던 글이 아닌 것</b>을 재게 된다. */
+    S.rows[i].out = '## 제목 후보 5개\n- 실손보험 청구 일부지급 이유와 지급내역서 보는 법\n\n' +
+      '## 본문\n실손보험 청구가 깎이는 자리는 셋입니다. 실손보험 청구에서 자기부담금이 먼저 빠집니다. ' +
+      '보장 내용은 심사 결과에 따릅니다.\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]);
+    const k = kwOf(i);
+    out.titled  = /깎이는/.test('') === false && pickTitle(S.rows[i]) ===
+                  '실손보험 청구 일부지급 이유와 지급내역서 보는 법';  /* 재는 것이 그 제목이다 */
+    out.counted = (k.list.find(x => x.w === '실손보험') || {}).n === 2;  /* 조사 붙은 꼴도 센다 */
+    out.miss    = (k.miss || []).indexOf('일부지급') >= 0;            /* 본문에 없는 말 */
+    /* ★ 흔한 말에 꼬리가 붙은 꼴은 <b>안 짚는다</b> — 「이유와」 는 「이유」 다 */
+    out.tail    = (k.miss || []).indexOf('이유와') < 0;
+    await show(i);
+    const seen = document.getElementById('view').innerText;
+    out.said = /제목에만 있고 본문에 안 보이는 말/.test(seen) && /일부지급/.test(seen);
+    /* ⑦ 맞출 수 있는 글에는 <b>그 줄을 안 세운다</b> — 헛것을 안 잡는다 (8번) */
+    S.rows[i].out = '## 제목 후보 5개\n- 실손보험 청구가 깎인 이유\n\n' +
+      '## 본문\n실손보험 청구가 깎이는 자리는 셋입니다. 보장은 심사 결과에 따릅니다.\n';
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]);
+    await show(i);
+    out.quiet = !/제목에만 있고 본문에 안 보이는 말/.test(document.getElementById('view').innerText) &&
+                (kwOf(i).miss || []).length === 0;
+    /* ★ 좁힌 자리의 증인 — 「깎인」 은 본문의 「깎이는」 과 글자가 안 맞는데도 안 짚는다 */
+    out.infl = (kwOf(i).miss || []).indexOf('깎인') < 0;
+    /* ⑧ 올리기 전 손검사 — <b>못 하는 둘은 못 한다고</b> 적는다 (1번) */
+    out.hand = /맞춤법 검사/.test(seen) && /우리는 못 합니다/.test(seen) &&
+               /데이터랩툴즈/.test(seen) && /50~60%/.test(seen);
+    /* ⑨ ★ 글자수를 <b>두 번 세지 않는다</b> — ⏱ 칸을 가리킬 뿐이다 (5번) */
+    out.once = (seen.match(/글자수세기/g) || []).length <= 1 &&
+               /위 ⏱ 칸에/.test(seen);
+    /* ⑩ 제목 단계가 <b>걸음표에 서 있다</b> */
+    const st = bare(stepsText('place'));
+    /* ⚠ 글자가 아니라 <b>뜻</b>으로 잰다 — 「상호명을 서브제목 쪽으로 보내는가」 다 (8번) */
+    out.step = /제목 \(글의 60%\)/.test(st) && /상호명[^.]{0,30}서브제목/.test(st) &&
+               /서브제목/.test(bare(stepsText('ask'))) &&
+               !/상호명/.test(bare(stepsText('ask')));   /* 보험 글에는 상호명 이야기가 없다 */
+    return out;
+  });
+  is(ttl.main,  '  주문서가 <b>메인키워드 하나 + 서브키워드 셋</b>을 시킨다');
+  is(ttl.combo, '  <b>둘씩·셋씩 조합해도 검색될</b> 제목을 시키고 보기를 들어 준다');
+  is(ttl.eye,   '  ★ <b>「설계사의 시선이 아니라 일반인의 시선」</b> — 사장님 말씀 그대로 선다');
+  is(ttl.same,  '  <b>제목에 쓴 낱말은 본문에서도</b> 쓰라고 시킨다');
+  is(ttl.shopNo && ttl.shopYes,
+     '  ★ 상호명을 서브제목으로 보내는 말은 <b>다녀온 곳에만</b> 선다 — 보험 글에는 안 선다');
+  is(ttl.titled,  '  ★ 재는 것이 <b>실제로 올라갈 제목</b>이다 — 글감 제목으로 떨어지지 않는다');
+  is(ttl.counted, '  조사 붙은 꼴도 <b>같은 낱말로</b> 센다 (「청구가」 → 「청구」)');
+  is(ttl.tail,    '  ★ 흔한 말에 꼬리가 붙은 꼴은 <b>안 짚는다</b> — 「이유와」 는 「이유」 다');
+  is(ttl.miss && ttl.said,
+     '  ★★ 제목에만 있고 <b>본문에 없는 말</b>을 화면이 짚는다 — 「제목과 본문 일관성」');
+  is(ttl.quiet, '  ★ 맞는 글에는 <b>그 줄을 안 세운다</b> — 헛것을 안 잡는다 (8번)');
+  is(ttl.infl,  '  ★ <b>「깎인」 을 「깎이는」 과 같게 본다</b> — 꾸밈말을 짚으면 아무도 안 믿는다');
+  is(ttl.hand,  '  올리기 전 손검사 — 맞춤법·유사도는 <b>「우리는 못 합니다」</b> 라고 적는다 (1번)');
+  is(ttl.once,  '  ★ 글자수를 <b>두 번 세지 않는다</b> — ⏱ 칸을 가리킨다 (5번)');
+  is(ttl.step,  '  제목 단계가 <b>걸음표에 서 있다</b>');
 
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 

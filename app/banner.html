@@ -45,6 +45,8 @@
   .msg{min-height:22px;font-size:14px;color:var(--gold2);text-align:center;font-weight:600}
   .msg.err{color:#c0392b}
   .hint{font-size:13px;color:var(--sub);background:var(--field);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+  .inapp{max-width:1100px;margin:12px auto 0;padding:12px 16px;border-radius:12px;background:#fff4e0;border:1px solid #e9c98a;color:#5a3e12;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .inapp a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;background:#8a6424;color:#fff;text-decoration:none;font-weight:700}
   .col{display:flex;flex-direction:column;gap:12px;min-width:0}
   .tabs button{flex:1;justify-content:center}
   [hidden]{display:none!important}
@@ -52,6 +54,8 @@
   .bl th,.bl td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:middle}
   .bl th{font-size:12px;color:var(--sub);font-weight:600}
   .bl img{width:34px;height:34px;object-fit:cover;border-radius:6px;display:block}
+  .bl select{display:block;max-width:120px;min-height:44px;margin-top:4px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .bl td small{display:block}
   .bl .no{color:#b03a2e;font-size:13px}
   .bl .ok{color:#2f7d4f;font-size:13px}
   .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;width:100%;align-items:start}
@@ -68,6 +72,11 @@
   <h1>🏆 <b>3W 축하 배너</b> 만들기</h1>
   <p>사진 · 주수 · 성함 · 소속을 넣으면 금박 배너로 뽑아 드립니다. 사진은 <b>이 기기 안에서만</b> 처리되고 서버로 가지 않습니다.</p>
 </header>
+<div class="inapp" id="inapp" hidden>
+  <b>⚠ 카카오톡 · 앱 안 브라우저에서는 저장이 막힐 수 있어요.</b>
+  <span>크롬 · 사파리 · 삼성 인터넷으로 열면 저장과 ZIP 받기가 됩니다.</span>
+  <a id="inappGo" href="#">🌐 다른 브라우저로 열기</a>
+</div>
 <main>
   <div class="col">
   <div class="tabs chips" id="tabs" role="tablist">
@@ -80,7 +89,7 @@
         <img id="thumb" alt="">
         <div><b id="dropT">사진 고르기</b><small>배경이 단색인 프로필 사진이 가장 잘 됩니다 · 배경을 지운 PNG 도 됩니다</small></div>
       </div>
-      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
     </label>
     <div class="row2">
       <label class="f"><span>② 주수</span><input type="number" id="weeks" inputmode="numeric" min="1" max="9999" placeholder="예: 50"></label>
@@ -132,12 +141,12 @@
       사진은 「사진 파일」 칸의 이름으로, 비어 있으면 <b>파일 이름에 든 성함</b>으로 짝을 짓습니다.</div>
     <button class="btn sub" id="bnbTpl" style="margin:0 0 14px">📄 엑셀 양식 받기</button>
     <label class="f"><span>① 엑셀 (.xlsx) 또는 CSV</span>
-      <div class="drop" id="bnbXlDrop" role="button" tabindex="0"><div><b id="bnbXlT">명단 고르기</b><small>칸: 사진 파일 · 성함 · 직함 · 소속 · 주수 · 색 · 배치 · 사진 종류 (· 크기 · 좌우 · 위아래)</small></div></div>
+      <div class="drop" id="bnbXlDrop" role="button" tabindex="0"><div><b id="bnbXlT">명단 고르기</b><small>칸: 사진 파일 · 성함 · 직함 · 사업단 · 지점 · 주수 · 색 · 배치 · 사진 종류(비우면 자동)</small></div></div>
       <input type="file" id="bnbXl" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     </label>
     <label class="f"><span>② 사진 여러 장</span>
       <div class="drop" id="bnbPhDrop" role="button" tabindex="0"><div><b id="bnbPhT">사진 고르기 (여러 장)</b><small>한 번에 여러 장을 고르세요 · 파일 이름에 성함이 들어 있으면 저절로 짝지어집니다</small></div></div>
-      <input type="file" id="bnbPh" accept="image/*" multiple hidden>
+      <input type="file" id="bnbPh" accept="image/*,.heic,.heif" multiple hidden>
     </label>
     <div id="bnbList"></div>
     <button class="btn main" id="bnbGo" disabled>모두 만들기</button>
@@ -182,6 +191,15 @@ function bnSmooth(t){ t = bnClamp(t, 0, 1); return t*t*(3-2*t); }
 function bnImg(url){
   return new Promise(function(ok, no){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ no(new Error('불러오지 못함: '+url)); }; im.src = url; });
 }
+/* 다 쓴 그림판을 바로 비웁니다 — 아이폰 사파리는 버린 그림판도 한도(수백 MB)에 세어,
+   여러 장을 만들다 한도를 넘으면 에러 없이 빈 그림이 나옵니다 */
+function bnFree(cv){ if (cv){ cv.width = 0; cv.height = 0; } }
+/* 사진을 못 열 때 까닭을 말한다 — 아이폰 HEIC 는 PC 크롬이 못 연다 */
+function bnOpenFail(f){
+  var n = (f && (f.name || '')) + ' ' + (f && f.type || '');
+  if (/heic|heif/i.test(n)) return '이 사진(HEIC)을 풀지 못했습니다 — 사파리로 열어 넣거나, 사진 앱에서 JPG 로 내보내 넣어 주세요';
+  return '사진을 열지 못했습니다 — JPG · PNG 사진인지 확인해 주세요' + (f && f.name ? ' (' + f.name + ')' : '');
+}
 function bnMsg(t, err){ var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
 
 /* 가우스 흐림: 상자 흐림 세 번 (가장자리는 끝값을 늘려 씀) */
@@ -217,6 +235,22 @@ function bnGauss(src, w, h, sigma){
   }
   return out;
 }
+/* 크게 흐리는 것(그림자 · 테두리 빛 · 이음새 판단)은 절반 해상도로 — 결과는 같고 메모리는 4분의 1.
+   얼굴 픽셀이 지나는 길에는 쓰지 않습니다 (판 X840 · 「몇명이든 어디서든 작동」). */
+function bnHalf(src, w, h){
+  var w2 = Math.ceil(w/2), h2 = Math.ceil(h/2), o = new Float32Array(w2*h2), x, y;
+  for (y = 0; y < h2; y++) for (x = 0; x < w2; x++){
+    var x0 = 2*x, y0 = 2*y, x1 = Math.min(x0+1, w-1), y1 = Math.min(y0+1, h-1);
+    o[y*w2+x] = (src[y0*w+x0] + src[y0*w+x1] + src[y1*w+x0] + src[y1*w+x1]) * 0.25;
+  }
+  return {a:o, w:w2, h:h2};
+}
+function bnUp(L, x, y){   /* 절반판에서 (x, y) 자리 값 — 두 줄 사이를 곧게 잇습니다 */
+  var fx = bnClamp(x/2 - 0.25, 0, L.w - 1), fy = bnClamp(y/2 - 0.25, 0, L.h - 1);
+  var x0 = fx | 0, y0 = fy | 0, x1 = Math.min(x0+1, L.w-1), y1 = Math.min(y0+1, L.h-1), tx = fx - x0, ty = fy - y0, a = L.a, W = L.w;
+  return (a[y0*W+x0]*(1-tx) + a[y0*W+x1]*tx)*(1-ty) + (a[y1*W+x0]*(1-tx) + a[y1*W+x1]*tx)*ty;
+}
+function bnGaussL(L, sigma){ return {a:bnGauss(L.a, L.w, L.h, sigma), w:L.w, h:L.h}; }
 function bnGauss1(arr, sigma){ return bnGauss(arr, arr.length, 1, sigma); }
 /* 최소·최대 거르개 (가로·세로 따로) */
 function bnMinMax(src, w, h, r, isMax){
@@ -255,6 +289,37 @@ function bnBg(theme, layout){
   return bnImg(BN_DIR+'bg_'+key+'.jpg').then(function(im){ A.bg[key] = im; return im; });
 }
 
+/* ---------------- ⓪ 덧붙은 여백 잘라 내기 (판 X1096) ----------------
+   사장님 말씀 2026-12-21 「팔짱 끼는 사진 여러가지 이미지로 안깨지는지 봐봐」 — 열일곱 가지로 넣어 보니
+   ① 다른 색 바탕 위에 붙여 넣은 사진(캡처 · 카톡 꾸미기)은 붙인 자리의 곧은 끝이 몸에 남고 회색 네모가 섰고,
+   ② 아래에 빈 바탕이 길게 붙은 사진은 「이미 상반신」 으로 읽혀 팔짱 없이 몸이 뚝 잘려 떠 있었다.
+   그래서 가장자리에서 안쪽으로 <b>한 색으로만 된 줄</b>을 세다가, 그 바로 안쪽 줄의 색이 <b>확 바뀌면</b>
+   (= 붙인 자리 · 사진의 진짜 끝) 거기까지 잘라 낸다. 보통 사진은 바탕이 머리·어깨로 서서히 넘어가
+   색이 확 바뀌지 않으므로 손대지 않는다 — 머리 위 빈 바탕을 자르면 바탕색 재기(위 띠)가 머리카락을 잰다. */
+function bnTrimPad(d, w, h){
+  function px(x, y){ var j = (y*w + x)*4; return [d[j], d[j+1], d[j+2]]; }
+  function dist(a, b){ var p = a[0]-b[0], q = a[1]-b[1], r = a[2]-b[2]; return Math.sqrt(p*p + q*q + r*r); }
+  function line(k, horiz){   /* 줄(가로) · 기둥(세로) 하나 — 가운데 색과 한 색인가 */
+    var N = horiz ? w : h, st = Math.max(1, (N/300)|0), a = [], t;
+    for (t = 0; t < N; t += st) a.push(horiz ? px(t, k) : px(k, t));
+    var m = [0, 1, 2].map(function(c){ var v = a.map(function(p){ return p[c]; }).sort(function(p, q){ return p - q; }); return v[v.length >> 1]; });
+    var off = a.filter(function(p){ return dist(p, m) > 14; }).length;
+    return {m:m, flat: off <= a.length*0.01};
+  }
+  function run(start, step, lim, horiz){
+    var k = start, L = line(k, horiz), pad = L.m, n = 0;
+    if (!L.flat) return 0;
+    while (n < lim){ var nx = line(k + step, horiz); if (!nx.flat || dist(nx.m, pad) > 14) break; k += step; n++; }
+    var inner = line(k + step, horiz);   /* 바로 안쪽 — 색이 확 바뀌어야 붙인 자리 */
+    return dist(inner.m, pad) > 20 ? n + 1 : 0;
+  }
+  var T = run(0, 1, (h*0.5)|0, true), Bt = run(h-1, -1, (h*0.5)|0, true), Lf = run(0, 1, (w*0.5)|0, false), Rt = run(w-1, -1, (w*0.5)|0, false);
+  var x0 = Lf, x1 = w - Rt, y0 = T, y1 = h - Bt;
+  if (x1 - x0 < w*0.35 || y1 - y0 < h*0.35) return null;
+  if (T + Bt < h*0.015 && Lf + Rt < w*0.015) return null;
+  return {x0:x0, y0:y0, x1:x1, y1:y1};
+}
+
 /* ---------------- ① 배경 걷기 (사진 한 장에 한 번) ---------------- */
 function bnCutout(img, t0){
   var maxSide = 1400, sc = Math.min(1, maxSide/Math.max(img.naturalWidth, img.naturalHeight));
@@ -262,6 +327,13 @@ function bnCutout(img, t0){
   var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
   var d = cx.getImageData(0, 0, w, h).data, n = w*h, i, x, y;
+  var tr = bnTrimPad(d, w, h);
+  if (tr){   /* 덧붙은 여백을 잘라 낸 그 사진으로 다시 — 틀 끝이 진짜 사진 끝이 되게 */
+    var cv2 = document.createElement('canvas'); cv2.width = tr.x1 - tr.x0; cv2.height = tr.y1 - tr.y0;
+    var cx2 = cv2.getContext('2d'); cx2.drawImage(cv, -tr.x0, -tr.y0);
+    bnFree(cv); cv = cv2; cx = cx2; w = cv.width; h = cv.height; n = w*h;
+    d = cx.getImageData(0, 0, w, h).data;
+  }
   var R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n), na = new Float32Array(n);
   var transp = 0;
   for (i = 0; i < n; i++){ R[i] = d[i*4]; G[i] = d[i*4+1]; B[i] = d[i*4+2]; na[i] = d[i*4+3]/255; if (d[i*4+3] < 250) transp++; }
@@ -282,7 +354,7 @@ function bnCutout(img, t0){
   for (y = 0; y < h; y++) for (x = 0; x < w; x++){
     i = y*w+x;
     var dr = R[i]-ref[0], dg = G[i]-ref[1], db = B[i]-ref[2];
-    var isbg = (dr*dr+dg*dg+db*db) < 38*38 || y < bh;
+    var isbg = (dr*dr+dg*dg+db*db) < 38*38;
     var c = ((y/CS)|0)*gw + ((x/CS)|0); cnt[c]++;
     if (isbg){ sR[c] += R[i]; sG[c] += G[i]; sB[c] += B[i]; sC[c]++; gm[0] += R[i]; gm[1] += G[i]; gm[2] += B[i]; gc++; }
   }
@@ -314,7 +386,7 @@ function bnCutout(img, t0){
     core[i] = na[i] > 0.5 ? 1 : 0;
   }
   /* 가장 큰 덩어리만 · 속 구멍 메우기 */
-  var lab = new Int32Array(n), q = new Int32Array(n), best = 0, bestSz = 0, L = 0, qh, qt, p;
+  var lab = new Int32Array(n), q = new Int32Array(n), best = 0, bestSz = 0, L = 0, qh, qt, p, sizes = [0];
   for (i = 0; i < n; i++){
     if (!core[i] || lab[i]) continue;
     L++; qh = 0; qt = 0; q[qt++] = i; lab[i] = L; var sz = 0;
@@ -325,9 +397,12 @@ function bnCutout(img, t0){
       if (y > 0 && core[p-w] && !lab[p-w]){ lab[p-w] = L; q[qt++] = p-w; }
       if (y < h-1 && core[p+w] && !lab[p+w]){ lab[p+w] = L; q[qt++] = p+w; }
     }
+    sizes[L] = sz;
     if (sz > bestSz){ bestSz = sz; best = L; }
   }
-  for (i = 0; i < n; i++) core[i] = lab[i] === best ? 1 : 0;
+  /* 큰 덩어리는 다 남긴다 — 흰 배경에 흰 셔츠면 목이 끊겨 머리와 몸이 두 덩어리가 되는데,
+     가장 큰 것 하나만 남기면 머리가 통째로 지워졌다 (판 X897). 작은 티끌(10% 아래)만 버린다 */
+  for (i = 0; i < n; i++) core[i] = (lab[i] && sizes[lab[i]] >= bestSz*0.1) ? 1 : 0;
   var seen = new Uint8Array(n); qh = 0; qt = 0;
   for (x = 0; x < w; x++){ [x, (h-1)*w+x].forEach(function(s){ if (!core[s] && !seen[s]){ seen[s] = 1; q[qt++] = s; } }); }
   for (y = 0; y < h; y++){ [y*w, y*w+w-1].forEach(function(s){ if (!core[s] && !seen[s]){ seen[s] = 1; q[qt++] = s; } }); }
@@ -365,8 +440,15 @@ function bnAuto(c){
     if (top < 0 && k > w*0.02) top = y;
   }
   if (top < 0) return null;
-  var y1 = Math.round(top + 0.42*(h - top)), hw = 0;
-  for (y = top; y < y1; y++) if (ext[y][0] >= 0) hw = Math.max(hw, ext[y][1]-ext[y][0]);
+  var bot = h - 1; while (bot > top && (ext[bot][0] < 0 || ext[bot][1] - ext[bot][0] < w*0.02)) bot--;
+  /* 머리 폭 — 머리 높이는 폭의 1.2배쯤이라, 그 깊이까지만 내려가며 잰다.
+     예전처럼 사진 높이의 42% 까지 재면 상반신 사진에서는 어깨를 머리로 잡아 사람이 작아졌다 (판 X897) */
+  var hw = 0, y1 = top;
+  for (y = top; y < h; y++){
+    if (ext[y][0] >= 0) hw = Math.max(hw, ext[y][1]-ext[y][0]);
+    y1 = y + 1;
+    if (y - top >= 20 && (y - top) >= 1.2*hw) break;
+  }
   var sx = 0, sn = 0;
   for (y = top; y < y1; y++) if (ext[y][0] >= 0 && ext[y][1]-ext[y][0] > hw*0.7){ sx += (ext[y][0]+ext[y][1])/2; sn++; }
   var cx = sn ? sx/sn : w/2;
@@ -377,7 +459,21 @@ function bnAuto(c){
     var r = c.R[i], g = c.G[i], b = c.B[i], l = (r+g+b)/3, s = Math.max(r,g,b) - Math.min(r,g,b);
     if (l > 170 && s < 40){ vx += x; vn++; }
   }
-  return {top:top, headW:Math.max(hw, 40), cx:cx, vSide: vn > 30 ? (vx/vn > cx ? 'right' : 'left') : null};
+  /* 얼굴이 사진 양옆에 닿았나 (판 X1096) — 얼굴만 꽉 차게 자른 사진은 얼굴이 틀에 닿아 속을 메울 수 없고,
+     밝은 볼 · 이마가 바탕으로 빠져 얼굴에 검은 얼룩이 섰다. 얼굴은 손대지 않는 것이 이 화면의 약속이라
+     그럴듯하게 메우지 않고 <b>다른 사진을 달라고</b> 한다 (CLAUDE.md 1번).
+     잰 머리 폭이 사진 폭과 같으면(얼굴이 양옆 틀에 닿음) 그 사진이다 — 열일곱 가지에서 보통 사진은 0.37~0.67, 꽉 찬 사진은 1.00 */
+  var tight = hw >= w*0.88;
+  hw = Math.max(hw, 40);
+  /* 이미 상반신인가 — 머리 아래로 머리 폭의 3.2배 넘게 몸이 있으면 상반신 사진 (얼굴 위주 프로필은 2배 안팎).
+     사진 끝이 아니라 <b>몸이 끝나는 줄</b>까지 잰다 — 아래 빈 바탕을 몸으로 세지 않게 (판 X1096) */
+  return {top:top, headW:hw, cx:cx, half: (bot + 1 - top)/hw > 3.2, tight: tight, vSide: vn > 30 ? (vx/vn > cx ? 'right' : 'left') : null};
+}
+/* 이 사진으로 못 만드는 까닭 — 한 장 · 여러 장이 같은 말을 한다 (5번). 만들 수 있으면 '' */
+function bnCutWhy(au){
+  if (!au) return '사진에서 사람을 찾지 못했습니다 — 배경이 단색인 사진이 잘 됩니다';
+  if (au.tight) return '얼굴이 사진 양옆에 닿게 꽉 찬 사진이라 얼굴을 깨끗이 오려 낼 수 없습니다 — 어깨까지 나오고 얼굴 옆에 바탕이 보이는 사진을 넣어 주세요';
+  return '';
 }
 
 /* ---------------- ② 사람 한 장 (배너 좌표 · 배율 k) ---------------- */
@@ -399,10 +495,13 @@ function bnPerson(o, k, cut){
   var wx = wc.getContext('2d'); wx.imageSmoothingEnabled = true; wx.imageSmoothingQuality = 'high';
   wx.setTransform(S*k, 0, 0, S*k, TX*k, TY*k - R0); wx.drawImage(sc, 0, 0);
   var pd = wx.getImageData(0, 0, w, h).data;
-  var PR = new Float32Array(n), PG = new Float32Array(n), PB = new Float32Array(n), PA = new Float32Array(n);
+  bnFree(sc); bnFree(wc); sc = wc = null;
+  var PR = new Uint8ClampedArray(n), PG = new Uint8ClampedArray(n), PB = new Uint8ClampedArray(n), PA = new Float32Array(n);
   for (i = 0; i < n; i++){ PR[i] = pd[i*4]; PG[i] = pd[i*4+1]; PB[i] = pd[i*4+2]; PA[i] = pd[i*4+3]/255; }
+  pd = null;
   var er = bnMinMax(PA, w, h, Math.max(1, Math.round(2*k)), false);
   for (i = 0; i < n; i++) PA[i] = Math.min(PA[i], er[i]*0.75 + PA[i]*0.25);
+  er = null;
 
   var x0 = TX*k, x1 = (TX + c.w*S)*k, yb = (TY + c.h*S)*k - R0;   /* 사진 틀: 왼·오른·아래 */
   var out = {k:k, R0:R0, w:w, h:h, R:PR, G:PG, B:PB, A:PA};
@@ -419,8 +518,10 @@ function bnPerson(o, k, cut){
   if (flip){ bx.setTransform(-1, 0, 0, 1, w, 0); }
   bx.drawImage(A.bodyImg, 0, by0, w, bh);
   var td = bx.getImageData(0, 0, w, h).data;
-  var TR = new Float32Array(n), TG = new Float32Array(n), TB = new Float32Array(n), TA = new Float32Array(n);
+  bnFree(bc); bc = null;
+  var TR = new Uint8ClampedArray(n), TG = new Uint8ClampedArray(n), TB = new Uint8ClampedArray(n), TA = new Float32Array(n);
   for (i = 0; i < n; i++){ TR[i] = td[i*4]; TG[i] = td[i*4+1]; TB[i] = td[i*4+2]; TA[i] = td[i*4+3]/255; }
+  td = null;
 
   /* 흰 셔츠 V 맞춤: 사진 아래 끝의 V 와 같은 폭인 줄을 받침에서 찾는다 */
   var ybB = (yb + R0)/k, DY = 0, DX = 0;
@@ -528,19 +629,21 @@ function bnPerson(o, k, cut){
   });
 
   /* 섞는 무게: 틀 안은 사진, 틀 가장자리(왼·오른·아래)에서 받침으로 */
-  var lumP = new Float32Array(n), lumT = new Float32Array(n);
+  var lumP = new Uint8ClampedArray(n), lumT = new Uint8ClampedArray(n);
   for (i = 0; i < n; i++){ lumP[i] = (PR[i]+PG[i]+PB[i])/3; lumT[i] = (TR[i]+TG[i]+TB[i])/3; }
-  var gP = bnGauss(lumP, w, h, 4*k), gT = bnGauss(lumT, w, h, 4*k), bd = new Float32Array(n);
-  for (i = 0; i < n; i++) bd[i] = (gP[i] < 85 && gT[i] < 85) ? 1 : 0;
-  bd = bnGauss(bd, w, h, 6*k);
+  var gP = bnGaussL(bnHalf(lumP, w, h), 2*k), gT = bnGaussL(bnHalf(lumT, w, h), 2*k), bdL = {a:new Float32Array(gP.a.length), w:gP.w, h:gP.h};
+  for (i = 0; i < bdL.a.length; i++) bdL.a[i] = (gP.a[i] < 85 && gT.a[i] < 85) ? 1 : 0;
+  gP = gT = null;
+  bdL = bnGaussL(bdL, 3*k);
   var fadeL = (flip ? 70 : 120)*k, fadeR = (flip ? 120 : 70)*k;
-  var fa = new Float32Array(n), RR = new Float32Array(n), GG = new Float32Array(n), BB = new Float32Array(n), WB = new Float32Array(n), WW = new Float32Array(n);
+  var fa = new Float32Array(n), RR = new Uint8ClampedArray(n), GG = new Uint8ClampedArray(n), BB = new Uint8ClampedArray(n), WB = new Float32Array(n);
   for (y = 0; y < h; y++) for (x = 0; x < w; x++){
     i = y*w+x;
     var inside = (x >= x0 && x <= x1 && y >= TY*k - R0 && y <= yb) ? 1 : 0;
     var wl = bnSmooth((x - x0 - 4*k)/fadeL), wr = bnSmooth((x1 - 4*k - x)/fadeR);
-    var wb = bnSmooth(bnClamp((yb - 6*k - y)/(45*k), 0, 1)*(1-bd[i]) + bnClamp((yb - 6*k - y)/(160*k), 0, 1)*bd[i]);
-    var wv = inside*wl*wr*wb; WB[i] = inside ? wb : 1; WW[i] = wv;
+    var bdv = bnUp(bdL, x, y);
+    var wb = bnSmooth(bnClamp((yb - 6*k - y)/(45*k), 0, 1)*(1-bdv) + bnClamp((yb - 6*k - y)/(160*k), 0, 1)*bdv);
+    var wv = inside*wl*wr*wb; WB[i] = inside ? wb : 1;
     var pa = PA[i]*wv, tav = TA[i]*(1-wv), sum = pa + tav;
     var f = bnClamp(sum, 0, 1);
     if (wv > 0 && wv < 1) f = Math.max(f, Math.min(PA[i], TA[i]));
@@ -579,20 +682,20 @@ function bnPaint(ctx, P, theme){
     t = bnGauss(t, w, h, 4*k);
     for (i = 0; i < n; i++){ if (band[i] < 0.01) continue; var inner = t[i]/(cb[i] + 1e-4); Ch[i] = Ch[i]*(1-band[i]*0.7) + Math.min(Ch[i], inner)*band[i]*0.7; }
   });
-  var ab = bnGauss(P.A, w, h, 14*k);
-  var sh = new Float32Array(n), dx = Math.round(14*k);
-  for (y = 0; y < h; y++) for (x = 0; x < w; x++) sh[y*w+x] = P.A[y*w + Math.max(x - dx, 0)];
-  sh = bnGauss(sh, w, h, 26*k);
+  var AL = bnHalf(P.A, w, h), abL = bnGaussL(AL, 7*k);
+  var shL = {a:new Float32Array(AL.a.length), w:AL.w, h:AL.h}, dx2 = Math.round(7*k);
+  for (y = 0; y < AL.h; y++) for (x = 0; x < AL.w; x++) shL.a[y*AL.w+x] = AL.a[y*AL.w + Math.max(x - dx2, 0)];
+  AL = null; shL = bnGaussL(shL, 13*k);
   var img = ctx.getImageData(0, P.R0, w, h), d = img.data;
   for (y = 0; y < h; y++){
     var Yb = (y + P.R0)/k;
     var ff = Math.pow(bnClamp((Yb - 3380)/369, 0, 1), 1.6)*0.75;
     for (x = 0; x < w; x++){
       i = y*w+x; var Xb = x/k, a = P.A[i];
-      var inner2 = bnClamp(a - ab[i], 0, 1);
+      var inner2 = bnClamp(a - bnUp(abL, x, y), 0, 1);
       var side = bnClamp((900 - Xb)/700, 0, 1)*bnClamp((Yb - 1500)/400, 0, 1);
       var rim = bnClamp(inner2*1.4*(0.6*side + 0.1)*(T.dark ? 0.38 : 0.15), 0, 0.7);
-      var sa = sh[i]*(T.dark ? 0.45 : 0.18);
+      var sa = bnUp(shL, x, y)*(T.dark ? 0.45 : 0.18);
       for (var c = 0; c < 3; c++){
         var cv = d[i*4+c]*(1 - sa);
         var p = C3[c][i] + (T.rim[c] - C3[c][i])*rim;
@@ -705,10 +808,14 @@ function bnReady(){
 function bnEnsureCut(){
   var t0 = +document.getElementById('sBg').value, key = bnState.srcKey + '|' + t0;
   if (bnState.cut && bnState.cutKey === key) return true;
-  var c = bnCutout(bnState.src, t0), au = bnAuto(c);
-  if (!au){ bnMsg('사진에서 사람을 찾지 못했습니다. 배경이 단색인 사진으로 다시 해 주세요.', true); bnState.cut = null; return false; }
+  var c = bnCutout(bnState.src, t0), au = bnAuto(c), why = bnCutWhy(au);
+  if (why){ bnMsg(why + '.', true); bnState.cut = null; bnReady(); return false; }
   c.auto = au; bnState.cut = c; bnState.cutKey = key;
   if (bnState.flipUser == null) bnState.flip = au.vSide === 'left';
+  if (!bnState.modeUser){
+    bnState.mode = au.half ? 'asis' : 'body';
+    Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v') === bnState.mode ? 'true' : 'false'); });
+  }
   document.getElementById('flip').setAttribute('aria-pressed', bnState.flip ? 'true' : 'false');
   return true;
 }
@@ -724,7 +831,10 @@ function bnPreview(){
       return bnRender(o, 0.4).then(function(cv){
         var pv = document.getElementById('pv'); pv.width = cv.width; pv.height = cv.height;
         pv.getContext('2d').drawImage(cv, 0, 0);
-        bnMsg(bnReady() ? '미리보기입니다 — 「배너 만들기」 를 누르면 고화질로 뽑습니다' : '주수와 성함을 넣으면 뽑을 수 있습니다');
+        bnFree(cv);
+        var auto = (!bnState.modeUser && bnState.cut && bnState.cut.auto.half) ? ' · 이미 상반신 사진이라 몸을 붙이지 않았어요(⑧ 에서 바꿀 수 있어요)' : '';
+        if (bnState.heic) auto += ' · 아이폰·맥 사진(HEIC)을 이 기기 안에서 JPG 로 풀어 열었습니다';
+        bnMsg((bnReady() ? '미리보기입니다 — 「배너 만들기」 를 누르면 고화질로 뽑습니다' : '주수와 성함을 넣으면 뽑을 수 있습니다') + auto);
       });
     }).catch(function(e){ bnMsg('만들지 못했습니다: ' + e.message, true); })
       .then(function(){ bnBusy = false; });
@@ -735,6 +845,7 @@ function bnMake(){
   var b = document.getElementById('make'); b.disabled = true; bnMsg('고화질로 만드는 중… (몇 초 걸립니다)');
   setTimeout(function(){
     bnRender(bnOpts(), 1).then(function(cv){
+      if (bnState.lastFull && bnState.lastFull !== cv) bnFree(bnState.lastFull);
       bnState.lastFull = cv;
       var pv = document.getElementById('pv'); pv.width = 500; pv.height = 1500;
       pv.getContext('2d').drawImage(cv, 0, 0, 500, 1500);
@@ -767,24 +878,42 @@ function bnChips(id, key){
   box.addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    bnState[key] = b.getAttribute('data-v'); bnState.lastFull = null; bnPreview();
+    bnState[key] = b.getAttribute('data-v'); bnState.lastFull = null;
+    if (key === 'mode') bnState.modeUser = true;      /* 직접 고르면 그 뒤로는 사진을 보고 바꾸지 않는다 */
+    bnPreview();
   });
 }
+/* 앱 안 브라우저(카카오톡 등)는 내려받기를 막는 일이 흔합니다 — 바깥 브라우저로 여는 길을 줍니다.
+   본체(iframe) 안에서 열렸으면 바깥 창 주소로 엽니다. */
+function bnInApp(){
+  var ua = navigator.userAgent || '', m = ua.match(/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i);
+  if (!m) return;
+  var url = location.href; try { url = window.top.location.href; } catch (e) {}
+  var a = document.getElementById('inappGo');
+  if (/KAKAOTALK/i.test(m[0])) a.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  else if (/Android/i.test(ua)) a.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  else { a.href = url; a.target = '_blank'; a.textContent = '🌐 사파리로 열기 (⋯ 메뉴 → 사파리로 열기)'; }
+  document.getElementById('inapp').hidden = false;
+}
 function bnInit(){
+  bnInApp();
   var fileIn = document.getElementById('file'), drop = document.getElementById('drop');
   drop.addEventListener('click', function(){ fileIn.click(); });
   drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') fileIn.click(); });
   fileIn.addEventListener('change', function(){
-    var f = fileIn.files && fileIn.files[0]; if (!f) return;
-    var url = URL.createObjectURL(f);
-    bnImg(url).then(function(im){
-      bnState.src = im; bnState.srcKey = f.name + f.size + f.lastModified; bnState.cut = null; bnState.flipUser = null;
+    var f0 = fileIn.files && fileIn.files[0]; if (!f0) return;
+    var f = f0, url = '';
+    bnMsg('사진을 여는 중…');
+    /* 아이폰·맥 사진(HEIC)은 크롬이 못 엽니다 — 이 기기 안에서 JPG 로 풀어 엽니다 (heic-fix.js · 판 X1110) */
+    (window.heicOne ? heicOne(f0) : Promise.resolve(f0)).catch(function(){ return f0; }).then(function(g){ f = g; url = URL.createObjectURL(f); return bnImg(url); }).then(function(im){
+      bnState.src = im; bnState.srcKey = f.name + f.size + f.lastModified; bnState.cut = null; bnState.flipUser = null; bnState.modeUser = false;
       bnState.fromBatch = null; document.getElementById('bnbPut').hidden = true;
       var t = document.getElementById('thumb'); t.src = url; t.style.display = 'block';
       document.getElementById('dropT').textContent = '사진 바꾸기';
       ['sSize', 'sX', 'sY'].forEach(function(id){ var s = document.getElementById(id); s.value = s.defaultValue; s.nextElementSibling.textContent = s.value + (id === 'sSize' ? '%' : ''); });
+      bnState.heic = f !== f0;
       bnPreview();
-    }).catch(function(){ bnMsg('사진을 열지 못했습니다', true); });
+    }).catch(function(){ bnMsg(bnOpenFail(f0), true); });
   });
   bnChips('themes', 'theme'); bnChips('layouts', 'layout'); bnChips('modes', 'mode');
   ['sSize', 'sX', 'sY', 'sBg'].forEach(function(id){
@@ -805,6 +934,10 @@ function bnInit(){
 }
 bnInit();
 </script>
+<script src="heic-fix.js"></script>
+<script src="xl-mini.js"></script>
 <script src="banner-batch.js"></script>
+<script src="banner-tour.js"></script>
+<script src="apex-onm.js"></script><!-- 🏷 판 X984 — 조직 이름은 우리 조직에만(본체가 이 기기에 적은 판정을 읽기만) -->
 </body>
 </html>

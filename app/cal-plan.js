@@ -146,6 +146,8 @@
   g.calPlanSat = function () { var c = cfg(); c.sat = !c.sat; cfgSet(c); T(function () { g.mcalPaint(); }); };
   /* 계획 줄을 누르면 — 그분 고객 창(배정 줄 · 오늘 화면 이름 누르기와 같은 길) */
   g.calPlanOpen = function (dbid) {
+    /* 🪪 판 X743 — 고객 창 하나(cusGo · db): 이어진 분은 고객 창 · CRM 에만 있는 분도 같은 껍데기 */
+    if (typeof g.cusGo === 'function') { try { g.cusGo({ db: dbid }); return; } catch (e0) {} }
     if (typeof g.cshOpen === 'function') { try { g.cshOpen('', dbid); return; } catch (e) {} }
     T(function () { g.hmRtPerson(dbid); });
   };
