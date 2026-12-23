@@ -208,7 +208,8 @@ const 보이는수 = (p, sel) => p.evaluate(s => [].slice.call(document.querySel
   const 고름 = await p3.evaluate(() => { document.querySelector('[data-act="print"]').click();
     const b = [].slice.call(document.querySelectorAll('#shB [data-act="printgo"]')).map(x => x.dataset.mode);
     document.getElementById('shX').click(); return b.join(','); });
-  is(고름 === 'book,db,short,full', '  🖨 인쇄를 누르면 <b>고르는 쪽지</b> — 정리본 · DB 한눈표만 · 짧게 2장 · 거절 자세히까지 (' + 고름 + ')');
+  /* 판 X1006 — 「찾아줌 + 할인 8단계 — 큰 글씨」(combo) 한 줄이 DB 한눈표 다음에 섭니다 */
+  is(고름 === 'book,db,combo,short,full', '  🖨 인쇄를 누르면 <b>고르는 쪽지</b> — 정리본 · DB 한눈표만 · 8단계 큰 글씨 · 짧게 2장 · 거절 자세히까지 (' + 고름 + ')');
   await p3.evaluate(() => TA_APP.setPrintMode('db'));
   const db쪽 = await 쪽세기();
   is(db쪽 === 1, '  🗂 DB 한눈표만 고르면 <b>' + db쪽 + '쪽</b>');
