@@ -36,7 +36,8 @@ const g0 = GS.indexOf('const NM = ['), g1 = GS.indexOf('\n};\n', GS.indexOf('con
 const { NM, DB, SEED } = new Function(GS.slice(g0, g1 + 3) + '\nreturn { NM, DB, SEED };')();
 
 /* ★ 걸개는 여기 한 곳 (8번 — 세 자리에 흩으면 세 번 고칩니다) */
-const SEL = { head: '.tlp-head', card: '.tlp-c', open: '.tlp-c.on', body: '.tlp-c.on .tlp-body', row: '.tlp-row', fav: '.tlp-fav', name: '.n', q: '#tlpQ' };
+const SEL = { head: '.tlp-head', card: '.tlp-c', open: '.tlp-c.on', body: '.tlp-c.on .tlp-body', row: '.tlp-row', fav: '.tlp-fav', name: '.n', q: '#tlpQ',
+  grid: '.tlp-grid', e: '.tlp-head .e', t: '.tlp-head .t', chip: '.tlp-head .t i em', cnt: '.tlp-head .t b', ar: '.tlp-head .ar' };
 
 const out = [];
 const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
@@ -98,6 +99,38 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
       찾기칸: !!(document.querySelector(S.q) || {}).offsetParent };
   }, SEL);
 
+  /* 🧰 판 X1142 — <b>큰 카드</b>를 잽니다 (사장님 사진 꼴 · 2026-12-23).
+     ★ 「소제목을 지어내지 않는가」 는 <b>묶음 설명의 가운뎃점 수</b>와 딱지 수를 견주어 봅니다 (1번). */
+  const cards = pg => pg.evaluate(S => {
+    const tx = e => (e.innerText || '').replace(/\s+/g, ' ').trim();
+    const px = (e, k) => e ? Math.round(parseFloat(getComputedStyle(e)[k || 'fontSize'])) : 0;
+    const cs = [...document.querySelectorAll(S.grid + ' ' + S.card)];
+    const rows = {};
+    cs.forEach(c => { const y = Math.round(c.getBoundingClientRect().top / 8); (rows[y] = rows[y] || []).push(Math.round(c.getBoundingClientRect().height)); });
+    const 겹침 = cs.filter(c => {
+      const t = c.querySelector(S.t), a = c.querySelector(S.ar);
+      if (!t || !a) return false;
+      const r1 = t.getBoundingClientRect(), r2 = a.getBoundingClientRect();
+      return r1.right > r2.left + 1 && r1.bottom > r2.top && r1.top < r2.bottom;
+    }).length;
+    const 두줄이름 = cs.filter(c => { const t = c.querySelector(S.t);
+      if (!t) return false;
+      /* 이름 글자만 — 딱지와 개수는 뺍니다 */
+      const first = [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');
+      return first && t.getBoundingClientRect().width < 10; }).length;
+    const one = cs[0];
+    return { n: cs.length,
+      키: one ? Math.round(one.getBoundingClientRect().height) : 0,
+      그림글자: px(one && one.querySelector(S.e)),
+      동그라미: one && one.querySelector(S.e) ? Math.round(one.querySelector(S.e).getBoundingClientRect().width) : 0,
+      이름: px(one && one.querySelector(S.t)),
+      딱지글씨: Math.min.apply(null, [...document.querySelectorAll(S.chip)].map(e => px(e)).concat([99])),
+      개수글씨: px(one && one.querySelector(S.cnt)),
+      딱지: cs.map(c => [...c.querySelectorAll(S.chip)].map(e => tx(e))),
+      겹침, 두줄이름,
+      줄별키: Object.keys(rows).map(k => rows[k]) };
+  }, SEL);
+
   /* ── PC 1280 ── */
   let { c, pg } = await open(1280, 900);
   const H = await heads(pg);
@@ -110,6 +143,40 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
   ok('④ 글씨가 15px 아래로 안 내려간다 (PC)', P.작은글씨 === 0, '15px 아래 ' + P.작은글씨 + '개');
   ok('⑥ ☆ 가 줄마다 있다', P.별 === P.줄 && P.줄 > 0, '☆ ' + P.별 + '개 / 줄 ' + P.줄 + '개');
   ok('⑦ 찾기 칸이 선다', P.찾기칸);
+  /* ── 판 X1142 · 큰 카드 (PC) ── */
+  const CD = await pg.evaluate(() => { const t = document.querySelector('.tlp-c.on .tlp-head'); if (t) t.click(); return 1; })
+    .then(() => pg.waitForTimeout(1600)).then(() => cards(pg));
+  ok('⑨ 묶음 카드가 <b>크다</b> — 그림글자 24px↑ · 동그라미 40px↑ · 이름 18px↑', 
+    CD.그림글자 >= 24 && CD.동그라미 >= 40 && CD.이름 >= 18,
+    '키 ' + CD.키 + 'px · 그림글자 ' + CD.그림글자 + 'px · 동그라미 ' + CD.동그라미 + 'px · 이름 ' + CD.이름 + 'px');
+  ok('⑨ 소제목 딱지와 개수도 15px 바닥 위', CD.딱지글씨 >= 15 && CD.개수글씨 >= 15,
+    '딱지 ' + CD.딱지글씨 + 'px · 개수 ' + CD.개수글씨 + 'px');
+  /* ⑩ ★ <b>지어내지도, 뭉치지도 않는가</b> — 묶음 설명(NAV_WHEN_G 의 s)을 가운뎃점으로 나눈
+       그 수·그 글자와 딱지를 <b>하나씩 견줍니다</b> (1번). 한 덩어리로 뭉쳐 세우면 여기서 웁니다. */
+  const SRC = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
+  let 바란딱지 = null;
+  try {
+    const i = SRC.indexOf('var NAV_WHEN_G');
+    let j = SRC.indexOf('[', i), d = 0, k = j, q = null;
+    for (; k < SRC.length; k++) { const ch = SRC[k];
+      if (q) { if (ch === '\\') { k++; continue; } if (ch === q) q = null; continue; }
+      if (ch === "'" || ch === '"') { q = ch; continue; }
+      if (ch === '/' && SRC[k + 1] === '*') { k = SRC.indexOf('*/', k) + 1; continue; }
+      if (ch === '[') d++; else if (ch === ']') { d--; if (!d) { k++; break; } } }
+    바란딱지 = new Function('return (' + SRC.slice(j, k) + ')')()
+      .map(g => String(g.s).split('\u00B7').map(x => x.trim()).filter(Boolean));
+  } catch (e) { 바란딱지 = null; }
+  ok('⑩ 묶음 설명(NAV_WHEN_G)을 읽었다', !!바란딱지 && 바란딱지.length === 6, 바란딱지 ? 바란딱지.length + '묶음' : '못 읽음');
+  ok('⑩ <b>소제목 딱지가 설명 그대로다</b> — 지어내지도, 뭉치지도 않았다',
+    !!바란딱지 && CD.딱지.length === 바란딱지.length &&
+      CD.딱지.every((a, i) => a.length === 바란딱지[i].length && a.every((t, j) => t === 바란딱지[i][j])),
+    '세운 것 ' + CD.딱지.map(a => a.join('/')).join(' | ') +
+    '  ↔  바란 것 ' + (바란딱지 ? 바란딱지.map(a => a.join('/')).join(' | ') : '-'));
+  ok('⑪ 이름과 ▼ 가 안 겹친다 (PC)', CD.겹침 === 0, '겹친 카드 ' + CD.겹침 + '개');
+  ok('⑪ 한 줄에 선 카드는 키가 같다', CD.줄별키.every(r => Math.max.apply(null, r) - Math.min.apply(null, r) <= 2),
+    CD.줄별키.map(r => r.join('·')).join(' | '));
+  /* ⚠ 위에서 묶음을 <b>닫고</b> 쟀으므로 다시 폅니다 — 안 그러면 아래 ⑥ 이 빈손이 됩니다 */
+  await spread(pg); await pg.waitForTimeout(1800);
   const pcScroll = P.스크롤;
   /* ⑥ 줄을 누르면 그 화면이 열리나 */
   const went = await pg.evaluate(S => {
@@ -146,6 +213,21 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
   ok('⑤ PC 가 폰보다 <b>덜 구른다</b> (옆으로 편 보람)', pcScroll < M.스크롤 * 0.75,
     'PC ' + pcScroll + 'px · 폰 ' + M.스크롤 + 'px (PC 가 ' + Math.round(100 - pcScroll / M.스크롤 * 100) + '% 짧음)');
   ok('⑤ 폰에서도 줄 수는 같다 (덜 세우지 않았습니다)', M.줄 === P.줄, '폰 ' + M.줄 + '개 · PC ' + P.줄 + '개');
+  /* ── 판 X1142 · 큰 카드 (폰) ── */
+  const CM = await pg.evaluate(() => { const t = document.querySelector('.tlp-c.on .tlp-head'); if (t) t.click(); return 1; })
+    .then(() => pg.waitForTimeout(1600)).then(() => cards(pg));
+  ok('⑫ 폰은 묶음 카드가 <b>한 칸</b> (두 칸이면 이름이 쪼개집니다)',
+    CM.줄별키.length === CM.n, '줄 ' + CM.줄별키.length + '개 / 카드 ' + CM.n + '개');
+  ok('⑫ 폰에서도 이름과 ▼ 가 안 겹친다', CM.겹침 === 0, '겹친 카드 ' + CM.겹침 + '개');
+  /* ⚠ <b>키로 재지 않습니다.</b> 손대기 전 줄도 93px 였는데 그림글자 19px · 이름 15px ·
+       소제목 13px 이라 작아 보였습니다 — 카드를 크게 만드는 것은 키가 아니라 <b>글씨와 동그라미</b>입니다.
+       게다가 폰에서 키를 늘리면 check-toolfold(접으면 1,100px 안 · 판 X181)와 바로 부딪힙니다.
+       처음에 100px↑ 로 적었다가 그 둘이 부딪혀 알았습니다 (8번 — 꼴이 아니라 뜻으로 재기). */
+  ok('⑫ 폰 카드도 <b>크다</b> — 그림글자 24px↑ · 동그라미 40px↑ · 이름 18px↑ · 딱지 15px↑',
+    CM.그림글자 >= 24 && CM.동그라미 >= 40 && CM.이름 >= 18 && CM.딱지글씨 >= 15,
+    '그림글자 ' + CM.그림글자 + 'px · 동그라미 ' + CM.동그라미 + 'px · 이름 ' + CM.이름 + 'px · 딱지 ' + CM.딱지글씨 + 'px');
+  ok('⑫ 그래도 <b>접으면 한 화면 남짓</b> — check-toolfold 의 1,100px 예산을 안 넘긴다 (판 X181)',
+    CM.키 * CM.n <= 700, '카드 ' + CM.n + '장 × ' + CM.키 + 'px = ' + (CM.키 * CM.n) + 'px');
   await c.close();
 
   ok('⑧ 콘솔 에러 0건', errs.length === 0, errs.slice(0, 2).join(' | '));

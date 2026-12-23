@@ -17804,36 +17804,54 @@ function tlpCss(){
    '.tlp-lab i{font-style:normal;color:var(--t-sub2);font-weight:600}'+
    /* 📦 접는 칸 — 사용가이드(.man-sec)와 <b>같은 짜임</b>입니다 (5번).
       접힌 것은 두 칸씩, 편 것은 한 줄을 통째로 씁니다.                 */
-   '.tlp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;margin-top:13px}'+
+   /* ★ 판 X1142 — 카드가 커져 <b>폰은 한 칸</b>입니다. 두 칸으로 두었더니 390px 에서
+        칸이 175px 밖에 안 돼 이름이 「계약하고 / 나서」 로 쪼개지고 ▼ 와 겹쳤으며,
+        소제목 딱지가 한 줄에 하나씩 쌓였습니다 — 재어 보고 고쳤습니다. */
+   '.tlp-grid{display:grid;grid-template-columns:1fr;gap:9px;align-items:stretch;margin-top:13px}'+
+   '@media(min-width:700px){.tlp-grid{grid-template-columns:1fr 1fr}}'+
    '@media(min-width:1101px){.tlp-grid{grid-template-columns:repeat(3,1fr)}}'+
    '.tlp-grid .tlp-c{margin-top:0;padding:0;overflow:hidden}'+
    '.tlp-grid .tlp-c.on{grid-column:1/-1;border-color:#BFD4FB}'+
-   '.tlp-head{width:100%;display:flex;align-items:flex-start;gap:9px;min-height:64px;'+
-     'padding:13px 14px;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}'+
+   /* 🧰 판 X1142 — <b>큰 카드</b>로 (사장님 사진 꼴 · 2026-12-23).
+      ⚠ 재어 보니 카드가 <b>93px</b> 에 그림글자 19px · 이름 15px · 소제목 <b>13px</b> 이라,
+        소제목이 판 X1071 의 15px 바닥 아래였습니다. 크게 키우면서 같이 올립니다.
+      ★ 아래 .tlp-head .e / .t / .t i / .t b <b>있는 규칙을 고쳤습니다</b> — 새 규칙을
+        덧붙였다가 뒤에 있는 그것들에 져서 하나도 안 바뀌었습니다 (5번 · 두 곳에 두지 않기). */
+   '.tlp-head{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:3px 13px;'+
+     'align-items:start;min-height:84px;padding:14px;border:0;background:none;'+
+     'font-family:inherit;text-align:left;cursor:pointer}'+
    /* ⚠ 편 칸의 머리 바탕은 <b>--t-bg-b</b> 입니다 — 사용가이드에서 베껴 오며
       <b>날값으로 또 적었다가</b> check-indigo 가 잡았습니다. 색표에 이미
       있는 색이라 이름으로 부릅니다 (5번).
       ★ 그 날값을 <b>이 주석에 적는 것도 안 됩니다</b> — 자는 주석까지 세어,
         적어 두자 수가 그대로 8 이었습니다. 한 번 더 걸렸습니다.         */
    '.tlp-c.on .tlp-head{align-items:center;background:var(--t-bg-b);min-height:52px}'+
-   '.tlp-head .e{flex:none;font-size:19px;line-height:1.2}'+
-   '.tlp-head .t{min-width:0;font-size:15px;font-weight:800;color:var(--t-ink);'+
+   '.tlp-head .e{grid-column:1;grid-row:1/3;align-self:start;width:48px;height:48px;display:flex;'+
+     'align-items:center;justify-content:center;border-radius:15px;background:var(--t-bg-2);'+
+     'font-size:26px;line-height:1}'+
+   '.tlp-head .t{grid-column:2;grid-row:1/3;justify-self:start;text-align:left;'+
+     'min-width:0;font-size:18px;font-weight:800;color:var(--t-ink);'+
      'line-height:1.35;letter-spacing:-.02em}'+
-   '.tlp-head .t i{display:block;font-style:normal;margin-top:3px;font-size:var(--t6);'+
+   '.tlp-head .t i{display:flex;flex-wrap:wrap;gap:5px;font-style:normal;margin-top:9px;font-size:15px;'+
      'font-weight:600;color:var(--t-sub)}'+
-   '.tlp-head .t b{display:block;margin-top:7px;font-size:var(--t6);font-weight:800;color:var(--t-point)}'+
+   '.tlp-head .t i em{font-style:normal;font-size:15px;font-weight:600;color:var(--t-sub2);'+
+     'background:var(--t-bg-2);border-radius:999px;padding:3px 10px;white-space:nowrap;line-height:1.35}'+
+   '.tlp-head .t b{display:inline;margin-left:9px;font-size:15px;font-weight:800;color:var(--t-point)}'+
    '.tlp-c.on .tlp-head .t b{display:none}'+
-   '.tlp-head .ar{flex:none;margin-left:auto;font-size:var(--t6);color:var(--t-sub);font-weight:800}'+
+   '.tlp-head .ar{grid-column:3;grid-row:1;align-self:start;justify-self:end;'+
+     'font-size:15px;color:var(--t-sub);font-weight:800}'+
    /* 🧰 판 X1141 — 사장님 말씀 (2026-12-23) 「메뉴 간추리기」 · 「숨기지 말고 직관적으로 볼 수 있는지」.
       ⚠ <b>재어 보고 알았습니다</b> — 묶음 하나(🤝 고객 만나기 36개)를 펴면 폰에서 <b>5.7화면</b>
         (스크롤 3,966px · 맨 끝 줄이 4,355px 자리), PC 에서도 4.6화면이었습니다. 한 칸씩 세로로만
         쌓던 탓입니다. <b>줄을 감추거나 덜 세우지 않고</b> 넓은 화면에서 옆으로 폅니다 —
         PC 1280 이면 세 칸이라 36줄이 12줄 키로 섭니다.
+      ★ 넓은 쪽 기준선은 <b>1101</b> 입니다 — 위 띠가 한 줄이 되는 그 수 하나로 모읍니다.
+        1100 이라 적었다가 check-hmtwo [7] 이 울었습니다 (5번 · 기준선을 두 곳에 두지 않기).
       ★ 폰(≤699px)은 <b>한 칸 그대로</b>입니다 — 390px 에서 두 칸으로 하면 「보장분석 컨설팅 자료」
         같은 긴 이름이 잘립니다. 재는 자 check-tlpcols 가 폰이 한 칸인지도 같이 봅니다. */
    '.tlp-body{padding:0 15px 13px;display:grid;grid-template-columns:1fr;gap:0 18px;align-items:start}'+
    '@media(min-width:700px){.tlp-body{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
-   '@media(min-width:1100px){.tlp-body{grid-template-columns:repeat(3,minmax(0,1fr))}}'+
+   '@media(min-width:1101px){.tlp-body{grid-template-columns:repeat(3,minmax(0,1fr))}}'+
    '.tlp-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}'+
    '.tlp-chip{border:1px solid var(--t-line);background:var(--t-bg-2);border-radius:var(--t-r-sm);'+
      'padding:8px 12px;font-family:inherit;font-size:var(--t6);font-weight:700;color:var(--t-ink);cursor:pointer}'+
@@ -17930,8 +17948,16 @@ function tlpBodyHtml(){
     h+='<div class="tlp-c'+(폄?' on':'')+'">'+
        '<button type="button" class="tlp-head" onclick="tlpToggle(\''+osEsc(g.k)+'\')">'+
          '<span class="e">'+g.e+'</span>'+
-         '<span class="t">'+osEsc(g.t)+'<i>· '+osEsc(g.s)+'</i>'+
-           '<b>'+L[i].rows.length+'개</b></span>'+
+         /* ★ 판 X1142 — 사장님 말씀 (2026-12-23) 「큰 카테고리 메뉴를 크게 · 이 안에 포함되게
+              소제목으로 넣어서」. 묶음 설명(g.s)은 이미 「준비하고 · 앞에서 쓰는 것」 처럼
+              가운뎃점으로 나뉘어 있어 <b>그대로 소제목 딱지</b>로 세웁니다 — 새로 지어내지
+              않습니다 (1번). 나누는 곳은 여기 한 곳입니다 (5번). */
+         '<span class="t">'+osEsc(g.t)+
+           '<b>'+L[i].rows.length+'개</b>'+
+           /* ⚠ 개수를 <b>이름 옆</b>에 둡니다 — 제 줄로 두었더니 접은 채로 1,265px 이 되어
+                check-toolfold([판 X181] 접으면 1,100px 안)가 울었습니다. 한 줄을 덜면 맞습니다. */
+           '<i>'+String(g.s).split('\u00B7').map(function(x){
+              x=x.replace(/^\s+|\s+$/g,''); return x?'<em>'+osEsc(x)+'</em>':''; }).join('')+'</i></span>'+
          '<span class="ar">'+(폄?'▲':'▼')+'</span></button>';
     if(폄){
       h+='<div class="tlp-body">';
@@ -23672,8 +23698,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-23 15:40';
-var APP_BUILD_NOTE='🧰 <b>메뉴를 숨기지 않고 간추렸습니다.</b> 🧰 도구에서 묶음을 펴면 줄이 한 칸씩 세로로만 쌓여 PC 에서 <b>4.6화면</b>이나 내려가야 했습니다. 넓은 화면에서 <b>옆으로</b> 폅니다 — 세 칸(1100↑) · 두 칸(700↑) · 폰은 한 칸 그대로. PC 스크롤이 <b>41% 줄었고</b>, 줄은 하나도 안 줄였습니다. 함께 — 여러 칸에서 <b>이름이 … 로 잘리던 것</b>을 두 줄로 흐르게, 메뉴 이름 <b>14px → 15px</b>, 「채용 대기열」 을 🤝 고객 만나기 → ⚙️ 팀·설정 으로. (판 X1141 · 사장님 말씀 「메뉴 간추리기」)';
+var APP_BUILD='2026-12-23 17:20';
+var APP_BUILD_NOTE='🧰 <b>메뉴를 큰 카드로 바꿨습니다.</b> 🧰 도구의 묶음 여섯이 그림글자를 동그라미에 담은 <b>큰 카드</b>로 서고, 그 안에 <b>소제목이 딱지</b>로 들어갑니다 — 「계약하고 나서 · 증권 · 청구 · 사후관리」 처럼 열어 보지 않아도 무엇이 있는지 보입니다. 이름 15 → 18px · 개수는 이름 옆 · 폰은 한 칸. 함께 — 묶음을 펴면 넓은 화면에서 <b>옆으로</b> 펴져(세 칸·두 칸·폰 한 칸) PC 스크롤이 <b>41% 줄었고</b>, 이름이 잘리던 것과 14px 글씨도 고쳤습니다. (판 X1141·X1142 · 사장님 말씀 「메뉴 간추리기」 · 「큰 카테고리 메뉴를 크게」)';
 
 
 
