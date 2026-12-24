@@ -93,6 +93,8 @@
       '#mv2Sheet .btn.sm{background:#1A73E8;color:#fff}',
       '#mv2Sheet .btn.g{background:#fff;color:var(--ink)}',
       '#mv2Sheet .btn.ok{background:var(--ink);color:#fff}',
+      /* 💬 판 X1166 — 큰 단추 안 꼬리글(「글 + 그림」). 글씨 15px 바닥 (판 X1071). */
+      '#mv2Sheet .btn.kk .sub2{margin-left:8px;font-size:15px;font-weight:700;font-style:normal;opacity:.72}',
       /* 📞 판 X1165 — 전화는 <a href="tel:"> 라 단추와 같은 꼴을 입혀 줍니다 (글씨 15px · 판 X1071) */
       '#mv2Sheet .btn.tel{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#fff;color:var(--blue, #1A56DB);border-color:var(--blue, #1A56DB);font-weight:800}',
       '#mv2Sheet .empty{background:#fff;border-radius:16px;padding:18px;margin-top:12px;color:var(--sub2);text-align:center}',
@@ -153,6 +155,79 @@
     w.style.height = Math.round(inner.offsetHeight * k) + 'px';
   }
   /* 화면 밖 720px 에 그대로 세워 굽고, 끝나면 거둡니다 */
+  /* ══ 💬 한 번에 카톡으로 — 글 + 그림 (판 X1166) ══════════════
+     사장님 말씀 (2026-12-24) 「카카오톡 자동화」 · (2026-12-21) 「기존 프로그램을 통해서
+     연동시켜서 카톡 메시지를 클릭하면 예쁘게 짜서 보낼수 있도록하고,, 수정할수 있도록해」
+
+     무엇을 하나 — 폰의 「나눠 보내기」 로 글과 그림을 <b>한 번에</b> 카톡에 넣습니다.
+     받는 분을 고르는 것만 사람이 합니다 — 그것까지 기계가 하려면 카카오 비즈메시지
+     (알림톡·친구톡)가 필요하고, 그건 사업자등록·카카오톡 채널·발신프로필·템플릿 심사·
+     대행사 계약·건당 비용이 들고 광고성은 보험협회 광고심의까지 필요합니다 — 대장에 적어 둡니다 (1번).
+
+     ★ 그림은 <b>미리 굽습니다.</b> 누른 뒤에 구으면 iOS 에서 「사람이 누른 것」 이 끊기어
+       나눠 보내기가 거절됩니다(NotAllowedError). 그래서 그림이 보일 때 미리 굽고 들고 있습니다.
+     ★ 굽는 길은 본체 osImgBake 한 곩 — picGo 와 같은 자입니다 (5번).
+     ★ 그림에 고객 이름은 안 들어갑니다(picHtml) — 기기 밖으로 나가는 것입니다 (3번).
+     ★ 안 되면 <b>예전 길로 돌려놓고 그렇다고 말합니다</b> — 조용히 실패하지 않습니다 (1번). */
+  var PIC_F = {};            /* 미리 굽은 그림 — { 칸번호: File } */
+  function canShareFiles() {
+    try {
+      if (!g.navigator || typeof g.navigator.share !== 'function') return false;
+      if (typeof g.File !== 'function' || typeof g.navigator.canShare !== 'function') return false;
+      return g.navigator.canShare({ files: [new g.File([new Blob([''], { type: 'image/png' })], 'a.png', { type: 'image/png' })] });
+    } catch (e) { return false; }
+  }
+  function picBake(it, cb) {       /* 그림 한 장을 File 로 — 없거나 못 굽으면 null */
+    if (!it || !it.hd || typeof g.osImgBake !== 'function') { cb(null); return; }
+    var host = g.document.createElement('div');
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:fixed;left:-12000px;top:0;width:' + PIC_W + 'px;z-index:-1';
+    host.innerHTML = picHtml(it);
+    g.document.body.appendChild(host);
+    var done = function (f) { try { host.remove(); } catch (e) {} cb(f); };
+    try {
+      g.osImgBake(host.firstChild, '#FFFFFF').then(function (cv) {
+        if (!cv || !cv.toBlob) { done(null); return; }
+        cv.toBlob(function (b) {
+          if (!b) { done(null); return; }
+          /* picName 은 이미 .png 를 붙입니다 — 두 번 붙이지 않습니다 (5번) */
+          try { done(new g.File([b], picName(it), { type: 'image/png' })); } catch (e) { done(null); }
+        }, 'image/png');
+      }, function () { done(null); });
+    } catch (e) { done(null); }
+  }
+  function picWarm() {             /* 그림이 보일 때 미리 굽기 */
+    if (!ST || !canShareFiles()) return;
+    var it = cur(), k = ST.i;
+    if (!it || !it.hd || PIC_F[k] !== undefined) return;
+    PIC_F[k] = null;               /* 두 번 굽지 않게 */
+    picBake(it, function (f) { PIC_F[k] = f; });
+  }
+  function send1() {
+    if (!ST) return;
+    var t = textNow(), it = cur(), f = PIC_F[ST.i];
+    var give = function (files) {
+      var o = { text: t };
+      if (files && files.length) o.files = files;
+      try {
+        g.navigator.share(o).then(function () {}, function (e) {
+          /* 사람이 닫은 것은 잘못이 아닙니다 — 아무 말도 안 합니다. */
+          if (e && (e.name === 'AbortError' || /abort|cancel/i.test(String(e && e.message || '')))) return;
+          copy(t);
+          toast('카톡으로 바로 못 보내 글만 복사했어요 — 카톡에 붙여 넣으세요');
+        });
+      } catch (e) { copy(t); toast('카톡으로 바로 못 보내 글만 복사했어요 — 카톡에 붙여 넣으세요'); }
+    };
+    if (!it || !it.hd) { give(null); return; }
+    if (f) { give([f]); return; }
+    /* 아직 안 굽혔으면 — 굽고 보냅니다. 안 되면 글만이라고 말합니다. */
+    toast('그림을 만드는 중입니다…');
+    picBake(it, function (f2) {
+      PIC_F[ST.i] = f2;
+      if (!f2) { toast('그림을 못 만들어 글만 보냅니다'); give(null); return; }
+      give([f2]);
+    });
+  }
   function picGo(how) {
     var it = cur(); if (!it || !it.hd) return;
     var host = g.document.createElement('div');
@@ -204,7 +279,18 @@
         '<div class="picb"><button type="button" onclick="MSG_V2.pic(\'copy\')">📷 그림 복사</button>' +
         '<button type="button" onclick="MSG_V2.pic(\'save\')">⬇️ 그림 저장</button></div>';
     }
-    h += ch === 'kakao'
+    /* 💬 판 X1166 — 사장님 말씀 (2026-12-24) 「카카오톡 자동화」.
+       지금은 두 앱을 <b>네 번</b> 오갑니다 — 글 복사 → 카톡 열기 → 붙여넣기 →
+       돌아와 그림 복사 → 다시 붙여넣기. 폰이 파일 나눠 보내기를 할 줄 알면
+       <b>글과 그림을 한 번에</b> 카톡으로 보냅니다 — 받는 분을 고르는 것만 사람이 합니다.
+       ★ 서버를 안 부릅니다 · 카카오 열쇠도 안 씁니다 · 심사도 필요 없습니다.
+       ★ 예전 길(복사)은 <b>지우지 않고</b> 아래에 그대로 둡니다 — PC 는 나눠 보내기가 없습니다 (6번).
+       ★ 할 수 있는지 묻는 곧은 canShareFiles() 한 곩입니다 (5번). */
+    if (ch === 'kakao' && canShareFiles()) {
+      h += '<button type="button" class="btn kk" onclick="MSG_V2.send1()">💬 카톡으로 한 번에 보내기' +
+        (it && it.hd ? '<i class="sub2">글 + 그림</i>' : '') + '</button>' +
+        '<button type="button" class="btn g" onclick="MSG_V2.go()">📋 글만 복사하기</button>';
+    } else h += ch === 'kakao'
       ? '<button type="button" class="btn kk" onclick="MSG_V2.go()">💬 복사하고 카톡에 붙여 넣기</button>'
       : '<button type="button" class="btn sm" onclick="MSG_V2.go()">✉️ 문자 앱으로 보내기</button>';
     /* 📞 판 X1165 — 사장님 말씀 (2026-12-24) 「여기서 사용하는 화면을 바로 보거나
@@ -218,7 +304,7 @@
       '<button type="button" class="btn g" onclick="MSG_V2.close()">닫기</button>';
     return h;
   }
-  function paint() { var sh = el('mv2Sheet'); if (sh && ST) { sh.innerHTML = html(); picFit(); } }
+  function paint() { var sh = el('mv2Sheet'); if (sh && ST) { sh.innerHTML = html(); picFit(); picWarm(); } }
 
   /* ── 📐 넓은 화면에서는 <b>그분 칸 위에</b> 섭니다 ──────────────────
 
@@ -270,6 +356,7 @@
   function open(o) {
     try {
       o = o || {}; o.items = (o.items || []).filter(function (x) { return x && x.lb; });
+      PIC_F = {};   /* 💬 판 X1166 — 새로 여는 분·글이니 미리 굽은 그림을 비웁니다 */
       css();
       /* 🎯 판 X1117 — 부르는 쪽이 start 를 주면 <b>그 글부터</b> 엽니다(이름표에 그 글자가 든 첫 글).
          못 찾으면 예전처럼 맨 앞입니다 — 없는 글을 지어서 세우지 않습니다 (1번). */
@@ -313,6 +400,8 @@
       close();
     },
     pic: function (how) { picGo(how); },
+    /* 💬 판 X1166 — 글 + 그림을 한 번에 카톡으로 */
+    send1: send1, canShareFiles: canShareFiles,
     state: function () { return ST; }
   };
 })(window);
