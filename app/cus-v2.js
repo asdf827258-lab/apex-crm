@@ -193,6 +193,13 @@
       '.cv2 .kc b{font-size:15px;font-weight:700;margin-top:2px;line-height:1.35;word-break:keep-all}',
       '.cv2 .kc.e{background:transparent;border:1.5px dashed #D1D6DB}',
       '.cv2 .kc.e b{color:var(--blue);font-weight:700}',
+      /* 📋 판 X1162 — 엑셀 · 메모에서 온 칸 (한 줄에 이름 | 값) */
+      '.cv2 .nlist{background:#fff;border-radius:14px;margin-top:8px;overflow:hidden}',
+      '.cv2 .nr{display:flex;gap:10px;align-items:flex-start;width:100%;padding:11px 14px;border:0;border-top:1px solid #F2F4F6;background:transparent;text-align:left;font:inherit;color:inherit;min-height:44px;box-sizing:border-box}',
+      '.cv2 .nr:first-child{border-top:0}',
+      '.cv2 .nr span{flex:0 0 92px;font-size:15px;color:var(--sub2);font-weight:600;line-height:1.45}',
+      '.cv2 .nr b{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.45;word-break:break-all;white-space:pre-wrap}',
+      '.cv2 .nr.rr b{font-variant-numeric:normal;letter-spacing:.02em}',
       '.cv2 .src{font-size:13px;color:var(--sub3);margin:12px 2px 0}',
       /* 안부 카톡 · 문자 칸 — 카톡 말풍선 미리보기 */
       '.cv2 .sayc{display:block;width:100%;margin-top:8px;background:#BACEE0;border-radius:18px;padding:12px 14px;text-align:left}',
@@ -727,9 +734,15 @@
     var id = c.id, m = meta(id), b = base(id), d = dbRow(), a = ageNum(id), gd = b.gd === 'M' ? '남' : (b.gd === 'F' ? '여' : '');
     var L = [{ l: '나이 · 성별', v: [a != null ? a + '세' : '', gd].filter(Boolean).join(' · '), go: 'oscTopEdit()' }];
     /* 사는 곳 — 라이브엔 배정 줄(dbs)의 동네뿐. 줄이 없으면 빈칸(정보 탭으로) */
-    L.push({ l: '사는 곳', v: d ? [d.region, d.dong].filter(Boolean).join(' ') : '', go: 'cusTab(\'info\')' });
+    /* 📋 판 X1162 — 배정 줄에 동네가 없으면 <b>엑셀에서 온 주소</b>(메모의 「주소: …」 줄)를 씁니다 */
+    var area = d ? [d.region, d.dong].filter(Boolean).join(' ') : '';
+    if (!area) area = noteVal(c, /주소|지역|거주|사는/);
+    L.push({ l: '사는 곳', v: area, go: 'cusTab(\'info\')' });
     L.push({ l: '가족', v: m.fam, go: 'cusV2Jump(\'cmFam\')' });
-    L.push({ l: '생일', v: m.bd, go: 'cusV2Jump(\'cmBd\')' });
+    /* 🔒 판 X1162 — 생일을 안 적으셨으면 <b>이 기기의 주민번호</b>에서 읽습니다(cmRrnBirth 한 곳 · 서버 안 부름) */
+    var bdv = m.bd || '';
+    if (!bdv) { var rb = T(function () { return g.cmRrnBirth(g.cmRrnOf(id)); }, null); if (rb) bdv = rb.m + '월 ' + rb.d + '일'; }
+    L.push({ l: '생일', v: bdv, go: 'cusV2Jump(\'cmBd\')' });
     L.push({ l: '계약일', v: m.cd, go: 'cusV2Jump(\'cmCd\')' });
     L.push({ l: '가장 빠른 만기', v: m.due, go: 'cusV2Jump(\'cmDue\')' });
     L.push({ l: '월 소득', v: (b.inc != null && b.inc !== '') ? b.inc + '만원' : '', go: 'cusV2Jump(\'cliIncome\')' });
@@ -744,6 +757,43 @@
     return '<div class="sec"><b>아는 것</b><small>' + n + ' / ' + L.length + '칸</small></div><div class="kgrid">' + L.map(function (x) {
       return '<button type="button" class="kc' + (x.v ? '' : ' e') + '" onclick="' + x.go + '"><span>' + x.l + '</span><b>' + (x.v ? E(x.v) : '＋ 적기') + '</b></button>';
     }).join('') + '</div>';
+  }
+  /* ── 📋 판 X1162 · <b>엑셀 · 메모에서 온 것</b> ─────────────────────────────────────
+     사장님 말씀 (2026-12-24) 「고객주민번호랑 다 있는건데, 고객 엑셀로 등록하면 <b>아무것도 안뜬다</b> … 주민번호까지 또는
+     <b>특징까지 모두 정리</b>할수 있도록」.
+     ★ 재어 보니 엑셀의 나머지 칸(특징 · 직업 · 주소 …)은 「머리글: 값」 줄로 고객 메모(household_notes)에 <b>잘 담기고</b>
+       있었습니다(cimpOne). 그런데 이 창에는 그 메모를 보여 주는 자리가 <b>한 곳도 없었습니다</b> — 담기는데 안 보였습니다.
+     ★ 새로 담지 않습니다 — 이미 읽어 둔 것(CUS.info · OSC 줄)을 <b>줄로 나눠 보여 주기만</b> 합니다. 서버 안 부름 (7번).
+     ★ 주민번호는 <b>가린 꼴</b>(cmRrnMask 한 곳)만. 벗기기 · 고치기는 정보 탭의 그 카드 하나에서 (5번 · 3번). */
+  function notesOf(c) {
+    var I = T(function () { return g.CUS.info; }, null);
+    var hn = (I && I.household_notes != null) ? I.household_notes : (c && c.household_notes);
+    return String(hn || '');
+  }
+  function notesRows(c) {
+    var L = notesOf(c).split(/\n/), out = [], i, t, mm;
+    for (i = 0; i < L.length; i++) {
+      t = L[i].replace(/^\s+|\s+$/g, ''); if (!t) continue;
+      if (/^📁 엑셀에서 가져옴/.test(t)) continue;
+      mm = t.match(/^([^:：]{1,16})\s*[:：]\s*(.+)$/);
+      out.push(mm ? { l: mm[1], v: mm[2] } : { l: '메모', v: t });
+    }
+    return out;
+  }
+  function noteVal(c, re) { var R = notesRows(c), i; for (i = 0; i < R.length; i++) if (re.test(R[i].l)) return R[i].v; return ''; }
+  function noteHtml(c) {
+    var R = notesRows(c), id = c.id, rr = '';
+    var on = T(function () { return g.vltOn(); }, false), open = T(function () { return g.vltOpen(); }, false);
+    var v = T(function () { return g.cmRrnOf(id); }, '');
+    if (v) rr = T(function () { return g.cmRrnMask(v); }, '') + ' · 이 기기에만';
+    else if (on && !open) rr = '🔐 금고가 잠겨 있어요 — 열면 보여요';
+    if (!R.length && !rr) return '';
+    var n = R.length + (rr ? 1 : 0);
+    return '<div class="sec"><b>📋 엑셀 · 메모에서 온 것</b><small>' + n + '칸</small></div><div class="nlist">' +
+      (rr ? '<button type="button" class="nr rr" onclick="cusTab(\'info\')"><span>🔒 주민번호</span><b>' + E(rr) + ' ›</b></button>' : '') +
+      R.slice(0, 20).map(function (x) { return '<div class="nr"><span>' + E(x.l) + '</span><b>' + E(x.v) + '</b></div>'; }).join('') +
+      (R.length > 20 ? '<div class="nr"><span></span><b>… ' + (R.length - 20) + '줄 더 — 📇 정보 전체에서</b></div>' : '') +
+      '<button type="button" class="nr" onclick="cusTab(\'info\')"><span>✏️</span><b style="color:var(--blue)">고치기 · 정보 전체 ›</b></button></div>';
   }
   function insHtml(c) {
     var P = T(function () { return g.OSCP; }, null), n = (P && P.rows && !P.busy) ? P.rows.length : null, d = dbRow();
@@ -998,14 +1048,15 @@
     /* 📰 판 X1030 — 보낸 뒤 흐름(위 📣) 앞에 「보낼 것」 한 줄 — 이분 상황 · 관심으로 ⭐ 창(몸은 apex-insight-news.js INW_NWS.who) */
     inw = T(function () { return g.INW_NWS ? g.INW_NWS.who(c.id, 'nwsw') : ''; }, '') + inw;
     /* 🧭 판 X1058 — 안부 카톡 · 문자(sayHtml)는 첫 화면 「💬 보낼 말」(sendHtml)로 올라감 — 접힌 칸에 같은 글이 또 서지 않게 (5번) */
-    var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(knowHtml, c) + part(insHtml, c);
+    var deep = inw + part(stepsHtml, c) + part(sitHtml, c) + part(recHtml, c) + part(jHtml, c) + part(knowHtml, c) + part(noteHtml, c) + part(insHtml, c);
     /* ▶ 판 X945 — 이 분을 가이드북대로 한 걸음씩(index.html dbgoOpen) · 「했어요」 가 이 분 기록 · 단계 · 다음 연락에 남습니다.
        첫 화면이 아니라 「📂 더 보기」 맨 위 — 첫 화면 눈금(누를 것 12 · check-onepage)을 안 늘리려고 */
     var go1 = typeof g.dbgoOpen === 'function' ? '<button type="button" class="li" data-dbgo="1" onclick="dbgoOpen(\'' + Q(c.id) + '\',\'\')"><div class="tile">▶</div><div class="tx"><div class="t1">이 분 가이드북대로 따라하기</div><div class="t2">한 걸음씩 · 했어요 누르면 기록 · 단계 · 다음 연락이 남아요</div></div><span class="ar">›</span></button>' : '';
     var more = part(moreHtml, c).replace(/cusTab\('talk'\)/, 'cusV2Talk()').replace('<div class="list">', '<div class="list">' + go1 + LOGLI) + '<div class="sec"><b>고치기</b></div>' + part(editHtml, c) + topHtml().replace('class="vtop"', 'class="vtop in"');
     hd = part(whoHtml, c) + T(function () { return qaHtml(c, 1); }, '') + T(function () { return nextBand(c, 1); }, '');
     return '<div class="one">' + hd + part(rec1Html, c) + part(sendHtml, c) + log3Html(c) +
-      foldHtml('deep', '🔎 이분 자세히', '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험', deep) +
+      /* 📋 판 X1162 — 엑셀 · 메모에서 온 칸이 있으면 <b>접힌 채로도</b> 몇 칸인지 보이게(펴야만 보이면 「안 뜬다」 로 보입니다) */
+      foldHtml('deep', '🔎 이분 자세히', (function () { var nn = T(function () { return notesRows(c).length; }, 0); return (nn ? '📋 엑셀 · 메모 ' + nn + '칸 · ' : '') + '4년 관리 · 단계 · 지금 상황 · 권할 것 · 아는 것 · 보험'; })(), deep) +
       foldHtml('more', '📂 더 보기', '연락 기록 전체 · 보장 · 서류 · 정보 · 고치기', more) + '</div>' + part(srcHtml, c);
   }
   function tabGo(t) { CV.tab = t === 'edit' ? 'edit' : 'look'; paint(); }

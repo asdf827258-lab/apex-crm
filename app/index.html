@@ -23784,8 +23784,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-24 15:13';
-var APP_BUILD_NOTE='🎓 판 X1164 — 강의자료 덱을 따로: 보장분석 상담자료 ☰ 메뉴 「🎓 강의자료」 가 새 창으로 강의 표지 + 부록 다섯 장(보험이란 · 두 개의 월급 · 돈의 길 · 왜 저희인가 · 비슷한 가족은)만 엽니다 — 그 전 판 ↓ 📂 <b>청구서 양식을 한꺼번에 넣습니다</b> (판 X1163) — 청구 화면 4의 「📂 양식 여러 개 고르기」 에서 받아 두신 청구서 PDF 를 여러 개 한 번에 고르면, 파일 이름이 달라도 파일 지문으로 어느 회사 양식인지 알아서 넣고 칸 자리를 얹습니다(맞춰 둔 37곳). 이 기기에 몇 곳 넣었는지 · 안 넣은 곳 · 맞춰 둔 판이 아닌 파일을 적어 줍니다. 서버로 안 갑니다.';
+var APP_BUILD='2026-12-24 16:05';
+var APP_BUILD_NOTE='🔒 <b>엑셀로 고객을 넣으면 주민번호 · 특징까지 붙습니다</b> (판 X1162) — 주민번호 칸은 <b>이 기기(금고)에만</b> 담고 서버로는 한 자도 안 보냅니다 · 맞지 않는 번호는 안 담고 몇 분인지 적습니다 · 생년 · 성별이 비면 번호에서 채웁니다 · 같은 엑셀을 다시 넣으시면 이미 계신 분께 번호만 채웁니다. 고객 창 「🔎 이분 자세히」 에 「📋 엑셀 · 메모에서 온 것」(특징 · 직업 · 주소 · 가린 주민번호). 판 X1164(강의자료 덱 따로) · X1163(청구서 양식 한꺼번에) · X1161(메타 엑셀 그대로) · X1157(하나생명 재해사고 칸)도 들어 있습니다.';
 
 
 
@@ -32814,6 +32814,18 @@ var CIMP_F=[
   {k:'nm', t:'이름',        to:'nm',   need:true, hint:'홍길동',
    w:['이름','성명','고객명','고객이름','성함','수신자','name','customer'],
    rd:function(v){ return cimpRrnOut(v).replace(/^\s+|\s+$/g,'').slice(0,20); }},
+  /* 🔒 <b>주민번호 — 이 기기에만</b> (판 X1162 · 사장님 말씀 2026-12-24 「고객주민번호랑 다 있는건데, 고객 엑셀로
+     등록하면 아무것도 안뜬다 … <b>주민번호까지</b> 또는 특징까지 모두 정리할수 있도록」).
+     ★ 여태 머리글이 주민이면 <b>잠가</b> 버렸습니다(판 X135). 그래서 엑셀에 번호가 다 있어도 한 분도 안 들어갔고,
+       사장님은 고객 창에서 한 분씩 다시 치셔야 했습니다.
+     ★ 「서버 호출 0번」 은 그대로입니다 — 이 칸은 <b>CLI_EX 에 없어</b> cliRow 가 서버로 싣지 못합니다.
+       담는 자리는 cmRrnSetMany · vltPutMany(금고) 둘뿐입니다(cmRrnSet · vltPut 과 같은 곳 · 5번).
+     ★ 맞지 않는 번호(검산 · cmRrnWhy)는 <b>안 담습니다</b> — 고객 창에서 칠 때와 같은 자입니다(목각 그대로).
+     ★ <b>배정 DB 로 넣을 때는 여전히 잠급니다</b>(cli:true) — 팀이 함께 보는 표입니다.
+     ★ ph 보다 <b>앞</b>에 둡니다 — 「주민번호」 에는 「번호」 가 들어 있어, 뒤에 두면 연락처 칸이 먼저 집어 갑니다. */
+  {k:'rrn',t:'🔒 주민번호',to:'rrn',cli:true,hint:'서버로 안 갑니다',
+   w:['주민','주민번호','주민등록','주민등록번호','외국인등록','rrn','ssn'],
+   rd:function(v){ var d=(''+(v==null?'':v)).replace(/[^0-9]/g,''); return (d&&typeof cmRrnWhy==='function'&&!cmRrnWhy(d))?d:null; }},
   {k:'ph', t:'연락처',      to:'ex',   hint:'010-1234-5678',
    w:['연락처','전화','전화번호','휴대폰','휴대전화','핸드폰','핸폰','모바일','hp','tel','phone','mobile','번호'],
    rd:function(v){ return cimpPhone(v); }},
@@ -32898,8 +32910,18 @@ function cimpHasRrn(s){
   try{ if(typeof MYP_RRN!=='undefined'&&MYP_RRN.test(''+(s||'')))return true; }catch(e){}
   return /(^|[^0-9])\d{6}\s*[-–]?\s*[1-4]\d{6}(?![0-9])/.test(''+(s==null?'':s));
 }
+/* 🔒 판 X1162 — 주민번호 머리글. 고객 365일로 넣을 때는 <b>안 잠그고</b> 위 rrn 칸이 받습니다(이 기기에만).
+   배정 DB 로 넣을 때는 CIMP_NO 그대로 잠깁니다. 신분증 · 여권 · 카드 · 계좌는 늘 잠깁니다. */
+var CIMP_RRNH=['주민','주민번호','주민등록','주민등록번호','외국인등록','rrn','ssn'];
+function cimpRrnHead(h){
+  var n=cimpNorm(h),i;
+  if(!n)return false;
+  for(i=0;i<CIMP_RRNH.length;i++)if(n.indexOf(cimpNorm(CIMP_RRNH[i]))>=0)return true;
+  return false;
+}
 function cimpLocked(h){
   var n=cimpNorm(h),i;
+  if(cimpRrnHead(h)&&!cimpIsDb())return false;
   for(i=0;i<CIMP_NO.length;i++)if(n.indexOf(cimpNorm(CIMP_NO[i]))>=0)return true;
   return false;
 }
@@ -33101,6 +33123,13 @@ function cimpMemoSafe(txt){
      보여 줍니다 — 잘못 읽었으면 그 자리에서 보이십니다 (1번).            */
 function cimpShow(j){
   var raw=cimpTxt((CIMP.rows[1]||[])[j]),k=CIMP.map[j],f,v,u=CIMP.unit||{};
+  /* 🔒 판 X1162 — 주민번호 칸은 <b>숫자를 한 자도 안 적습니다</b>(가린 꼴도 아님 · 화면은 캡처됩니다). 읽은 뜻만 적습니다 */
+  if(k==='rrn'){
+    if(!raw)return {t:'—',dim:true};
+    var rr=cimpFOf('rrn').rd(raw),rb=rr?cmRrnBirth(rr):null;
+    return rr?{t:'🔒 맞는 번호'+(rb?(' · '+rb.y+'년생 · '+rb.sex):'')+' — 이 기기에만 담습니다'}
+             :{t:'⚠ 맞지 않는 번호 — 안 담습니다',bad:true};
+  }
   if(cimpHasRrn(raw))return {t:'(주민번호 — 안 가져옵니다)',dim:true};
   if(!raw)return {t:'—',dim:true};
   if(!k||k===CIMP_MEMO)return {t:raw,dim:true};
@@ -33127,12 +33156,19 @@ function cimpOne(r){
     if(k===CIMP_MEMO){ adds.push(cimpTxt(CIMP.head[j])+': '+cimpRrnOut(v)); continue; }
     f=cimpFOf(k); if(!f||!f.rd)continue;
     x=f.rd(v,u[k]);
+    /* 🔒 판 X1162 — 주민번호는 <b>ex 에 안 넣습니다</b>(ex 는 서버로 가는 짐입니다). 따로 들고만 갑니다 */
+    if(f.to==='rrn'){ if(x)o.rrn=x; else o.rrnBad=1; continue; }
     if(x==null||x==='')continue;
     if(f.to==='nm')o.nm=x;
     else if(f.to==='adds')adds.unshift(''+x);
     else o.ex[k]=x;
   }
   if(adds.length)o.ex.memo=cimpStamp()+'\n'+cimpMemoSafe(adds.join('\n'));
+  /* 🔒 판 X1162 — 생년 · 성별 칸이 비었으면 <b>번호에서</b> 읽습니다(cmRrnBirth 한 곳). 엑셀에 적힌 값이 있으면 그것이 이깁니다 */
+  if(o.rrn&&typeof cmRrnBirth==='function'){
+    var rb=cmRrnBirth(o.rrn);
+    if(rb){ if(!o.ex.by)o.ex.by=rb.y; if(!o.ex.gd)o.ex.gd=(rb.sex==='남'?'M':'F'); }
+  }
   o.g=(CIMP.grp>=0)?(cimpTxt(r[CIMP.grp])||'(빈칸)'):'';
   return o;
 }
@@ -33224,6 +33260,69 @@ function cimpFill(){
   return {put:put,keep:keep};
 }
 function cimpFillSet(on){ CIMP.fill=!!on;cimpPaint(); }
+/* ══ 🔒 <b>주민번호 — 이 기기에만 담기</b> (판 X1162) ═══════════════════════════
+   ★ 「주민번호 칸이 골라져 있나」 를 묻는 곳은 여기 하나입니다 (5번). */
+function cimpRrnOn(){ var j; if(cimpIsDb())return false; for(j in CIMP.map)if(CIMP.map.hasOwnProperty(j)&&CIMP.map[j]==='rrn')return true; return false; }
+/* ★ <b>이미 계신 분</b>(번호가 같은 분)께도 채웁니다 — 같은 엑셀을 다시 넣으시는 때가 바로 그때입니다.
+     서버를 안 부르므로(이 기기에만) 따로 묻지 않습니다. ★ <b>이미 적힌 번호는 안 덮습니다</b> (1번) —
+     다른 번호가 적혀 있으면 그대로 두고 몇 분인지 적습니다. 금고가 잠겨 있으면 무엇이 적혔는지 모르니 세지 않습니다. */
+function cimpRrnFill(){
+  var S=cimpSortNow(),put=[],keep=0,i,o,had;
+  if(!cimpRrnOn()||!S)return {put:put,keep:keep};
+  for(i=0;i<S.dupHave.length;i++){
+    o=S.dupHave[i];
+    if(!o||!o.rrn||!o.have||!o.have.id)continue;
+    had=''; try{ had=cmRrnOf(o.have.id)||''; }catch(e){ had=''; }
+    if(had){ if(had!==o.rrn)keep++; continue; }
+    put.push({id:o.have.id,rrn:o.rrn});
+  }
+  return {put:put,keep:keep};
+}
+/* 담기 — 금고가 서 있으면 금고로, 아니면 예전 자리로. <b>갈라지는 곳은 여기와 cmRrnSave 둘</b>이고 둘 다
+   cmRrnOf 가 읽는 그 자리에 씁니다 (5번). 동의가 없다고 <b>아는</b> 분은 안 담습니다(cnsLocked · 판 X161-판2). */
+function cimpRrnPut(res,byK,RF){
+  var M={},n=0,i,p,o,k;
+  if(!res)return;
+  byK=byK||{};
+  for(k in byK)if(byK.hasOwnProperty(k)&&byK[k]&&byK[k].rrnBad)res.rrnBad=(res.rrnBad||0)+1;
+  var add=function(id,v,old){
+    if(!id||!v)return;
+    if(typeof cnsLocked==='function'&&cnsLocked(id,'uid')){ res.rrnCns=(res.rrnCns||0)+1; return; }
+    M[id]=v; n++; if(old)res.rrnOldN=(res.rrnOldN||0)+1;
+  };
+  for(i=0;i<(res.put||[]).length;i++){ p=res.put[i]; o=byK[p.k]; if(o&&o.rrn)add(p.id,o.rrn,false); }
+  for(i=0;i<((RF&&RF.put)||[]).length;i++)add(RF.put[i].id,RF.put[i].rrn,true);
+  if(RF&&RF.keep)res.rrnKeep=RF.keep;
+  if(!n)return;
+  if(typeof vltOn==='function'&&vltOn()){
+    if(!vltOpen()){ res.rrnLock=n; return; }
+    res.rrnBusy=n;
+    vltPutMany(M,function(err){
+      res.rrnBusy=0;
+      if(err){ res.rrnFail=n; res.rrnWhy=err; } else res.rrn=n;
+      try{ cimpPaint(); }catch(e){}
+    });
+    return;
+  }
+  cmRrnSetMany(M); res.rrn=n;
+}
+/* 금고가 잠겨 있으면 <b>그 자리에서</b> 엽니다 — 열지 않고 넣으면 번호가 한 분도 안 담깁니다 */
+window.cimpVltOpen=function(){
+  var pw=''+(osVal('cimpVltPw')||'');
+  if(!pw){ toast('금고 비밀번호를 적어 주십시오'); return; }
+  vltUnlock(pw,function(err){ if(err){ toast(err,5000); return; } toast('🔓 금고를 열었습니다 — 10분 뒤 저절로 잠깁니다'); cimpPaint(); });
+};
+function cimpRrnSay(){
+  if(!cimpRrnOn())return '';
+  var h='<div class="cimp-rrn">🔒 <b>주민번호는 이 기기에만 담습니다</b> — 서버 · AI · 백업 파일로 <b>안 갑니다</b>(사장님 규칙 「서버 호출 0번」). '+
+    '그래서 <b>다른 기기에서는 다시 넣으셔야</b> 합니다. 맞지 않는 번호(검산이 안 맞음)는 안 담습니다. '+
+    '생년 · 성별 칸이 비어 있으면 번호에서 읽어 채웁니다. 고객 창 「📇 정보 전체」 에서 가린 채로 보입니다.</div>';
+  if(typeof vltOn==='function'&&vltOn()&&!vltOpen())
+    h+='<div class="cimp-bad">🔐 <b>금고가 잠겨 있습니다</b> — 이대로 넣으면 번호는 한 분도 안 담깁니다. 먼저 여십시오.'+
+       '<div class="cimp-row"><input id="cimpVltPw" type="password" autocomplete="off" placeholder="금고 비밀번호 · 또는 복구 코드">'+
+       '<button type="button" class="cimp-b2" onclick="cimpVltOpen()">열기</button></div></div>';
+  return h;
+}
 function cimpGrpGuess(){
   var j,i,v,seen,cnt,best=-1,bestN=99;
   for(j=0;j<CIMP.head.length;j++){
@@ -33437,6 +33536,7 @@ function cimpMapHtml(){
        (v.raw?('<i>엑셀: '+osEsc(v.raw)+'</i>'):'')+'</td></tr>';
   }
   h+='</tbody></table>';
+  h+=cimpRrnSay();
   h+='<div class="cimp-lock">🙍 <b>「메모에 적어 두기」 로 고른 칸은 서버에 그대로 올라갑니다.</b> '+
      '사람 이름이 든 칸(담당·소개자)은 <b>안 가져옴</b>으로 두십시오 — 실명은 이 기기에만 둡니다. '+
      '이 파일의 <b>고객 이름</b>은 메모 안에서도 가려서 담습니다.</div>';
@@ -33458,7 +33558,7 @@ function cimpMapHtml(){
   h+='<div class="cimp-row"><span class="l">갈래로 나눌 칸</span><select onchange="cimpGrpSet(this.value)">'+
      '<option value="-1"'+(CIMP.grp<0?' selected':'')+'>— 안 나눔</option>';
   for(j=0;j<CIMP.head.length;j++){
-    if(cimpLocked(CIMP.head[j])||!cimpTxt(CIMP.head[j]))continue;
+    if(cimpLocked(CIMP.head[j])||cimpRrnHead(CIMP.head[j])||!cimpTxt(CIMP.head[j]))continue;
     h+='<option value="'+j+'"'+(CIMP.grp===j?' selected':'')+'>'+osEsc(cimpTxt(CIMP.head[j]))+'</option>';
   }
   h+='</select></div>';
@@ -33564,7 +33664,11 @@ function cimpSortHtml(){
      ★ 붙일 분이 한 분도 없으면 <b>칸 자체를 안 세웁니다</b> — 늘 세워 두면
        「0명에게 붙입니다」 라는 빈 줄이 남습니다 (헛것 금지 · 8번).
      ★ 이미 갈래가 적힌 분은 <b>그대로 둔다</b>고 그 자리에 적습니다 (1번). */
-  var FI=cimpFill();
+  var FI=cimpFill(),RF=cimpRrnFill();
+  h+=cimpRrnSay();
+  if(RF.put.length||RF.keep)
+    h+='<div class="cimp-note">🔒 이미 계신 <b>'+RF.put.length+'분</b>께는 <b>주민번호만</b> 이 기기에 채웁니다 — 새로 넣지 않습니다'+
+       (RF.keep?(' <i>(이미 다른 번호가 적힌 '+RF.keep+'분은 그대로 둡니다)</i>'):'')+'.</div>';
   if(FI.put.length||FI.keep){
     h+='<label class="cimp-ck"><input type="checkbox"'+(CIMP.fill?' checked':'')+
        ' onchange="cimpFillSet(this.checked)"'+(FI.put.length?'':' disabled')+'/><span>'+
@@ -33575,7 +33679,7 @@ function cimpSortHtml(){
   /* ⚠ 「새로 넣을 분이 없습니다」 는 <b>갈래 붙일 분도 없을 때만</b> 적습니다 —
      같은 엑셀을 다시 넣으시면 다 「이미 계신 분」 이라 새로 넣을 분이 0명인데,
      그때가 바로 <b>갈래를 붙이러</b> 오신 때입니다 (판 X398 · 1번). */
-  if(S.all.length&&!S.ok.length&&!S.maybe.length&&!FI.put.length){
+  if(S.all.length&&!S.ok.length&&!S.maybe.length&&!FI.put.length&&!RF.put.length){
     h+='<div class="cimp-bad">새로 넣을 분이 <b>없습니다</b> — 아무 숫자도 만들지 않습니다. '+
        '칸 맞추기로 돌아가 이름 칸을 다시 보시겠습니까?</div>';
   }
@@ -33587,11 +33691,13 @@ function cimpSortHtml(){
         단추 글도 <b>그때 하는 일</b>을 말합니다 — 「0명 넣기」 라고 적으면
         아무 일도 안 하는 단추로 보입니다 (1번).                        */
      '<button type="button" class="cimp-b1"'+
-       (((P.length||(CIMP.fill&&FI.put.length))&&S.have.loaded&&!CIMP.busy)?'':' disabled')+
+       (((P.length||(CIMP.fill&&FI.put.length)||RF.put.length)&&S.have.loaded&&!CIMP.busy)?'':' disabled')+
      ' onclick="cimpGo()">'+(CIMP.busy==='save'
         ?('넣는 중… '+CIMP.at+'/'+CIMP.of)
         :(P.length?('👤 내 고객으로 '+P.length+'명 넣기'+((CIMP.fill&&FI.put.length)?(' · 갈래 '+FI.put.length+'분'):''))
-                  :('🗂 이미 계신 '+FI.put.length+'분에게 <b>갈래 붙이기</b>')))+'</button>'+
+                  /* 🔒 판 X1162 — 주민번호만 채우는 때만 그 말을 합니다. 채울 분이 0이면 예전 단추 글 그대로(「0분께」 라고 안 적음 · 1번) */
+                  :((RF.put.length&&!(CIMP.fill&&FI.put.length))?('🔒 이미 계신 '+RF.put.length+'분께 <b>주민번호 채우기</b>')
+                                              :('🗂 이미 계신 '+FI.put.length+'분에게 <b>갈래 붙이기</b>'+(RF.put.length?(' · 🔒 주민번호 '+RF.put.length+'분'):'')))))+'</button>'+
      '</div>'+
      '<div class="cimp-n">들어가는 곳: <b>고객 365일</b>. 서버에는 <b>가린 이름</b>만 가고 '+
      '실명은 이 기기에만 둡니다. 배정 DB 한도에는 <b>안 셉니다</b>.</div>';
@@ -33608,7 +33714,8 @@ function cimpList(P){
        '<td>'+(o.ex.ph?osEsc(o.ex.ph):osNoVal())+'</td>'+
        '<td>'+(o.ex.by?osEsc(''+o.ex.by+'년'):osNoVal())+'</td>'+
        '<td>'+(o.ex.gd==='M'?'남':(o.ex.gd==='F'?'여':osNoVal()))+'</td>'+
-       '<td>'+(o.g?osEsc(o.g):osNoVal())+'</td></tr>';
+       '<td>'+(o.g?osEsc(o.g):osNoVal())+'</td>'+
+       (cimpRrnOn()?('<td>'+(o.rrn?'🔒':(o.rrnBad?'⚠':osNoVal()))+'</td>'):'')+'</tr>';
   }
   h+='</tbody></table></div>';
   return h;
@@ -33629,12 +33736,14 @@ window.cimpGo=function(){
   var P=cimpPickList();
   /* 🗂 <b>이미 계신 분에게 갈래만</b> 붙이러 오셨을 수도 있습니다 (판 X398) */
   var FI=cimpFill(),fill=(CIMP.fill&&FI.put.length)?FI.put:[];
-  if(!P.length&&!fill.length){ CIMP.err='넣을 분이 없습니다.';cimpPaint();return; }
+  var RF=cimpRrnFill(),byK={};
+  if(!P.length&&!fill.length&&!RF.put.length){ CIMP.err='넣을 분이 없습니다.';cimpPaint();return; }
   if(!(cimpSortNow().have.loaded)){ CIMP.err='이미 계신 분 명단을 아직 못 읽었습니다 — 잠시 뒤 다시 눌러 주십시오.';cimpPaint();return; }
   if(P.length>CIMP_MAX){ CIMP.err='한 번에 '+CIMP_MAX+'명까지 넣습니다 — 파일을 나눠 주십시오 (지금 '+P.length+'명).';cimpPaint();return; }
   if(CIMP.busy)return;
   /* 갈래 붙이기가 끝나야 화면이 맞습니다 — 두 길이 같은 끝으로 모입니다 (5번) */
   var after=function(res){
+    try{ cimpRrnPut(res,byK,RF); }catch(eR){}
     CIMP.busy='';CIMP.res=res;CIMP.step='done';cimpPaint();
     var later=function(){
       try{ if(typeof osLoadClients==='function'){ OSC.loaded=false;OSC.busy=false;osLoadClients(); } }catch(e){}
@@ -33655,7 +33764,7 @@ window.cimpGo=function(){
      없습니다」 가 돌아와 사장님은 갈래도 안 붙은 줄 아십니다 (1번) */
   if(!P.length){ after({ok:0,fail:0,noid:0,why:'',note:'',ids:[],put:[]}); return; }
   /* 🛡 판 X948 — 돌아온 번호가 <b>어느 줄</b>의 것인지 알아야 계약한 분을 고릅니다(차례를 믿지 않음 · 판 X138) */
-  var byK={},pi; for(pi=0;pi<P.length;pi++){ P[pi].k=P[pi].i; byK[P[pi].i]=P[pi]; }
+  var pi; for(pi=0;pi<P.length;pi++){ P[pi].k=P[pi].i; byK[P[pi].i]=P[pi]; }
   cliMakeMany(P,function(at,of){ CIMP.at=at;CIMP.of=of;cimpPaint(); },function(res){
     try{ fstCsPut(res,byK); }catch(eCs){}
     /* ★ <b>갈래도 같이 적습니다</b> (판 X394) — 안 적으면 가져오기 화면에서만
@@ -33674,10 +33783,11 @@ function cimpDoneHtml(){
   var r=CIMP.res||{ok:0,fail:0,noid:0},S=CIMP.sort||{dupHave:[],dupFile:[],noName:[],maybe:[]};
   /* ★ 머리글이 <b>그때 한 일</b>을 말합니다 (판 X398 · 1번) — 갈래만 붙이러
      오셨는데 「0명을 넣었습니다」 라고 적으면 아무것도 안 된 줄 아십니다. */
-  var fl=r.fill||0;
-  var h='<div class="cimp-t">'+((r.ok||fl)?'✅ ':'⚠️ ')+
+  var fl=r.fill||0,rrnOld=r.rrnOldN||0;
+  var h='<div class="cimp-t">'+((r.ok||fl||rrnOld)?'✅ ':'⚠️ ')+
     (r.ok?('<b>'+r.ok+'명</b>을 내 고객으로 넣었습니다')
-         :('이미 계신 <b>'+fl+'분</b>에게 갈래를 붙였습니다'))+'</div>';
+         :(fl?('이미 계신 <b>'+fl+'분</b>에게 갈래를 붙였습니다')
+             :('이미 계신 <b>'+rrnOld+'분</b>께 주민번호를 채웁니다')))+'</div>';
   h+='<div class="cimp-d">고객 365일 에서 바로 보입니다.</div>';
   /* 🔗 판 X1149 — ★★ <b>여기서 끝나게 합니다.</b> 사장님 말씀 2026-12-17
      「고객 창에서 db통합crm까지 모두 관리 되는지 <b>창 전환없이 마무리</b> 되는지」.
@@ -33703,6 +33813,14 @@ function cimpDoneHtml(){
     (r.csAll?(r.csBusy?cimpBucket('🛡','CS · 고객관리로 올리는 중',r.cs||0,(r.cs||0)+' / '+r.csAll,'ok')
                       :cimpBucket('🛡','CS · 고객관리로 섬',r.cs||0,'DB 통합 CRM 단계 「증권전달」 — 오늘에 「첫 연락」 으로 안 섭니다','ok')):'')+
     cimpBucket('⛔','CS 로 못 올림',r.csFail||0,(r.csWhy||'')+' — 고객 창 「단계 ▾」 에서 고쳐 주십시오','bad')+
+    /* 🔒 판 X1162 — 주민번호는 <b>담는 중 · 담음 · 못 담음</b>을 갈라 말합니다(다 끝나기 전엔 「담았다」 고 안 함 · 1번) */
+    (r.rrnBusy?cimpBucket('🔒','주민번호를 금고에 담는 중',r.rrnBusy,'',''):
+               cimpBucket('🔒','주민번호를 <b>이 기기에만</b> 담음',r.rrn||0,'서버로 보내지 않았습니다 — 고객 창 「📇 정보 전체」 에서 가린 채로 보입니다','ok'))+
+    cimpBucket('🔐','금고가 잠겨 주민번호를 <b>못 담음</b>',r.rrnLock||0,'금고를 열고 같은 엑셀을 다시 넣으시면 이번엔 번호만 채웁니다','warn')+
+    cimpBucket('⚠️','맞지 않는 주민번호라 안 담음',r.rrnBad||0,'검산이 안 맞습니다 — 한 자리 잘못 적혔을 수 있습니다. 고객 창에서 고쳐 적어 주십시오','warn')+
+    cimpBucket('♻️','이미 다른 주민번호가 적혀 있어 그대로 둠',r.rrnKeep||0,'고치시려면 그 분 고객 창에서','dup')+
+    cimpBucket('✅','고유식별 동의가 없어 주민번호를 안 담음',r.rrnCns||0,'동의를 먼저 적어 주십시오','warn')+
+    cimpBucket('⛔','주민번호를 금고에 못 담음',r.rrnFail||0,r.rrnWhy||'','bad')+
     '</div>';
   if(r.note)h+='<div class="cimp-note">'+osEsc(r.note)+'</div>';
   if(r.fillNote)h+='<div class="cimp-note">'+osEsc(r.fillNote)+'</div>';
@@ -33789,6 +33907,10 @@ function cimpCss(){
      'border:1px solid #FECACA;font-size:var(--t6);line-height:1.7;color:var(--t-ink)}'+
    '.cimp-note{margin-top:11px;padding:10px 12px;border-radius:var(--r-sm);background:var(--t-bg-3);'+
      'font-size:var(--t7);line-height:1.7;color:var(--t-sub)}'+
+   /* 🔒 판 X1162 — 주민번호는 이 기기에만 (보라 = 금고 색 · vltHtml 과 같은 이름) */
+   '.cimp-rrn{margin-top:11px;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--t-pur);'+
+     'font-size:var(--t7);line-height:1.7;color:var(--t-ink)}'+
+   '.cimp-rrn+.cimp-bad .cimp-row input{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--t-line);border-radius:8px;font-size:15px}'+
    '.cimp-drop{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:14px;'+
      'border:2px dashed var(--t-line);border-radius:var(--r-sm);padding:22px 14px;cursor:pointer;'+
      'background:var(--t-bg-3);text-align:center}'+
@@ -79741,11 +79863,13 @@ function vltSave(id,v,cb){
   vltPut(id,v?v.slice(0,13):'',cb);
 }
 /* 🧾 판 X996 — 금고에 담는 길은 여기 하나 (5번). 주민번호(vltSave)와 청구 계좌(cinAcctSave · 열쇠 'acct:'+id)가 같이 씁니다 */
-function vltPut(k0,v,cb){
+function vltPut(k0,v,cb){ var o={}; o[k0]=v; vltPutMany(o,cb); }
+/* 🔒 판 X1162 — <b>여러 분을 한 번에</b>(엑셀). 한 분씩 부르면 오백 번 다시 잠급니다. 담는 길은 그대로 하나입니다 (5번) */
+function vltPutMany(M,cb){
   if(!vltOpen()){cb('금고가 잠겨 있습니다 — 먼저 열어 주십시오');return;}
   var m={},k,V=vltCfg();
   for(k in VLT.map)if(VLT.map.hasOwnProperty(k))m[k]=VLT.map[k];
-  if(v)m[k0]=''+v; else delete m[k0];
+  for(k in M)if(M.hasOwnProperty(k)){ if(M[k])m[k]=''+M[k]; else delete m[k]; }
   vltSeal(VLT.key,vltEnc(JSON.stringify(m)))
    .then(function(box){ V.box=box; cmLSSet(VLT_K,V); VLT.map=m; vltTouch(); cb(''); })
    ['catch'](function(){ cb('담지 못했습니다 — 아무것도 안 바꿨습니다'); });
@@ -79759,10 +79883,15 @@ function cmRrnOf(id){
   if(typeof vltOn==='function'&&vltOn()){ var m=vltOf(); return (m&&m[id])||''; }
   return cmRrn()[id]||'';
 }
-function cmRrnSet(id,v){
-  var o=cmRrn();
-  v=(''+(v||'')).replace(/[^0-9]/g,'');
-  if(v)o[id]=v.slice(0,13);else delete o[id];
+function cmRrnSet(id,v){ var M={}; M[id]=v; cmRrnSetMany(M); }
+/* 🔒 판 X1162 — 엑셀로 여러 분을 <b>한 번에</b>. 쓰는 자리는 그대로 이 하나입니다 (5번) */
+function cmRrnSetMany(M){
+  var o=cmRrn(),id,v;
+  for(id in M){
+    if(!M.hasOwnProperty(id))continue;
+    v=(''+(M[id]||'')).replace(/[^0-9]/g,'');
+    if(v)o[id]=v.slice(0,13);else delete o[id];
+  }
   cmLSSet('apex_cli_rrn_'+cmWho(),o);
 }
 /* ── 🧾 <b>청구 이력</b> — 이 기기에만 (3번) ─────────────────────────────
