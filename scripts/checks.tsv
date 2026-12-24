@@ -745,3 +745,4 @@ web	🎓 강의자료 덱이 따로 서나 — 강의 표지 + 부록 다섯 장
 web	📱 폰 만들기 화면이 촘촘한가 — 견본 높이 9,400px 안 · ✏️🗑 이 이름 옆 · 점검 결과 네 칸씩 · 담보 이름 한 줄 · 빈 곳 두 칸씩이고 여전히 전부 (접지 않음 · 판 X773) (판 X1172 · 사장님 말씀 2026-12-24 「1번 폰 화면 줄이기」)	node scripts/check-bwkphone.js
 web	📰 오늘 「이분」 → 뉴스 한 번에 · 📞 바로 연락 (판 X1165)	node scripts/check-newsgo.js
 web	💬 카톡으로 한 번에 보내기 (글 + 그림 · 판 X1171)	node scripts/check-kkshare.js
+fast	📣 알림톡 켜기 — 번호꼴·칸·열쇠새는지 (판 X1181)	node scripts/check-alimon.js
