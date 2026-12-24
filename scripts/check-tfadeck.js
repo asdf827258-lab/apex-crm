@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-tfadeck — TFA 종합재무설계 고객용 16장 · 설계사용 25장 (판 X1129 · X1167)
+/* check-tfadeck — TFA 종합재무설계 고객용 16장 · 설계사용 25장 (판 X1129 · X1167 · X1168)
    사장님 말씀 2026-12-22 「연금을 둘다 100만원으로 해서 비교하고 원금회수시점 … 화면이 너무 어둡기만한데」 →
    「그렇게 해줘」(고객용 12장 + 고객 숫자 칸) → 「앱 매뉴에 붙이고 PR열고 합쳐줘」.
    2026-12-24 「흠 고객용 12장에서 좀 와닿지 않은것도 있고 피부양자 탈락의 무서움과 건보료의 상승에 대한 무서움등이 있어」
@@ -17,7 +17,9 @@
       소식지에 없는 나이는 KDB 숫자를 만들지 않는다 · 입력 칸에서 Enter 를 쳐도 장이 넘어가지 않는다
    ⑦ 브라우저로: 피부양자 장 — 이자 · 배당 990만원이면 0원, 1,010만원이면 「탈락」 과 매달 금액이 선다(1,000만원 넘으면 전액) ·
       건보료율 장 — 상한 8% 선이 있다 · 두 장 모두 원문을 연 기사만 인용한다(제목 · 언론사 · 날짜 · 9번)
-   ⑧ 「세금 구조를 알아야 하는 이유」 다음에 「이제 지키러」 — 달러 · 변액 두 문이 서고, 바로 뒤에 달러 · 변액 장이 따라온다 */
+   ⑧ 「세금 구조를 알아야 하는 이유」 다음에 「이제 지키러」 — 달러 · 변액 두 문이 서고, 바로 뒤에 달러 · 변액 장이 따라온다
+   ⑨ 클로징 (X1168 · 「클로징 멘트도 더 강하게 바꿔줘」) — 그대로 두면 vs 오늘 나누면 · 10년 숫자는 「그릇만 바꾸면」 장과 같다(두 벌 안 둠) ·
+      고객 숫자를 넣으면 클로징의 생활비 빈칸 · 평생 바닥이 그 숫자로 바뀐다 · 끝은 둘 중 하나로 묻는다 */
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'app', '재무설계');
 const F12 = path.join(DIR, 'TFA_종합재무설계_고객용.html'), F25 = path.join(DIR, 'TFA_달러와보험_은퇴_25장.html');
@@ -26,7 +28,7 @@ const is = (ok, msg) => { console.log((ok ? '  ✅ ' : '  ❌ ') + msg); if (!ok
 const secs = s => s.split(/<section\b/).slice(1).map(x => x.split('</section>')[0]);
 const txt = h => h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-console.log('check-tfadeck — TFA 고객용 16장 · 설계사용 25장 (판 X1129 · X1167)');
+console.log('check-tfadeck — TFA 고객용 16장 · 설계사용 25장 (판 X1129 · X1167 · X1168)');
 const ok12 = fs.existsSync(F12), ok25 = fs.existsSync(F25);
 is(ok12 && ok25, '① 두 덱 파일이 있다');
 if (!ok12 || !ok25) process.exit(1);
@@ -74,6 +76,7 @@ is(!!nps && !/\svalue=/.test(nps) && /nps:null/.test(code), '⑤ 고객용 — �
   is(/8,400만원/.test(await T('paidT')) && /약 1,304만원/.test(await T('mpYr')), '⑥ 월 70만원을 넣으면 비교 장이 그 숫자로 — 「' + (await T('paidT')) + ' · ' + (await T('mpYr')) + '」');
   await go(15); await p.waitForTimeout(300);
   is(/빈칸 약 258만원/.test(await T('gapT')), '⑥ 국민연금 90만원을 넣으면 방향 장에 빈칸이 선다 — 「' + (await T('gapT')).trim() + '」');
+  is(/매달 약 258만원/.test(await T('clGap')) && /약 108\.7만원/.test(await T('mpMon')), '⑨ 클로징도 고객 숫자로 — 빈칸 「' + (await T('clGap')) + '」 · 평생 바닥 「' + (await T('mpMon')) + '」');
   await go(12); await p.evaluate(() => document.querySelector('[data-k="age"] [data-v="45"]').click());
   await go(13); await p.waitForTimeout(300);
   const kd = await p.evaluate(() => { const b = document.querySelector('[data-box="kd"]'); return { no: b.classList.contains('nodata'), vis: getComputedStyle(b.querySelector('.has')).display }; });
@@ -99,6 +102,11 @@ is(!!nps && !/\svalue=/.test(nps) && /nps:null/.test(code), '⑤ 고객용 — �
   const w7 = vis(SA[6]), w8 = vis(SA[7]), w9 = vis(SA[8]);
   is(/세금 구조를 알아야 하는 이유/.test(w7) && /꺼낼 때/.test(w7) && /합쳐서/.test(w7) && /지키러/.test(w7) && /달러로/.test(w7) && /변액으로/.test(w7), '⑧ 7장 — 왜 알아야 하나(꺼낼 때 · 합쳐서 · 한꺼번에) → 「이제 지키러」 달러 · 변액 두 문');
   is(/어디에 담느냐 ?에 따라 세금이 달라요/.test(w8) && /키우는 달러/.test(w9) && /변액/.test(w9), '⑧ 8 · 9장 — 달러를 어디에 담나 → 지키는 달러 + 키우는 달러(변액)');
+  /* ⑨ 클로징 */
+  const cl = vis(SA[SA.length - 1]), grw = (SA.find(h => /같은 돈, 그릇만 바꾸면/.test(h)) || '').match(/data-count="(\d+)"/g) || [];
+  const m2 = v => { v = +v.match(/\d+/)[0]; const e = Math.floor(v / 10000), m = v - e * 10000; return (e ? e + '억' + (m ? ' ' : '') : '') + (m ? m.toLocaleString('en-US') + '만' : '') + '원'; };
+  is(/그대로 두면/.test(cl) && /오늘 나누면/.test(cl) && grw.length === 2 && cl.includes(m2(grw[0])) && cl.includes(m2(grw[1])), '⑨ 클로징 — 그대로 두면 vs 오늘 나누면 · 10년 숫자가 그릇 장과 같다(' + grw.map(m2).join(' · ') + ')');
+  is(/은퇴하는 날까지 지키는 사람/.test(cl) && /평생 바닥.{0,6}부터 깔까요.{0,6}달러.{0,6}부터 모을까요\?/.test(cl), '⑨ 클로징 — 포지션 한 줄 · 끝은 둘 중 하나로 묻는다');
   is(!errs.length, '⑥ 화면 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 2).join(' / ') : ''));
   await b.close(); done();
 })();
