@@ -49,7 +49,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic
 </style>
 </head>
 <body>
-<div class="bar"><b>💌 고객에게 보내는 카톡 카드</b><a href="db-guide.html">🧭 가이드북</a><a href="db-guide-sheet.html">✅ 체크시트</a></div>
+<div class="bar"><b>💌 고객에게 보내는 카톡 카드</b><a href="db-guide-go.html">▶ 따라하기</a><a href="db-guide.html">🧭 가이드북</a><a href="db-guide-sheet.html">✅ 체크시트</a></div>
 <div class="wrap">
 <div class="intro">
   <h1>단계마다 한 장 — 세로 카드</h1>
@@ -146,7 +146,7 @@ function svgCard(d,v){
 /* 한 줄이 길면 띄어쓰기에서 나눔 — 카드 밖으로 안 나가게 */
 function wrap(t,n){var w=String(t).split(' '),L=[],c='';w.forEach(function(x){if(c&&(c+' '+x).length>n){L.push(c);c=x}else c=c?c+' '+x:x});if(c)L.push(c);return L}
 function draw(){var v=V(),h='';DC_CARD.forEach(function(d,i){
-  h+='<div class="card"><div class="st">'+E(d.st)+'</div><div class="when">'+E(d.when)+' · <a href="db-guide.html#'+d.ch+'">가이드북 그 장</a></div>'+svgCard(d,v)+
+  h+='<div class="card" id="card-'+d.k+'"><div class="st">'+E(d.st)+'</div><div class="when">'+E(d.when)+' · <a href="db-guide.html#'+d.ch+'">가이드북 그 장</a></div>'+svgCard(d,v)+
      '<div class="say"><b>같이 보낼 문자</b>'+E(F(d.say,v))+'</div>'+
      '<div class="row"><button type="button" data-i="'+i+'" data-a="txt">📋 문자 복사</button><button type="button" class="pri" data-i="'+i+'" data-a="png">🖼 이미지 저장</button></div></div>'});
   $('grid').innerHTML=h}
@@ -162,6 +162,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(b.getAttribute('data-a')==='txt')copy(F(d.say,V()));else png(d)});
 ['f-cu','f-me','f-day','f-at'].forEach(function(i){$(i).addEventListener('input',draw)});
 draw();
+/* 따라하기에서 #card-ta 처럼 열면 그 카드로 */
+if(/^#card-[a-z]+$/.test(location.hash)){var _c=document.querySelector(location.hash);if(_c){_c.scrollIntoView();_c.style.boxShadow='0 0 0 3px #3182F6'}}
 </script>
 </body>
 </html>
