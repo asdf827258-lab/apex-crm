@@ -132,12 +132,16 @@
       '.tsp{background:#fff;border-radius:20px;padding:16px 16px 14px;margin:0 0 12px;box-shadow:0 1px 0 rgba(0,0,0,.02)}',
       '.tsp .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}',
       '.tsp .th b{font-size:17px;font-weight:800;letter-spacing:-.3px}',
-      '.tsp .th span{font-size:13px;color:#6B7684;font-weight:700}',
+      /* ★ 2026-12-24 모아 붙이며 — 15px 아래 글씨 10곳을 15px 로 올렸습니다.
+         사장님 말씀 (2026-12-19) 「작은 글씨 키우기」 · 판 X1071 이 15px 를 바닥으로
+         못 박았고 check-bigtext 가 지킵니다. 이 카드는 그 판보다 먼저 만들어져
+         13~14px 가 남아 있었습니다. <b>새 글씨는 15px 아래로 두지 마십시오.</b> */
+      '.tsp .th span{font-size:15px;color:#6B7684;font-weight:700}',
       '.tsp .qt{margin:8px 0 0;font-size:15px;line-height:1.5;color:#191F28;background:#FFF8E1;border-radius:14px;padding:10px 12px;font-weight:600}',
       '.tsp .sec{margin-top:14px}',
-      '.tsp .sh{font-size:14px;font-weight:800;color:#4E5968;margin:0 0 6px}',
+      '.tsp .sh{font-size:15px;font-weight:800;color:#4E5968;margin:0 0 6px}',
       '.tsp .rq{border:1px solid #E5E8EB;border-radius:14px;padding:10px 12px;margin-top:6px}',
-      '.tsp .rq .who{font-size:13px;color:#6B7684;font-weight:700}',
+      '.tsp .rq .who{font-size:15px;color:#6B7684;font-weight:700}',
       '.tsp .rq .tx{font-size:15px;margin:2px 0 8px;white-space:pre-wrap;word-break:break-word}',
       '.tsp .bt{display:flex;gap:8px;flex-wrap:wrap}',
       '.tsp .bt button,.tsp .go{min-height:44px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:800;border:0;cursor:pointer;font-family:inherit}',
@@ -145,21 +149,21 @@
       '.tsp .no{background:#F2F4F6;color:#4E5968}',
       '.tsp .pri{background:#1A56DB;color:#fff}',
       '.tsp input,.tsp select{min-height:44px;border:1px solid #D1D6DB;border-radius:12px;padding:0 12px;font-size:15px;font-family:inherit;width:100%;box-sizing:border-box;margin-top:6px;background:#fff}',
-      '.tsp .thx{margin-top:8px;font-size:14px;font-weight:700;color:#0B8A4E}',
+      '.tsp .thx{margin-top:8px;font-size:15px;font-weight:700;color:#0B8A4E}',
       '.tsp .lad{display:flex;gap:4px;margin:2px 0 8px}',
-      '.tsp .lad i{flex:1;height:30px;border-radius:9px;background:#F2F4F6;color:#8B95A1;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}',
+      '.tsp .lad i{flex:1;height:30px;border-radius:9px;background:#F2F4F6;color:#8B95A1;font-style:normal;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}',
       '.tsp .lad i.d{background:#E7F6EE;color:#0B8A4E}',
       '.tsp .lad i.c{background:#1A56DB;color:#fff}',
       '.tsp .now{border-radius:16px;background:#EAF1FF;padding:12px 14px}',
-      '.tsp .now .nt{font-size:13px;font-weight:800;color:#1A56DB}',
+      '.tsp .now .nt{font-size:15px;font-weight:800;color:#1A56DB}',
       '.tsp .now .nb{font-size:19px;font-weight:800;margin:2px 0}',
-      '.tsp .now .ns{font-size:14px;color:#4E5968}',
+      '.tsp .now .ns{font-size:15px;color:#4E5968}',
       '.tsp .now .go{margin-top:10px;width:100%;text-align:center}',
       '.tsp .yay{border-radius:16px;background:#E7F6EE;color:#0B8A4E;padding:12px 14px;font-size:16px;font-weight:800}',
       '.tsp .ld{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}',
-      '.tsp .ld span{font-size:14px;font-weight:800;border-radius:10px;padding:6px 10px;background:#F2F4F6;color:#4E5968}',
-      '.tsp .nm{font-size:14px;color:#4E5968;line-height:1.6}',
-      '.tsp .mu{font-size:13px;color:#8B95A1;margin-top:6px}'
+      '.tsp .ld span{font-size:15px;font-weight:800;border-radius:10px;padding:6px 10px;background:#F2F4F6;color:#4E5968}',
+      '.tsp .nm{font-size:15px;color:#4E5968;line-height:1.6}',
+      '.tsp .mu{font-size:15px;color:#8B95A1;margin-top:6px}'
     ].join('\n');
     d.head.appendChild(st);
   }

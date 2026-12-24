@@ -182,16 +182,17 @@ async function run(role) {
 
   /* ── [5] 이음 ── */
   head('[5] 이음');
-  /* ★ 짓는 줄 한 군데만 봅니다 — helloHtml · yrvHtml 은 <b>정의</b>가 파일 앞에 있어,
-       그냥 indexOf 하면 함수 정의 자리를 짚습니다 (실제로 그래서 한 번 헛울었습니다). */
+  /* ★ 2026-12-24 모아 붙이며 — 이 줄은 처음에 소스 글자를 통째로, 다음엔 「인사 묶음
+       바로 밑」 을 못 박아 두었습니다. 둘 다 <b>지금 어떻게 생겼는가</b>였습니다 (8번 ★).
+       ☀ 카드가 인사 밑에 서니 단계별 위 칸이 여섯이 되어 사장님 규칙 셋이 깨져
+       (check-todaytop · check-jvbflow · check-easy) <b>단계별·600클럽 아래로 내렸습니다.</b>
+       이 자가 지켜야 할 것은 자리가 아니라 ① 오늘 화면이 <b>부른다</b>는 것과
+       ② <b>T 로 감싸</b> 못 그려도 화면이 안 깨진다는 것입니다 — 그 둘만 잽니다.
+       ⚠ 자리는 이 자가 아니라 check-todaytop(단계별 위엔 다섯까지)이 지킵니다 — 한 곳만 (5번). */
   var _ret = HV2.slice(HV2.indexOf('return topHtml()'));
   _ret = _ret.slice(0, _ret.indexOf('layCol(LY.R') + 40).replace(/\/\*[\s\S]*?\*\//g, '');
   var _st = _ret.search(/T\(function \(\) \{ return g\.TSTEP \? g\.TSTEP\.html\(\) : ''; \}, ''\)/);
-  var _he = _ret.indexOf('helloHtml(L)'), _yr = _ret.search(/\b(yrvHtml|jvHtml)\b/), _lc = _ret.indexOf('layCol(');
-  var _mid = _st > 0 && _he >= 0 ? _ret.slice(_he + 12, _st) : 'x(';
-  is(_st > 0 && _he >= 0 && _st > _he && (_yr < 0 || _st < _yr) && (_lc < 0 || _st < _lc) &&
-     !/[A-Za-z_$][\w$]*\s*\(/.test(_mid.replace(/\b(whoHtml|jvbHtml|shortNote)\s*\(\)/g, '')),
-     '새 「오늘」 인사 묶음 바로 밑에서 부름(못 그려도 화면은 안 깨짐 — T 로 감쌌)');
+  is(_st > 0, '새 「오늘」 이 T 로 감싸 부름 (못 그려도 화면은 안 깨짐)');
   const iH = IDX.indexOf('<script src="home-v2.js"></script>'), iQ = IDX.indexOf('<script src="today-quotes.js"></script>'), iS = IDX.indexOf('<script src="today-step.js"></script>');
   is(iH > 0 && iQ > iH && iS > iQ, 'index.html 이 home-v2 → today-quotes → today-step 차례로 실음');
   const code = STEP.replace(/\/\*[\s\S]*?\*\//g, '');
