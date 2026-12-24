@@ -20,9 +20,10 @@
      [2] ★★ <b>EUC-KR</b> — 윈도우 엑셀의 「CSV(쉼표로 분리)」 는 UTF-8 이
          아닙니다. utf-8 로 읽으면 이름이 통째로 깨져 사장님은 「앱이
          고장났다」 고 보십니다. 깨진 글자를 보고 되읽나.
-     [3] ★★ <b>주민등록번호를 안 받나</b> (사장님 규칙) — 머리글이 주민이면
-         고를 수 없게 잠기나 · 미리보기에 번호가 안 찍히나 · 다른 칸에 섞여
-         있으면 지워서 담나 · 서버로 나가는 글에 번호가 없나
+     [3] ★★ <b>주민등록번호를 서버로 안 보내나</b> (사장님 규칙 「서버 호출 0번」) — 배정 DB 로 넣을 때는
+         머리글이 주민이면 잠기나 · 고객 365일로 넣을 때는 <b>이 기기에만</b> 받는 칸으로 가나(판 X1162 ·
+         자세한 왕복은 check-xlsrrn) · 미리보기에 번호가 안 찍히나 · 다른 칸에 섞여 있으면 지워서 담나 ·
+         서버로 나가는 글에 번호가 없나
      [4] ★ 값을 <b>지어내지 않나</b> (1번) — 못 읽은 칸은 아예 안 보내나
          (0 으로 보내면 「소득이 0원」 이 됩니다) · 생년 네 꼴을 다 읽나 ·
          <b>나이를 생년으로 고쳐 적지 않나</b>
@@ -295,8 +296,13 @@ const CSVTXT = '고객명,연락처,성별\n홍길동,010-1111-2222,남\n홍길�
   const R = await p.evaluate(() => {
     const H = CIMP.head, out = { lock: -1, pick: '', shown: '', payHas: false };
     for (let j = 0; j < H.length; j++) if (H[j] === '주민번호') out.lock = j;
-    out.pick = CIMP.map[out.lock] === '' ? '안 가져옴' : ('?' + CIMP.map[out.lock]);
+    /* 🔒 판 X1162 — 고객 365일로 넣을 때는 <b>이 기기에만</b> 받는 rrn 칸으로 갑니다(사장님 말씀 2026-12-24).
+       배정 DB 로 넣을 때는 여전히 잠깁니다 — 아래 locked 는 그 쪽으로 바꿔 재고 돌려 놓습니다. */
+    out.pick = CIMP.map[out.lock] === 'rrn' ? 'rrn' : ('?' + CIMP.map[out.lock]);
+    var d0 = CIMP.dest; CIMP.dest = 'db';
     out.locked = cimpLocked('주민번호') && cimpLocked('주민등록번호') && cimpLocked('RRN');
+    CIMP.dest = d0;
+    out.cliOpen = !cimpLocked('주민번호') && cimpLocked('여권') && cimpLocked('계좌');
     out.html = document.querySelector('.cimp-box').innerHTML;
     /* ⚠ 처음에 /850312/ 로 찾다가 <b>제 도움말</b>에 적힌 보기 글자를 잡아
        헛 빨간불을 켰습니다. 재야 하는 것은 앞 여섯 자리가 아니라 <b>주민번호
@@ -333,8 +339,9 @@ const CSVTXT = '고객명,연락처,성별\n홍길동,010-1111-2222,남\n홍길�
   is(SHOW.nm.t === '홍길동' && !SHOW.nm.raw, '그대로인 칸에는 <b>날값을 또 안 적는다</b>');
 
   is(R.lock === 7, '주민번호 칸을 찾았다');
-  is(R.locked, '주민·주민등록번호·RRN 을 다 잠근다');
-  is(R.pick === '안 가져옴', '그 칸은 <b>안 가져옴</b>으로 고정 (받음 ' + R.pick + ')');
+  is(R.locked, '<b>배정 DB</b> 로 넣을 때는 주민·주민등록번호·RRN 을 다 잠근다');
+  is(R.cliOpen, '고객 365일로 넣을 때는 주민번호만 열고 <b>여권 · 계좌는 그대로 잠근다</b> (판 X1162)');
+  is(R.pick === 'rrn', '그 칸은 <b>🔒 주민번호 (이 기기에만)</b> 으로 잡힌다 (받음 ' + R.pick + ')');
   is(R.shown === '안 찍힘', '미리보기에도 번호가 <b>안 찍힌다</b> (받음 ' + R.shown + ')');
   is(!/850312/.test(R.erase) && /주민번호 지움/.test(R.erase), '다른 칸에 섞여 있으면 지운다 — ' + R.erase);
   is(R.keepTel === '010-1111-2222', '전화번호는 <b>안 지운다</b> — 헛것을 안 잡는다 (8번)');

@@ -658,7 +658,7 @@
       '.hv2 .qb2{display:flex;gap:8px;margin-top:10px}',
       '.hv2 .qb2 .go,.hv2 .qb2 .gr{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;text-decoration:none;border:0}',
       '.hv2 .qb2 .go{flex:1;background:var(--blue,#3182F6);color:#fff}.hv2 .qb2 .gr{flex:0 0 112px;background:#F2F4F6;color:var(--sub,#4E5968)}',
-      /* 📰 판 X1158 — 뉴스 문은 그림만 — 세 단추가 한 줄에 들어가야 키가 0px 입니다(글자를 두었더니 줄이 접혀 23px 늘었습니다).
+      /* 📰 판 X1165 — 뉴스 문은 그림만 — 세 단추가 한 줄에 들어가야 키가 0px 입니다(글자를 두었더니 줄이 접혀 23px 늘었습니다).
      읽어 주는 이름표(aria-label)는 그대로 두어 무엇인지 알 수 있게 합니다. */
       '.hv2 .qb2 .gr.nw{flex:0 0 44px;font-size:20px;line-height:1;padding:0}',
       /* 큰 단추 글은 한 줄로 — 세 칸이 되면서 「보낼 말 / 고르기」 로 접혔습니다. */
@@ -3011,7 +3011,7 @@
       var CK1 = dk ? null : T(function () { return g.hmChkSay(x); }, null);
       /* 💬 판 X1106 — 큰 단추가 「📞 전화 걸기」 인 분(폰 · 번호 있음)은 보낼 말로 가는 길이 없었습니다 — 그때만 꺼낼 한 줄 칸에 두고, 🩺 읽은 증권 칸이 그 자리를 대신했으면 그 밑에 둡니다 (6번 · 꼴은 .qpick 한 곳). */
       var one1 = CK1 ? (chkHtml(CK1) + (tel0 && key ? '<div class="qpick-r"><button type="button" class="qpick" onclick="HOME_V2.pick(\'' + Q(key) + '\')">💬 보낼 말 고르기 ›</button></div>' : '')) : T(function () { return doorHtml(x, key, !!tel0); }, '');
-      /* 📰 판 X1158 — 사장님 말씀 (2026-12-24) 「여기서 사용하는 화면을 바로 보거나 이미지 띄우고
+      /* 📰 판 X1165 — 사장님 말씀 (2026-12-24) 「여기서 사용하는 화면을 바로 보거나 이미지 띄우고
          바로 연락할수 있도록」. 뉴스 줄은 아래 newsHtml 에 있었는데, 이 가지가 여기서 먼저
          돌아가 — 판 X1061 에서 칸을 걷어낸 뒤로는 폰·PC 어디서도 <b>한 번도 안 섬니다</b>.
          (cusOverTry 가 서면 참이라 지금은 늘 이쪽입니다.) 같은 문을 여기에도 달아 둡니다.
@@ -3096,7 +3096,7 @@
      고르는 자는 아침 미션 「이 분께 보낼 소식」 과 같은 ccNewsIdx(관심 갈래 ccFitOf × 받아 둔 뉴스 NLIVE) · 누르면 있던 ccNews(복사).
      고객 365일 고객만(배정 DB 줄은 관심을 몰라 안 섬) · 뉴스를 아직 못 받았거나 맞는 기사가 없으면 줄을 안 세움 — 소식을 지어내지 않습니다. */
   function cliOf(x) { return (x && x.id && x.k !== 'db' && x.k !== 'my') ? x.id : ''; }
-  /* 📰 판 X1158 — 카드 단추 줄(.qb2) 안의 뉴스 문. <b>가로줄이라 홈 화면 키가 0px 늘어납니다</b>
+  /* 📰 판 X1165 — 카드 단추 줄(.qb2) 안의 뉴스 문. <b>가로줄이라 홈 화면 키가 0px 늘어납니다</b>
      — 「창 줄이기부터해」(2026-12-12 · check-lowtrim)를 깨지 않고 넣는 길입니다.
      한 줄로 따로 세워 봤더니 아래쪽 키가 1247px 로 <b>한도(1210)를 37px 넘었습니다</b>.
      ★ 글자는 가리지 않고 큰 글씨로 두되, 좀은 폰에서는 그림만 — 누르는 것은 44px 넘게 (판 X1071).
@@ -3108,7 +3108,7 @@
   }
   function newsHtml(x) {
     var id = cliOf(x);
-    /* 📰 판 X1158 — 사장님 말씀 (2026-12-24) 「애써 뉴스랑 한장뉴스 만드는거 다 보냈는데,
+    /* 📰 판 X1165 — 사장님 말씀 (2026-12-24) 「애써 뉴스랑 한장뉴스 만드는거 다 보냈는데,
        여기서 사용하는 화면을 <b>바로 보거나 이미지 띄우고 바로 연락</b>할수 있도록」.
        ★ 전에는 문이 <b>카드에 아예 안 섬니다</b> — 두 가지 이유가 같이 있었습니다:
          ① 뉴스 파일(apex-insight-news.js)은 늦게 읽힙니다. 첫 그리기 때는 INW_NWS 가 아직 없어
@@ -6544,7 +6544,7 @@
     pcBoard: pcBoard, pcEdit: pcEdit, pcCf: pcCf, pcPut: pcPut, pcRun: pcRun, pcGo: pcGo,   /* 📝 판 X1039 */
     numQ: function (q) { var i = el('hv2Num'); if (i) i.value = q; },
     ta: function (key) { try { g.HM_TAMSG.openTa(key); } catch (e) { try { g.go('ta_script'); } catch (e2) {} } },
-    /* 📰 판 X1158 — 뉴스 창을 여는 길. 아직 못 읽었으면 그렇다고 말합니다 (1번). */
+    /* 📰 판 X1165 — 뉴스 창을 여는 길. 아직 못 읽었으면 그렇다고 말합니다 (1번). */
     news: function (cid) {
       if (typeof g.inwNwsOpen === 'function') { try { g.inwNwsOpen('', cid || ''); return; } catch (e) {} }
       try { g.toast('뉴스를 아직 읽는 중이에요 — 잠시 뒤에 다시 눌러 주세요'); } catch (e) {}

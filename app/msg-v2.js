@@ -93,7 +93,7 @@
       '#mv2Sheet .btn.sm{background:#1A73E8;color:#fff}',
       '#mv2Sheet .btn.g{background:#fff;color:var(--ink)}',
       '#mv2Sheet .btn.ok{background:var(--ink);color:#fff}',
-      /* 📞 판 X1158 — 전화는 <a href="tel:"> 라 단추와 같은 꼴을 입혀 줍니다 (글씨 15px · 판 X1071) */
+      /* 📞 판 X1165 — 전화는 <a href="tel:"> 라 단추와 같은 꼴을 입혀 줍니다 (글씨 15px · 판 X1071) */
       '#mv2Sheet .btn.tel{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#fff;color:var(--blue, #1A56DB);border-color:var(--blue, #1A56DB);font-weight:800}',
       '#mv2Sheet .empty{background:#fff;border-radius:16px;padding:18px;margin-top:12px;color:var(--sub2);text-align:center}',
       /* 🖼 판 X1117 — 그림 한 장 미리 보기. 속(.pic)은 720px 그대로 두고 겉(.picw)이 줄여 보입니다 —
@@ -207,7 +207,7 @@
     h += ch === 'kakao'
       ? '<button type="button" class="btn kk" onclick="MSG_V2.go()">💬 복사하고 카톡에 붙여 넣기</button>'
       : '<button type="button" class="btn sm" onclick="MSG_V2.go()">✉️ 문자 앱으로 보내기</button>';
-    /* 📞 판 X1158 — 사장님 말씀 (2026-12-24) 「여기서 사용하는 화면을 바로 보거나
+    /* 📞 판 X1165 — 사장님 말씀 (2026-12-24) 「여기서 사용하는 화면을 바로 보거나
        이미지 띄우고 <b>바로 연락</b>할수 있도록」. 글과 그림은 위에 다 있는데 여기서
        전화를 못 걸었습니다 — 번호를 <b>이미 들고서도</b> 문자에만 쏰습니다(sms:).
        ★ 번호가 없으면 단추를 안 세웁니다 — 눌렀는데 아무 일도 안 일어나면 안 됩니다 (1번).
