@@ -59,7 +59,7 @@ const srv = http.createServer((q, s) => {
        광고심의 규정이 정한 색입니다. #FEF9EE(10곳)·#FFFBF5(4곳)·#FFFBEB(140곳)이
        그래서 그대로 남아 있습니다. <b>수를 내리려고 뜻을 덮지 않습니다</b> (1번).
      ★ 주석과 판 안내글은 <b>한 글자도 안 건드렸습니다</b> — 거기 적힌 색은 지난 자취입니다. */
-const BASE = { 묻힌상자: 0, 거의같은색: 83 };
+const BASE = { 묻힌상자: 0, 거의같은색: 83, 이름있는데손으로: 423 };
 /* ★ 165 → 142 · 2026-10-30 (판 X262 · 사장님 말씀 「반만 11개중에 지금 고칠수
    있는거 다 고쳐줘」) — <b>스무 가지(260곳)</b>를 더 모았습니다. 고친 것이 없는데
    내려 적은 것이 아닙니다: 자가 「142 로 내려 주십시오」 라고 적어 주었습니다.
@@ -501,6 +501,62 @@ const SCAN = ([tab, page]) => {
        <b>뜻만 남아야</b> 합니다. 고객 앞에서 종이로 내미는 앱입니다.
      ★ 그래서 묻는 것은 하나입니다 — <b>바탕색이 흰색이 아닌 칸은 글자도
        함께 들고 있나.</b> 색이 사라져도 읽을 수 있어야 합니다.             */
+  /* ===================================================================
+     [5-3] \u2605\u2605 <b>ui.css \uac00 \uc774\ubbf8 \uc774\ub984\uc744 \uac00\uc9c4 \uc0c9\uc744 \uc190\uc73c\ub85c \ub2e4\uc2dc \uc801\uc9c0 \uc54a\ub294\ub2e4</b> (\ud310 X1182)
+
+     \uc0ac\uc7a5\ub2d8 \ub9d0\uc500 \u300c\uc0c9\uc0c1\ubd80\ud130 \uc880 \ubcc0\uacbd\ud574\ubd10 \uc774\uac70 \uc544\ub2c8\uc794\uc544\u300d (X08 \u00b7 X453 \u2014 \ub450 \ubc88).
+
+     \u26a0 \uc704 [5] \uc640 <b>\ubcf4\ub294 \uac83\uc774 \ub2e4\ub985\ub2c8\ub2e4</b> (5\ubc88 \u2014 \uac19\uc740 \uac83\uc744 \ub450 \uace3\uc5d0\uc11c \uc138\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4).
+       \u00b7 [5]   = index.html \uc758 :root \uc640 <b>\uac70\uc758</b> \uac19\uc740 \uc0c9\uc774 <b>\uba87 \uac00\uc9c0</b>\uc778\uac00
+       \u00b7 [5-3] = ui.css \uac00 <b>\ub611\uac19\uc740 \uac12\uc73c\ub85c \uc774\ub984\uc744 \uac00\uc9c4</b> \uc0c9\uc744 <b>\uba87 \ubc88</b> \uc190\uc73c\ub85c \uc801\uc5c8\ub098
+
+     \u2605 \uc65c [5] \ub9cc\uc73c\ub85c\ub294 \ubaa8\uc790\ub790\ub098 \u2014 2026-12-25 \uc5d0 <b>514\ubc88\uc744 \uc774\ub984\uc73c\ub85c \ubc14\uafe8\ub294\ub370
+       [5] \uc758 \uc218\ub294 83 \uc5d0\uc11c \ud55c \ub208\uae08\ub3c4 \uc548 \uc6c0\uc9c1\uc600\uc2b5\ub2c8\ub2e4.</b> \uac19\uc740 \uc0c9\uc774 JS \uae00 \uc548\uc5d0
+       \ud55c \ubc88\ub9cc \ub0a8\uc544\ub3c4 [5] \ub294 \uadf8 \uc0c9\uc744 \uadf8\ub300\ub85c \uc140\ub2c8\ub2e4. \u300c\uac00\uc9c0 \uc218\u300d \ub294 \uc904\uc5c8\ub294\uc9c0\ub97c
+       \uc548 \ub9d0\ud574 \uc90d\ub2c8\ub2e4. \uadf8\ub798\uc11c <b>\ubc88 \uc218</b>\ub97c \uc7ac\ub294 \uce78\uc744 \ub530\ub85c \ub450\uc5c8\uc2b5\ub2c8\ub2e4 (0-1\ubc88).
+
+     \u2605 \uc804\ubd80 0 \uc774 \ub420 \uc218\ub294 <b>\uc5c6\uc2b5\ub2c8\ub2e4</b> \u2014 \ub530\uc634\ud45c \uc548(JS \uac12) \u00b7 canvas \u00b7 SVG \uc18d\uc131 \u00b7
+       \ub530\ub85c \uc120 \ubb38\uc11c(\uc778\uc1c4 \ucc3d)\uc5d0\ub294 var() \uac00 \uc548 \ub4ed\ub2c8\ub2e4. \uac70\uae30\ub294 \uc190\uc73c\ub85c \uc801\ub294 \uac83\uc774 \ub9de\uc2b5\ub2c8\ub2e4.
+       \uae30\uc900\uc120\uc740 <b>\ub298\uc9c0 \ub9d0\ub77c</b>\ub294 \uc904\uc774\uc9c0 0 \uc73c\ub85c \uac00\ub77c\ub294 \uc904\uc774 \uc544\ub2d9\ub2c8\ub2e4 (8\ubc88 \u2014 \ud5db\uac83\uc744 \uc548 \uc7a1\uc2b5\ub2c8\ub2e4).
+     =================================================================== */
+  console.log('\n[5-3] \u2605\u2605 ui.css \uac00 <b>\uc774\ubbf8 \uc774\ub984\uc744 \uac00\uc9c4 \uc0c9</b>\uc744 \uc190\uc73c\ub85c \ub2e4\uc2dc \uc801\uc9c0 \uc54a\ub294\ub2e4');
+  {
+    const fsx = require('fs'), pathx = require('path');
+    const cssT = fsx.readFileSync(pathx.join(ROOT, 'app/ui.css'), 'utf8');
+    const NAMED = {};
+    (cssT.match(/--t-[a-z0-9-]+\s*:\s*#[0-9A-Fa-f]{6}/g) || []).forEach(mm => {
+      const q = mm.split(/\s*:\s*/), hv = q[1].toUpperCase();
+      if (!NAMED[hv]) NAMED[hv] = q[0].trim();
+    });
+    const src = fsx.readFileSync(pathx.join(ROOT, 'app/index.html'), 'utf8');
+    /* \uc8fc\uc11d\uacfc \ud310 \uc548\ub0b4\uae00\uc740 \ube80\ub2e4 \u2014 \uac70\uae30 \uc801\ud78c \uc0c9\uc740 \uc9c0\ub09c \uc790\ucde8\uc785\ub2c8\ub2e4 */
+    const skip = [];
+    [/\/\*[\s\S]*?\*\//g, /<!--[\s\S]*?-->/g].forEach(r => {
+      let x; while ((x = r.exec(src))) skip.push([x.index, x.index + x[0].length]);
+    });
+    const hid = i => skip.some(c => i >= c[0] && i < c[1]);
+    let hand = 0; const per = {};
+    let rx = /#[0-9A-Fa-f]{6}\b/g, mm2;
+    while ((mm2 = rx.exec(src))) {
+      const hv = mm2[0].toUpperCase();
+      if (!NAMED[hv] || hid(mm2.index)) continue;
+      hand++; per[NAMED[hv]] = (per[NAMED[hv]] || 0) + 1;
+    }
+    is(NAMED && Object.keys(NAMED).length >= 20,
+       '  ui.css \uc5d0\uc11c \uc774\ub984 \uac00\uc9c4 \uc0c9\uc744 <b>\ucc3e\uc558\ub2e4</b> \u2014 ' + Object.keys(NAMED).length +
+       '\uac00\uc9c0 (0\uac00\uc9c0\uba74 \uc790\uac00 \ubabb \ucc3e\uc740 \uac83\uc785\ub2c8\ub2e4 \u00b7 8\ubc88)');
+    is(hand <= BASE.\uc774\ub984\uc788\ub294\ub370\uc190\uc73c\ub85c,
+       '  \u2605 \uc774\ub984\uc774 <b>\uc788\ub294\ub370 \uc190\uc73c\ub85c \uc801\uc740 \uc790\ub9ac</b>\uac00 ' + hand + '\ubc88 \u2014 \uae30\uc900\uc120 ' +
+       BASE.\uc774\ub984\uc788\ub294\ub370\uc190\uc73c\ub85c + '. \ub298\uba74 \uc0c9\ud45c\uac00 \ub2e4\uc2dc \ub450 \ubc8c\uc774 \ub429\ub2c8\ub2e4 (5\ubc88)',
+       '\ub9ce\uc740 \uc21c\uc11c ' + Object.keys(per).sort((a, b) => per[b] - per[a]).slice(0, 4)
+         .map(t => t + ' ' + per[t] + '\ubc88').join(' \u00b7 '));
+    if (hand < BASE.\uc774\ub984\uc788\ub294\ub370\uc190\uc73c\ub85c)
+      console.log('      \u00b7 \uae30\uc900\uc120\ubcf4\ub2e4 ' + (BASE.\uc774\ub984\uc788\ub294\ub370\uc190\uc73c\ub85c - hand) +
+        '\ubc88 \uc801\uc2b5\ub2c8\ub2e4 \u2014 BASE \ub97c ' + hand + ' \ub85c \ub0b4\ub824 \uc8fc\uc2ed\uc2dc\uc624');
+    console.log('      \u00b7 \ub0a8\uc740 \uc790\ub9ac\ub294 <b>\ub530\uc634\ud45c \uc548(JS \uac12) \u00b7 canvas \u00b7 SVG \uc18d\uc131 \u00b7 \uc778\uc1c4 \ucc3d</b> \uc785\ub2c8\ub2e4 \u2014');
+    console.log('        \uac70\uae30\uc5d4 var() \uac00 \uc548 \ub4ed\ub2c8\ub2e4. \uc904\uc774\ub824\uba74 \uc0c9\uc744 <b>\uc77d\ub294 \uc790\ub9ac \ud558\ub098</b>\ub97c \uba3c\uc800 \uc138\uc6cc\uc57c \ud569\ub2c8\ub2e4 (5\ubc88).');
+  }
+
   const IDXP = require('fs').readFileSync(require('path').join(ROOT, 'app/index.html'), 'utf8');
   console.log('\n[5-2] ★★ <b>뜻은 색이 아니라 글자가 나른다</b> — 색이 사라져도 읽힌다');
   {
