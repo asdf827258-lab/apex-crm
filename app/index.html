@@ -33691,8 +33691,9 @@ function cimpSortHtml(){
      ' onclick="cimpGo()">'+(CIMP.busy==='save'
         ?('넣는 중… '+CIMP.at+'/'+CIMP.of)
         :(P.length?('👤 내 고객으로 '+P.length+'명 넣기'+((CIMP.fill&&FI.put.length)?(' · 갈래 '+FI.put.length+'분'):''))
-                  :((CIMP.fill&&FI.put.length)?('🗂 이미 계신 '+FI.put.length+'분에게 <b>갈래 붙이기</b>'+(RF.put.length?(' · 🔒 주민번호 '+RF.put.length+'분'):''))
-                                              :('🔒 이미 계신 '+RF.put.length+'분께 <b>주민번호 채우기</b>'))))+'</button>'+
+                  /* 🔒 판 X1162 — 주민번호만 채우는 때만 그 말을 합니다. 채울 분이 0이면 예전 단추 글 그대로(「0분께」 라고 안 적음 · 1번) */
+                  :((RF.put.length&&!(CIMP.fill&&FI.put.length))?('🔒 이미 계신 '+RF.put.length+'분께 <b>주민번호 채우기</b>')
+                                              :('🗂 이미 계신 '+FI.put.length+'분에게 <b>갈래 붙이기</b>'+(RF.put.length?(' · 🔒 주민번호 '+RF.put.length+'분'):'')))))+'</button>'+
      '</div>'+
      '<div class="cimp-n">들어가는 곳: <b>고객 365일</b>. 서버에는 <b>가린 이름</b>만 가고 '+
      '실명은 이 기기에만 둡니다. 배정 DB 한도에는 <b>안 셉니다</b>.</div>';
