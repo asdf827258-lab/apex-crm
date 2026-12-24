@@ -3316,6 +3316,8 @@ body.insight-mode #insightScreen{display:block;}
 <script src="am-v2.js"></script>
 <!-- 📱 폰 확인 한 장 (판 X576) — ?pchk=1 또는 🙋 나(대표만) · 결과는 내 설정 한 줄(user_prefs kv.pchk) -->
 <script src="pchk-v2.js"></script>
+<!-- 💛 팀원 누적 숫자로 격려 + 오늘 할 일 + 폰 알람 (판 X1154) — 팀 아침 점검 카드 · 오늘의 미션 맨 위 한 칸 · 서버 알람(push-core carePush)이 같이 씀(규칙 · 읽기 · 보내기 한 곳) -->
+<script src="team-care.js"></script>
 <script src="hm-door-top.js"></script>
 <!-- 🎬 발표 덱 트랙 표 — 계산기와 <b>같은 한 파일</b>을 봅니다 (판 X333).
      사장님 말씀 「오늘 에서 AP, PC 에서 각자 뜰 수 있도록 각 파트별로 다
@@ -9656,7 +9658,7 @@ function osCliSince(sb,fromDay,who){
    고객 목록은 그중 id·name 만 씁니다 (5번). */
 function osProfAll(sb){
   return osQOnce('profiles:all',function(){
-    return sb.from('profiles').select('id,name,role,active,workspace').order('name')
+    return sb.from('profiles').select('id,name,role,active,workspace,team_id').order('name')
       .then(function(r){return r;},function(e){return {error:e||{message:'실패'}};});
   });
 }
@@ -23778,8 +23780,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-24 02:40';
-var APP_BUILD_NOTE='📦 <b>여러 갈래를 한꺼번에 올렸습니다 — 판 열.</b> ☀ 오늘의 한 걸음(X1150·X1153 · 단계별·600클럽 <b>아래</b>에 · 처음엔 접혀 있고 「📈 오늘의 사다리 보기」 로 폅니다) · 📊 팀 관리판(X1152) · 👤 고객 한 분을 가이드북대로 ▶ 따라하기(X945 · 「🪪 내 고객으로」 를 눌러도 <b>창이 안 바뀝니다</b>) · 🗑 제안서 지우기(X1147) · 📷 블로그 사진 1080×1080(X1148) · ↔ 묶음 판 옆으로(X1149) · ☎️ TA 스크립트(X1006) · 👥 활동 없는 팀원 → 할 일(X889) · 📣 설명회 한 장(X890) · 🧮 계산기 세 곳 정리(X1089).';
+var APP_BUILD='2026-12-24 14:00';
+var APP_BUILD_NOTE='☀️ <b>팀 아침 점검 = 팀원마다 누적 숫자 · 격려 · 오늘 할 일 + A+World 업적</b>(판 X1154 · 사장님 말씀 「팀원의 그동안 누적된 데이터로 격려 + 오늘 해야 될 것들을 개별적으로」 · 「응, CRM도」) — 팀장 · 지점장은 <b>우리 팀만</b>, 대표는 전 지점. 업적은 마지막으로 읽은 날짜와 같이 보이고 팀원에게는 안 보입니다. 🙋 도와주세요 → 그 팀 팀장 폰 알람 · 📋 카톡 문구 복사.';
 
 
 
@@ -27575,6 +27577,7 @@ function gbLoad(){
     GB.teamOf={};
     if(!r[2].error)(r[2].data||[]).forEach(function(m){GB.teamOf[m.member_id]=m.team_id;});
     gbOrgFill(r[10]);
+    GB.profTeam={};(r[0].data||[]).forEach(function(p){if(p&&p.team_id)GB.profTeam[p.id]=p.team_id;});   /* 판 X1154 — 직원 정보 팀(팀 아침 점검이 소속표 빈 분에게만 씀 · 다른 화면은 그대로) */
     var att=r[3].error?[]:(r[3].data||[]);
     var calls=r[4].error?null:(r[4].data||[]);
     var cli=r[5].error?null:(r[5].data||[]);

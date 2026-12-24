@@ -178,11 +178,18 @@
     d.head.appendChild(st);
   }
 
+  /* 판 X1154 — 오늘 받은 가장 새 한마디는 오늘의 미션 맨 위 💛 칸(team-care.js)에 이미 서 있음 → 여기서는 그 하나만 뺌(같은 글 두 번 안 섬 · 부탁 · 지난 것은 그대로) */
+  function reqsHere(L, care, now) {
+    if (!care) return L;
+    var d0 = dayStartMs(now), top = null;
+    L.forEach(function (r) { var t = r && r.kind === 'nudge' ? Date.parse(r.created_at) : NaN; if (t >= d0 && (!top || t > Date.parse(top.created_at))) top = r; });
+    return top ? L.filter(function (r) { return r !== top; }) : L;
+  }
   function rqHtml() {
-    var h = '';
-    if (S.reqs.length) {
+    var h = '', L = reqsHere(S.reqs, !!g.TEAM_CARE, Date.now());
+    if (L.length) {
       h += '<div class="sec"><div class="sh">💬 받은 한마디</div>';
-      S.reqs.forEach(function (r) {
+      L.forEach(function (r) {
         var id = E(r.id);
         h += '<div class="rq"><div class="who">' + E(r.from_name || '보낸 분') + (r.kind === 'ask' ? ' · 부탁' : '') + '</div>' +
           '<div class="tx">' + E(r.text) + '</div>' +
