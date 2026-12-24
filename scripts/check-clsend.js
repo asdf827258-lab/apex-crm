@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · ＋ 판 X1166 📋 보내기 전 점검 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -37,6 +37,8 @@ if (RV === 145) JS = JS.replace("if (m.r && S.kind !== 'acc') return;", "");
 if (RV === 146) JS = JS.replace("appHtml() + bulkHtml() + '</div>';", "bulkHtml() + '</div>';");
 if (RV === 148) JS = JS.replace("appHtml() + bulkHtml() + '</div>';", "appHtml() + '</div>';");
 if (RV === 149) JS = JS.replace("var p = hash && P[hash];", "var p = P[nm];");
+if (RV === 151) JS = JS.replace("    h += preHtml(k);\n", "");
+if (RV === 152) JS = JS.replace("var made = mine.some(", "var made = false && mine.some(");
 if (RV === 150) JS = JS.replace("if (t.f.length && !t.pre) { r.hand.push(p.co); return; }", "");
 if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
@@ -1021,6 +1023,25 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
       is(!!BL && /if \(t\.f\.length && !t\.pre\) \{ r\.hand\.push/.test(BL), '  손으로 놓은 칸 자리가 있는 회사는 묻지 않고 덮지도 않는다');
       is(!!BL && !/fetch\(|[^.]\bcall\(|osClient|apex_user_kv/.test(BL) && /idbDo\('readwrite'/.test(BL), '  양식은 이 기기 서랍(indexedDB)에만 — 서버로 안 간다 (9번)');
     } else is(false, '  bulkHtml 을 못 찾았습니다');
+    /* 📋 판 X1166 — 보내기 전 점검. 채운 청구서를 묶음에 안 넣고 보내면 청구서 없이 서류만 나갔습니다 */
+    if (typeof T.preList === 'function') {
+      const S = T.S, k = T.keyOf('현대해상'), keep = { real: S.real, sign: S.sign, files: S.files, kind: S.kind, cos: S.cos.slice() };
+      S.forms[k] = { pages: ['data:,'], sha: '' }; T.tplSet(k, { f: [{ k: 'nm', x: .1, y: .1, pg: 0 }, { k: 'memo', x: .1, y: .2, pg: 0, r: 1 }] });
+      S.real = false; S.sign = ''; S.files = []; S.kind = '';
+      const L0 = T.preList(k), t0 = L0.map(x => (x.ok ? 'O ' : 'X ') + x.t + (x.fix || '')).join('\n');
+      is(L0.every(x => !x.ok) && /가린 이름/.test(t0) && /아직 묶음에 없습니다[^\n]*clsFormOut\('[^']+','add'\)/.test(t0) && /clsSign\(\)/.test(t0) && /서류\(/.test(t0) && /사고 칸은 <b>비워<\/b>/.test(t0),
+        '  아무것도 안 했으면 실명 · 채운 청구서(「➕ 넣기」 단추) · 서명 · 서류 · 질병/다침을 빠짐없이 짚는다');
+      S.real = true; S.sign = 'data:,'; S.kind = 'ill'; S.files = [{ made: 1, co: k, label: '보험금 청구서', pages: 1 }, { label: '진료비 영수증', pages: 1 }];
+      is(T.preList(k).every(x => x.ok) && /보내기 전 점검 <b>5 \/ 5<\/b> ✓/.test(T.preHtml(k)), '  다 하면 한 줄 「✓」 로 접힌다');
+      S.files = [{ made: 1, co: 'X다른회사', label: '보험금 청구서', pages: 1 }, { label: '진료비 영수증', pages: 1 }];
+      is(T.preList(k).some(x => !x.ok && /아직 묶음에 없습니다/.test(x.t)), '  다른 회사 묶음에 넣은 청구서는 이 회사 것으로 안 센다');
+      S.sign = ''; S.files = [{ label: '보험금 청구서', pages: 1 }, { label: '진단서', pages: 1 }];
+      is(T.preList(k).every(x => x.ok), '  서명한 종이 청구서를 찍어 넣었으면 청구서 · 서명은 됐다고 본다');
+      S.cos = [k]; S.sign = ''; S.files = [];
+      is(/📋 보내기 전 점검/.test(T.view()) && /막지는 않습니다/.test(T.view()), '  회사 카드 「묶음 만들기」 위에 선다 · 막지는 않는다');
+      T.tplSet(k, { f: [] }); delete S.forms[k]; Object.assign(S, { real: keep.real, sign: keep.sign, files: keep.files, kind: keep.kind, cos: keep.cos });
+    } else is(false, '  preList 를 못 찾았습니다');
+    is(/CH\[c\]\.t \+ roOf\(CH\[c\]\.t\)/.test(fnOf('coCard')) && /앱으로 보냈어요|roOf/.test(JS), '  「앱로」 가 아니라 「앱으로 보냈어요」');
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
     is(life >= 20 && lifeNeed > 0, '  생명보험 ' + life + '곳도 다 들어 있다 — 그중 팩스 번호 필요 ' + lifeNeed + '곳');
