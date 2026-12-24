@@ -502,7 +502,7 @@ const SCAN = ([tab, page]) => {
      ★ 그래서 묻는 것은 하나입니다 — <b>바탕색이 흰색이 아닌 칸은 글자도
        함께 들고 있나.</b> 색이 사라져도 읽을 수 있어야 합니다.             */
   /* ===================================================================
-     [5-3] \u2605\u2605 <b>ui.css \uac00 \uc774\ubbf8 \uc774\ub984\uc744 \uac00\uc9c4 \uc0c9\uc744 \uc190\uc73c\ub85c \ub2e4\uc2dc \uc801\uc9c0 \uc54a\ub294\ub2e4</b> (\ud310 X1182)
+     [5-3] \u2605\u2605 <b>ui.css \uac00 \uc774\ubbf8 \uc774\ub984\uc744 \uac00\uc9c4 \uc0c9\uc744 \uc190\uc73c\ub85c \ub2e4\uc2dc \uc801\uc9c0 \uc54a\ub294\ub2e4</b> (\ud310 X1185)
 
      \uc0ac\uc7a5\ub2d8 \ub9d0\uc500 \u300c\uc0c9\uc0c1\ubd80\ud130 \uc880 \ubcc0\uacbd\ud574\ubd10 \uc774\uac70 \uc544\ub2c8\uc794\uc544\u300d (X08 \u00b7 X453 \u2014 \ub450 \ubc88).
 
