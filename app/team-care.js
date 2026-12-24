@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   team-care.js — 💛 <b>팀원 누적 숫자로 격려 + 오늘 할 일</b> (판 X1038)
+   team-care.js — 💛 <b>팀원 누적 숫자로 격려 + 오늘 할 일</b> (판 X1154)
 
    사장님 말씀 (2026-12-18) 「팀원의 그동안 누적된 데이터로 격려 + 오늘 해야 될 것들을 개별적으로 알려 주고,
    그걸 팀별로 정리해 두는 것이 제일 중요」 → 시안(코드\팀관리_시안) 「응, 이대로」.
@@ -39,7 +39,7 @@
     var s = { wk: null, avg3: null, ap28: null, mc: null, cum: null, last: null, lastDays: null, prev: null, join: null, dayCalls: null, d14: null };
     if (calls) {
       var w0 = weekStart(now), p0 = w0 - 21 * DAY, a0 = now - 28 * DAY, wk = 0, pv = 0, ap = 0, last = null, dbs = {}, nDb = 0;
-      var b0 = dayStart(now) - 13 * DAY, d14 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   /* 📊 판 X1038 — 최근 14일 하루 통화(맨 끝 = 오늘) */
+      var b0 = dayStart(now) - 13 * DAY, d14 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   /* 📊 판 X1154 — 최근 14일 하루 통화(맨 끝 = 오늘) */
       calls.forEach(function (c) {
         var t = c && c.call_at ? Date.parse(c.call_at) : NaN; if (isNaN(t) || t > now) return;
         if (t >= b0) d14[Math.min(13, Math.floor((t - b0) / DAY))]++;
@@ -87,7 +87,7 @@
     if (!s.avg3) return null;
     var r = s.wk / s.avg3; return r >= 2 ? Math.floor(r) + '배' : (Math.round(r * 10) / 10) + '배';
   }
-  /* ── 📋 판 X1038 — 그 사람 <b>실제 일감</b>(앱이 이미 읽은 배정 DB 줄 AR.db 그대로 · 새로 안 읽음) ──
+  /* ── 📋 판 X1154 — 그 사람 <b>실제 일감</b>(앱이 이미 읽은 배정 DB 줄 AR.db 그대로 · 새로 안 읽음) ──
      rows = [{ who, name, appt, n, last, got, closed, cAt, k }] · k = 단계 칸(APEX_STAGE.posOf · 앱 쪽에서 붙임)
      · 오늘 약속 = 약속 시각이 오늘(KST)
      · 결과 안 적은 약속 = 지난 30일 안 약속인데 그날 · 그 뒤 통화 기록이 없음(계약 · 닫힘 · 청약/증권 칸은 뺌)
@@ -197,7 +197,7 @@
     if (call && !out.some(function (x) { return /^👉 지점장/.test(x.t); })) out[out.length - 1] = it.filter(function (x) { return /^👉 지점장/.test(x.t); })[0];
     return { cheer: c, todo: out.map(function (x) { return x.t; }), items: out, call: call, st: st };
   }
-  /* 📋 판 X1038 ＋ 사장님 말씀 (2026-12-18) 「카톡 문구 복사 단추 달고 머지해줘」 — 그 팀원 1:1 카톡에 붙일 글(복사만 · 저장 · 서버 없음)
+  /* 📋 판 X1154 ＋ 사장님 말씀 (2026-12-18) 「카톡 문구 복사 단추 달고 머지해줘」 — 그 팀원 1:1 카톡에 붙일 글(복사만 · 저장 · 서버 없음)
      · 부르는 이름 = 성 뺀 이름 + 님(세 글자 이상일 때 · 두 글자면 그대로)
      · 보통: 💛 격려 한 줄 + 할 일 최대 둘(이름 없는 쪽 p · 약속은 「14:00 약속 잘 다녀오기」) + 「막히면 편하게 말해 줘요 😊」
      · 🙋 도움 요청 · 💤 30일 넘게 쉰 분: 숫자 없이 한 줄(전화 먼저)
@@ -236,8 +236,19 @@
     if (!okP) { o.mc = null; o.cum = null; }
     return o;
   }
+  /* 🏅 판 X1154 — A+World 업적 더하기(고른 사람들 것만 · 숫자를 새로 짓지 않음). asof 가 섞이면 제일 최근 날짜 · 줄이 하나도 없으면 null */
+  function awSum(rows) {
+    var o = { n: 0, cnt: 0, hw: 0, asof: '', prev: '', ups: [] };
+    (rows || []).forEach(function (x) {
+      if (!x) return; o.n++; o.cnt += +x.cnt || 0; o.hw += +x.hw || 0;
+      if (String(x.asof || '') > o.asof) { o.asof = String(x.asof); o.prev = String(x.prev || ''); }
+      if (+x.up_cnt || +x.up_hw) o.ups.push({ id: x.owner_id, c: +x.up_cnt || 0, h: +x.up_hw || 0 });
+    });
+    o.ups.sort(function (a, b) { return b.h - a.h || b.c - a.c; });
+    return o.n ? o : null;
+  }
   function rank(s) { var st = states(s); for (var i = 0; i < ST_ORDER.length; i++) if (st.indexOf(ST_ORDER[i]) >= 0) return ST_ORDER[i] === 'rest' ? 9 : i; return 5; }
-  /* ── 🔔 판 X1038 — 폰 알람 글 · 누구에게(서버 push-core.js carePush 가 이 파일을 그대로 읽음 · 두 벌 안 둠) ──
+  /* ── 🔔 판 X1154 — 폰 알람 글 · 누구에게(서버 push-core.js carePush 가 이 파일을 그대로 읽음 · 두 벌 안 둠) ──
      · 💛 한마디 → 받은 팀원 한 사람 폰. 보내는 사람이 그분의 팀장 · 지점장(같은 팀) 또는 대표 · 관리자일 때만
        (= 앱의 apex_req_i_lead 와 같은 자: profiles.team_id 같음 · 또는 팀 소속표 team_members 같은 팀).
      · 🙋 도와주세요 → 그 팀원의 팀장 · 지점장(팀 소속표 기준 · 활동 중) 폰. ★ 대표 · 관리자 · 마스터에게는 안 보냄
@@ -288,7 +299,7 @@
     return '무엇을 울릴지 모릅니다';
   }
   var RULE = { kakaoText: kakaoText, callName: callName, canNudge: canNudge, helpTo: helpTo, pushNudge: pushNudge, pushHelp: pushHelp, careBad: careBad, CARE_BOSS: CARE_BOSS, CARE_LEAD: CARE_LEAD, CARE_WIN: CARE_WIN, GO_MINE: GO_MINE, goHelp: goHelp,
-    stat: stat, states: states, chipOf: chipOf, say: say, mask: mask, work: work, jobs: jobs, tpOf: tpOf, c6Month: c6Month, nudgeText: nudgeText, praiseText: praiseText, teamSum: teamSum, rank: rank, ST: ST, ST_ORDER: ST_ORDER, dayStart: dayStart, weekStart: weekStart, kDay: kDay, md: md, ymOf: ymOf };
+    stat: stat, states: states, chipOf: chipOf, say: say, mask: mask, work: work, jobs: jobs, tpOf: tpOf, c6Month: c6Month, nudgeText: nudgeText, praiseText: praiseText, teamSum: teamSum, awSum: awSum, rank: rank, ST: ST, ST_ORDER: ST_ORDER, dayStart: dayStart, weekStart: weekStart, kDay: kDay, md: md, ymOf: ymOf };
   if (typeof module !== 'undefined' && module.exports && !g.document) { module.exports = RULE; return; }
 
   /* ── ② 읽기 ─────────────────────────────────────────────────────── */
@@ -302,7 +313,7 @@
     return q(c.from(tbl).select(cols).in(key, ids).limit(20000));
   }
   /* 지점장 화면 — ids(우리 팀원)만 · D = { at, key, busy, ok, calls:{id:[…]}|null, perf:{id:[…]}|null, join:{id:at}, nudge:{id:{status,reply}}, tel:{id:'010…'} } */
-  var D = { at: 0, key: '', busy: false, ok: false, calls: null, perf: null, c6: null, join: {}, nudge: {}, tel: {}, err: '' };
+  var D = { at: 0, key: '', busy: false, ok: false, calls: null, perf: null, c6: null, join: {}, nudge: {}, tel: {}, aw: null, err: '' };
   function group(rows, key) { var o = {}; (rows || []).forEach(function (r) { if (r && r[key]) (o[r[key]] = o[r[key]] || []).push(r); }); return o; }
   function load(ids, done, force) {
     var c = sb(); ids = (ids || []).filter(Boolean);
@@ -318,9 +329,12 @@
       q(c.from('apex_todo_requests').select('id,to_user,status,reply,created_at,updated_at').eq('kind', 'nudge').gte('created_at', d0).in('to_user', ids).order('created_at', { ascending: true })),
       q(c.from('org_members').select('member_id,phone').in('member_id', ids)),
       /* 🏆 이번 달 600클럽 — 팀원 폰이 적어 둔 그날 총점 줄(읽기만 · 읽기 규칙 = 지점장 · 관리자 · 대표, migration_24) */
-      q(c.from('daily_checks').select('member_id,check_date,items').eq('scope', 'c600').in('member_id', ids).gte('check_date', ymOf(Date.now()) + '-01').limit(5000))
+      q(c.from('daily_checks').select('member_id,check_date,items').eq('scope', 'c600').in('member_id', ids).gte('check_date', ymOf(Date.now()) + '-01').limit(5000)),
+      /* 🏅 판 X1154 — A+World 업적(사람마다 최신 한 줄 · PC 비서가 올림). 누구 것이 보이나는 서버(can_see_aworld): 대표 · 관리자 전체 · 팀장 · 지점장 자기 팀 · 팀원 0줄 */
+      q(c.from('aworld_perf').select('owner_id,cnt,hw,up_cnt,up_hw,asof,prev').limit(2000))
     ]).then(function (r) {
       D.busy = false; D.ok = true;
+      D.aw = null; if (r[6] && !r[6].error && r[6].data && r[6].data.length) { D.aw = {}; r[6].data.forEach(function (x) { if (x && x.owner_id) D.aw[x.owner_id] = x; }); }
       D.calls = r[0] && !r[0].error ? group(r[0].data, 'created_by') : null;
       D.perf = r[1] && !r[1].error ? group(r[1].data, 'owner_id') : null;
       D.join = {}; if (r[2] && !r[2].error) (r[2].data || []).forEach(function (p) { if (p) D.join[p.id] = p.created_at; });
@@ -344,7 +358,7 @@
     var now = Date.now(), calls = D.ok ? (D.calls ? (D.calls[id] || []) : null) : null, perf = D.ok ? (D.perf ? (D.perf[id] || []) : null) : null;
     var s = stat(calls, perf, D.join[id] || null, now), w = workOf(id, now), cx = {};
     ctx = ctx || {}; Object.keys(ctx).forEach(function (k) { cx[k] = ctx[k]; }); cx.w = w;
-    return { s: s, say: say(s, cx), w: w, c6: D.ok && D.c6 ? c6Month(D.c6[id] || [], now) : null, nudge: D.nudge[id] || null, tel: D.tel[id] || '' };
+    return { s: s, say: say(s, cx), w: w, c6: D.ok && D.c6 ? c6Month(D.c6[id] || [], now) : null, nudge: D.nudge[id] || null, tel: D.tel[id] || '', aw: D.aw ? (D.aw[id] || null) : null };
   }
   /* 🙋 오늘 도와주세요를 누른 분(아직 안 끝난 것) */
   function helps(ids) { return (ids || []).filter(function (id) { var n = D.nudge[id]; return !!(n && n.status === 'open' && n.reply === '도와주세요'); }); }

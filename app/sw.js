@@ -71,7 +71,7 @@ self.addEventListener('notificationclick', function (e) {
           /* 💳 판 X692 — 이미 열린 앱을 앞으로 가져올 때, 알람이 가리킨 화면(#pricing 등)으로 <b>옮겨 달라고</b> 말합니다.
              예전에는 앞으로만 가져와서 결제 알림을 눌러도 보던 화면 그대로였습니다. 받는 쪽은 index.html 의 almGoListen */
           var hm = /#([a-z_]{2,32})$/i.exec(go);
-          /* 💛 판 X1038 — 주소 전체(go)도 같이 — 팀 챙김 알람(?tc=…)이 그 칸 · 그분 카드로 가게(받는 쪽 team-care.js) */
+          /* 💛 판 X1154 — 주소 전체(go)도 같이 — 팀 챙김 알람(?tc=…)이 그 칸 · 그분 카드로 가게(받는 쪽 team-care.js) */
           if (hm && cs[i].postMessage) cs[i].postMessage({ t: 'go', tab: hm[1], go: go });
           return cs[i].focus();
         }

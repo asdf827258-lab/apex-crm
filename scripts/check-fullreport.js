@@ -871,11 +871,11 @@ const CODE = APP.replace(/\/\*[\s\S]*?\*\//g, ' ');
   is(menu.btn === 0, '★ 풀리포트 안의 <b>「비포&애프터에서 가져오기」 단추가 없다</b> — ' + menu.btn + '개');
   is(/function frFromBaba/.test(CODE),
      '⚠ 그래도 <b>frFromBaba 함수는 남아 있다</b> — 지우지 말고 부르는 자리만 거둔다 (이 집 규칙)');
-  is(/frOpenBaba/.test(CODE) && /보장분석 전&후 만들기/.test(CODE),
-     '풀리포트에서 <b>전&후 만들기</b>로 들어가는 길은 그대로다 (이름만 frOpenBaba 로 남은 옛 이름)');
+  is(/frOpenBaba/.test(CODE) && /🔀 보장분석 컨설팅 자료<\/button>/.test(CODE),
+     '풀리포트에서 <b>보장분석 컨설팅 자료</b>로 들어가는 길은 그대로다 (이름만 frOpenBaba 로 남은 옛 이름 · 판 X1123 옛 이름 「전&후 만들기」 걷음)');
 
   /* ── 메뉴에서 바로 들어가기 · 관리자 칸의 돈 ── */
-  console.log('\n[13] 「보장분석 전&후 만들기」 — 메뉴에서 그 자리로 바로 가는가');
+  console.log('\n[13] 「보장분석 컨설팅 자료」 — 메뉴에서 그 자리로 바로 가는가');
   const mk = await page.evaluate(() => {
     var it = null, grp = null;
     TABS.forEach(function (g) {

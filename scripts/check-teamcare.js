@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   check-teamcare.js — 💛 <b>팀원 누적 숫자로 격려 + 오늘 할 일 · 팀별 정리</b>가 말한 대로 서나 (판 X1038)
+   check-teamcare.js — 💛 <b>팀원 누적 숫자로 격려 + 오늘 할 일 · 팀별 정리</b>가 말한 대로 서나 (판 X1154)
 
    사장님 말씀 (2026-12-18) 「팀원의 그동안 누적된 데이터로 격려 + 오늘 해야 될 것들을 개별적으로 알려 주고,
    그걸 팀별로 정리해 두는 것이 제일 중요」 → 시안(코드\팀관리_시안) 「응, 이대로」.
@@ -94,7 +94,7 @@ function world(opt) {
       many(3, '2026-12-17T10:00:00', 'b').map(c => Object.assign(c, { created_by: 'b1' }))),
     monthly_perf: [{ owner_id: 'u1', period: '2026-12', act_case: 2 }, { owner_id: 'b1', period: '2026-12', act_case: 9 }],
     profiles: [{ id: 'u1', created_at: '2026-07-20T00:00:00Z' }, { id: 'u2', created_at: '2026-07-20T00:00:00Z' }, { id: 'b1', created_at: '2026-07-20T00:00:00Z' }],
-    apex_todo_requests: (opt.nudges || []), org_members: [{ member_id: 'u2', phone: '010-0000-0000' }]
+    aworld_perf: opt.aw || [], apex_todo_requests: (opt.nudges || []), org_members: [{ member_id: 'u2', phone: '010-0000-0000' }]
   };
   function q(tbl) {
     const st = { tbl, f: [], op: 'select' }, ch = {};
@@ -113,13 +113,13 @@ function world(opt) {
     document: doc, setTimeout: () => 0, toast: t => said.push({ toast: t }), go: () => 0, navigator: {},
     hwhoCan: () => true, mcalToday: () => TD, gbDay: () => TD, ckDayK: () => TD, Date: class extends Date { static now() { return NOW; } constructor(...a) { super(...(a.length ? a : [NOW])); } },
     GB: { loaded: true, busy: false, rows: [{ id: 'me', role: opt.role || 'leader', name: '홍팀장', team: 'T:' + TEAMS.me, lastAtt: TD }, { id: 'u1', role: 'member', name: '홍길동', team: 'T:건우TEAM', lastAtt: TD },
-      { id: 'u2', role: 'member', name: '홍길순', team: 'T:건우TEAM', lastAtt: '' }, { id: 'b1', role: 'leader', name: '홍옆팀장', team: 'T:미은TEAM', lastAtt: TD }], ckIt: {} },
+      { id: 'u2', role: 'member', name: '홍길순', team: 'T:건우TEAM', lastAtt: '' }, { id: 'b1', role: 'leader', name: '홍옆팀장', team: 'T:미은TEAM', lastAtt: TD }], ckIt: {}, profTeam: opt.profTeam || {} },
     AR: { loaded: true, db: opt.ar || [] },
     TEAM_V2: { team: () => [{ id: 'me', me: true, nm: '나', tm: TEAMS.me }, { id: 'u1', nm: '홍길동', tm: '건우TEAM', call: 2 }, { id: 'u2', nm: '홍길순', tm: '건우TEAM', call: 0 }, { id: 'b1', nm: '홍옆팀장', tm: '미은TEAM', call: 1 }] },
     CK_LDR: null, ckLoad: () => ck, ckToggle: (sc, id) => { said.push({ ck: [sc, id] }); if (ck[id]) delete ck[id]; else ck[id] = 1; },
     HOME_V2: { sheet: h => { sheetEl.innerHTML = h; sheetEl.box = { innerHTML: '' }; }, close: () => 0 },
     osRole: () => opt.role || 'leader', osIsOwner: () => opt.role === 'owner', arMyId: () => 'me',
-    arTeamOf: id => (TEAMS[id] ? 'T:' + TEAMS[id] : ''), arTeamName: t => String(t || '').replace(/^T:/, ''),
+    arTeamOf: id => (TEAMS[id] && (opt.noTm || []).indexOf(id) < 0 ? 'T:' + TEAMS[id] : ''), arTeamName: t => String(t || '').replace(/^T:/, ''),
     osClient: () => ({ from: q }), OS: { profile: { id: opt.me || 'me', created_at: '2026-07-20T00:00:00Z' } }, Promise, JSON, Math, String, Object, Array
   };
   g.window = g;
@@ -244,17 +244,36 @@ async function careServer(coreSrc) {
   const code = TC.replace(/\/\*[\s\S]*?\*\//g, '');
   is(!/localStorage|sessionStorage|\.delete\(|\.upsert\(|create table|rpc\(/.test(code), '새 저장 · 지우기 없음');
   const froms = Array.from(new Set((code.match(/from\('([a-z_]+)'\)|pageAll\(c, '([a-z_]+)'/g) || []).map(x => x.replace(/^from\('|^pageAll\(c, '|'\)?$/g, '')))).sort();
-  is(froms.join() === 'apex_todo_requests,calls,daily_checks,monthly_perf,org_members,profiles', '읽는 표 — ' + froms.join() + '(600클럽 = daily_checks 읽기만)');
+  is(froms.join() === 'apex_todo_requests,aworld_perf,calls,daily_checks,monthly_perf,org_members,profiles', '읽는 표 — ' + froms.join() + '(600클럽 = daily_checks 읽기만)');
   is((code.match(/'calls', '([^']+)'/g) || []).every(x => x === "'calls', 'created_by,call_at,appointment_at,db_id'") && (code.match(/'calls', '/g) || []).length === 2 && !/select\('[^']*(name|phone|memo)[^']*'\)\.in\('created_by'/.test(code), '통화 표에서는 시각 · 고객 줄 번호만(고객 이름 · 번호 안 읽음)');
   is(/\.update\(\{ status: st, reply: rp \}\)/.test(code) && (code.match(/\.update\(/g) || []).length === 1 && (code.match(/\.insert\(/g) || []).length === 1, '쓰기는 nudge insert 하나 · 내 것 status/reply update 하나');
   is(!/\.from\(|osClient/.test(AM.replace(/\/\*[\s\S]*?\*\//g, '').split("var C6R = {")[0]) , '팀 아침 점검(am-v2)은 서버에 직접 안 감 — team-care 를 통해서만');
+
+  head('[12] 🏅 A+World 업적 · 소속표 빈 분 (판 X1154 · 사장님 말씀 2026-12-24 「응, CRM도」)');
+  const AW = [{ owner_id: 'me', cnt: 4, hw: 1000, up_cnt: 0, up_hw: 0, asof: '2026-12-17', prev: '2026-12-15' }, { owner_id: 'u1', cnt: 3, hw: 1245, up_cnt: 1, up_hw: 90, asof: '2026-12-17', prev: '2026-12-15' },
+    { owner_id: 'u2', cnt: 0, hw: 0, up_cnt: 0, up_hw: 0, asof: '2026-12-17', prev: '2026-12-15' }];
+  const WA = world({ role: 'leader', aw: AW }); WA.g.amV2Open(); await tick(); const ha = H(WA), cA = n => (ha.split('class="mc"').filter(b => b.indexOf('>' + n + '</button>') >= 0)[0] || '');
+  is(/🏅 A\+World 업적 <b>3건 · 환산 1,245<\/b><i>▲ 12\/15보다 \+1건<\/i><small>12\/17 기준<\/small>/.test(cA('홍길동')) && /<b>0건 · 환산 0<\/b><small>/.test(cA('홍길순')), '카드 — 건수 · 환산 · 지난번보다 · 읽은 날짜 / 0건은 0건');
+  is(/🏅 A\+World 업적 7건 · 환산 2,245 \(12\/17 기준 · 오늘 것은 아직 못 읽었어요\)/.test(ha) && /📈 12\/15보다 늘어난 분 1명 — 홍길동 \+1건/.test(ha), '팀 머리 — 팀장 것까지 더함 · 오늘 읽은 게 아니면 그렇게 적음 · 늘어난 분');
+  const WN = world({ role: 'leader' }); WN.g.amV2Open(); await tick();
+  is(!/class="aw"|A\+World 업적 \d/.test(H(WN)), '업적을 못 읽었거나 줄이 없으면 — 줄을 안 세움(0 으로 안 적음)');
+  is(!/홍길동|3건/.test(WA.g.amV2Kakao ? WA.g.AM_V2.kakaoOf('u1').replace('길동님', '') : '') && !/업적/.test(WA.g.AM_V2.kakaoOf('u1')), '팀원에게 가는 글에는 업적 숫자가 안 들어감');
+  const WB = world({ role: 'branch_manager', noTm: ['u2', 'b1'], profTeam: { u2: 'T:건우TEAM', b1: 'T:미은TEAM' } }); WB.g.amV2Open(); await tick();
+  is(/>홍길순<\/button>/.test(H(WB)) && !/홍옆팀장/.test(H(WB)), '지점장 — 팀 소속표가 빈 우리 팀원은 직원 정보 팀으로 섬 · 남의 팀은 그대로 안 섬');
+  const WL = world({ role: 'leader', noTm: ['u2'], profTeam: { u2: 'T:건우TEAM' } }); WL.g.amV2Open(); await tick();
+  is(!/>홍길순<\/button>/.test(H(WL)), '팀장 — 팀 소속표 그대로(서버 can_see_aworld 와 같은 자)');
+  const M94 = rd('migration_94_aworld_perf.sql');
+  is(/enable row level security/.test(M94) && /revoke all on table public\.aworld_perf from public, anon/.test(M94) && /revoke all on function public\.can_see_aworld\(uuid\) from public, anon/.test(M94) && (M94.match(/create policy/g) || []).length === 4 && (M94.match(/to authenticated (using|with check)/g) || []).length === 4 && !/'member'|'master'/.test(M94),
+    'migration_94 — 행 권한 켬 · 로그인한 사람만 · 쓰기는 대표 · 관리자 · 팀원 · 마스터는 못 읽음');
+  const AMz = AM.replace("if (!A) return null;", 'if (!A) A = {};');
+  is(AMz !== AM && R.awSum([]) === null && R.awSum(AW).cnt === 7, '되돌림 — 줄이 없으면 null(0건으로 적지 않음)');
 
   head('[7] 되돌림');
   const mut = (a, b) => ruleOf(TC.replace(a, b));
   is(mut('s.wk >= s.avg3 * 1.5', 's.wk >= s.avg3').states(P({ wk: 6, avg3: 4.1 })).includes('up'), '1.5배를 빼면 [2] 가 잡음');
   is(mut("if (!nw && s.wk === 0", "if (s.wk === 0").states(P({ wk: 0, lastDays: null, last: null, join: 12 })).includes('rest'), '새내기를 💤 로 세면 [2] 가 잡음');
   is(R.stat(null, null, null, NOW).wk === null && mut('s.wk = wk;', 's.wk = wk;').stat(null, null, null, NOW).wk === null && mut("var s = { wk: null", "var s = { wk: 0").stat(null, null, null, NOW).wk === 0, '못 읽음을 0 으로 적으면 [1] 이 잡음');
-  const AM2 = AM.replace("var mt = myTeamId(); if (!mt) return [];\n    return L.filter(function (t) { return T(function () { return g.arTeamOf(t.id); }, '') === mt; });", 'return L;');
+  const AM2 = AM.replace("var mt = myTeamId(); if (!mt) return [];\n    return L.filter(function (t) { return teamIdOf(t.id) === mt; });", 'return L;');
   const MW = world({ role: 'branch_manager', am: AM2 }); MW.g.amV2Open(); await tick();
   is(AM2 !== AM && /미은TEAM/.test(H(MW)), '팀 거름을 빼면 [3] 「지점장도 우리 팀만」 이 잡음');
   const TC2 = TC.replace('if (!c || !id || !text || D.nudge[id] ||', 'if (!c || !id || !text ||');

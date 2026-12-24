@@ -49,6 +49,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .verdict{flex-wrap:wrap}.verdict .why{flex:1;min-width:0}
 .nextc{flex:1 0 100%;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.7);color:var(--pt);font-weight:800;font-size:14px;text-decoration:none}
 .nextc.on{background:var(--pt);color:#fff}
+button.nextc{border:0;font-family:inherit;cursor:pointer;text-align:left;width:100%}
 .nextc.card{margin-top:12px;background:var(--ptl);border-radius:16px;min-height:52px;line-height:1.45;padding:10px 14px}
 .tabs{display:flex;gap:6px;margin:12px 0 0;padding:8px 0}
 .tabs button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:800;color:var(--sub);cursor:pointer}
@@ -214,6 +215,7 @@ details.hdw>summary{border-bottom:1px solid #D4D7DC}
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="pg" id="pg"></div></div>
 <div id="prt"></div>
 <script src="sinip-data.js"></script>
+<script src="보험아카데미/excourse.js"></script><!-- 🎓 전문가 2주 — 날 목록은 EX_DAYS 한 곳(아카데미와 같은 파일 · 판 X1038) -->
 <script>
 /* ════════════════════════════════════════════════════════════════════
    상태 — 교육생 여럿 · 지금 보는 한 사람(SN.cur)
@@ -236,10 +238,13 @@ function snSumWrite(){
     var j=snJudge(c),nx=null,i;
     for(i=0;i<SN_TASKS.length;i++)if(!isDone(c,SN_TASKS[i].n)){nx={n:SN_TASKS[i].n,t:SN_TASKS[i].t};break;}
     localStorage.setItem(SN_SUM,JSON.stringify({name:c.name,done:j.done,of:SN_TASKS.length,pass:j.pass,text:j.text,why:j.why,stage:snStageNow(c),next:nx,at:Date.now()}));
+    /* 🎓 전문가 2주 요약 — 아카데미 #EX · 앱 성장 길이 읽기만 합니다 (판 X1038 · 5번) */
+    var x=exJudge(c),days={};for(i=0;i<EX_DAYS.length;i++){var o=c.ex&&c.ex[EX_DAYS[i].k];if(o&&o.s)days[EX_DAYS[i].k]={s:o.s,d:o.d||''};}
+    localStorage.setItem(EX_SUM,JSON.stringify({name:c.name,done:x.done,of:EX_DAYS.length,pass:x.pass,text:x.text,next:x.next,days:days,at:Date.now()}));
   }catch(e){}
 }
 function snCur(){return SN.list[SN.curName]||null;}
-function snBlank(name){return {name:name,start:'',mgr:'',kind:'',task:{},comp:{},law:'',week:{},mon:{},fol:{},at:0};}
+function snBlank(name){return {name:name,start:'',mgr:'',kind:'',task:{},comp:{},law:'',week:{},mon:{},fol:{},ex:{},at:0};}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function today(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
 function taskOf(n){for(var i=0;i<SN_TASKS.length;i++)if(SN_TASKS[i].n===n)return SN_TASKS[i];return null;}
@@ -262,6 +267,23 @@ function snJudge(c){
   if(law!==SN_RULE.law)why.push('준법 '+(law||'아직 안 매김'));
   var pass=why.length===0;
   return {done:done,avg:avg,min:min,law:law,pass:pass,text:pass?SN_RULE.pass:SN_RULE.fail,why:why};
+}
+/* ── 🎓 전문가 2주 — 날마다 1~4점, 3점 이상이면 그날 완료 · 열흘이 다 완료면 수료 (판 X1038).
+      기준 점수는 4주와 같은 SN_SCORE.done 하나(5번). 날 목록은 excourse.js 의 EX_DAYS 한 곳. ── */
+function exScore(c,k){var t=c&&c.ex&&c.ex[k];return t&&t.s?t.s:0;}
+function exJudge(c){
+  var done=0,nx=null,i;
+  for(i=0;i<EX_DAYS.length;i++){if(exScore(c,EX_DAYS[i].k)>=SN_SCORE.done)done++;else if(!nx)nx={k:EX_DAYS[i].k,t:EX_DAYS[i].ico+' '+EX_DAYS[i].t};}
+  var pass=done===EX_DAYS.length;
+  return {done:done,of:EX_DAYS.length,pass:pass,next:nx,text:pass?'수료':(done?'진행 중':'시작 전')};
+}
+function snSetEx(k,s){
+  var c=snCur();if(!c)return;if(!c.ex)c.ex={};
+  var t=c.ex[k]||(c.ex[k]={});
+  if(t.s===s)s=0;
+  t.s=s||0;
+  if(t.s>=SN_SCORE.done){if(!t.d)t.d=today();}else t.d='';
+  snTouch();
 }
 /* 현재단계 — 완료 안 된 과제가 처음 나오는 단계 (엑셀 7행) */
 function snStageNow(c){for(var i=0;i<SN_TASKS.length;i++)if(!isDone(c,SN_TASKS[i].n))return SN_TASKS[i].st+'단계 · '+SN_STAGE[SN_TASKS[i].st].t;return '6단계까지 모두 완료';}
@@ -348,7 +370,7 @@ function renderTop(){
     var j=snJudge(c);
     h+='<div class="verdict'+(j.pass?' ok':'')+'" data-ask="신입판정"><b class="v">'+esc(j.text)+'</b><div class="why">'+
       (j.pass?'과제 '+j.done+'/'+SN_RULE.tasks+' · 역량 평균 '+j.avg+' · 최저 '+j.min+' · 준법 '+esc(j.law):esc(j.why.join(' · ')))+'</div>'+
-      (j.pass?'<a class="nextc on" href="보험아카데미/index.html#VAR" data-govar="1">🎉 다음 과정 — 📈 변액 과정 시작하기 ›</a>':'')+'</div>';   /* 통과 전에는 4주 구성 맨 밑에 — 폰 첫 화면의 표를 밀지 않게 */
+      (j.pass?'<button type="button" class="nextc on" data-view="ex">🎉 다음 과정 — 🎓 전문가 2주 · '+exJudge(c).done+' / '+EX_DAYS.length+'일 ›</button>':'')+'</div>';   /* 통과 전에는 4주 구성 맨 밑에 — 폰 첫 화면의 표를 밀지 않게 */
   }
   el.innerHTML=h;
 }
@@ -356,10 +378,11 @@ function render(){
   var app=document.getElementById('app'),c=snCur();
   var h='<div class="top" id="topBox"></div>';
   h+='<div class="tabs" role="tablist">'+
-     tabBtn('sheet','📋 채점표')+tabBtn('plan','📅 4주 구성')+tabBtn('rec','📝 기록')+tabBtn('all','👥 한눈에')+'</div>';
+     tabBtn('sheet','📋 채점표')+tabBtn('plan','📅 4주 구성')+tabBtn('ex','🎓 전문가 2주')+tabBtn('rec','📝 기록')+tabBtn('all','👥 한눈에')+'</div>';
   if(SN.view==='all')h+=renderAll();
   else if(!c)h+='<div class="card empty">교육생을 먼저 넣으세요 — 위 <b>＋ 교육생</b>.<br>점검 · 견본에는 「홍길동」 을 씁니다.</div>';
   else if(SN.view==='plan')h+=renderPlan(c);
+  else if(SN.view==='ex')h+=renderEx(c);
   else if(SN.view==='rec')h+=renderRec(c);
   else h+=renderSheet(c);
   app.innerHTML=h;renderTop();
@@ -377,13 +400,13 @@ function snRetry(c){var o=[],i,n;for(i=0;i<SN_TASKS.length;i++){n=SN_TASKS[i].n;
 function renderAll(){
   var keys=Object.keys(SN.list);
   if(!keys.length)return '<div class="card empty">교육생이 아직 없습니다 — 위 <b>＋ 교육생</b>.<br>관리자는 앱 안에서 로그인하면 팀 교육생이 여기에 모입니다.</div>';
-  var rows=keys.map(function(k){var c=SN.list[k],j=snJudge(c),w=snWeekOf(c);return {k:k,c:c,j:j,w:w,late:!j.pass&&w!==null&&w>4,re:snRetry(c)};});
+  var rows=keys.map(function(k){var c=SN.list[k],j=snJudge(c),w=snWeekOf(c);return {k:k,c:c,j:j,x:exJudge(c),w:w,late:!j.pass&&w!==null&&w>4,re:snRetry(c)};});
   rows.sort(function(a,b){ if(a.j.pass!==b.j.pass)return a.j.pass?1:-1; if(a.late!==b.late)return a.late?-1:1; return a.j.done-b.j.done; });
   var ok=0,late=0,i;for(i=0;i<rows.length;i++){if(rows[i].j.pass)ok++;if(rows[i].late)late++;}
   var nar=xlNarrow(),N=SN_RULE.tasks;
   var h='<div class="card"><h2>👥 교육생 한눈에</h2><div class="allsum" data-allsum="1"><span>교육생 '+rows.length+'명</span><span class="ok">'+esc(SN_RULE.pass)+' '+ok+'</span><span class="no">'+esc(SN_RULE.fail)+' '+(rows.length-ok)+'</span>'+(late?'<span class="no">4주 지났는데 아직 '+late+'</span>':'')+'</div>'+
-    '<table class="xl all" id="xlAll"><colgroup><col style="width:'+(nar?'34%':'18%')+'"><col style="width:'+(nar?'33%':'20%')+'">'+(nar?'':'<col style="width:10%"><col style="width:16%">')+'<col style="width:'+(nar?'33%':'18%')+'">'+(nar?'':'<col>')+'</colgroup>'+
-    '<thead><tr><th>교육생</th><th>과제</th>'+(nar?'':'<th>입사</th><th>지금 단계</th>')+'<th>판정</th>'+(nar?'':'<th>다시 볼 과제</th>')+'</tr></thead><tbody>';
+    '<table class="xl all" id="xlAll"><colgroup><col style="width:'+(nar?'34%':'16%')+'"><col style="width:'+(nar?'33%':'16%')+'">'+(nar?'':'<col style="width:9%"><col style="width:15%">')+'<col style="width:'+(nar?'33%':'16%')+'">'+(nar?'':'<col style="width:12%"><col>')+'</colgroup>'+
+    '<thead><tr><th>교육생</th><th>과제</th>'+(nar?'':'<th>입사</th><th>지금 단계</th>')+'<th>판정</th>'+(nar?'':'<th>전문가 2주</th><th>다시 볼 과제</th>')+'</tr></thead><tbody>';
   for(i=0;i<rows.length;i++){
     var r=rows[i],c=r.c,j=r.j,pct=Math.round(j.done/N*100);
     var wk=r.w===null?'—':r.w+'주째',meta=[];
@@ -391,10 +414,34 @@ function renderAll(){
     h+='<tr data-allrow="'+esc(r.k)+'"><td class="nm"><button type="button" data-pick="'+esc(r.k)+'">'+esc(r.k)+'<small>'+esc(meta.join(' · '))+'</small></button></td>'+
       '<td><b data-alldone="'+j.done+'">'+j.done+'/'+N+'</b><div class="bar"><i style="width:'+pct+'%"></i></div>'+(nar&&r.re.length?'<small style="color:#B45309">다시 볼 '+r.re.length+'</small>':'')+'</td>'+
       (nar?'':'<td>'+esc(wk)+(r.late?'<br><span class="late">4주 지남</span>':'')+'</td><td>'+esc(snStageNow(c))+'</td>')+
-      '<td class="jd '+(j.pass?'ok':'no')+'"><b>'+esc(j.text)+'</b>'+(nar&&r.late?'<span class="late">4주 지남</span>':'')+'<small>'+(j.avg===null?'역량 아직':'역량 '+j.avg)+' · 준법 '+esc(j.law||'아직')+'</small></td>'+
+      '<td class="jd '+(j.pass?'ok':'no')+'"><b>'+esc(j.text)+'</b>'+(nar&&r.late?'<span class="late">4주 지남</span>':'')+'<small>'+(j.avg===null?'역량 아직':'역량 '+j.avg)+' · 준법 '+esc(j.law||'아직')+'</small>'+(nar?'<small data-allex="'+r.x.done+'">전문가 '+r.x.done+'/'+r.x.of+(r.x.pass?' 수료':'')+'</small>':'')+'</td>'+
+      (nar?'':'<td class="jd '+(r.x.pass?'ok':'no')+'" data-allex="'+r.x.done+'"><b>'+r.x.done+'/'+r.x.of+'</b><small>'+esc(r.x.text)+'</small></td>')+
       (nar?'':'<td class="re">'+(r.re.length?r.re.slice(0,8).map(function(n){return n+'번';}).join(' · ')+(r.re.length>8?' 외 '+(r.re.length-8):''):'—')+'</td>')+'</tr>';
   }
   h+='</tbody></table><p style="margin:8px 0 0;font-size:12.5px;color:var(--sub);line-height:1.5">이름을 누르면 그 교육생 채점표로 갑니다 · 판정은 「'+esc(SN_RULE.pass)+'」 기준(과제 '+N+' · 역량 평균 '+SN_RULE.avg+'↑ · 최저 '+SN_RULE.min+'↑ · 준법 '+esc(SN_RULE.law)+') 그대로 · 2점 이하 과제가 「다시 볼 과제」 입니다.</p></div>';
+  return h;
+}
+/* ── 🎓 전문가 2주 채점 칸 — 4주 채점표와 같은 모양(점수 1~4 · 3점 이상 완료 · 확인일 자동) · 서버 카드 같은 자리 ── */
+function renderEx(c){
+  var x=exJudge(c),nar=xlNarrow(),i,w,d,s,o;
+  var h='<div class="xcard"><h2>🎓 전문가 2주 — 열흘 채점표 <small>완료 '+x.done+'/'+x.of+' · 3점 이상 완료 · 열흘 다 완료면 수료 · 날 이름을 누르면 📖 그날 공부</small></h2>'+
+    '<div class="verdict'+(x.pass?' ok':'')+'" data-ask="전문가판정" style="margin:0 14px 10px"><b class="v">'+esc(x.text)+'</b><div class="why">'+
+      (x.pass?'열흘 모두 3점 이상 — 보험 마스터 아카데미를 다 마쳤습니다':(x.next?'다음 — '+esc(x.next.t):''))+'</div></div>'+legend()+
+    '<table class="xl" id="xlEx"><thead><tr><th class="w-no">일</th><th>그날 · 📖 공부</th><th class="w-ev dsk">3점 기준</th><th class="w-v">1</th><th class="w-v">2</th><th class="w-v">3</th><th class="w-v">4</th><th class="w-dt dsk">확인일</th></tr></thead><tbody>';
+  for(w=1;w<=2;w++){
+    var cnt=0,tot=0;for(i=0;i<EX_DAYS.length;i++)if(EX_DAYS[i].wk===w){tot++;if(exScore(c,EX_DAYS[i].k)>=SN_SCORE.done)cnt++;}
+    h+='<tr class="stg"><td colspan="'+(nar?6:8)+'">'+w+'주차 '+EX_WK[w].ico+' <small>'+EX_WK[w].t+'</small><span class="cnt">'+cnt+'/'+tot+'</span></td></tr>';
+    for(i=0;i<EX_DAYS.length;i++){
+      d=EX_DAYS[i];if(d.wk!==w)continue;s=exScore(c,d.k);o=(c.ex&&c.ex[d.k])||{};
+      var tag=s>=SN_SCORE.done?'<small class="mb ok">✓ 완료 '+esc(o.d||'')+'</small>':s?'<small class="mb">'+SN_SCORE.lab[s]+' · 재실습</small>':'';
+      h+='<tr data-exrow="'+d.k+'"><td class="no">'+(i+1)+'</td>'+
+        '<td class="nm"><a class="nm" href="보험아카데미/index.html#EX" data-goex="1" target="_blank" rel="noopener"><span class="bk">📖</span>'+esc(d.ico+' '+d.t.replace(/^\d+일차 · /,''))+tag+'</a></td>'+
+        '<td class="ev dsk">'+esc(d.pass)+'</td>'+xlScore(d.k,s,'exscore')+
+        '<td class="dt dsk'+(s>=SN_SCORE.done?' ok':'')+'">'+(s>=SN_SCORE.done?esc(o.d||''):s?'재실습':'')+'</td></tr>';
+    }
+  }
+  h+='</tbody></table><p style="margin:8px 14px 12px;font-size:12.5px;color:var(--sub);line-height:1.5">하루 = 보험 마스터 한 권 — 핵심 쪽 · 「절대 안 하는 말」 · 한 장 · 문제 풀기를 보고, 짝과 역할극을 한 뒤 관리자가 매깁니다. '+
+    '7일차는 📈 변액 과정, 8일차는 🛡️ 리스크 매니저 과정으로 더 깊게 갈 수 있습니다. 세금은 요건 충족 시의 이야기이며 판단은 세무 전문가와 같이 합니다.</p></div>';
   return h;
 }
 function tabBtn(id,t){return '<button type="button" role="tab" data-view="'+id+'" class="'+(SN.view===id?'on':'')+'" aria-selected="'+(SN.view===id)+'">'+t+'</button>';}
@@ -404,7 +451,7 @@ function tabBtn(id,t){return '<button type="button" role="tab" data-view="'+id+'
 /* 폰에서는 증빙 · 확인일 칸을 접으므로 단계 줄이 칸 수를 따라가야 합니다(남는 칸이 생기면 과제명이 좁아짐) */
 var XL_MQ=window.matchMedia?window.matchMedia('(max-width:700px)'):null;
 function xlNarrow(){return !!(XL_MQ&&XL_MQ.matches);}
-if(XL_MQ){var xlRe=function(){if(SN.view==='sheet'&&snCur())render();};if(XL_MQ.addEventListener)XL_MQ.addEventListener('change',xlRe);else if(XL_MQ.addListener)XL_MQ.addListener(xlRe);}
+if(XL_MQ){var xlRe=function(){if((SN.view==='sheet'||SN.view==='ex')&&snCur()||SN.view==='all')render();};if(XL_MQ.addEventListener)XL_MQ.addEventListener('change',xlRe);else if(XL_MQ.addListener)XL_MQ.addListener(xlRe);}
 function xlScore(n,cur,kind){var h='',i;for(i=1;i<=SN_SCORE.max;i++)h+='<td class="v"><button type="button" class="'+(cur===i?'s'+i:'')+'" data-'+kind+'="'+n+'" data-v="'+i+'" title="'+i+'점 · '+SN_SCORE.lab[i]+'" aria-pressed="'+(cur===i)+'">'+i+'</button></td>';return h;}
 function renderSheet(c){
   var h='',st,i,t,s,j=snJudge(c);
@@ -446,7 +493,7 @@ function renderComp(c){
      '<td>'+(j.avg===null?'—':j.avg)+'</td><td>'+(j.min===null?'—':j.min)+'</td><td>'+j.done+'/'+SN_TASKS.length+'</td><td>'+esc(c.law||'—')+'</td>'+
      '<td style="color:'+(j.pass?'#047857':'#C0262D')+';font-size:13px">'+esc(j.text)+'</td></tr></tbody></table>'+
      '<div style="padding:10px 14px 14px"><div style="font-size:12px;color:var(--sub);line-height:1.55">통과 = 과제 '+SN_RULE.tasks+'개 모두 3점 이상 · 4주차 역량 평균 '+SN_RULE.avg+' 이상 · 최저 '+SN_RULE.min+' 이상 · 준법 '+SN_RULE.law+'. 하나라도 안 되면 「'+SN_RULE.fail+'」.</div>'+
-     '<div class="foot"><button class="btn" type="button" data-act="print">🖨 육성관리표 인쇄</button><button class="btn" type="button" data-act="xls">⬇ 엑셀로 받기</button><a class="btn" id="a4Link" href="'+esc(a4Href())+'" target="_blank" rel="noopener">📝 수기 채점표 A4</a></div></div></div>';
+     '<div class="foot"><button class="btn" type="button" data-act="print">🖨 육성관리표 인쇄</button><button class="btn" type="button" data-act="xls">⬇ 엑셀로 받기</button><a class="btn" id="a4Link" href="'+esc(a4Href())+'" target="_blank" rel="noopener">📝 수기 채점표 A4 (앞 4주 · 뒤 전문가 2주)</a></div></div></div>';
   return h;
 }
 
@@ -473,8 +520,8 @@ function renderPlan(c){
     if(redo.length){var rn=[];for(i=0;i<redo.length;i++)rn.push(redo[i]+'. '+taskOf(redo[i]).t);h+='<div class="redo">🔁 <b>재실습</b> — '+esc(rn.join(' · '))+'</div>';}
     h+='</div>';
   }
-  /* 4주 다음 — 📈 변액 과정 (보험 마스터 아카데미 #VAR · 판 X888) */
-  h+='<a class="nextc card" href="보험아카데미/index.html#VAR" data-govar="1">W5 ~ · 다음 과정 — 📈 변액 과정 (금리 · 변액 · 비과세 · 큰 계약 · 강의까지) ›</a>';
+  /* 4주 다음 — 🎓 전문가 2주 (판 X1038 · 옛 📈 변액 과정 X888 은 그 7일차를 더 깊게) */
+  h+='<button type="button" class="nextc card" data-view="ex">W5 ~ W6 · 다음 과정 — 🎓 전문가 2주 (보험 마스터 1~9권 · 종합 모의상담 · 수료) ›</button>';
   return h;
 }
 
@@ -610,13 +657,14 @@ function doXls(){
 /* ── 누르기 ── */
 /* 인적사항을 펼친 채로 점수를 찍어도 다시 접히지 않게 — toggle 은 거품이 안 올라와 잡기(capture)로 듣습니다 */
 /* 📈 변액 과정으로 — 앱 안이면 앱의 교재 화면(bohumAt)으로, 따로 열었으면 그 주소로 (판 X888) */
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-govar]');if(!a)return;
-  try{if(window.parent!==window&&typeof window.parent.bohumAt==='function'){e.preventDefault();window.parent.bohumAt('VAR');}}catch(er){}},true);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-govar],[data-goex]');if(!a)return;
+  try{if(window.parent!==window&&typeof window.parent.bohumAt==='function'){e.preventDefault();window.parent.bohumAt(a.dataset.goex?'EX':'VAR');}}catch(er){}},true);
 document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='hdw')SN.hdOpen=e.target.open;},true);
 document.addEventListener('click',function(e){
   var b=e.target.closest('button,a');if(!b)return;
   var d=b.dataset;
   if(d.score){snSetScore(+d.score,+d.v);if(SN.sheet)scoreHead(SN.sheet);return;}
+  if(d.exscore){snSetEx(d.exscore,+d.v);return;}
   if(d.mt){openTask(SN.sheet,d.mt);return;}
   if(d.ca!==undefined&&d.v){snSetComp(SN_COMP[+d.ca],'a',+d.v);return;}
   if(d.cb!==undefined&&d.v){snSetComp(SN_COMP[+d.cb],'b',+d.v);return;}
@@ -641,7 +689,7 @@ document.addEventListener('change',function(e){
   if(e.target.id==='who'){SN.curName=e.target.value;snSaveLocal();render();return;}
   if(e.target.dataset&&e.target.dataset.text){snSetText(e.target.dataset.text,e.target.value);}
 });
-snLoad();snSumWrite();render();svPull();
+snLoad();if(location.hash==='#ex')SN.view='ex';snSumWrite();render();svPull();   /* #ex — 아카데미 전문가 2주의 「점수 매기기」 가 여기로 (판 X1038) */
 </script>
 <script src="apex-onm.js"></script><!-- 🏷 판 X984 — 조직 이름은 우리 조직에만(본체가 이 기기에 적은 판정을 읽기만) -->
 </body>

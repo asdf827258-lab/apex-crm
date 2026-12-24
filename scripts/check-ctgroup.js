@@ -91,8 +91,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     /* 🏢 판 X878 — 팀·DB 관리(crm)는 빽이라 메뉴에 <b>같이</b> 섭니다(keep). 교육 캘린더는 온 화면으로 열려 띠가 안 섭니다(full · 상담자료 · 재무설계 계산기와 같음) */
     /* old — 판 X878 <b>전부터</b> 숨은 넷. 사장님 말씀 「TFA 업무관리에서 메뉴 지우기」 로 뺀 것이라 묶음에 다시 안 세웁니다 (찾기 · 주소로 엽니다) */
     /* 🏅 판 X989 — 🏅 시상식 PPT 가 팀 운영(축하 · 기록)에 하나 늘어 8 → 9 */
-    { host: 'org_hub', group: '조직 관리', n: 9, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq'], side: ['org', 'attend'],
-      find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['축하 배너', 'banner3w'], ['시상식 PPT', 'awards_ppt'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
+    /* 🏆 판 X1095 — 축하 배너 · 시상식 PPT 가 🏆 회사 시상 한 칸으로 합쳐져 9 → 8. 옛 둘은 찾기 · 옛 주소로만 엽니다(old) — 열면 같은 판입니다 */
+    { host: 'org_hub', group: '조직 관리', n: 8, keep: ['crm'], full: ['educal'], old: ['teamhub', 'daily', 'branch_coach', 'hq', 'banner3w', 'awards_ppt'], side: ['org', 'attend'],
+      find: [['조직도', 'org'], ['채용', 'recruit'], ['출근', 'attend'], ['회사 시상', 'award_hub'], ['축하 배너', 'banner3w'], ['시상식 PPT', 'awards_ppt'], ['대표 브리핑', 'report'], ['팀 운영', 'org_hub']] },
     /* 📮 판 X880 — 증권 전달 · 자동차사고는 온 화면으로 열려 띠가 안 섭니다(full). old — 판 X880 전부터 숨은 셋: 🔎 찾아보기로 간 둘 · 🩺 고지체크 안으로 간 보험금 찾아줌 */
     { host: 'cc_hub', group: '계약·청구', n: 7, full: ['pdel', 'car_fault'], old: ['ref_surgery', 'ref_hira', 'ref_hidden'], side: ['contracts', 'claims'],
       find: [['증권 전달', 'pdel'], ['배서', 'endorse'], ['실비', 'med_silbi'], ['건강검진', 'med_checkup'], ['자동차', 'car_fault'], ['계약 · 청구', 'cc_hub']] },
@@ -102,14 +103,17 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
     /* 🗂 📇 판 X883 — 매일 여는 홈 · 내 할 일 · 고객 명단은 그대로 섭니다(keep). old — 판 X883 전부터 숨은 「윤시현의 두뇌」(자비스로 흡수 · 판 X372) */
     /* 고지체크(med_disclosure)는 메인 메뉴로 두라는 말씀(2026-11-26)이 있어 keep 이었다가, 판 X981 에 사장님이 바꾸셔서
        (2026-12-16 「하루 시작 더 줄이기」) 이 판에 묶습니다 — 고객 창 PC 단계 도구에서도 열립니다(check-alrilclaim) */
-    { host: 'day_hub', group: '하루 시작', n: 5, keep: ['home', 'c600', 'mytodo'], old: ['brain'], side: ['assistant', 'voiceasst'],
-      find: [['AI 비서', 'assistant'], ['음성 비서', 'voiceasst'], ['업적', 'myperf'], ['하루 도구', 'day_hub']] },
+    /* 🤖 판 X1076 — AI 비서 · 음성 비서는 🤖 물어보기(cs_ai) 한 곳으로 옮겼습니다(moved · check-csgroup 이 그쪽을 봅니다) — 여기 셋 */
+    { host: 'day_hub', group: '하루 시작', n: 3, keep: ['home', 'c600', 'mytodo'], old: ['brain'], moved: { assistant: 'cs_ai', voiceasst: 'cs_ai' }, side: ['myperf', 'airep'],
+      find: [['업적', 'myperf'], ['알릴의무', 'med_disclosure'], ['하루 도구', 'day_hub']] },
     { host: 'cust_hub', group: '내 고객', n: 3, keep: ['clients'], side: ['keep4', 'rjnews'],
       find: [['4년 유지관리', 'keep4'], ['거절 고객', 'rjnews'], ['팩트파인딩', 'fact_find'], ['고객 관리', 'cust_hub']] },
     /* 🛡 판 X887 — 전&후 만들기는 온 화면(app/ba.html)으로 열려 띠가 안 섭니다(full). old — 판 X787 · X553 에 전&후 만들기 안으로 들어가 숨은 일곱 */
     /* 🧩 판 X967 — 상품 추천 · 가족 한 장(reco)도 상품전략기 틀로 열리는 온 화면이라 띠가 안 섭니다(full) */
-    { host: 'an_hub', group: '증권 분석', n: 4, full: ['frmake', 'reco'], old: ['bojang', 'bapd', 'onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets'], side: ['compare', 'interpret'],
-      find: [['제안서 비교', 'compare'], ['보험 해석', 'interpret'], ['전&후', 'frmake'], ['증권 분석', 'an_hub']] },
+    /* 🛡 판 X1115 — 사장님 말씀 (2026-12-21) 「보장분석 전&후 비교자료를 보장분석 컨설팅 자료로 만들어주고, 도구에서 그거 외에는 다 안 보이게 해, 이 안에서도 충분해」.
+       묶음에는 컨설팅 자료(frmake) 한 줄 — 🧩 보험추천 · 📊 제안서 비교 · 🧭 보험 해석은 컨설팅 자료 안 오른쪽 메뉴로 옮겨(old) 찾기 · 주소는 그대로(check-kkimg 가 그 단추를 잽니다) */
+    { host: 'an_hub', group: '증권 분석', n: 1, full: ['frmake'], old: ['bojang', 'bapd', 'onecmp', 'ai_prop', 'katalk', 'treatpay', 'wallets', 'reco', 'compare', 'interpret'], side: [],
+      find: [['제안서 비교', 'compare'], ['보험 해석', 'interpret'], ['보장분석 컨설팅', 'frmake'], ['컨설팅 자료', 'frmake'], ['증권 분석', 'an_hub']] },
   ];
   for (const H of HUBS) {
   /* ① 메뉴 */
@@ -126,7 +130,9 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   const lost = mem.filter(id => { const r = mn && mn.all.find(i => i.id === id); return !r || !r.hide; });
   const dup = mem.filter(id => others.indexOf(id) >= 0);
   /* 숨긴 칸이 묶음에서 빠지면 메뉴에서도 판에서도 안 보입니다 — 숨긴 것은 <b>모두</b> 묶음에 들어야 하고 한 번씩만 섭니다 */
-  const orphan = (mn ? mn.all : []).filter(i => i.hide && mem.indexOf(i.id) < 0 && (H.old || []).indexOf(i.id) < 0).map(i => i.id);
+  /* 판 X1076 — moved: 다른 분류판으로 집을 옮긴 것. 그 집에 <b>실제로</b> 서 있어야 빠져나갑니다(안 그러면 고아로 웁니다) */
+  const movedOk = await page.evaluate(M => { const o = {}; Object.keys(M || {}).forEach(id => { o[id] = csgMembers(M[id]).indexOf(id) >= 0; }); return o; }, H.moved || {});
+  const orphan = (mn ? mn.all : []).filter(i => i.hide && mem.indexOf(i.id) < 0 && (H.old || []).indexOf(i.id) < 0 && !movedOk[i.id]).map(i => i.id);
   const twice = mem.filter((x, i) => mem.indexOf(x) !== i);
   ok(mem.length === H.n && orphan.length === 0 && twice.length === 0, '② ' + H.group + '에 묶인 화면 ' + mem.length + '개 (' + H.n + ') — ' + mem.join(' · ') +
     (orphan.length ? ' — 숨겼는데 묶음에 없는 것: ' + orphan.join(' · ') : '') + (twice.length ? ' — 두 번 선 것: ' + twice.join(' · ') : ''));
@@ -167,7 +173,8 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
       '④ ' + id + ' — 맨 위 형제 띠 ' + bd.n + '칸 · 켜진 것 ' + bd.on + ' · 오른쪽 끝 ' + bd.onR + '/' + bd.vw + ' · 단추 ' + Math.round(bd.hmin) + 'px · 가로 ' + bd.sw + '/' + bd.cw);
   }
 
-  /* ⑤ 옆 화면 · 묶음 단추 */
+  /* ⑤ 옆 화면 · 묶음 단추 — 묶음에 띠 화면이 둘 이상일 때만 (판 X1115 — 🛡 보장분석은 한 줄이라 옆 화면이 없습니다) */
+  if (H.side && H.side.length === 2) {
   await page.evaluate(id => go(id), H.side[0]); await page.waitForTimeout(350);
   await tap(page, '#dynPane .csg-band .csg-t[data-tab=' + H.side[1] + ']'); await page.waitForTimeout(350);
   const s5 = await page.evaluate(() => { const b = document.querySelector('#dynPane .csg-band'); return { at: currentTab(), on: b && b.querySelector('.csg-t.on') ? b.querySelector('.csg-t.on').getAttribute('data-tab') : '' }; });
@@ -175,6 +182,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   await tap(page, '#dynPane .csg-band .csg-home'); await page.waitForTimeout(300);
   const s6 = await page.evaluate(() => ({ at: currentTab(), n: document.querySelectorAll('#dynPane .ct-board .ct-r').length }));
   ok(s6.at === H.host && s6.n >= H.n, '⑤ 띠의 묶음 단추 → ' + H.group + ' 고르는 판으로 (' + s6.at + ' · ' + s6.n + '줄)');
+  }
 
   /* ⑥ 메뉴 찾기 — 서랍에 실제로 선 단추 */
   for (const [q, want] of H.find) {
@@ -223,18 +231,21 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; }
   /* 판 X878 — 조직 관리도 묶었으니 「메뉴에 선다」 가 아니라 「조직 관리 묶음(팀 운영)으로 가는 길이 있다」 를 봅니다 */
   ok(gw.orgAll.indexOf('emcenter') >= 0 && gw.orgAll.indexOf('educal') >= 0 && gw.host.join() === 'org_hub,org_hub', '⑨ EM 운영센터 · 교육 캘린더는 「조직 관리」 의 팀 운영 묶음에 섭니다 (' + gw.host.join(' · ') + ')');
   ok(gw.orphan.length === 0, '⑨ 숨긴 성장 화면은 모두 로드맵 「전체 과목」 에 섭니다' + (gw.orphan.length ? ' — 빠진 것: ' + gw.orphan.join(' · ') : ''));
-  await page.evaluate(() => go('talkbook')); await page.waitForTimeout(450);
+  /* 판 X1076 — 화법 한 권(talkbook)은 🗣 말하기로 집을 옮겼습니다 · 과목 띠는 DB 가이드북으로 잽니다.
+     분류판에 집이 있는 화면은 과목 띠에 안 섭니다 — 섰다가 누르면 띠가 바뀌어 길을 잃습니다 */
+  await page.evaluate(() => go('db_guide')); await page.waitForTimeout(450);
   const gb = await page.evaluate(() => {
     const d = document.getElementById('dynPane'), b = d.querySelector('.csg-band'), o = b && b.querySelector('.csg-t.on');
-    const S = GR_SUBJ.find(x => (x.it || []).some(i => i[0] === 'talkbook'));
+    const S = GR_SUBJ.find(x => (x.it || []).some(i => i[0] === 'db_guide'));
+    const inHub = id => Object.keys(HUB_MAP).some(k => HUB_MAP[k].band && (HUB_MAP[k].g || []).some(g => (g.it || []).some(x => x.id === id)));
     const hid = TABS.find(x => x.group === '성장').items.filter(i => i.hide).map(i => i.id);
-    const want = S.it.map(i => i[0]).filter(id => hid.indexOf(id) >= 0 && navItemOf(id));
+    const want = S.it.map(i => i[0]).filter(id => hid.indexOf(id) >= 0 && navItemOf(id) && !inHub(id));
     return { host: b ? b.getAttribute('data-host') : '', first: !!b && d.firstElementChild === b, on: o ? o.getAttribute('data-tab') : '',
       sib: b ? Array.from(b.querySelectorAll('.csg-t')).map(x => x.getAttribute('data-tab')) : [], want,
       onR: o ? Math.round(o.getBoundingClientRect().right) : 9999, vw: window.innerWidth };
   });
-  ok(gb.host === 'sinip' && gb.first && gb.on === 'talkbook' && gb.sib.join() === gb.want.join() && gb.onR <= gb.vw,
-    '⑨ 화법 한 권 — 맨 위 띠가 같은 과목 형제 ' + gb.sib.length + '칸 (' + gb.sib.join(' · ') + ') · 켜진 것 ' + gb.on + ' · 오른쪽 끝 ' + gb.onR + '/' + gb.vw);
+  ok(gb.host === 'sinip' && gb.first && gb.on === 'db_guide' && gb.sib.join() === gb.want.join() && gb.sib.indexOf('talkbook') < 0 && gb.onR <= gb.vw,
+    '⑨ DB 가이드북 — 맨 위 띠가 같은 과목 형제 ' + gb.sib.length + '칸 (' + gb.sib.join(' · ') + ') · 켜진 것 ' + gb.on + ' · 오른쪽 끝 ' + gb.onR + '/' + gb.vw);
   await tap(page, '#dynPane .csg-band .csg-t[data-tab=rej_gym]'); await page.waitForTimeout(450);
   const g2 = await page.evaluate(() => currentTab());
   ok(g2 === 'rej_gym', '⑨ 띠에서 거절 근육 훈련을 누르면 그 화면 (' + g2 + ')');

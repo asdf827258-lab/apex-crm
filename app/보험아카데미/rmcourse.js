@@ -99,7 +99,7 @@ var RM_TALK = {
 
 /* 과정 표에 한 줄 — 그리는 법은 varcourse.js 한 곳 */
 if(window.VC_COURSES) VC_COURSES.RM = { id: 'RM', key: RM_KEY, sum: RM_SUM, steps: RM_STEPS, talk: RM_TALK,
-  kick: '변액 다음 · 여덟 걸음', h: '🛡️ 리스크 매니저 과정', ico: '🛡️', lv: '리스크', nav: '리스크 매니저 과정', navSub: '변액 다음',
+  kick: '전문가 2주 8일차를 더 깊게 · 여덟 걸음', h: '🛡️ 리스크 매니저 과정', ico: '🛡️', lv: '리스크', nav: '리스크 매니저 과정', navSub: '전문가 2주 8일차 · 더 깊게', next: 'EX', nextLab: '전문가 2주로 돌아가기',
   sub: '인생 선 → 나이마다 → 효율 → 은퇴 뒤 구멍 → 비과세 심화 → 큰 고객 · 상속 → 여섯 가족 → 가르치기',
   end: '여덟 걸음을 다 걸었습니다 — 이제 한 가정의 평생을 맡는 리스크 매니저입니다',
   gate: function(){ return vcPrevLine('VAR'); } };
