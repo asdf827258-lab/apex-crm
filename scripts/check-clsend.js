@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · ＋ 판 X1166 📋 보내기 전 점검 · ＋ 판 X1168 🔄 넣은 뒤 바뀐 값 다시 그리기 · ＋ 판 X1169 👤 빈 값 짚기 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · ＋ 판 X1166 📋 보내기 전 점검 · ＋ 판 X1168 🔄 넣은 뒤 바뀐 값 다시 그리기 · ＋ 판 X1169 👤 빈 값 짚기 · ＋ 판 X1174 💰 팩스 한도 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -42,6 +42,8 @@ if (RV === 152) JS = JS.replace("var made = mine.some(", "var made = false && mi
 if (RV === 153) JS = JS.replace("var fresh = madeStale(k);", "var fresh = false;");
 if (RV === 154) JS = JS.replace("'=' + (m.k === 'sign' ? '' : fValT(m.k, false, t))", "''");
 if (RV === 155) JS = JS.replace("var pm = preMiss(k);", "var pm = { miss: [] };");
+if (RV === 156) JS = JS.replace("function faxOver(m, amt) { return m.under ? amt >= m.man : amt > m.man; }", "function faxOver(m, amt) { return amt > m.man; }");
+if (RV === 157) JS = JS.replace("var fm2 = faxMaxOf(k);", "var fm2 = null;");
 if (RV === 150) JS = JS.replace("if (t.f.length && !t.pre) { r.hand.push(p.co); return; }", "");
 if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
@@ -1034,7 +1036,7 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
       const L0 = T.preList(k), t0 = L0.map(x => (x.ok ? 'O ' : 'X ') + x.t + (x.fix || '')).join('\n');
       is(L0.every(x => !x.ok) && /가린 이름/.test(t0) && /아직 묶음에 없습니다[^\n]*clsFormOut\('[^']+','add'\)/.test(t0) && /clsSign\(\)/.test(t0) && /서류\(/.test(t0) && /사고 칸은 <b>비워<\/b>/.test(t0),
         '  아무것도 안 했으면 실명 · 채운 청구서(「➕ 넣기」 단추) · 서명 · 서류 · 질병/다침을 빠짐없이 짚는다');
-      const dx0 = S.dx; S.dx = '손목 골절';
+      const dx0 = S.dx, amt0 = S.amt; S.dx = '손목 골절'; S.amt = 50;   /* 판 X1174 — 팩스 한도 안의 금액 */
       S.real = true; S.sign = 'data:,'; S.kind = 'ill'; S.files = [{ made: 1, co: k, label: '보험금 청구서', pages: 1 }, { label: '진료비 영수증', pages: 1 }];
       is(T.preList(k).every(x => x.ok) && /보내기 전 점검 <b>(\d) \/ \1<\/b> ✓/.test(T.preHtml(k)), '  다 하면 한 줄 「✓」 로 접힌다');
       S.files = [{ made: 1, co: 'X다른회사', label: '보험금 청구서', pages: 1 }, { label: '진료비 영수증', pages: 1 }];
@@ -1047,7 +1049,19 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
       T.tplSet(k, { f: [{ k: 'nm', x: .1, y: .1, pg: 0 }, { k: 'rrn', x: .1, y: .15, pg: 0 }, { k: 'memo', x: .1, y: .2, pg: 0, r: 1 }] }); S.dx = '손목 골절';
       const pmR = T.preList(k).filter(x => !x.ok && /비어 있습니다/.test(x.t));
       is(pmR.length === 1 && /<b>주민번호<\/b>/.test(pmR[0].t) && /clsCusDoc\(\)/.test(pmR[0].fix), '  양식에 주민번호 칸이 있는데 비었으면 짚고 「고객 창에서 적기」');
-      S.dx = dx0;
+      S.dx = dx0; S.amt = amt0;
+      /* 💰 판 X1174 — 팩스 한도. 자료(faxMax · 만원)에 있는 곳만 견준다 · 「미만」 과 「이하」 를 가른다 */
+      const kb = T.keyOf('KB손해보험'), am0 = S.amt, fl = x => T.preList(x).filter(y => /팩스 한도|팩스로 <b>/.test(y.t));
+      S.amt = ''; const a0 = fl(k);
+      S.amt = 1000; const a1 = fl(k); S.amt = 1001; const a2 = fl(k);
+      S.amt = 99; const b1 = fl(kb); S.amt = 100; const b2 = fl(kb);
+      is(a0.length === 1 && !a0[0].ok && /안 적어/.test(a0[0].t) && a1[0].ok && /1,000만원 이하/.test(a1[0].t) && !a2[0].ok && /앱 · 홈페이지 · 우편/.test(a2[0].t), '  현대해상(1,000만원 이하) — 모르면 「안 적어 견주지 못했다」 · 1,000 은 안 · 1,001 은 넘는다');
+      is(b1[0].ok && !b2[0].ok && /100만원 미만/.test(b2[0].t), '  KB손해보험(100만원 미만) — 99 는 안 · 100 은 넘는다 (「미만」 과 「이하」 를 가른다)');
+      is(fl(T.keyOf('롯데손해보험')).length === 0, '  한도가 자료에 없는 곳(롯데)은 견주지 않는다 — 「안」 이라고도 안 한다 (1번)');
+      const FM = (ctx.CLAIM_DESK.list || []).filter(c => c.faxMax);
+      is(FM.length >= 9 && FM.every(c => c.faxMax.man > 0 && /^https:/.test(c.faxMax.src) && c.faxMax.q && /공식|2차/.test(c.faxMax.trust) && (c.fax || []).some(f => !f.side && f.trust === '공식' && f.src === c.faxMax.src)), '  한도는 그 회사 공식 팩스의 출처와 같은 곳에서 · 원문 글귀(q)를 단다 — ' + FM.length + '곳');
+      is(/id="clsAmt" type="number"[^>]*만원|청구 금액 \(대략 · 만원\)/.test(fnOf('pinfoHtml')) && /S\.amt = ''/.test(fnOf('syncCustomer')), '  1 에 「청구 금액 (대략 · 만원)」 칸 · 고객을 바꾸면 비운다');
+      S.amt = am0;
       S.cos = [k]; S.sign = ''; S.files = [];
       is(/📋 보내기 전 점검/.test(T.view()) && /막지는 않습니다/.test(T.view()), '  회사 카드 「묶음 만들기」 위에 선다 · 막지는 않는다');
       T.tplSet(k, { f: [] }); delete S.forms[k]; Object.assign(S, { real: keep.real, sign: keep.sign, files: keep.files, kind: keep.kind, cos: keep.cos });
