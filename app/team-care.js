@@ -20,7 +20,7 @@
      ③ 쓰기 — 둘뿐: 「💬 이 글 보내기 · 🎉 칭찬」 = apex_todo_requests insert(kind 'nudge' · 하루 한 사람 한 번) ·
           팀원의 [✅ 했어요][🙋 도와주세요] = 자기에게 온 nudge 의 status · reply 만.
      ④ 팀원 홈 — 「🎯 오늘의 미션」 맨 위 한 칸(home-v2.js misHtml 이 TEAM_CARE.mineHtml() 을 부름).
-          오늘 받은 한마디가 있으면 그 글 · 없으면 내 숫자로 같은 규칙이 고른 격려 + 할 일.
+          오늘 받은 한마디가 있을 때만 섬(없으면 0px — 「오늘의 한 걸음」 · 미션과 같은 말을 또 안 함 · 홈 길이 check-lowtrim).
    고객 이름 · 번호는 한 글자도 안 씁니다(숫자만). 점검: scripts/check-teamcare.js
    ═══════════════════════════════════════════════════════════════════ */
 (function (g) {
@@ -392,23 +392,16 @@
   }
 
   /* ── ④ 팀원 홈 한 칸 ─────────────────────────────────────────────── */
-  var M = { at: 0, busy: false, me: '', ok: false, s: null, rq: null, err: false, sending: false };
+  var M = { at: 0, busy: false, me: '', ok: false, rq: null, err: false, sending: false };
   function mineLoad() {
     var c = sb(), me = myId(); if (!c || !me) return;
-    if (M.me !== me) { M.me = me; M.ok = false; M.at = 0; M.s = null; M.rq = null; }
+    if (M.me !== me) { M.me = me; M.ok = false; M.at = 0; M.rq = null; }
     if (M.busy || (M.at && Date.now() - M.at < 60000)) return;
     M.busy = true; M.at = Date.now();
-    var d0 = new Date(dayStart(Date.now())).toISOString(), ca = T(function () { return g.OS.profile.created_at; }, null);
-    Promise.all([
-      pageAll(c, 'calls', 'created_by,call_at,appointment_at,db_id', [me], 'created_by', ['-call_at', 'created_by']),
-      q(c.from('monthly_perf').select('owner_id,period,act_case').eq('owner_id', me)),
-      q(c.from('apex_todo_requests').select('id,from_name,text,status,reply,created_at').eq('to_user', me).eq('kind', 'nudge').gte('created_at', d0).order('created_at', { ascending: false }).limit(1)),
-      ca ? Promise.resolve({ data: [{ created_at: ca }] }) : q(c.from('profiles').select('created_at').eq('id', me).limit(1))
-    ]).then(function (r) {
+    var d0 = new Date(dayStart(Date.now())).toISOString();
+    q(c.from('apex_todo_requests').select('id,from_name,text,status,reply,created_at').eq('to_user', me).eq('kind', 'nudge').gte('created_at', d0).order('created_at', { ascending: false }).limit(1)).then(function (r) {
       M.busy = false; M.ok = true;
-      var cj = r[3] && !r[3].error && r[3].data && r[3].data[0] ? r[3].data[0].created_at : null;
-      M.s = stat(r[0] && !r[0].error ? (r[0].data || []) : null, r[1] && !r[1].error ? (r[1].data || []) : null, cj, Date.now());
-      M.rq = r[2] && !r[2].error && r[2].data && r[2].data[0] ? r[2].data[0] : null;
+      M.rq = r && !r.error && r.data && r.data[0] ? r.data[0] : null;
       minePaint();
     }, function () { M.busy = false; M.ok = true; minePaint(); });
   }
@@ -417,14 +410,13 @@
     var st = d.createElement('style'); st.id = 'tcCss';
     st.textContent = [
       '.tcm{border:2px solid #3182F6;border-radius:14px;padding:11px 12px;background:#F7FBFF;margin:10px 0 6px;font-size:15px;line-height:1.5;word-break:keep-all}',
-      '.tcm .k{font-size:13px;font-weight:800;color:#1A56DB;margin-bottom:4px}',
+      '.tcm .k{font-size:15px;font-weight:800;color:#1A56DB;margin-bottom:4px}',
       '.tcm .tx{white-space:pre-wrap;color:#191F28}',
       '.tcm .td{margin-top:4px;color:#333D4B}.tcm .td div::before{content:"☐ ";color:#3182F6}',
       '.tcm .bt{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}',
-      '.tcm .bt button{font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #D1D6DB;background:#fff;color:#333D4B;cursor:pointer}',
+      '.tcm .bt button{font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #D1D6DB;background:#fff;color:#333D4B;cursor:pointer}',
       '.tcm .bt button.p{background:#3182F6;border-color:#3182F6;color:#fff}',
-      '.tcm .rp{margin-top:6px;font-size:13px;font-weight:700;color:#0B8A4E}',
-      '.tcm .td small{font-size:13px;color:#6B7684}'
+      '.tcm .rp{margin-top:6px;font-size:15px;font-weight:700;color:#0B8A4E}'
     ].join('\n');
     (d.head || d.documentElement).appendChild(st);
   }
@@ -439,10 +431,7 @@
         (done ? '' : '<div class="bt"><button type="button" class="p" onclick="TEAM_CARE.answer(\'done\')"' + (M.sending ? ' disabled' : '') + '>✅ 했어요</button>' +
           (help ? '' : '<button type="button" onclick="TEAM_CARE.answer(\'help\')"' + (M.sending ? ' disabled' : '') + '>🙋 도와주세요</button>') + '</div>');
     }
-    var sy = M.s ? say(M.s, { w: workOf(M.me) }) : null;
-    if (!sy) return '';
-    return '<div class="k">💛 내 숫자로 본 오늘 한마디</div><div class="tx">' + E(sy.cheer) + '</div>' +
-      '<div class="td">' + sy.items.filter(function (x) { return !/^👉 지점장/.test(x.t); }).map(function (x) { return '<div>' + E(x.t) + (x.why ? ' <small>(' + E(x.why) + ')</small>' : '') + '</div>'; }).join('') + '</div>';
+    return '';
   }
   function minePaint() {
     var b = T(function () { return g.document.getElementById('tcMine'); }, null); if (!b) return;

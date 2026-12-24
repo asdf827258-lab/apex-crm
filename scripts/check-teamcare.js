@@ -233,9 +233,9 @@ async function careServer(coreSrc) {
   M.g.TEAM_CARE.answer('done'); await tick();
   is(M.said.filter(s => s.op === 'update').length === 2 && /✅ 했어요 — 팀장님께 전해졌어요/.test(mb.innerHTML) && !/onclick="TEAM_CARE\.answer/.test(mb.innerHTML), '✅ 했어요 → 전해졌다는 한 줄 · 단추 걷힘');
   const S2 = world({ me: 'u1' }); S2.g.TEAM_CARE.mineHtml(); await tick(); const sh = S2.g.TEAM_CARE.mineHtml();
-  is(/💛 내 숫자로 본 오늘 한마디/.test(sh) && /이번 주 12통/.test(sh) && !/onclick/.test(sh) && !/팀장님이 오늘 챙긴 것/.test(sh), '받은 한마디가 없으면 — 내 숫자로 같은 규칙 · 단추 없음 · 팀장이 보낸 것처럼 안 적음');
-  const sq = S2.said.find(s => s.tbl === 'calls');
-  is(sq && JSON.stringify(sq.f.find(f => f[0] === 'in')) === '["in","created_by",["u1"]]', '팀원 칸은 내 통화만 물음');
+  is(/style="display:none"/.test(sh) && !/내 숫자로|☐|onclick|챙긴 것/.test(sh), '받은 한마디가 없으면 — 칸이 안 섬(0px · 같은 말을 또 안 함)');
+  is(!S2.said.some(s => s.tbl === 'calls' || s.tbl === 'monthly_perf'), '팀원 칸은 한마디 줄 하나만 물음(통화 · 실적은 안 읽음)');
+  is(!/'\.tcm[^']*font-size:1[0-4]px/.test(TC), '팀원 홈 칸 글씨 15px 이상');
 
   head('[6] 이음');
   const iA = IX.indexOf('<script src="am-v2.js"></script>'), iT = IX.indexOf('<script src="team-care.js"></script>');
@@ -245,7 +245,7 @@ async function careServer(coreSrc) {
   is(!/localStorage|sessionStorage|\.delete\(|\.upsert\(|create table|rpc\(/.test(code), '새 저장 · 지우기 없음');
   const froms = Array.from(new Set((code.match(/from\('([a-z_]+)'\)|pageAll\(c, '([a-z_]+)'/g) || []).map(x => x.replace(/^from\('|^pageAll\(c, '|'\)?$/g, '')))).sort();
   is(froms.join() === 'apex_todo_requests,aworld_perf,calls,daily_checks,monthly_perf,org_members,profiles', '읽는 표 — ' + froms.join() + '(600클럽 = daily_checks 읽기만)');
-  is((code.match(/'calls', '([^']+)'/g) || []).every(x => x === "'calls', 'created_by,call_at,appointment_at,db_id'") && (code.match(/'calls', '/g) || []).length === 2 && !/select\('[^']*(name|phone|memo)[^']*'\)\.in\('created_by'/.test(code), '통화 표에서는 시각 · 고객 줄 번호만(고객 이름 · 번호 안 읽음)');
+  is((code.match(/'calls', '([^']+)'/g) || []).every(x => x === "'calls', 'created_by,call_at,appointment_at,db_id'") && (code.match(/'calls', '/g) || []).length === 1 && !/select\('[^']*(name|phone|memo)[^']*'\)\.in\('created_by'/.test(code), '통화 표에서는 시각 · 고객 줄 번호만(고객 이름 · 번호 안 읽음)');
   is(/\.update\(\{ status: st, reply: rp \}\)/.test(code) && (code.match(/\.update\(/g) || []).length === 1 && (code.match(/\.insert\(/g) || []).length === 1, '쓰기는 nudge insert 하나 · 내 것 status/reply update 하나');
   is(!/\.from\(|osClient/.test(AM.replace(/\/\*[\s\S]*?\*\//g, '').split("var C6R = {")[0]) , '팀 아침 점검(am-v2)은 서버에 직접 안 감 — team-care 를 통해서만');
 
