@@ -262,6 +262,7 @@ async function careServer(coreSrc) {
   is(/>홍길순<\/button>/.test(H(WB)) && !/홍옆팀장/.test(H(WB)), '지점장 — 팀 소속표가 빈 우리 팀원은 직원 정보 팀으로 섬 · 남의 팀은 그대로 안 섬');
   const WL = world({ role: 'leader', noTm: ['u2'], profTeam: { u2: 'T:건우TEAM' } }); WL.g.amV2Open(); await tick();
   is(!/>홍길순<\/button>/.test(H(WL)), '팀장 — 팀 소속표 그대로(서버 can_see_aworld 와 같은 자)');
+  is(/'\.am2 \.bc\.on\{[^}]*background:#F2F8FF;color:var\(--sub\)\}'/.test(AM) && AM.indexOf('.am2 .bc.on{') > AM.indexOf('.am2 .tch.on{'), '고른 지점 칸 — 밝은 바탕에 진한 글씨(칩의 흰 글씨를 안 물려받음)');
   const M94 = rd('migration_94_aworld_perf.sql');
   is(/enable row level security/.test(M94) && /revoke all on table public\.aworld_perf from public, anon/.test(M94) && /revoke all on function public\.can_see_aworld\(uuid\) from public, anon/.test(M94) && (M94.match(/create policy/g) || []).length === 4 && (M94.match(/to authenticated (using|with check)/g) || []).length === 4 && !/'member'|'master'/.test(M94),
     'migration_94 — 행 권한 켬 · 로그인한 사람만 · 쓰기는 대표 · 관리자 · 팀원 · 마스터는 못 읽음');
