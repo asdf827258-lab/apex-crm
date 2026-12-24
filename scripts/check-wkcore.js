@@ -103,7 +103,7 @@ const head = (t) => console.log('\n' + t);
 
   head('라. 모자라는 돈을 0 으로 자르지 않는다');
   const cf = await pg.evaluate(() => { switchTab('cashflow', document.querySelector('.report-tab')); return { t: (document.getElementById('income-expense-chart') || {}).innerText || '', s: finCore().surplus }; });
-  is(cf.s < 0 ? (/모자라는 돈\s*−\s*[\d,]+만/.test(cf.t) && !/잉여금\s*0만/.test(cf.t)) : /잉여금/.test(cf.t), '현금흐름 그림 — 남는 돈 ' + cf.s + ' 을 ' + (cf.s < 0 ? '「모자라는 돈 −' + (-cf.s) + '만」' : '잉여금') + ' 으로');
+  is(cf.s < 0 ? (/모자라는 돈\s*−\s*[\d,]+만/.test(cf.t) && !/남는 돈\s*0만/.test(cf.t)) : /남는 돈/.test(cf.t), '현금흐름 그림 — 남는 돈 ' + cf.s + ' 을 ' + (cf.s < 0 ? '「모자라는 돈 −' + (-cf.s) + '만」' : '잉여금') + ' 으로');
 
   head('마. 저장할 때 계산기가 센 부족액을 같이 보낸다');
   const out = await pg.evaluate(() => new Promise((ok) => { const h = (e) => { if (e.data && e.data.type === 'apexFinSave') { window.removeEventListener('message', h); ok(e.data); } };

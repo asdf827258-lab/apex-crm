@@ -35,13 +35,21 @@ const head = (t) => console.log('\n' + t);
   is(a.btn.every((x) => x.right <= a.W - 8), '셋 다 화면 안(오른쪽 여백 8px 이상)' + a.btn.filter((x) => x.right > a.W - 8).map((x) => ' — ' + x.t + ' ' + Math.round(x.right) + 'px').join(''));
   is(a.btn.every((x) => x.lines <= 1), '단추 글자가 한 줄 — 「함께 / 점검 / 상담」 처럼 꺾이지 않는다' + a.btn.filter((x) => x.lines > 1).map((x) => ' — ' + x.t + ' ' + x.lines + '줄').join(''));
   is(a.doc <= a.W, '대시보드가 옆으로 넘치지 않는다 (' + a.doc + ' / ' + a.W + ')');
+  /* 판 X1089 — 사장님 시안 「세 곳 정리」 (2026-12-21 「이대로 올려줘」): 폰에서 단추 셋이 한 줄 · 가이드맵 인쇄 안내 칸 없음 · 「잉여금」 → 「남는 돈」
+     되돌려 보기 — .dash-act 세 칸 격자를 빼면 「한 줄」 이, 안내 칸을 되살리면 「안내 칸 없음」 이, 「월 잉여금」 을 되살리면 「잉여금 0」 이 웁니다 */
+  const top3 = await pg.evaluate(() => [...document.querySelectorAll('#tab-dashboard .sec-hd button')].map((x) => Math.round(x.getBoundingClientRect().top)));
+  is(top3.length === 3 && Math.max(...top3) - Math.min(...top3) <= 2, '폰에서 단추 셋이 한 줄 (위치 ' + top3.join(' · ') + ')');
+  const dt = await pg.evaluate(() => document.getElementById('tab-dashboard').innerText);
+  is(!/가이드맵 인쇄 안내/.test(dt), '한눈에 보기에 「전체 가이드맵 인쇄 안내」 칸이 없다');
+  const allT = await pg.evaluate(() => { const r = []; ['dashboard', 'cashflow', 'final'].forEach((t) => { try { switchTab(t, document.querySelector('.report-tab')); } catch (e) {} const el = document.getElementById('tab-' + t); if (el) r.push(el.innerText); }); switchTab('dashboard', document.querySelector('.report-tab')); return r.join('\n'); });
+  is(!/잉여금/.test(allT), '한눈에 보기 · 돈의 흐름 · 최종 화면에 「잉여금」 0 — 「남는 돈」 으로' + ((allT.match(/.{0,12}잉여금.{0,8}/) || [''])[0] ? ' — ' + allT.match(/.{0,12}잉여금.{0,8}/)[0] : ''));
 
   head('나. 모자라는 돈에 「−」');
   const m1 = await pg.evaluate(() => { const c = [...document.querySelectorAll('#dash-metrics .mb')].pop(); return { l: c.querySelector('.ml').textContent, v: c.querySelector('.mv').textContent.trim(), s: finCore().surplus }; });
-  is(m1.s < 0 && m1.l === '월 모자라는 돈' && m1.v.startsWith('−' + Math.abs(m1.s)), '견본(남는 돈 ' + m1.s + ') — 「월 모자라는 돈 −' + Math.abs(m1.s) + '만」 — 지금: ' + m1.l + ' ' + m1.v);
+  is(m1.s < 0 && m1.l === '한 달에 모자라는 돈' && m1.v.startsWith('−' + Math.abs(m1.s)), '견본(남는 돈 ' + m1.s + ') — 「한 달에 모자라는 돈 −' + Math.abs(m1.s) + '만」 — 지금: ' + m1.l + ' ' + m1.v);
   const m2 = await pg.evaluate(() => { const e = document.getElementById('s_gross'); e.value = '9000'; e.dispatchEvent(new Event('input', { bubbles: true })); render();
     const c = [...document.querySelectorAll('#dash-metrics .mb')].pop(); return { l: c.querySelector('.ml').textContent, v: c.querySelector('.mv').textContent.trim(), s: finCore().surplus }; });
-  is(m2.s > 0 && m2.l === '월 잉여금' && !/^[−-]/.test(m2.v), '남으면(' + m2.s + ') 「월 잉여금」 · 「−」 없음 — 지금: ' + m2.l + ' ' + m2.v);
+  is(m2.s > 0 && m2.l === '한 달에 남는 돈' && !/^[−-]/.test(m2.v), '남으면(' + m2.s + ') 「한 달에 남는 돈」 · 「−」 없음 — 지금: ' + m2.l + ' ' + m2.v);
 
   head('다. 두 칸 격자가 폰에서 한 칸 · PC 는 그대로');
   const c1 = await pg.evaluate(() => { const g = document.querySelector('#tab-dashboard .g2'), cols = getComputedStyle(g).gridTemplateColumns.split(' ').length, r = [];
