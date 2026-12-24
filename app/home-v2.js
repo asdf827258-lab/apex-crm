@@ -2246,6 +2246,7 @@
     var h = '<div class="mis' + (all ? ' all' : '') + '">' + (CM ? T(function () { return cmsHtml(CM, S[CMi], L, false, 'head'); }, '') : '<div class="mis-h"><b>🎯 오늘의 미션</b><span>' +
       (n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '')) + '</span></div>' +
       '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>');
+    h += part(function () { return g.TEAM_CARE ? g.TEAM_CARE.mineHtml() : ''; });   /* 💛 판 X1154 — 「○○ 팀장님이 오늘 챙긴 것」 한 칸(몸은 team-care.js · 받은 한마디 없으면 내 숫자로 같은 규칙) */
     /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
     if (!all) h += part(function () { return nowHtml(S); });   /* 🧭 판 X998 — 지금 할 일 한 줄 */
     /* 🧭 판 X1058 — ⭐ 보낼 뉴스 · 👆 오늘 한 분씩 두 줄은 「지금 이분」 카드 <b>밑</b>으로 옮김(빼지 않음) — 600클럽 · 단계 · 일정 · 카드가 한눈에 이어지게(목각 오늘_한화면) */
