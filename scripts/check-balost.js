@@ -142,6 +142,8 @@ const head = (t) => console.log('\n' + t);
   await pg.waitForFunction(() => typeof bctAll === 'function', null, { timeout: 60000 });
   const r5 = await pg.evaluate((k) => {
     bctSumOpen();
+    /* 판 X1156 — 금액을 받은 뒤에는 한 창(결과 먼저)이라 목록이 접혀 있습니다 — 「▾ 다시 보기」 로 펴고 봅니다 */
+    if (!document.querySelector('#bctSum .bct-sr') && document.querySelector('#bctSum .bct-lt')) bctListTg();
     const r = [].find.call(document.querySelectorAll('#bctSum .bct-sr'), x => x.querySelector('.n b').textContent.trim() === bctNm(k));
     const res = document.querySelector('#bctSum .bct-res');
     return { off: r && r.querySelector('input') && !r.querySelector('input').checked, res: res ? res.textContent : '' };

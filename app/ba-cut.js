@@ -126,7 +126,9 @@ function bctBox() {
     /* 판 X830 — 누르면 바로 바깥 창이 아니라 <b>따라가기</b>(고르기 → 열기 → 받기 → 말씀드리기). 결과는 그 걸음에서 받은 것 */
     /* 판 X831 — 「한번에 받아올수 없는지」: 큰 단추는 ⚡ 한 번에(나이 · 성별이 없으면 따라가기 ① 에 섭니다) · 작은 단추는 담보 보고 고르기 */
     (nd.n ? '<button class="bct-go" onclick="bctOcAll()">⚡ 빠진 보장 보험료 한 번에 받아오기</button>' +
-      '<div class="bct-sq"><button onclick="bctSumOpen()">📋 담보 보고 골라서 · 한 걸음씩</button></div>' + bctResLine('pick', bctNeeds(bctLostOf('pick'))) :
+      '<div class="bct-sq"><button onclick="bctSumOpen()">📋 담보 보고 골라서 · 한 걸음씩</button></div>' + bctResLine('pick', bctNeeds(bctLostOf('pick'))) +
+      /* 판 X1156 — 받은 금액은 여기서도 보이지만 <b>한 창</b>(같은 담보 · 묶음별 · 말씀드리기)으로 크게 다시 엽니다 */
+      (bctRes().pick && (bctRes().pick.A || bctRes().pick.none) ? '<button class="bct-all" onclick="bctSumOpen()">🪟 받은 금액 한 창으로 크게 보기</button>' : '') :
       '<p class="bct-t">빠지는 담보가 한장비교에 없는 것(실손 · 일당 · 운전자 · 사망 등)뿐이라 금액 비교는 열지 않습니다.</p>') +
     /* 판 X844 — 「빠진담보+부족한 부분들을 채웠을때 한장 보험료비교자료로」 — 빠진 것이 한장비교에 없어도 부족한 곳은 채울 수 있어 밖에 둡니다 */
     bctRecoBtn() +
@@ -200,7 +202,11 @@ function bctPolNm(x) { return x.p.nm || ('계약 ' + (x.i + 1)); }
 function bctSumHtml() {
   var X = bctAll(), pk = bctPickOf(X), nC = 0, nE = 0;
   X.pols.forEach(function (x) { if (x.act === 'cancel') nC++; else nE++; });
-  var hh = '<div class="bct-sh"><b>💯 빠진 보장 → 보험료 비교</b><span>빠지는 담보 전부 — 아래 걸음대로 따라오세요</span><button class="bct-sx" onclick="bctSumClose()" aria-label="닫기">✕ 닫기</button></div>';
+  /* 🪟 판 X1156 — 사장님 말씀 (2026-12-24) 「같은 담보였을때 이게 밑에 뜨는데 이거 한창으로 떠야지 안 헷갈리지」
+     금액을 보내 받는 걸음(③ 받기 · ④ 말씀드리기)부터는 창을 <b>위 목록 · 아래 결과 두 칸</b>으로 나누지 않고
+     결과 하나가 창 전체를 씁니다 — 스크롤도 하나. 담보 목록은 「▾ 다시 보기」 를 눌러야 결과 <b>밑에</b> 펴집니다. */
+  var one = X.pols.length && X.ks.length && bctFlowOf(X).cur >= 3;
+  var hh = '<div class="bct-sh"><b>💯 빠진 보장 → 보험료 비교</b><span>' + (one ? '받은 금액 — 이 한 창에서 다 봅니다' : '빠지는 담보 전부 — 아래 걸음대로 따라오세요') + '</span><button class="bct-sx" onclick="bctSumClose()" aria-label="닫기">✕ 닫기</button></div>';
   if (!X.pols.length) return hh + '<div class="bct-sb"><p class="bct-t">아직 해지 · 배서한 계약이 없습니다 — 계약 줄에서 「해지」 나 「배서」 를 누르면 빠지는 담보가 여기 모입니다.</p></div>';
   if (!X.ks.length) return hh + '<div class="bct-sb"><p class="bct-t">해지 · 배서한 계약에 담보가 적혀 있지 않아 무엇이 빠지는지 셀 수 없습니다 — ✏️ 고치기에서 담보를 넣어 주세요.</p></div>';
   var sv = X.save === null ? '<b>모름</b> <small>보험료를 안 적은 계약이 있습니다</small>' : '<b>' + fee(X.save) + '</b>';
@@ -235,8 +241,12 @@ function bctSumHtml() {
   var rest = X.ks.filter(function (k) { return !seen[k]; });
   if (rest.length) h += '<div class="bct-sg"><h4>그 밖 <small>' + rest.length + '가지</small></h4>' + rows(rest) + '</div>';
   /* 판 X830 — 아래는 한 걸음씩 따라가기(bctFlowHtml) — 고르기 · 열기 · 받기 · 말씀드리기 */
+  if (one) return hh + '<div class="bct-sb bct-one">' + bctFlowHtml(X) +
+    '<button class="bct-lt" onclick="bctListTg()" aria-expanded="' + (BCT_SUM.list ? 'true' : 'false') + '">' + (BCT_SUM.list ? '▴ 빠지는 담보 목록 접기' : '▾ 빠지는 담보 ' + X.ks.length + '가지 · 고른 것 다시 보기') + '</button>' +
+    (BCT_SUM.list ? '<div class="bct-ll">' + h + '</div>' : '') + '</div>';
   return hh + '<div class="bct-sb">' + h + '</div>' + bctFlowHtml(X);
 }
+function bctListTg() { BCT_SUM.list = !BCT_SUM.list; bctSumPaint(); }
 /* ══ 💯 빠진 보장 → 보험료 비교 — 한 걸음씩 따라가기 (판 X830) ══════════════════════
    사장님 말씀 2026-12-12 「빠진 보험으로 보험료 비교하기 눌러서 그대로 따라갈수 있도록 시스템을 만들어」
    ■ 걸음은 <b>상태에서 읽습니다</b>(다시 세지 않음 · 5번) — ⓪ 나이 · 성별(S.who) → ① 고르기(S.bctFlow.ok === 고른 것의 sig)
@@ -328,13 +338,14 @@ function bctFlowHtml(X) {
 function bctSumOpen() {
   if (!S.before.length) { toast('지금 보험부터 넣어 주세요', 4000); return; }
   var box = document.getElementById('bctSum');
+  BCT_SUM.list = false;
   if (!box) { box = document.createElement('div'); box.id = 'bctSum'; box.className = 'noprint'; document.body.appendChild(box); box.onclick = function (e) { if (e.target === box) bctSumClose(); }; }
   box.innerHTML = '<div class="bct-sum" role="dialog" aria-label="빠진 보장 한눈에">' + bctSumHtml() + '</div>';
   box.style.display = 'flex'; BCT_SUM.on = true;
 }
 function bctSumPaint() { var box = document.getElementById('bctSum'); if (!box || !BCT_SUM.on) return; var sc = box.querySelector('.bct-sb'), y = sc ? sc.scrollTop : 0; box.firstChild.innerHTML = bctSumHtml(); sc = box.querySelector('.bct-sb'); if (sc) sc.scrollTop = y; }
 function bctSumClose() { var box = document.getElementById('bctSum'); if (box) box.style.display = 'none'; BCT_SUM.on = false; }
-var BCT_SUM = { on: false };
+var BCT_SUM = { on: false, list: false };
 document.addEventListener('keydown', function (e) { if (BCT_SUM.on && (e.key === 'Escape' || e.key === 'Esc')) bctSumClose(); });
 
 function bctPick(X, sts) { var o = {}; X.ks.forEach(function (k) { if (sts.indexOf(bctState(k, X.C)) >= 0) o[k] = X.keys[k]; }); return o; }
@@ -504,6 +515,10 @@ function bctRepaint() { try { if (typeof render === 'function') render(); } catc
     '.bct-sr .n b{display:block;font-size:14px}.bct-sr small{display:block;font-size:11.5px;color:#8B95A1;font-weight:600}.bct-sr .v b{font-size:13.5px}',
     '.bct-sr .s em{font-style:normal;font-size:12px;font-weight:800;color:#fff;padding:3px 7px;border-radius:6px}.bct-sr.x .s em{background:#E03131}.bct-sr.h .s em{background:#E8590C}.bct-sr.o .s em{background:#2F9E44}',
     '.bct-sf{border-top:1px solid #EEF0F3;padding:10px 16px 12px;background:#FBFCFD;max-height:45vh;overflow:auto}',
+    /* 판 X1156 — 한 창: 받은 뒤에는 따라가기 칸이 창 전체(높이 제한 · 위 테두리 없음) · 목록은 그 밑에 접어 둠 */
+    '.bct-one .bct-sf{max-height:none;overflow:visible;border:0;padding:0;background:none}',
+    '.bct-lt{display:block;width:100%;min-height:44px;margin:12px 0 0;border:1px dashed #C9CED6;background:#fff;border-radius:10px;font-size:13.5px;font-weight:700;color:#4E5968;cursor:pointer}',
+    '.bct-ll{margin-top:10px}',
     '.bct-sq{display:flex;gap:6px;flex-wrap:wrap}.bct-sq button{border:1px solid #D9DDE2;background:#fff;border-radius:8px;min-height:36px;padding:0 10px;font-size:12.5px;font-weight:700;cursor:pointer}',
     '.bct-go small{font-weight:600;opacity:.85}',
     '.bct-all{width:100%;min-height:44px;margin:0 0 8px;border-radius:10px;border:1px solid #5025FF;background:#fff;color:#5025FF;font-weight:800;font-size:14px;cursor:pointer}',
