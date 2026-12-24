@@ -547,9 +547,9 @@ function basisLoad() { const f = $('bsFrame'); if (f.src) return;
   f.src = 'reco-basis.html'; }
 function basisGo() { const B = basis(), el = $('bsGo'); if (!B || S.noAge || S.role === 'kid') { el.hidden = true; return; }
   const L = B.road().slice(0, 2).map(i => B.pick(i)).filter(Boolean); el.hidden = false;
-  el.innerHTML = `<div><b>📋 이 빈칸으로 우리 기준 조합을 만들었어요</b><div class="note">${L.length ? '먼저 볼 칸 · ' + L.map(x => esc(x.k + ' ' + x.nm)).join(' / ') : '새로 준비할 칸이 없어요'}</div></div><button class="btn p" data-bs="1">근거 보기</button>`; }
-function basisLine(r, p) { const s = stdOf(r); if (!s) return '';
-  return `<div class="bsl"><span>${p && s.seed === p.id ? '📋 우리 기준 조합과 같은 상품이에요' : '📋 우리 기준 조합에서는 <b>' + esc(s.nm) + '</b>'}</span><button class="btn" data-bs="1">근거 보기</button></div>`; }
+  el.innerHTML = `<div><b>📋 이 빈칸으로 ${esc(B.label())} 조합을 만들었어요</b><div class="note">${L.length ? '먼저 볼 칸 · ' + L.map(x => esc(x.k + ' ' + x.nm)).join(' / ') : '새로 준비할 칸이 없어요'}</div></div><button class="btn p" data-bs="1">세트 고르고 근거 보기</button>`; }
+function basisLine(r, p) { const s = stdOf(r), lb = s ? esc(basis().label()) : ''; if (!s) return '';
+  return `<div class="bsl"><span>${p && s.seed === p.id ? '📋 ' + lb + ' 조합과 같은 상품이에요' : '📋 ' + lb + ' 조합에서는 <b>' + esc(s.nm) + '</b>'}</span><button class="btn" data-bs="1">근거 보기</button></div>`; }
 const chosen = r => { const L = cands(r); return L.length ? L[Math.min(S.pick[pkOf(r)] || 0, L.length - 1)] : null; };
 /* ── 판 X1032 — 암 진단비는 두 줄로 (사장님 설계 「100세 만기 암진단비 3천(65세 이후 소득손실 없음) + 경제활동기 갱신형 5천~1억」) ──
    가장(earn)의 「암 진단비」 한 칸을 카드에서만 둘로 나눕니다 — 평생 가는 바닥(100세 · 비갱신)과 경제활동기에 얹는 갱신형.
@@ -677,7 +677,7 @@ function card(r) { const L = cands(r), T = TIER[r.tier];
   const alts = L.length > 1 ? L.map((q, j) => `<button class="btn${j === i ? ' p' : ''}" data-pk="${pkOf(r)}" data-i="${j}">${j === i ? '추천' : '대안'} · ${esc(q.co)}</button>`).join('') : '';
   return `<article class="card" style="--c:${T[1]}">
   <div class="ch"><div><div class="g">${T[0]} · ${esc(rowNm(r))}</div><div class="pn">${esc(p.nm)}</div>
-    <div class="co">${(stdOf(r) || {}).seed === p.id ? '<span class="tg t4">우리 기준</span> ' : teamOf(r.k).includes(p.id) ? '<span class="tg t4">팀 우선</span> ' : ''}${esc(p.co)}${isSimple(p) ? ' · 간편' : ''}${p.isnew ? ' · 이달 신상품' : ''}</div></div><div class="alts">${alts}</div></div>
+    <div class="co">${(stdOf(r) || {}).seed === p.id ? '<span class="tg t4">' + esc(basis().label()) + '</span> ' : teamOf(r.k).includes(p.id) ? '<span class="tg t4">팀 우선</span> ' : ''}${esc(p.co)}${isSimple(p) ? ' · 간편' : ''}${p.isnew ? ' · 이달 신상품' : ''}</div></div><div class="alts">${alts}</div></div>
   <div class="why">${reasonHtml(r, p, dup)}</div>${basisLine(r, p)}
   <div class="facts">${priceFact(p, r)}
     <div class="pw"><div class="k">왜 이 상품</div><div class="s" style="font-size:15px;color:var(--t-ink)">${esc(cut(slotWhy(p, r.k), 110))}</div></div>
