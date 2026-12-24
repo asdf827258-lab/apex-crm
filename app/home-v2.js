@@ -3498,7 +3498,19 @@
     /* 🗜 판 X1064 안 B — 머리줄(📅 오늘 일정 · 동선 + 두 단추)을 따로 안 세우고 🗺 · 📆 를 일정 줄 끝에 */
     var mn = '<div class="tlx-m"><button type="button" aria-label="오늘 일정 · 동선 지도" title="' + E(R.km != null ? '오늘 동선 ' + kmTxt(R.km, R.real) : '오늘 동선 지도') + '" onclick="HOME_V2.route()">🗺<small>지도</small></button>' +
       '<button type="button" class="' + (TL_WK ? 'on' : '') + '" aria-label="이번 주 일정" onclick="HOME_V2.tlWeek()">📆<small>' + (TL_WK ? '접기' : '이번 주') + '</small></button></div>';
-    return '<div class="tlx" id="hv2Tl">' + sub + '<div class="tlx-b"><div class="tlx-r">' + ev + '</div>' + mn + '</div>' + (TL_WK ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
+    /* 📅 2026-12-24 — 「내 일정」 문. 📅 오늘 내 일정 줄(my-day.js)은 다 체크한
+       날엔 자리를 비켜 줍니다(판 X847·X1105 「창 줄이기」 · 그 줄이 78px 입니다).
+       그럴 때 <b>고쳌 적을 길이 없으면 안 됩니다</b> — 알람이 바로 그렇게 막혔습니다 (6번).
+       이 단추 줄은 가로라 <b>키가 안 늘어납니다</b>. 줄이 서 있는 날에는 줄이 문이라 안 섭니다
+       — 「지금 할 일이 있나」 를 아는 곤 MY_DAY.hidden() 하나입니다 (5번). */
+    var myd = T(function () { return !!(g.MY_DAY && g.MY_DAY.ready && g.MY_DAY.ready()); }, false)
+      ? '<button type="button" class="' + (T(function () { return g.MY_DAY.todo(); }, false) ? 'on' : '') +
+        '" aria-label="오늘 내 일정" onclick="MY_DAY.open()">📅<small>내 일정</small></button>' : '';
+    /* 📅 오늘 내 일정 (판 X627) — <b>칸을 따로 안 세우고 여기 안에</b> 한 줄로.
+       따로 세우니 카드 테두리·여백까지 78px 였고, check-lowtrim(「창 줄이기」 · 판 X847·X1105)의
+       남은 여유는 11px 뿐이었습니다. 같은 「오늘 무엇을 하나」 를 말하는 칸이라 제자리기도 합니다 (5번).
+       묻는 고은 my-day.js 하나입니다 — 서버가 없거나 내 줄이 아니면 빈 글을 돌려줍니다 (1번). */
+    return '<div class="tlx" id="hv2Tl">' + sub + '<div class="tlx-b"><div class="tlx-r">' + ev + '</div>' + mn.replace('</div>', myd + '</div>') + '</div>' + (TL_WK ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
   }
   /* 🗺 <b>오늘 줄 하나의 배정 줄을 찾는 곳은 여기 하나입니다</b> (판 X1119 · 5번).
      여태 whereHtml 안에만 있어서, 동네로 묶으려면 같은 네 줄을 또 적어야 했습니다 —
