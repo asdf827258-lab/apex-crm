@@ -716,6 +716,26 @@
     ' .bwk{padding-bottom:84px}',
     ' .bwk-dock{display:flex}',
     '}',
+    /* 판 X1172 — 사장님 말씀 (2026-12-24) 「1번 폰 화면 줄이기」 — 견본(계약 6건) 폰이 10,892px(화면 13장)이었습니다.
+       ⛔ <b>접지 않습니다</b> — 판 X773 「접는 칸 없이 전부다 메끄럽게」 · X563 「더보기에 숨기지 말고」. 칸은 전부 그대로 서고
+       <b>빈자리만</b> 걷습니다: ① 계약 줄 맨 윗줄에 ✏️🗑 만 서던 것 → 이름 옆으로 ② 점검 결과 8칸 두 칸씩 → 네 칸씩
+       ③ 담보 이름이 좁은 칸에서 두세 줄로 꺾이던 것 → 이름 칸을 넓혀 한 줄 ④ 빈 곳 담보 한 줄에 하나 → 촘촘히.
+       작업대(.bwk) 안에서만 — 고객에게 보여주기 · 예전 네 걸음의 같은 표는 그대로입니다. 지키는 자: check-bwkphone */
+    '@media (max-width:640px){',
+    ' .bwk .bsg-cols .bwk-row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}',
+    ' .bwk .bsg-cols .bwk-row>.nm{grid-column:1;grid-row:1}.bwk .bsg-cols .bwk-row>.ed{grid-column:2;grid-row:1;align-self:start}',
+    ' .bwk .bsg-cols .bwk-row>.pm{grid-column:1/-1;grid-row:2;text-align:left}',
+    ' .bwk .bsg-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}',
+    ' .bwk .bsg-t{padding:8px 4px;border-radius:12px;gap:3px;align-items:center;text-align:center}',
+    ' .bwk .bsg-t .tn{font-size:12.5px;line-height:1.25}.bwk .bsg-t small{font-size:11px;line-height:1.3}',
+    ' .bwk .bsg-t .sy{gap:3px}.bwk .bsg-t .sy i,.bwk .bsg-t .sy i svg{width:17px;height:17px}.bwk .bsg-t .sy i.to{width:7px;height:2px}',
+    ' .bwk .bsg-th,.bwk .bsg-r{grid-template-columns:minmax(0,2fr) minmax(0,.85fr) 8px minmax(0,.85fr) 52px;gap:4px;font-size:13px}',
+    ' .bwk .bsg-r{padding:7px 8px}.bwk .bsg-r em{font-size:11px;padding:2px 0}',
+    ' .bwk .bmk-t th,.bwk .bmk-t td{padding:7px 5px}.bwk .bmk-t td.n{width:50%;font-size:13px}.bwk .bmk-t td.n small{font-size:11.5px}',
+    ' .bwk .bmk-p{font-size:11px;padding:2px 5px}.bwk .bmk-t tr.bmk-gp td{padding:7px 8px;font-size:13px}.bwk .bmk-t tr.bmk-pm td{white-space:nowrap;font-size:12.5px}',
+    ' .bwk .bwk-gapl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}',
+    ' .bwk .bwk-gapl span{display:block;padding:6px 8px;font-size:13px;line-height:1.3}.bwk .bwk-gapl span b{margin-right:4px}.bwk .bwk-gapl span small{display:block;font-size:11px;margin-top:1px}',
+    '}',
     /* ══ 판 X826 — 🧼 토스 한 벌 (사장님 말씀 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 고르신 3번
          「카드 테두리 · 색 띠 · 아이콘 장식을 줄이고, 흰 바탕에 파랑 하나만 쓰는 토스 테마 한 가지」)
        ★ 작업대(body.bwk-on)에서만 — 고객에게 보여주기(.show) · 예전 네 걸음은 손대지 않습니다.
