@@ -115,7 +115,7 @@
     if (!c) return;
     if (S.cid !== String(c.id)) {
       S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.vfax = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
-      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.kind = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
+      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.kind = ''; S.amt = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
       var cc = contractCos(c) || [];
       cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
     }
@@ -349,12 +349,22 @@
     var miss = all.filter(function (n) { return !ks.length ? /주민번호|주소|계좌|연락처/.test(n) : (PRE_USE[n] && ks.some(function (x) { return PRE_USE[n].test(x); })); });
     return { miss: miss, locked: !!(P.rrnLocked || P.acctLocked) && miss.some(function (n) { return n === '주민번호' || n === '계좌'; }) };
   }
+  /* 💰 판 X1174 — 팩스로 받는 금액 한도. 회사 자료(faxMax · 만원)에 적힌 곳만 견줍니다 — 없는 곳은 견주지 않고 「안」 이라고도 안 합니다 (1번) */
+  function faxMaxOf(k) {
+    var co = coByKey(k), m = co && co.faxMax; if (!m || !(m.man > 0) || !faxFor(co)) return null;
+    return { man: m.man, under: !!m.under, trust: m.trust, q: m.q, t: m.man.toLocaleString() + '만원 ' + (m.under ? '미만' : '이하') };
+  }
+  function faxOver(m, amt) { return m.under ? amt >= m.man : amt > m.man; }
   function preList(k) {
     var fm = S.forms[k], t = tplGet(k), out = [];
     var mine = S.files.filter(function (f) { return !f.co || f.co === k; });
     var made = mine.some(function (f) { return f.made && f.co === k; }), paper = mine.some(function (f) { return !f.made && f.label === '보험금 청구서'; });
     var docs = mine.filter(function (f) { return !f.made && f.label !== '보험금 청구서'; }).length;
     out.push(S.real ? { ok: 1, t: '실명 · 인적사항 넣음' } : { t: '실명 · 인적사항이 꺼져 있어 <b>가린 이름</b>으로 나갑니다 — 보험사가 누구 청구인지 모릅니다', fix: '<button type="button" class="cls-btn g" onclick="clsReal(true)">켜기</button>' });
+    var fm2 = faxMaxOf(k);
+    if (fm2) out.push(S.amt === '' || S.amt == null ? { t: '청구 금액을 안 적어 이 회사 <b>팩스 한도(' + fm2.t + ')</b>와 견주지 못했습니다' + (fm2.trust === '공식' ? '' : ' (한도는 확인 필요)'), fix: '<span class="cls-s">— 1에 대략 적어 주세요</span>' } :
+      (faxOver(fm2, S.amt) ? { t: '청구 금액 <b>' + S.amt.toLocaleString() + '만원</b> — 이 회사는 팩스로 <b>' + fm2.t + '</b>만 받습니다' + (fm2.trust === '공식' ? '' : ' (한도는 확인 필요)') + '. 팩스 말고 <b>앱 · 홈페이지 · 우편</b>으로 보내 주세요' } :
+        { ok: 1, t: '청구 금액 ' + S.amt.toLocaleString() + '만원 — 팩스 한도(' + fm2.t + ') 안' }));
     var pm = preMiss(k);
     if (S.real && cur()) out.push(!pm.miss.length ? { ok: 1, t: '청구서에 들어갈 값 다 있음' } :
       { t: '청구서에 들어갈 값이 비어 있습니다: <b>' + esc(pm.miss.join(' · ')) + '</b> — 비어 있으면 그 칸은 빈칸으로 나갑니다' + (pm.locked ? ' (🔐 주민번호 · 계좌는 금고가 <b>잠겨</b> 있는 것 — 없는 것이 아닙니다)' : ''),
@@ -2056,6 +2066,7 @@
       row('받을 계좌', ac) +
       '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" type="date" id="clsTx" title="치료(사고)받은 날" value="' + esc(S.tx) + '" onchange="clsRecIn()">' +
       '<input class="cls-in" id="clsHosp" placeholder="병원 이름" value="' + esc(S.hosp) + '" onchange="clsRecIn()"></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="cls-in" id="clsAmt" type="number" inputmode="numeric" min="0" step="1" placeholder="청구 금액 (대략 · 만원)" value="' + esc(S.amt) + '" onchange="clsRecIn()"><span class="cls-s">만원 — 회사마다 팩스로 받는 금액에 한도가 있어 견줘 봅니다 (저장 안 함)</span></div>' +
       '<div class="cls-chips" style="margin-top:8px">' + [['ill', '🤒 질병'], ['acc', '🩹 다침(재해)']].map(function (o) {
         return '<button type="button" class="cls-chip' + (S.kind === o[0] ? ' on' : '') + '" onclick="clsKind(\'' + o[0] + '\')">' + (S.kind === o[0] ? '✓ ' : '') + o[1] + '</button>';
       }).join('') + '</div>' +
@@ -2459,6 +2470,8 @@
     var t = document.getElementById('clsTx'), d = document.getElementById('clsDx'), o = document.getElementById('clsHosp');
     S.tx = t ? String(t.value || '') : S.tx; S.dx = d ? String(d.value || '').replace(/^\s+|\s+$/g, '').slice(0, 80) : S.dx;
     S.hosp = o ? String(o.value || '').replace(/^\s+|\s+$/g, '').slice(0, 60) : S.hosp; S.built = {};
+    var a = document.getElementById('clsAmt'); if (a) { var v = String(a.value || '').replace(/[^0-9.]/g, ''); S.amt = v === '' ? '' : Math.round(+v); }
+    if (a && S.cos.length && !S.amtT) S.amtT = setTimeout(function () { S.amtT = 0; redraw(); }, 0);   /* 손을 뗄 때(blur) 그리는 도중에 또 그리지 않게 한 박자 뒤에 */
   };
   window.clsGuideImg = guideImg;
   /* 💰 판 X944 — 지급 결과 안내 (고객 창 「🧾 청구」 줄이 부릅니다) */
@@ -2482,5 +2495,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
