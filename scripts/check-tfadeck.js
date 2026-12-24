@@ -1,31 +1,35 @@
 #!/usr/bin/env node
-/* check-tfadeck — TFA 종합재무설계 고객용 12장 · 설계사용 25장 (판 X1129)
+/* check-tfadeck — TFA 종합재무설계 고객용 13장 · 설계사용 25장 (판 X1129 · X1166)
    사장님 말씀 2026-12-22 「연금을 둘다 100만원으로 해서 비교하고 원금회수시점 … 화면이 너무 어둡기만한데」 →
    「그렇게 해줘」(고객용 12장 + 고객 숫자 칸) → 「앱 매뉴에 붙이고 PR열고 합쳐줘」.
+   2026-12-24 「흠 고객용 12장에서 좀 와닿지 않은것도 있고 피부양자 탈락의 무서움과 건보료의 상승에 대한 무서움등이 있어」
+   → 건보료 장을 두 장(피부양자 절벽 · 오르는 건보료율)으로 나눠 13장 · 파일 이름에서 장 수를 뺌 (X1166).
 
    지키는 것 (눈에 보이는 결과로 잽니다 · 8번)
-   ① 두 덱이 서고 장 수가 맞다 (12 · 25)
+   ① 두 덱이 서고 장 수가 맞다 (13 · 25)
    ② 어느 PC에서나 같은 글자로 선다 — 글꼴이 파일 안에 들어 있다 (받는 PC에 Pretendard 가 없어 줄이 깨졌던 자리)
    ③ tnum 은 화면에서만 (4-1번 — 인쇄한 PDF 를 다시 읽을 수 있게)
    ④ 비과세를 말하는 장에는 「요건 충족」 이, 보험료를 말하는 장에는 「심사 결과에 따릅니다」 가 있다 (2번)
    ⑤ 고객 숫자는 저장도 전송도 안 한다 · 국민연금 칸은 비워 둔다 (1 · 3번)
    ⑥ 브라우저로: 숫자를 넣으면 비교 · 방향 장이 그 숫자로 바뀐다 · 국민연금이 비면 빈칸을 계산하지 않는다 ·
-      소식지에 없는 나이는 KDB 숫자를 만들지 않는다 · 입력 칸에서 Enter 를 쳐도 장이 넘어가지 않는다 */
+      소식지에 없는 나이는 KDB 숫자를 만들지 않는다 · 입력 칸에서 Enter 를 쳐도 장이 넘어가지 않는다
+   ⑦ 브라우저로: 피부양자 장 — 이자 · 배당 990만원이면 0원, 1,010만원이면 「탈락」 과 매달 금액이 선다(1,000만원 넘으면 전액) ·
+      건보료율 장 — 상한 8% 선이 있다 · 두 장 모두 원문을 연 기사만 인용한다(제목 · 언론사 · 날짜 · 9번) */
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'app', '재무설계');
-const F12 = path.join(DIR, 'TFA_종합재무설계_고객용_12장.html'), F25 = path.join(DIR, 'TFA_달러와보험_은퇴_25장.html');
+const F12 = path.join(DIR, 'TFA_종합재무설계_고객용.html'), F25 = path.join(DIR, 'TFA_달러와보험_은퇴_25장.html');
 let fail = 0;
 const is = (ok, msg) => { console.log((ok ? '  ✅ ' : '  ❌ ') + msg); if (!ok) fail++; };
 const secs = s => s.split(/<section\b/).slice(1).map(x => x.split('</section>')[0]);
 const txt = h => h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-console.log('check-tfadeck — TFA 고객용 12장 · 설계사용 25장 (판 X1129)');
+console.log('check-tfadeck — TFA 고객용 13장 · 설계사용 25장 (판 X1129 · X1166)');
 const ok12 = fs.existsSync(F12), ok25 = fs.existsSync(F25);
 is(ok12 && ok25, '① 두 덱 파일이 있다');
 if (!ok12 || !ok25) process.exit(1);
 const A = fs.readFileSync(F12, 'utf8'), B = fs.readFileSync(F25, 'utf8');
 const SA = secs(A), SB = secs(B);
-is(SA.length === 12, '① 고객용은 12장 — 실제 ' + SA.length);
+is(SA.length === 13, '① 고객용은 13장 — 실제 ' + SA.length);
 is(SB.length === 25, '① 설계사용은 25장 — 실제 ' + SB.length);
 
 for (const [nm, s] of [['고객용', A], ['설계사용', B]]) {
@@ -55,25 +59,38 @@ is(!!nps && !/\svalue=/.test(nps) && /nps:null/.test(code), '⑤ 고객용 — �
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   await p.route('**://**', r => /^(file|data):/.test(r.request().url()) ? r.continue() : r.abort());  /* 바깥은 끊는다 — 이 덱은 바깥을 부르지 않는다 */
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + F12 + '#8'); await p.waitForTimeout(800);
+  await p.goto('file://' + F12 + '#9'); await p.waitForTimeout(800);
   const T = k => p.evaluate(k => (document.querySelector('[data-o="' + k + '"]') || {}).textContent || '', k);
   const go = i => p.evaluate(i => document.querySelectorAll('#nav i')[i - 1].click(), i);
   is(/월 약 155\.3만원/.test(await T('mpMon')) && /71세/.test(await T('mpPb')), '⑥ 처음 숫자(40세 · 월 100만원) — 변액 평생 월 약 155.3만원 · 원금 회수 71세 · 「' + (await T('mpMon')) + ' · ' + (await T('mpPb')) + '」');
-  await go(11); await p.waitForTimeout(300);
+  await go(12); await p.waitForTimeout(300);
   is(/국민연금을 넣으면/.test(await T('gapT')), '⑥ 국민연금이 비면 빈칸을 계산하지 않는다 — 「' + (await T('gapT')).trim() + '」');
-  await go(8);
+  await go(9);
   await p.evaluate(() => { const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input')); }; set('in-pay', '70'); set('in-nps', '90'); });
-  await go(9); await p.waitForTimeout(300);
+  await go(10); await p.waitForTimeout(300);
   is(/8,400만원/.test(await T('paidT')) && /약 1,304만원/.test(await T('mpYr')), '⑥ 월 70만원을 넣으면 비교 장이 그 숫자로 — 「' + (await T('paidT')) + ' · ' + (await T('mpYr')) + '」');
-  await go(11); await p.waitForTimeout(300);
+  await go(12); await p.waitForTimeout(300);
   is(/빈칸 약 258만원/.test(await T('gapT')), '⑥ 국민연금 90만원을 넣으면 방향 장에 빈칸이 선다 — 「' + (await T('gapT')).trim() + '」');
-  await go(8); await p.evaluate(() => document.querySelector('[data-k="age"] [data-v="45"]').click());
-  await go(9); await p.waitForTimeout(300);
+  await go(9); await p.evaluate(() => document.querySelector('[data-k="age"] [data-v="45"]').click());
+  await go(10); await p.waitForTimeout(300);
   const kd = await p.evaluate(() => { const b = document.querySelector('[data-box="kd"]'); return { no: b.classList.contains('nodata'), vis: getComputedStyle(b.querySelector('.has')).display }; });
   is(kd.no && kd.vis === 'none', '⑥ 45세 — 소식지에 없는 KDB 숫자를 만들지 않는다(칸이 비고 「가입설계서로」)');
-  await go(8); await p.focus('#in-nps'); await p.keyboard.press('Backspace'); await p.keyboard.type('5'); await p.keyboard.press('Enter'); await p.keyboard.press(' ');
+  await go(9); await p.focus('#in-nps'); await p.keyboard.press('Backspace'); await p.keyboard.type('5'); await p.keyboard.press('Enter'); await p.keyboard.press(' ');
   const h = await p.evaluate(() => location.hash);
-  is(h === '#8', '⑥ 입력 칸에서 숫자 · Enter · 스페이스를 쳐도 장이 안 넘어간다 — 지금 ' + h);
+  is(h === '#9', '⑥ 입력 칸에서 숫자 · Enter · 스페이스를 쳐도 장이 안 넘어간다 — 지금 ' + h);
+  /* ⑦ 피부양자 절벽 · 오르는 건보료 */
+  const DP = () => p.evaluate(() => { const b = document.getElementById('dep'); return { fail: b.classList.contains('fail'), mon: (b.querySelector('[data-dp="mon"]') || {}).textContent || '', eq: (b.querySelector('[data-dp="eq"]') || {}).textContent || '' }; });
+  const pick = (k, v) => p.evaluate(([k, v]) => document.querySelector('#dep [data-dk="' + k + '"] [data-dv="' + v + '"]').click(), [k, v]);
+  await go(5); await p.waitForTimeout(300);
+  await pick('nps', 85); await pick('fin', 990); let d = await DP();
+  is(!d.fail && /1,020만원/.test(d.eq), '⑦ 국민연금 월 85만 + 이자 · 배당 990만원 — 피부양자 그대로(1,000만원 이하는 안 셈) · 「' + d.eq.trim() + '」');
+  await pick('fin', 1010); d = await DP();
+  is(d.fail && /2,030만원/.test(d.eq) && /약 10\.4만원/.test(d.mon), '⑦ 1,010만원이면 전액이 들어와 2,030만원 → 「탈락」 · 매달 ' + d.mon);
+  await pick('fin', 990); d = await DP();
+  is(!d.fail, '⑦ 다시 990만원을 누르면 0원으로 돌아온다');
+  const sx = [SA[4], SA[5]].map(txt).join(' ');
+  is(/SBS Biz 「국민연금 때문에 땅치고 후회\?…31만명 건보료 유탄」 \(2025\.04\.24\)/.test(sx) && /SBS Biz 「건보재정 1분기 3\.9조 적자…2021년 이후 흑자 흐름 끊겼다」 \(2026\.08\.09\)/.test(sx), '⑦ 기사는 제목 · 언론사 · 날짜를 그대로 적는다(9번)');
+  is(/법으로 정한 상한 8%/.test(txt(SA[5])) && /국민건강보험법 제73조/.test(txt(SA[5])), '⑦ 건보료율 장 — 상한 8% 선과 그 근거(국민건강보험법 제73조)');
   is(!errs.length, '⑥ 화면 오류 없음' + (errs.length ? ' — ' + errs.slice(0, 2).join(' / ') : ''));
   await b.close(); done();
 })();
