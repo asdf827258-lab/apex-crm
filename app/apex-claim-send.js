@@ -342,12 +342,23 @@
      막지는 않습니다 — 사람이 보고 고릅니다. 모르는 것은 됐다고 하지 않습니다 (1번) */
   /* 「앱로」 → 「앱으로」 — 받침이 있으면 「으로」(ㄹ 받침은 「로」) */
   function roOf(w) { var c = String(w || '').charCodeAt(String(w || '').length - 1) - 0xAC00; return (c >= 0 && c < 11172 && c % 28 && c % 28 !== 8) ? '으로' : '로'; }
+  /* 👤 판 X1169 — 이 회사 양식이 쓰는 칸 가운데 비어 있는 것만. 값은 pinfoMiss 한 곳이 셉니다 (5번) — 양식이 안 쓰는 칸은 안 짚습니다 */
+  var PRE_USE = { '주민번호': /^rrn/, '주소': /^addr$/, '계좌': /^(acct|bank|holder)$/, '연락처': /^ph/, '치료(사고)일': /^(tx|tyy|ty2|tmm|tdd|tm0|td0)$/, '진단명': /^(dx|memo)$/, '병원': /^hosp$/ };
+  function preMiss(k) {
+    var P = pinfo(), all = pinfoMiss(P), t = tplGet(k), ks = t.f.map(function (m) { return m.k; });
+    var miss = all.filter(function (n) { return !ks.length ? /주민번호|주소|계좌|연락처/.test(n) : (PRE_USE[n] && ks.some(function (x) { return PRE_USE[n].test(x); })); });
+    return { miss: miss, locked: !!(P.rrnLocked || P.acctLocked) && miss.some(function (n) { return n === '주민번호' || n === '계좌'; }) };
+  }
   function preList(k) {
     var fm = S.forms[k], t = tplGet(k), out = [];
     var mine = S.files.filter(function (f) { return !f.co || f.co === k; });
     var made = mine.some(function (f) { return f.made && f.co === k; }), paper = mine.some(function (f) { return !f.made && f.label === '보험금 청구서'; });
     var docs = mine.filter(function (f) { return !f.made && f.label !== '보험금 청구서'; }).length;
     out.push(S.real ? { ok: 1, t: '실명 · 인적사항 넣음' } : { t: '실명 · 인적사항이 꺼져 있어 <b>가린 이름</b>으로 나갑니다 — 보험사가 누구 청구인지 모릅니다', fix: '<button type="button" class="cls-btn g" onclick="clsReal(true)">켜기</button>' });
+    var pm = preMiss(k);
+    if (S.real && cur()) out.push(!pm.miss.length ? { ok: 1, t: '청구서에 들어갈 값 다 있음' } :
+      { t: '청구서에 들어갈 값이 비어 있습니다: <b>' + esc(pm.miss.join(' · ')) + '</b> — 비어 있으면 그 칸은 빈칸으로 나갑니다' + (pm.locked ? ' (🔐 주민번호 · 계좌는 금고가 <b>잠겨</b> 있는 것 — 없는 것이 아닙니다)' : ''),
+        fix: pm.miss.some(function (n) { return /주민번호|주소|계좌|연락처/.test(n); }) ? '<button type="button" class="cls-btn g" onclick="clsCusDoc()">' + (pm.locked ? '금고 열기' : '고객 창에서 적기') + '</button>' : '<span class="cls-s">— 1에서 적어 주세요</span>' });
     if (made || paper) out.push({ ok: 1, t: made ? (madeStale(k) ? '채운 청구서가 묶음에 들어 있음 — 넣은 뒤 바뀐 값은 묶음을 만들 때 다시 그립니다' : '채운 청구서가 묶음에 들어 있음') : '찍어 넣은 청구서 있음' });
     else if (fm && t.f.length) out.push({ t: '채운 청구서가 <b>아직 묶음에 없습니다</b> — 이대로 보내면 청구서 없이 서류만 나갑니다', fix: '<button type="button" class="cls-btn" onclick="clsFormOut(\'' + esc(k) + '\',\'add\')">➕ 채운 청구서 넣기</button>' });
     else if (fm === undefined) out.push({ t: '청구서 — 이 기기 서랍을 보는 중…' });
@@ -2471,5 +2482,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
