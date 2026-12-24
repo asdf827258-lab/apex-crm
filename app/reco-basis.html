@@ -111,7 +111,7 @@ body{font:400 14px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSy
 <section class="card np"><div class="sec"><h2>고객 상황 <span id="who"></span></h2><button class="btn2" id="eb" aria-pressed="false" hidden>기준 고치기</button></div>
 <p id="hint" hidden>「간편(유병자)」이라 우선 혈압·당뇨약 기준으로 봐요. 입원·수술·암·뇌·심장 이력이면 아래에서 바꿔 주세요.</p>
 <div id="st"></div><div class="mini"><label>은퇴 나이<input id="ret" type="number" inputmode="numeric" min="50" max="80"></label><label>월 소득(만원)<input id="inc" type="number" inputmode="numeric" min="0" step="10" placeholder="모르면 비워요"></label></div></section>
-<section class="card np" id="edit" hidden><div class="sec"><h2>기준 고치기</h2><p id="ech"></p></div><div class="tg"><button data-et="sit">상황</button><button data-et="line">추천 순서</button><button data-et="sg">전략기에서 상품 넣기</button><button data-et="prod">상품 정보</button><button data-et="why">유리·불리 이유</button></div><div id="ebody"></div><div class="ef"><button class="btn2" data-x="team">팀 전체에 적용</button><button class="btn2" data-x="out">기준 파일로 저장</button><button class="btn2" data-x="in">기준 불러오기</button><button class="del" data-x="zero">처음 기준으로</button></div><p id="esv" role="status"></p><input type="file" id="cfile" accept=".json" hidden></section>
+<section class="card np" id="edit" hidden><div class="sec"><h2>기준 고치기</h2><p id="ech"></p></div><div class="tg"><button data-et="sit">상황</button><button data-et="line">추천 순서</button><button data-et="set">세트</button><button data-et="sg">전략기에서 상품 넣기</button><button data-et="prod">상품 정보</button><button data-et="why">유리·불리 이유</button></div><div id="ebody"></div><div class="ef"><button class="btn2" data-x="team">팀 전체에 적용</button><button class="btn2" data-x="out">기준 파일로 저장</button><button class="btn2" data-x="in">기준 불러오기</button><button class="del" data-x="zero">처음 기준으로</button></div><p id="esv" role="status"></p><input type="file" id="cfile" accept=".json" hidden></section>
 <section class="card np"><div class="sec"><h2>세트 고르기</h2><p>누르면 아래가 모두 그 세트로 바뀌어요</p></div><div id="sets"></div><p class="src" id="same" hidden></p></section>
 <section class="card np"><div class="sec"><h2>조합 시뮬레이션</h2><p>세트마다 얼마가 나오는지 견줘요</p></div><div class="tg" id="simS" role="group" aria-label="무슨 일"></div><div class="tg" id="simW" role="group" aria-label="언제"></div><p id="simD"></p><p class="simn">상품마다 예시로 든 가입금액이 달라요. 금액이 크다고 더 좋은 상품이라는 뜻은 아니에요.</p><div id="simB"></div><p class="src">실제 금액은 설계서와 심사 결과에 따라요. 지금 있는 보장은 더하지 않았어요. 위에 월 소득을 넣으면 몇 달치인지도 나와요.</p></section>
 <section class="card np"><div class="sec"><h2>준비하는 순서</h2><p>누르면 아래 근거로 가요</p></div><p id="memo" hidden></p><div id="steps"></div><ul id="time"></ul></section>
@@ -195,7 +195,15 @@ trust:[
  {k:'cmp',n:'한 회사만 보지 않아요',say:'여러 회사를 같은 잣대로 놓고 봤어요. 왜 이걸 골랐고 왜 다른 걸 뺐는지 알려 드릴게요.'},
  {k:'keep',n:'좋은 보험은 지켜 드려요',say:'지금 보험 중에 지킬 것부터 볼게요. 무리하게 해지하시라고 하지 않아요.'},
  {k:'after',n:'가입한 다음도 챙겨요',say:'갱신과 만기가 오기 전에 제가 먼저 연락드리고, 아프실 때는 청구부터 같이 봐요. 결정은 천천히 하셔도 돼요.'}],
+sets:[
+ {k:'base',n:'우리 기준',t:'팀이 정한 순서대로 골랐어요',by:'base',cnt:0,pin:{}},
+ {k:'two',n:'먼저 두 칸',t:'보험료가 부담되면 가장 급한 두 칸부터 해요',by:'base',cnt:2,pin:{}},
+ {k:'early',n:'첫해부터 든든',t:'첫해에 덜 줄어드는 상품을 먼저 봐요',by:'early',cnt:0,pin:{}},
+ {k:'paid',n:'은퇴 전 납입 끝',t:'은퇴 전에 다 내는 상품을 먼저 봐요',by:'paid',cnt:0,pin:{}},
+ {k:'few',n:'회사 적게',t:'청구할 회사를 가장 적게 모아요',by:'few',cnt:0,pin:{}}],
 added:[]};
+/* 세트에서 상품을 고르는 방법 — 세트마다 하나 */
+const BY={base:['팀 추천 순서대로','팀이 정한 순서대로 골랐어요'],early:['첫해에 덜 줄어드는 상품 먼저','첫해에 덜 줄어드는 상품을 먼저 봐요'],paid:['은퇴 전에 다 내는 상품 먼저','은퇴 전에 다 내는 상품을 먼저 봐요'],few:['회사를 가장 적게','청구할 회사를 가장 적게 모아요']},SETMAX=8;
 const LINK={mirae:'miraeasset-life-01',hlife:null,kbyz:null,nh5:null,nh1040:'nh-fire-01',kb05:'kb-life-03',kb51:'kb-life-04',hww:null,kbc:'kb-fire-02',mzc:'meritz-fire-04',nhc:null,mzs:'meritz-fire-02',hws:null,kbs:'kb-life-02',heu:'heungkuk-life-01',kbh:'kb-life-01',db:'db-fire-01',mzh:'meritz-fire-01',hwc:'hanwha-fire-03',dbh:'db-fire-03'};
 const CATS=[['cancer'],['health','cancer','brainheart','simple'],['care'],['health'],['cancer'],['brainheart']];
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -207,6 +215,9 @@ function fit(o){if(!o||o.v!==1||!Array.isArray(o.sits)||!Array.isArray(o.base)||
  const mrg=(a,z,f)=>{a=(Array.isArray(a)?a:[]).filter((x,i,q)=>x&&z.some(y=>y.k===x.k)&&q.findIndex(y=>y&&y.k===x.k)===i);return [...a,...z.filter(y=>!a.some(x=>x.k===y.k))].map(x=>{const e={k:x.k};f.forEach(n=>e[n]=s(x[n]));return e;});};
  const s=x=>String(x==null?'':x).replace(/[<>]/g,'').slice(0,300),id=x=>/^(s:)?[\w-]+$/.test(x)&&(PD[x]||SG[x.slice(2)])?x:null,cs=a=>(Array.isArray(a)?a:[]).filter(c=>c&&id(c.id)).map(c=>({id:c.id,why:s(c.why),...(c.whyM?{whyM:s(c.whyM)}:{}),...(c.sex==='F'||c.sex==='M'?{sex:c.sex}:{})})),n6=a=>(Array.isArray(a)?a:[]).filter(i=>i>=0&&i<6&&Number.isInteger(i));
  const r={v:1,strict:o.strict?1:0,fact:{},crit:mrg(o.crit,CFG0.crit,['n','good','bad']),trust:mrg(o.trust,CFG0.trust,['n','say']),stamp:+o.stamp||0,order:o.order.map(Number),base:o.base.map(cs),lineup:o.lineup.map(a=>[...new Set((Array.isArray(a)?a:[]).filter(id))]),added:[],prod:{},sits:o.sits.filter(x=>x&&/^\w+$/.test(x.id)).map(x=>{const p={};for(let i=0;i<6;i++){const c=cs((x.p||{})[i]);if(c.length)p[i]=c;}return{id:x.id,g:GR.includes(x.g)?x.g:GR[2],n:s(x.n)||'이름 없음',p,up:n6(x.up),ask:n6(x.ask),...(x.auto?{auto:1}:{}),...(x.memo?{memo:s(x.memo)}:{})};})};
+ /* 세트 — bx 가 있으면 고른 칸만, 없으면 cnt(0 이면 전부). pin 은 칸마다 정해 둔 상품 */
+ const st=(Array.isArray(o.sets)?o.sets:[]).filter((x,i,q)=>x&&/^\w+$/.test(x.k)&&q.findIndex(y=>y&&y.k===x.k)===i).slice(0,SETMAX).map(x=>{const pin={};for(let i=0;i<6;i++){const w=(x.pin||{})[i];if(typeof w==="string"&&id(w))pin[i]=w;}const bx=[...new Set(n6(x.bx))].sort();return{k:x.k,n:s(x.n).trim().slice(0,16)||'이름 없는 세트',t:s(x.t).trim().slice(0,60),by:Object.hasOwn(BY,x.by)?x.by:'base',cnt:[1,2,3,4,5].includes(x.cnt)?x.cnt:0,...(bx.length?{bx}:{}),pin};});
+ r.sets=st.length?st:clone(CFG0.sets);
  for(const k in o.fact||{})if(id(k)){const e={};for(const t in o.fact[k]){const q=o.fact[k][t],w={};if(typeof q.w==='string')w.w=s(q.w);if(typeof q.x==='string')w.x=s(q.x);if(q.off)w.off=1;if(Object.keys(w).length)e[s(t)]=w;}if(Object.keys(e).length)r.fact[k]=e;}
  for(const k in o.prod||{})if(id(k)){const q=o.prod[k],e={};['get','cap','warn','prem'].forEach(f=>{if(typeof q[f]==='string')e[f]=s(q[f]);});if(q.age===null)e.age=null;else if(Array.isArray(q.age)&&q.age.length===2&&q.age.every(n=>Number.isInteger(n)&&n>=0&&n<=100)&&q.age[0]<=q.age[1])e.age=q.age;if(q.end===''||/^\d{4}-\d\d$/.test(q.end||''))e.end=q.end;r.prod[k]=e;}
  return r;}
@@ -276,17 +287,19 @@ function edit(){if(LOCK()||$('#edit').hidden)return;
   h='<p class="eh">상품전략기 상품을 골라 여섯 칸 가운데 하나에 넣어요. 넣은 뒤 「추천 순서」나 「상황」에서 앞에 둘 수 있어요.</p><div class="tg">'+PL.map((p,j)=>'<button data-ac="'+j+'" aria-pressed="'+(i===j)+'">'+K6(j)+'</button>').join('')+'</div><input id="eq" value="'+esc(E.q)+'" placeholder="회사나 상품 이름으로 찾기" aria-label="상품 찾기"><p class="src">'+L.length+'개가 있어요</p><div class="gl">'+L.slice(0,40).map(g=>{const id='s:'+g.id,own=Object.keys(LINK).find(k=>LINK[k]===g.id&&PL[i].ps.includes(k)),inn=PL[i].ps.includes(id);return '<div class="gi"><span class="c1"><em>'+g.co+' · '+g.m+'</em></span><b>'+esc(g.n)+'</b><p>'+esc(g.tg)+'</p>'+(own?'<span class="src">이 칸에 「'+PD[own].n+'」으로 있어요</span>':'<button class="'+(inn?'del':'btn2')+'" data-gx="'+i+':'+g.id+'">'+(inn?'이 칸에서 빼기':PL[i].k+' 칸에 넣기')+'</button>')+'</div>';}).join('')+'</div>'+(L.length>40?'<p class="src">먼저 40개만 보여요. 이름으로 찾으면 더 나와요.</p>':'');}
  if(E.tab==='prod'){h='<p class="eh">소식지나 약관이 바뀌면 여기서 고쳐요. 가입나이를 넣으면 그 나이 밖의 고객에게는 추천하지 않아요. 약관 지면과 원문은 바뀌지 않아요.</p>'+[...new Set(CFG.lineup.flat())].filter(id=>PD[id]).map(id=>{const d=PD[id],o=E.open==='p'+id;return '<div class="ei"><button class="en" data-op="p'+id+'" aria-expanded="'+o+'"><b>'+nm(id)+'</b><span>'+(d.age?d.age[0]+'~'+d.age[1]+'세':'<i class="bad">가입나이 미확인</i>')+(d.end?' · '+d.endT:'')+(CFG.prod[id]?' · 고침':'')+'</span></button>'+(o?'<div class="eb"><div class="e2"><label>가입나이 부터<input type="number" min="0" max="100" data-f="p0:'+id+'" value="'+(d.age?d.age[0]:'')+'"></label><label>까지<input type="number" min="0" max="100" data-f="p1:'+id+'" value="'+(d.age?d.age[1]:'')+'"></label><label>못 파는 첫 달<input type="month" data-f="pe:'+id+'" value="'+(d.end||'')+'"></label></div>'+[['get','이렇게 받아요'],['cap','첫해와 횟수'],['warn','같이 알려 드려요'],['prem','보험료 예시']].map(f=>'<label>'+f[1]+'<textarea rows="2" data-f="pt:'+id+'|'+f[0]+'">'+d[f[0]]+'</textarea></label>').join('')+(CFG.prod[id]?'<button class="del" data-dp="'+id+'">이 상품만 처음으로</button>':'')+'</div>':'')+'</div>';}).join('');}
  if(E.tab==='why')h=editWhy();
+ if(E.tab==='set')h=editSets();
  $('#ebody').innerHTML=h;}
 const swap=(a,k,d)=>{const t=a[k+d];if(t===undefined)return;a[k+d]=a[k];a[k]=t;};
 function eclick(b){const D=b.dataset;
  if(D.et){E.tab=D.et;E.open='';edit();return true;}
  if(D.op){E.open=E.open===D.op?'':D.op;edit();return true;}
  if(D.ac!=null){E.add=+D.ac;edit();return true;}
- if(D.mv){const[k,n,d]=D.mv.split(':');swap(k==='sit'?CFG.sits:k==='ord'?CFG.order:k==='crt'?CFG.crit:k==='tru'?CFG.trust:CFG.base[+k.slice(4)],+n,+d);keepCfg();return true;}
+ if(D.mv){const[k,n,d]=D.mv.split(':');swap(k==='sit'?CFG.sits:k==='ord'?CFG.order:k==='crt'?CFG.crit:k==='tru'?CFG.trust:k==='set'?CFG.sets:CFG.base[+k.slice(4)],+n,+d);keepCfg();return true;}
  if(D.ds!=null){const x=CFG.sits[+D.ds];if(confirm('「'+x.n+'」 상황을 지울까요?')){CFG.sits.splice(+D.ds,1);delete S.on[x.id];keepCfg();}return true;}
  if(D.as!=null){const id='u'+Date.now().toString(36);CFG.sits.push({id,g:'가정',n:'새 상황',p:{},up:[],ask:[]});E.open=id;keepCfg();return true;}
  if(D.db){const[i,k]=D.db.split(':').map(Number);CFG.base[i].splice(k,1);keepCfg();return true;}
- if(D.gx){const j=D.gx.indexOf(':'),i=+D.gx.slice(0,j),id='s:'+D.gx.slice(j+1),a=CFG.lineup[i],k=a.indexOf(id);if(k<0)a.push(id);else{const used=CFG.base[i].some(c=>c.id===id)||CFG.sits.some(x=>(x.p[i]||[]).some(c=>c.id===id));if(used&&!confirm('이 상품을 쓰는 추천 기준도 함께 빠져요. 뺄까요?'))return true;if(CFG.base[i].length===1&&CFG.base[i][0].id===id){alert('이 칸의 하나뿐인 추천 상품이라 뺄 수 없어요. 다른 상품을 먼저 추천 순서에 넣어 주세요.');return true;}a.splice(k,1);CFG.base[i]=CFG.base[i].filter(c=>c.id!==id);CFG.sits.forEach(x=>{if(x.p[i]){x.p[i]=x.p[i].filter(c=>c.id!==id);if(!x.p[i].length)delete x.p[i];}});if(S.pick[i]===id)delete S.pick[i];}keepCfg();return true;}
+ if(D.gx){const j=D.gx.indexOf(':'),i=+D.gx.slice(0,j),id='s:'+D.gx.slice(j+1),a=CFG.lineup[i],k=a.indexOf(id);if(k<0)a.push(id);else{const used=CFG.base[i].some(c=>c.id===id)||CFG.sits.some(x=>(x.p[i]||[]).some(c=>c.id===id));if(used&&!confirm('이 상품을 쓰는 추천 기준도 함께 빠져요. 뺄까요?'))return true;if(CFG.base[i].length===1&&CFG.base[i][0].id===id){alert('이 칸의 하나뿐인 추천 상품이라 뺄 수 없어요. 다른 상품을 먼저 추천 순서에 넣어 주세요.');return true;}a.splice(k,1);CFG.base[i]=CFG.base[i].filter(c=>c.id!==id);CFG.sits.forEach(x=>{if(x.p[i]){x.p[i]=x.p[i].filter(c=>c.id!==id);if(!x.p[i].length)delete x.p[i];}});if(S.pick[i]===id)delete S.pick[i];CFG.sets.forEach(x=>{if(x.pin[i]===id)delete x.pin[i];});}keepCfg();return true;}
+ if(D.zd!=null||D.za!=null){setBtn(D);return true;}
  if(D.dp){delete CFG.prod[D.dp];keepCfg();return true;}
  if(D.x==='out'){dl(new Blob([JSON.stringify(CFG,null,1)],{type:'application/json'}),'상품로드맵_기준_'+ym(now)+'-'+String(now.getDate()).padStart(2,'0')+'.json');return true;}
  if(D.x==='in'){$('#cfile').click();return true;}
@@ -295,6 +308,7 @@ function eclick(b){const D=b.dataset;
  return false;}
 function echange(t){const f=t.dataset.f;if(!f)return;const v=t.value.replace(/[<>]/g,'').slice(0,300),k=f.slice(0,2),r=f.slice(3),a=r.split(':').map(Number),x=CFG.sits[a[0]],tog=(l,i)=>{const n=l.indexOf(i);n<0?l.push(i):l.splice(n,1);};
  if('cn cg cb tn ts fw fx fo'.split(' ').includes(k)){whyChange(k,r,v,t);keepCfg(true);return;}
+ if(k[0]==='z'){if(setChange(k,r,v,t))keepCfg(k==='zn'||k==='zt');return;}
  if(k==='st')CFG.strict=t.checked?1:0;
  if(k==='sn')x.n=v.trim()||'이름 없음';if(k==='sg')x.g=v;if(k==='sm'){if(v.trim())x.memo=v.trim();else delete x.memo;}
  if(k==='sp'){if(v)x.p[a[1]]=[c1(v,''),...(x.p[a[1]]||[]).slice(1).filter(c=>c.id!==v)];else delete x.p[a[1]];}
@@ -352,39 +366,55 @@ function whyChange(k,r,v,t){const n=+r;if(k==='cn')CFG.crit[n].n=v.trim()||CFG.c
  if(k==='fw'||k==='fx'||k==='fo'){const[id,j]=r.split('|'),f=(FACT0[id]||facts2(id))[+j],o=CFG.fact[id]=CFG.fact[id]||{},e=o[f.t]=o[f.t]||{};if(k==='fw')e.w=v;if(k==='fx')e.x=v;if(k==='fo'){if(t.checked)e.off=1;else delete e.off;}if(!Object.keys(e).length)delete o[f.t];if(!Object.keys(o).length)delete CFG.fact[id];}}
 
 /* ── 세트 고르기 · 조합 시뮬레이션 (CRM 판) ──
-   세트는 우리 기준(rec)을 바탕으로 잣대 하나씩만 더 본다. 건강 상황이 켜지면 그 상황에 정해 둔 상품 밖으로 안 나간다.
+   세트는 우리 기준(rec)을 바탕으로 잣대 하나씩만 더 본다. 종류 · 이름 · 담을 칸 · 정해 둔 상품은 CFG.sets(기준 고치기 → 세트)에 있다. 건강 상황이 켜지면 그 상황에 정해 둔 상품 밖으로 안 나간다.
    금액은 상품 자료(PD)의 예시 가입금액만 쓴다. 모르는 값은 더하지 않고 「확인」으로 센다. */
-const SETS=[{k:'base',n:'우리 기준',t:'팀이 정한 순서대로 골랐어요'},
- {k:'two',n:'먼저 두 칸',t:'보험료가 부담되면 가장 급한 두 칸부터 해요'},
- {k:'early',n:'첫해부터 든든',t:'첫해에 덜 줄어드는 상품을 먼저 봐요'},
- {k:'paid',n:'은퇴 전 납입 끝',t:'은퇴 전에 다 내는 상품을 먼저 봐요'},
- {k:'few',n:'회사 적게',t:'청구할 회사를 가장 적게 모아요'}];
 S.set='base';S.sim='stomach';S.when='after';
 let SC={};const setClear=()=>{SC={};};
 const okp=id=>PD[id]&&!id.startsWith('s:')&&!no(id)&&!(CFG.strict&&!based(id))&&!(PD[id].soft&&ym(lastDay(S))>=PD[id].end);
 function cands6(i){const r=rec(i);if(!r)return[];const h=live().filter(x=>x.g==='건강');if(r.id.startsWith('s:'))return[r.id];
  return[r.id,...(h.length?h.flatMap(x=>(x.p[i]||[]).filter(c=>!c.sex||c.sex===S.sex).map(c=>c.id)):PL[i].ps).filter(id=>okp(id)&&id!==r.id)].filter((x,k,a)=>a.indexOf(x)===k);}
+/* 정해 둔 상품을 이 고객에게 쓸 수 있나 — 건강 상황이 켜지면 그 상황에 정해 둔 상품 안에서만 */
+const okPin=(i,w,C)=>C.includes(w)||(w.startsWith('s:')&&PL[i].ps.includes(w)&&!no(w)&&!(CFG.strict&&!based(w))&&!live().some(x=>x.g==='건강'));
 const coOf=id=>PD[id].co;
 const lateP=id=>PD[id].kind!=='pay'||S.age+termOf(id)>S.ret;
-function setOf(k){if(SC[k])return SC[k];const R=road().filter(r=>!r.have).map(r=>r.i),C={},p={},off={};for(let i=0;i<6;i++){C[i]=cands6(i);if(C[i][0])p[i]=C[i][0];}
+const setMeta=k=>CFG.sets.find(x=>x.k===k)||CFG.sets[0];
+function setOf(k){if(SC[k])return SC[k];const m=setMeta(k),A=road().filter(r=>!r.have).map(r=>r.i),C={},p={},off={},pin={},lost=[];
+ const R=m.bx?A.filter(i=>m.bx.includes(i)):m.cnt?A.slice(0,m.cnt):A;A.forEach(i=>{if(!R.includes(i))off[i]=1;});
+ for(let i=0;i<6;i++){C[i]=cands6(i);const w=m.pin[i];if(w&&R.includes(i)){if(okPin(i,w,C[i])){C[i]=[w];pin[i]=1;}else lost.push(i);}if(C[i][0])p[i]=C[i][0];}
  const best=(i,f)=>{let b=C[i][0];C[i].forEach(id=>{if(f(id)>f(b))b=id;});return b;};
- if(k==='two')R.slice(2).forEach(i=>off[i]=1);
- if(k==='early')R.forEach(i=>{if(p[i])p[i]=best(i,id=>{const a=payOf(id,i);return a[0]!=null&&a[1]?a[0]/a[1]:0;});});
- if(k==='paid')R.forEach(i=>{if(p[i])p[i]=best(i,id=>lateP(id)?0:1);});
- if(k==='few'){const N=R.filter(i=>p[i]);let b=null;const go=(n,q,cs,m)=>{if(b&&cs.size>b.c)return;if(n===N.length){if(!b||cs.size<b.c||(cs.size===b.c&&m>b.m))b={c:cs.size,m,q:{...q}};return;}const i=N[n];C[i].forEach((id,x)=>{q[i]=id;go(n+1,q,new Set(cs).add(coOf(id)),m+(x?0:1));});};go(0,{},new Set(),0);if(b)Object.assign(p,b.q);}
- return SC[k]={k,p,off,need:R.filter(i=>p[i]&&!off[i])};}
-const setMeta=k=>SETS.find(x=>x.k===k)||SETS[0];
+ if(m.by==='early')R.forEach(i=>{if(p[i])p[i]=best(i,id=>{const a=payOf(id,i);return a[0]!=null&&a[1]?a[0]/a[1]:0;});});
+ if(m.by==='paid')R.forEach(i=>{if(p[i])p[i]=best(i,id=>lateP(id)?0:1);});
+ if(m.by==='few'){const N=R.filter(i=>p[i]);let b=null;const go=(n,q,cs,m)=>{if(b&&cs.size>b.c)return;if(n===N.length){if(!b||cs.size<b.c||(cs.size===b.c&&m>b.m))b={c:cs.size,m,q:{...q}};return;}const i=N[n];C[i].forEach((id,x)=>{q[i]=id;go(n+1,q,new Set(cs).add(coOf(id)),m+(x?0:1));});};go(0,{},new Set(),0);if(b)Object.assign(p,b.q);}
+ return SC[k]={k,p,off,pin,lost,need:R.filter(i=>p[i])};}
+/* 지워졌거나 이 고객에게 담을 칸이 없는 세트가 골라져 있으면, 담을 칸이 있는 맨 앞 세트로 */
+function setFix(){if(CFG.sets.some(x=>x.k===S.set)&&setOf(S.set).need.length)return;S.set=(CFG.sets.find(x=>setOf(x.k).need.length)||CFG.sets[0]).k;}
+const setNm=()=>{const n=setMeta(S.set).n;return n==='우리 기준'?n:'「'+n+'」 세트';};
 const cur=i=>{const p=S.pick[i];return p&&PD[p]&&!no(p)?p:setOf(S.set).p[i];};
 const skip=i=>!!setOf(S.set).off[i]&&!S.pick[i];
 const picked=()=>Object.keys(S.pick).filter(i=>S.pick[i]&&cur(+i)===S.pick[i]&&S.pick[i]!==setOf(S.set).p[i]).length;
-const whySet=i=>'「'+setMeta(S.set).n+'」 세트라서 골랐어요. '+setMeta(S.set).t+'.';
+const whySet=i=>{const m=setMeta(S.set),e=t=>t?' '+t.replace(/[.\s]+$/,'')+'.':'';return setOf(S.set).pin[i]?'「'+m.n+'」 세트에 정해 둔 상품이에요.'+e(m.t):'「'+m.n+'」 세트라서 골랐어요.'+e(m.t);};
 /* 이 고객에게 결과가 똑같은 세트는 한 장으로 */
-function setList(){const o=[],same=[];SETS.forEach(m=>{const s=setOf(m.k);if(!s.need.length)return;const key=s.need.slice().sort().map(i=>i+s.p[i]).join(),d=o.find(x=>x.key===key);if(d)same.push([m,d.m]);else o.push({m,s,key});});return{o,same};}
+function setList(){const o=[],same=[],none=[];CFG.sets.forEach(m=>{const s=setOf(m.k);if(!s.need.length){none.push(m);return;}const key=s.need.slice().sort().map(i=>i+s.p[i]).join(),d=o.find(x=>x.key===key);if(d)same.push([m,d.m]);else o.push({m,s,key});});return{o,same,none};}
 const cutOf=(id,i)=>{const p=payOf(id,i);return RED.has(id)||(p[0]!=null&&p[1]!=null&&p[0]<p[1]);};
-function sets(){const{o,same}=setList(),on=(o.find(x=>x.m.k===S.set)||{m:{}}).m.k||(same.find(x=>x[0].k===S.set)||[,{}])[1].k,n=picked();
+function sets(){const{o,same,none}=setList(),on=(o.find(x=>x.m.k===S.set)||{m:{}}).m.k||(same.find(x=>x[0].k===S.set)||[,{}])[1].k,n=picked();
  $('#sets').innerHTML=o.map(({m,s})=>{const N=s.need,ids=N.map(i=>s.p[i]),co=new Set(ids.map(coOf)).size,ct=N.filter(i=>cutOf(s.p[i],i)).length,lt=ids.filter(id=>PD[id].kind==='pay'&&S.age+termOf(id)>S.ret).length,rn=ids.filter(id=>PD[id].kind==='renew').length,nf=ids.filter(id=>!based(id)).length;
-  return '<button class="st1" data-set="'+m.k+'" aria-pressed="'+(m.k===on)+'"><b>'+m.n+(m.k===on?'<i>'+(n?n+'칸 직접 바꿈':'고른 세트')+'</i>':'')+'</b><span class="sw">'+m.t+'</span><span class="sl">'+N.slice().sort().map(i=>'<span><em>'+PL[i].k+'</em>'+esc(nm(s.p[i]))+'</span>').join('')+'</span><span class="sm">'+N.length+'칸, 회사 '+co+'곳<br>첫해에 줄어드는 칸 '+ct+'<br>갱신되는 칸 '+rn+', 은퇴 뒤에도 내는 칸 '+lt+(nf?'<br><u>약관을 아직 못 구한 상품 '+nf+'</u>':'')+'</span></button>';}).join('')||'<p class="src">새로 준비할 칸이 없어요.</p>';
- $('#same').textContent=same.map(([a,b])=>'「'+a.n+'」').join(' ')+(same.length?'은 이 고객에게는 위 세트와 결과가 같아서 뺐어요.':'');$('#same').hidden=!same.length;}
+  return '<button class="st1" data-set="'+m.k+'" aria-pressed="'+(m.k===on)+'"><b>'+esc(m.n)+(m.k===on?'<i>'+(n?n+'칸 직접 바꿈':'고른 세트')+'</i>':'')+'</b><span class="sw">'+esc(m.t)+'</span><span class="sl">'+N.slice().sort().map(i=>'<span><em>'+PL[i].k+'</em>'+esc(nm(s.p[i]))+'</span>').join('')+'</span><span class="sm">'+N.length+'칸, 회사 '+co+'곳<br>첫해에 줄어드는 칸 '+ct+'<br>갱신되는 칸 '+rn+', 은퇴 뒤에도 내는 칸 '+lt+(nf?'<br><u>약관을 아직 못 구한 상품 '+nf+'</u>':'')+(s.lost.length?'<br><u>'+s.lost.map(i=>PL[i].k).join('')+' 정해 둔 상품은 이 고객에게 추천할 수 없어 바꿨어요</u>':'')+'</span></button>';}).join('')||'<p class="src">새로 준비할 칸이 없어요.</p>';
+ const q=a=>a.map(x=>'「'+x.n+'」').join(' '),ms=[same.length?q(same.map(x=>x[0]))+' 세트는 이 고객에게는 위 세트와 결과가 같아서 뺐어요.':'',none.length&&o.length?q(none)+' 세트는 새로 준비할 칸이 없어서 뺐어요.':''].filter(Boolean);$('#same').textContent=ms.join(' ');$('#same').hidden=!ms.length;}
+/* 기준 고치기 → 세트 */
+const setSum=m=>BY[m.by][0]+' · '+(m.bx?m.bx.map(i=>PL[i].k).join('')+' 칸만':m.cnt?'먼저 '+m.cnt+'칸':'모든 칸')+(Object.keys(m.pin).length?' · 정해 둔 상품 '+Object.keys(m.pin).length+'개':'');
+function editSets(){const L=CFG.sets;return '<p class="eh"><b>맨 위 세트</b>가 처음에 골라져 있어요. 세트를 누르면 이름과 고르는 방법을 바꿀 수 있어요.</p>'+L.map((m,k)=>{const o=E.open==='z'+m.k;return '<div class="ei"><div class="er">'+mv('set',k,k,L.length)+'<button class="en" data-op="z'+m.k+'" aria-expanded="'+o+'"><b>'+esc(m.n)+'</b><span>'+setSum(m)+'</span></button></div>'+(o?'<div class="eb"><div class="e2"><label>세트 이름<input data-f="zn:'+k+'" maxlength="16" value="'+esc(m.n)+'"></label><label>한 줄 설명<input data-f="zt:'+k+'" maxlength="60" value="'+esc(m.t)+'" placeholder="없으면 비워 두세요"></label></div><div class="e2"><label>고르는 방법<select data-f="zb:'+k+'">'+Object.keys(BY).map(b=>opt(b,BY[b][0],m.by)).join('')+'</select></label><label>담을 칸<select data-f="zc:'+k+'">'+opt('0','모든 칸',m.bx?'x':String(m.cnt))+[1,2,3,4,5].map(n=>opt(String(n),'급한 순서로 '+n+'칸',m.bx?'x':String(m.cnt))).join('')+opt('x','칸을 직접 골라요',m.bx?'x':'')+'</select></label></div><p class="src">칸마다 상품을 정해 두면 고르는 방법보다 먼저예요. 고객이 들 수 없는 상품이거나 건강 상황에 맞지 않으면 다른 상품으로 바꾸고 카드에 알려 드려요.</p>'+PL.map((p,i)=>'<div class="ep"><b>'+K6(i)+'</b><select data-f="zp:'+k+':'+i+'" aria-label="'+K6(i)+' 정해 둘 상품"'+(m.bx&&!m.bx.includes(i)?' disabled':'')+'>'+opt('','고르는 방법대로',m.pin[i]||'')+p.ps.map(id=>opt(id,nm(id),m.pin[i])).join('')+'</select>'+(m.bx?'<span class="ck"><label><input type="checkbox" data-f="zx:'+k+':'+i+'"'+(m.bx.includes(i)?' checked':'')+'>담기</label></span>':'')+'</div>').join('')+'<button class="del" data-zd="'+k+'"'+(L.length<2?' disabled':'')+'>이 세트 지우기</button></div>':'')+'</div>';}).join('')+(L.length<SETMAX?'<button class="btn2" data-za>세트 더하기</button>':'<p class="src">세트는 '+SETMAX+'개까지 만들 수 있어요.</p>');}
+function setBtn(D){if(D.za!=null){if(CFG.sets.length>=SETMAX)return;const k='z'+Date.now().toString(36);CFG.sets.push({k,n:'새 세트',t:BY.base[1],by:'base',cnt:0,pin:{}});E.open='z'+k;}
+ else{const m=CFG.sets[+D.zd];if(CFG.sets.length<2||!confirm('「'+m.n+'」 세트를 지울까요?'))return;CFG.sets.splice(+D.zd,1);E.open='';}
+ keepCfg();}
+/* 고친 값 넣기 — 저장할 것이 있으면 true */
+function setChange(f,r,v,t){const[k,i]=r.split(':').map(Number),m=CFG.sets[k];if(!m)return false;
+ if(f==='zn'){m.n=v.trim().slice(0,16)||'이름 없는 세트';t.closest('.ei').querySelector('.en b').textContent=m.n;}
+ if(f==='zt')m.t=v.trim().slice(0,60);
+ if(f==='zb'&&BY[v]){if(m.t===BY[m.by][1]||!m.t)m.t=BY[v][1];m.by=v;}
+ if(f==='zc'){if(v==='x')m.bx=[0,1,2,3,4,5];else{delete m.bx;m.cnt=+v;}}
+ if(f==='zp'){if(v)m.pin[i]=v;else delete m.pin[i];}
+ if(f==='zx'){const b=m.bx.includes(i)?m.bx.filter(x=>x!==i):[...m.bx,i].sort();if(!b.length){t.checked=true;saveMsg('한 칸은 담아 두어야 해요');return false;}m.bx=b;}
+ S.pick={};return true;}
 /* 시뮬레이션 */
 const WHEN=[['d90','90일 안'],['y1','1년 안'],['after','1년 뒤'],['ret','은퇴 뒤']];
 const SIM=[{k:'stomach',n:'위암',d:'위암 진단을 받고, 그해 비급여 암 치료를 한도까지 받았을 때',at:[0,1,4],ca:1},
@@ -413,7 +443,7 @@ function sim(){const V=seen(),s=V.find(x=>x.k===S.sim)||V[0],W=WHEN.filter(x=>x[
  const mx=Math.max(1,...A.map(x=>x.sum));
  $('#simD').textContent=s.d+(s.k==='care'?(S.on.full?' (하루 종일)':' (가족과 반나절씩)'):'')+'. '+(S.when==='d90'?'가입하고 90일이 안 됐을 때예요.':S.when==='y1'?'90일은 지났고 1년은 안 됐을 때예요.':S.when==='ret'?S.ret+'세 뒤에도 보장이 이어질 때예요.':'가입하고 1년이 지났을 때예요.');
  $('#simB').innerHTML=A.map(x=>{const on=n?!x.k:x.k===me,mo=S.inc>0&&x.sum>0?(x.sum/S.inc):0;
-  return '<'+(x.k?'button data-set="'+x.k+'"':'div')+' class="sbx'+(on?' on':'')+'"><span class="sbh"><b>'+x.n+'</b><strong>'+(x.L.length?x.sum||!x.q?won(x.sum)+(x.sum?'원':''):'확인 필요':'이 칸이 없어요')+'</strong></span>'+(x.sum?'<span class="sbb" aria-hidden="true">'+x.L.filter(l=>l.v).map((l,j)=>'<i class="bs'+j+'" style="width:'+(l.v/mx*100).toFixed(1)+'%"></i>').join('')+'</span>':'')+x.L.map(l=>'<span class="sbl">'+K6(l.i)+' <em>'+(l.v==null?'설계서로 확인':l.v===0?'아직 안 나와요':won(l.v)+'원')+(l.re?' (갱신을 이어 갔을 때만)':'')+'</em></span>').join('')+
+  return '<'+(x.k?'button data-set="'+x.k+'"':'div')+' class="sbx'+(on?' on':'')+'"><span class="sbh"><b>'+esc(x.n)+'</b><strong>'+(x.L.length?x.sum||!x.q?won(x.sum)+(x.sum?'원':''):'확인 필요':'이 칸이 없어요')+'</strong></span>'+(x.sum?'<span class="sbb" aria-hidden="true">'+x.L.filter(l=>l.v).map((l,j)=>'<i class="bs'+j+'" style="width:'+(l.v/mx*100).toFixed(1)+'%"></i>').join('')+'</span>':'')+x.L.map(l=>'<span class="sbl">'+K6(l.i)+' <em>'+(l.v==null?'설계서로 확인':l.v===0?'아직 안 나와요':won(l.v)+'원')+(l.re?' (갱신을 이어 갔을 때만)':'')+'</em></span>').join('')+
   (x.rn?'<span class="sbl wn">갱신을 안 하면 '+(x.sum-x.rn?won(x.sum-x.rn)+'원':'0원')+'이에요</span>':'')+(x.q&&x.sum?'<span class="sbl wn">확인할 '+x.q+'칸은 더하지 않았어요</span>':'')+(mo?'<span class="sbl">월 소득으로 '+(mo<1?'한 달이 안 돼요':'약 '+Math.floor(mo)+'달치예요')+'</span>':'')+'</'+(x.k?'button':'div')+'>';}).join('');}
 
 /* ── CRM 보험추천 안에서 도는 껍데기 — 고객 값 · 빈칸 · 상품 자료 · 팀 기준은 모두 부모(insight-reco.html)가 건넨다 ── */
@@ -432,7 +462,7 @@ const unpack=t=>{let o=null;try{o=t?JSON.parse(t):null;}catch(e){}return o&&o.v=
 let TEAM='';
 function draw(){if(!HS.ok)return;chips();document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',!!S.on[b.dataset.st]));
  $('#who').textContent=S.age+'세 '+(S.sex==='F'?'여성':'남성');$('#ret').value=S.ret;if(document.activeElement!==$('#inc'))$('#inc').value=S.inc||'';
- $('#hint').hidden=!(HS.uw==='simple'&&HS.medAuto);setClear();sets();sim();roadmap();sheet();if(HOST&&HOST.onDraw)HOST.onDraw();}
+ $('#hint').hidden=!(HS.uw==='simple'&&HS.medAuto);setClear();setFix();sets();sim();roadmap();sheet();if(HOST&&HOST.onDraw)HOST.onDraw();}
 function askTeam(){const t=pack();if(!confirm('고친 기준을 팀 전체에 적용할까요? 다른 분은 앱을 새로 열면 이 기준으로 보여요.'))return;saveMsg('저장하는 중이에요');HOST.saveCfg(t,ok=>{if(ok){TEAM=t;saveMsg('팀 전체에 적용했어요. 다른 분은 앱을 새로 열면 보여요');}else saveMsg('저장하지 못했어요. 인터넷과 권한을 확인해 주세요');});}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='eb'){$('#edit').hidden=!$('#edit').hidden;b.setAttribute('aria-pressed',!$('#edit').hidden);edit();return;}
@@ -455,7 +485,7 @@ $('#sheet').addEventListener('toggle',e=>{if(e.target.dataset.k!=null)SH.open[e.
 /* 부모가 부르는 것 — set(고객 값) · pick(칸, 다른 사람 값이면 그 사람) · reset(다른 고객) */
 let seedOf=null;
 window.BASIS={
- set(o){if(o.products&&o.products!==seedOf){seedOf=o.products;mkSG(o.products);const c=unpack(HOST.cfg());CFG=c||clone(CFG0);wear();TEAM=pack();}
+ set(o){if(o.products&&o.products!==seedOf){seedOf=o.products;mkSG(o.products);const c=unpack(HOST.cfg());CFG=c||clone(CFG0);S.set=CFG.sets[0].k;wear();TEAM=pack();}
   HS.uw=o.uw;HS.role=o.role;S.age=o.age;S.sex=o.sex;S.have=o.have;S.note=o.note;
   if(o.uw==='simple'&&!hOn()){S.on.med=1;HS.medAuto=1;}if(o.uw!=='simple'){HEALTH.forEach(k=>delete S.on[k]);HS.medAuto=0;}
   if(o.role==='sp2'&&HS.last!=='sp2')S.on.dual=1;if(o.role!=='sp2'&&HS.last==='sp2')delete S.on.dual;HS.last=o.role;
@@ -463,7 +493,7 @@ window.BASIS={
  pick(i,w){if(!seedOf)return null;const s=w?{...S,age:w.age,sex:w.sex,have:{},pick:{},on:w.uw==='simple'?{med:1}:{}}:S,r0=rec(i,s);if(!w)setClear();const c=w?null:cur(i),r=c&&(!r0||c!==r0.id)?{id:c,why:S.pick[i]===c?'직접 고른 상품이에요.':whySet(i)}:r0;if(!r)return null;
   return{id:r.id,seed:r.id.startsWith('s:')?r.id.slice(2):LINK[r.id]||null,nm:PD[r.id].co+' '+PD[r.id].n,k:K6(i),why:r.why};},
  road:()=>{setClear();return road().filter(r=>!r.have&&!skip(r.i)).map(r=>r.i);},
- label:()=>S.set==='base'?'우리 기준':'「'+setMeta(S.set).n+'」 세트',
- reset(){S.on={};S.pick={};S.fee={};S.set='base';S.inc=0;S.ret=60;HS.last='';SH.open={0:1};},
+ label:setNm,
+ reset(){S.on={};S.pick={};S.fee={};S.set=CFG.sets[0].k;S.inc=0;S.ret=60;HS.last='';SH.open={0:1};},
  _t:{S,rec,fit,cur,sheetData,sheetText,based,no,road,SG,get CFG(){return CFG;},CFG0,pack,unpack,PD,wear,setList,setOf,run,SIM,setClear,cands6}};
 </script></body></html>
