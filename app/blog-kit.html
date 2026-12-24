@@ -529,7 +529,8 @@ var KIT = (function(){
     var b=[], k=0;
     doc.blocks.forEach(function(x){
       if(x.k==='title') b.push('<h1>'+inline(x.text)+'</h1>');
-      else if(x.k==='subtitle') b.push('<p class="subtitle">'+inline(x.text)+'</p>');
+      /* 서브제목은 «인용구»로 — 사장님 말씀 2026-12-24 「인용구로 부제목 쓰는것도 만들어야지 제목하고 안겹치게 키워드가」 */
+      else if(x.k==='subtitle') b.push((mode==='paste'?'<p class="mark">💬 아래 한 줄(서브제목)을 «인용구»로 바꾸기</p>':'')+'<blockquote class="quote subtitle"><h2>'+inline(x.text)+'</h2></blockquote>');
       else if(x.k==='photo'){ var f=names[k]||('사진 '+pad2(x.n)); k++;
         b.push(mode==='paste' ? '<p class="slot">📷 사진 '+pad2(x.n)+' — 이 줄을 지우고 «사진» 단추로 '+esc(f)+' 올리기</p>'
                               : '<figure class="photo"><img src="'+esc((rel||'사진')+'/'+f)+'" alt="사진 '+pad2(x.n)+'"></figure>'); }
@@ -543,7 +544,7 @@ var KIT = (function(){
     return b.join('\n');
   }
   function pasteHtml(doc,names,opt){
-    var np=doc.photos.length, ng=doc.blocks.filter(function(x){return x.k==='quote'||x.k==='sub';}).length;
+    var np=doc.photos.length, ng=doc.blocks.filter(function(x){return x.k==='quote'||x.k==='sub'||x.k==='subtitle';}).length;
     var guide='<div class="guide"><b>붙여넣기용 — 사장님 손으로 올릴 때</b><br>① 아래 흰 칸을 처음부터 끝까지 드래그해 복사(Ctrl+C) → 네이버 본문에 붙여넣기(Ctrl+V)<br>② 파란 줄 '+np+'곳: 그 줄을 지우고 «사진» 단추로 적힌 파일 올리기 (01 은 «대표»로)<br>③ 주황 안내 '+ng+'곳: 안내 줄은 지우고 바로 아래 줄을 인용구·소제목으로<br>④ 맨 위 제목 줄은 지우고 제목 칸에 · 태그 '+doc.tags.length+'개는 태그 칸에 · 장소 «'+esc(opt.place||'')+'» · 예약 '+esc(opt.whenText||'')+'</div>';
     return htmlHead(doc.title,ARTCSS)+'<body>\n'+guide+'\n<article>\n'+article(doc,names,'paste')+'\n</article>\n</body>\n</html>\n';
   }
@@ -554,7 +555,7 @@ var KIT = (function(){
     function fmt(t){ t=esc(t); return t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/==(.+?)==/g,'<mark>$1</mark>'); }
     doc.blocks.forEach(function(x){
       if(x.k==='title') cards.push(['title','🏷 제목 칸에 치기',fmt(x.text)]);
-      else if(x.k==='subtitle') cards.push(['text','✍️ 본문에 치기',fmt(x.text)]);
+      else if(x.k==='subtitle') cards.push(['quote','💬 서브제목 — «인용구» 누르고 치기',fmt(x.text)]);
       else if(x.k==='photo'){ cards.push(['photo','📷 «사진» 단추','사진 폴더에서 <b>'+esc(names[k]||('사진 '+pad2(x.n)))+'</b> 올리기']); k++; }
       else if(x.k==='quote') cards.push(['quote','💬 «인용구» 누르고 치기',fmt(x.text)]);
       else if(x.k==='sub') cards.push(['quote','🔤 «소제목» 스타일로 치기',fmt(x.text)]);

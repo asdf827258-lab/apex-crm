@@ -28,6 +28,11 @@ const paste=KIT.pasteHtml(doc,names,Object.assign({whenText:KIT.whenText(opt.whe
 const slots=(paste.match(/class="slot"/g)||[]).length;
 ok(slots===15,'붙여넣기판 파란 줄 = 15 ('+slots+')');
 ok(names.every(n=>paste.indexOf(n)>=0),'파란 줄마다 그 차례의 파일 이름');
+// 서브제목은 «인용구»로 (사장님 말씀 2026-12-24 「인용구로 부제목 쓰는것도 만들어야지」) — 첫 사진보다 앞에 인용구 안내 + 인용구 칸으로 서나
+{ const sm=paste.match(/<p class="mark">[^<]*서브제목[^<]*인용구[^<]*<\/p><blockquote class="quote subtitle"><h2>([^<]*)<\/h2>/);
+  ok(!!sm && sm[1].indexOf('술벗상회')>=0 && paste.indexOf(sm[0])<paste.indexOf('class="slot"'),'서브제목이 첫 사진 앞에 «인용구» 안내와 함께 인용구 칸으로 선다');
+  const bare=KIT.pasteHtml(KIT.parse(text.replace(doc.subtitle,'[구분선]')),names,Object.assign({whenText:''},opt));
+  ok(!/quote subtitle/.test(bare),'★ 서브제목이 없으면 그 인용구 칸도 안 선다 (헛칸 없음)'); }
 const re=KIT.withFiles(text.replace(/ 파일: \S+/g,''),names);
 ok((re.match(/파일: /g)||[]).length===15 && re.indexOf('[사진 15] 파일: 15_사진.jpg')>=0,'「파일:」 없는 원고에도 차례대로 이름을 단다');
 ok(KIT.whenText('2026-12-11T07:30')==='12월 11일(금) 오전 7:30','예약 시각을 사람 말로 ('+KIT.whenText('2026-12-11T07:30')+')');
