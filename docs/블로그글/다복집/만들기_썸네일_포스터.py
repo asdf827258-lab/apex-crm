@@ -1,5 +1,6 @@
 # 다복집 포스터형 썸네일 — 참나무 생갈비 때 사장님이 고르신 A(가게 이름 크게) 모양 그대로
 # 사장님 말씀 2026-12-22 「이런 느낌으로 썸네일 만들어줘」 → 2026-12-23 「A 가게 이름」
+# 2026-12-24 사장님 「제목도 그렇고 부제목 인용구도 … 다시 분석해서 해라」 → 글자도 새 제목(순천 송년회 장소 · 조례동 수육 맛집)에 맞춤
 # 썸네일엔 업체 사진을 쓰지 않는다 — 사장님이 찍은 사진만(출처 표시 없이 대표 사진이 되므로).
 # ⚠ 음식·가게는 사장님이 찍은 진짜 사진만 쓴다 — 만든(연출) 음식 그림은 넣지 않는다(지어내지 않음 · AI 분류 걱정).
 # ⚠ 네이버 로고(초록 N)는 남의 상표라 넣지 않는다. 사진 원본은 저장소에 올리지 않음.
@@ -132,12 +133,12 @@ def poster():
     d.text((132,38),'윤시보그',font=P('Bold',22),fill=CREAM); d.text((132,64),'맛집 · 솔직 리뷰',font=P('Medium',19),fill=(220,210,196))
     pin(im,318,70,34); w=brush(im,(346,30),'순천 조례동',64,GOLD2,m=BR,thick=1,ow=4,shadow=0.6)
     swoosh(im,346,114,346+w,106,GOLD2,5,-6)
-    brush(im,(40,120),'요리주점',120,CREAM,thick=2,ow=7,rot=2)
+    brush(im,(40,120),'송년회 장소',112,CREAM,thick=2,ow=7,rot=2)
     w=brush(im,(40,246),'다복집',176,CREAM,colors={1:RED},thick=3,ow=8,rot=1)
     swoosh(im,64,462,64+w+20,440,RED,12,-18)
-    brush(im,(W-34,520),'조례동 술집!',54,CREAM,thick=1,ow=5,rot=-6,anchor='r'); swoosh(im,W-290,598,W-50,582,GOLD2,5,-8)
-    brush(im,(W-50,836),'송년회 단체석',92,CREAM,thick=2,ow=8,rot=-4,anchor='r')
-    w=brush(im,(W-56,924),'수육 · 전골 한 번에!',90,GOLD2,thick=2,ow=8,rot=-4,anchor='r')
+    brush(im,(W-34,520),'단체석 넉넉!',54,CREAM,thick=1,ow=5,rot=-6,anchor='r'); swoosh(im,W-290,598,W-50,582,GOLD2,5,-8)
+    brush(im,(W-50,836),'조례동 수육 맛집',86,CREAM,thick=2,ow=8,rot=-4,anchor='r')
+    w=brush(im,(W-56,924),'전골까지 한 번에!',90,GOLD2,thick=2,ow=8,rot=-4,anchor='r')
     swoosh(im,W-56-w+10,1062,W-60,1046,RED,8,-6)
     im.alpha_composite(LOGO.resize((92,92),Image.LANCZOS),(34,W-126))
     return im.convert('RGB')
