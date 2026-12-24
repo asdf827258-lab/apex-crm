@@ -142,6 +142,22 @@ exports.handler = async function (event) {
     return { statusCode: 200, headers: P.JSON_HEAD, body: JSON.stringify(r) };
   }
 
+  /* ①-4 💛 <b>팀 챙김 알람</b> (판 X1154) — 앱의 팀 아침 점검 「💬 이 글 보내기」 · 팀원의 「🙋 도와주세요」 뒤에 부릅니다.
+     ★ 로그인 표로 누구인지 서버가 직접 확인 → 그 줄을 장부에서 다시 읽고 · 진짜 그분의 팀장인지 · 방금 것인지 본 뒤에만 보냅니다
+       (scripts/push-core.js carePush · 규칙은 app/team-care.js 한 곳). 대표 · 관리자 폰으로는 🙋 를 안 보냅니다. */
+  if ((q.a || '') === 'care') {
+    let body = {};
+    try { body = JSON.parse(event.body || '{}') || {}; } catch (e) { body = {}; }
+    const tok = String(body.token || '').trim();
+    if (!tok) return { statusCode: 401, headers: P.JSON_HEAD, body: JSON.stringify({ ok: false, reason: '로그인한 뒤에 해 주세요.' }) };
+    const d = await P.whoIs(tok);
+    if (!d.uid) return { statusCode: 401, headers: P.JSON_HEAD, body: JSON.stringify({ ok: false, reason: '로그인 표를 확인하지 못했습니다' }) };
+    let r;
+    try { r = await P.carePush(d.uid, body); }
+    catch (e) { r = { ok: false, reason: String((e && e.message) || e).slice(0, 160) }; }
+    return { statusCode: 200, headers: P.JSON_HEAD, body: JSON.stringify(r) };
+  }
+
   const bad = await P.ready();
   if (bad) return { statusCode: 200, headers: P.JSON_HEAD,
     body: JSON.stringify({ ok: false, reason: bad }) };

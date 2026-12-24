@@ -789,6 +789,56 @@ async function claudePush(m) {
   return { ok: sent > 0, sent: sent, gone: gone, failed: failed, phones: phones, unknown: unknown };
 }
 
+/* ══ 💛 판 X1154 — <b>팀 챙김 알람</b> (사장님 말씀 2026-12-18 「APEX로 알람 띄울 수 있도록 하고, 도움 필요하다고 하면 각 리더와 내게 알람이 뜨도록」) ══
+   앱(app/team-care.js)이 한마디를 담은 <b>바로 뒤</b>에 push?a=care 로 그 줄 id 하나만 보냅니다. 서버가 장부를 다시 읽어 확인합니다.
+   · nudge — 보낸 사람이 그 줄의 from_user 이고 · 10분 안 · 받는 팀원의 팀장 · 지점장(같은 팀) 또는 대표 · 관리자 → 받는 팀원 폰
+   · help  — 누른 사람이 그 줄의 to_user 이고 · 지금 「도와주세요」 · 10분 안 → 그 팀원의 팀장 · 지점장(팀 소속표) 폰.
+             ★ 대표 · 관리자 · 마스터에게는 안 보냅니다(사장님 「알림은 할 일 앱 하나로」 — 카톡 비서가 할 일 앱으로 올림).
+   ★ 누구에게 · 무슨 글 · 언제는 app/team-care.js 한 곳(RULE.careBad · canNudge · helpTo · pushNudge · pushHelp) — 여기서 또 안 적음 (5번).
+   ★ 알람 글에 고객 이름 없음 · 새 표 없음(apex_todo_requests · profiles · team_members 읽기만). */
+async function carePush(uid, b) {
+  const bad = await ready();
+  if (bad) return { ok: false, reason: bad };
+  let C = null;
+  try { C = require('../app/team-care.js'); } catch (e) { C = null; }
+  if (!C || !C.careBad) return { ok: false, reason: 'team-care.js 를 못 읽었습니다' };
+  const id = String((b && b.id) || ''), what = String((b && b.what) || '');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, reason: '어느 한마디인지 안 적혀 있습니다' };
+  const g = await sb('apex_todo_requests?id=eq.' + id + '&select=id,from_user,from_name,to_user,text,status,reply,kind,created_at,updated_at&limit=1');
+  if (!g.ok || !Array.isArray(g.json)) return { ok: false, reason: '장부를 못 읽었습니다' };
+  const row = g.json[0];
+  const why = C.careBad(what, row, uid, Date.now());
+  if (why) return { ok: false, reason: why };
+  const out = new Map();
+  if (what === 'nudge') {
+    const ids = [uid, row.to_user].map(encodeURIComponent).join(',');
+    const [p, t] = await Promise.all([sb('profiles?id=in.(' + ids + ')&select=id,role,active,team_id&limit=5'),
+      sb('team_members?member_id=in.(' + ids + ')&select=team_id,member_id&limit=200')]);
+    if (!p.ok || !t.ok || !Array.isArray(p.json) || !Array.isArray(t.json)) return { ok: false, reason: '팀 소속표를 못 읽었습니다' };
+    const prof = {}; p.json.forEach(r => { prof[r.id] = r; });
+    if (!C.canNudge(uid, row.to_user, prof, t.json)) return { ok: false, reason: '우리 팀원에게만 울릴 수 있습니다' };
+    if (prof[row.to_user] && prof[row.to_user].active === false) return { ok: true, sent: 0, devices: 0, people: 0 };
+    out.set(row.to_user, [C.pushNudge(row)]);
+  } else {
+    const mt = await sb('team_members?member_id=eq.' + encodeURIComponent(uid) + '&select=team_id&limit=50');
+    if (!mt.ok || !Array.isArray(mt.json)) return { ok: false, reason: '팀 소속표를 못 읽었습니다' };
+    const teams = mt.json.map(r => r.team_id).filter(Boolean);
+    if (!teams.length) return { ok: true, sent: 0, people: 0, reason: '팀 소속표에 팀이 없습니다' };
+    const tm = await sb('team_members?team_id=in.(' + teams.map(encodeURIComponent).join(',') + ')&select=team_id,member_id&limit=2000');
+    if (!tm.ok || !Array.isArray(tm.json)) return { ok: false, reason: '팀 소속표를 못 읽었습니다' };
+    const all = Array.from(new Set(tm.json.map(r => r.member_id).concat([uid]))).filter(Boolean);
+    const p = await sb('profiles?id=in.(' + all.map(encodeURIComponent).join(',') + ')&select=id,name,role,active&limit=2000');
+    if (!p.ok || !Array.isArray(p.json)) return { ok: false, reason: '사람 장부를 못 읽었습니다' };
+    const prof = {}; p.json.forEach(r => { prof[r.id] = r; });
+    const msg = C.pushHelp((prof[uid] || {}).name || '', uid);
+    C.helpTo(uid, prof, tm.json).forEach(l => out.set(l, [msg]));
+  }
+  if (!out.size) return { ok: true, sent: 0, people: 0 };
+  const d = await deliver(out);
+  if (!d.ok) return d;
+  return { ok: true, people: out.size, devices: d.devices, sent: d.sent, gone: d.gone, failed: d.failed };
+}
+
 module.exports = {
   JSON_HEAD, TABLE, TTL, TEST_GAP_MS, MAX_PER_RUN, SB_KEY, SB_ANON,
   whoIs, isKeyFault, keyDiag, keyShape,
@@ -797,5 +847,6 @@ module.exports = {
   slotMsg, pickAt, pexFor, slotMsgFor, PEX_COLS,
   promisePush, TP_BOSS, TP_LEAD, deliver, todoPush, naverPush, activityRun,
   billPush, billLeft, BILL_DAYS, BILL_BOSS,
-  claudePush, claudeNote, claudeIsDesk
+  claudePush, claudeNote, claudeIsDesk,
+  carePush
 };

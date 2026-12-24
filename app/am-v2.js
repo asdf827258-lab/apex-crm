@@ -32,7 +32,18 @@
    ── 깨지지 않게 ─────────────────────────────────────────────────
      · 서버에 새로 묻지 않습니다 — 있던 gbLoad · arLoad 를 안 읽었을 때만 부름.
      · 시트는 새 오늘 화면의 그 시트(HOME_V2.sheet) — 새 화면을 끄면 들어오는 단추도 같이 사라짐.
-   점검: scripts/check-amv2.js
+   ── 💛 판 X1154 · 사장님 말씀 (2026-12-18) 「팀원의 그동안 누적된 데이터로 격려 + 오늘 해야 될 것들을 개별적으로 알려 주고,
+      그걸 팀별로 정리해 두는 것이 제일 중요」 → 시안(코드\팀관리_시안) 「응, 이대로」 ─────────────────────
+     · 맨 위 팀 칩 자리 = <b>지점(팀) 칸</b>: 칸마다 인원 · 이번 주 통화 · 이번 달 계약 · 🔥 ✅ 🎉 💤 🌱 인원 — 누르면 그 팀만 펼침.
+     · 팀 머리(검은 띠): 팀 · 팀장 · 이번 주 통화 · 28일 약속 · 이번 달 계약(누적) · 상태별 인원.
+     · 팀원 카드: 이름 · 역할 · 입사 n일째 · 상태 칩 / 숫자 네 칸(이번 주 통화 ▲▼ 3주 평균 · 28일 약속 · 이번 달 계약 누적 · 마지막 통화) /
+       💛 격려 한 줄 / ☐ 오늘 할 일 2~3 / 예전 줄(출근 · 미션 네 칸 · 약속 · 오늘 전화 · 🏆 · 고객 정보 빈칸)은 작은 줄로 /
+       단추 💬 이 글 보내기 · ✓ 챙겼어요 · 🎉 칭찬 · 📞 직접 전화(쉬는 사람).
+     · 숫자 · 규칙 · 보내기는 team-care.js 한 곳(TEAM_CARE) — 이 파일은 그리기만(서버에 직접 안 감).
+     · ★ 누가 보이나 — 단장님(대표 · admin · master)은 전 지점, 지점장 · 팀장은 <b>우리 팀만</b>(팀 = 팀 소속표 team_members → GB.teamOf).
+       branch_manager 처럼 서버가 전 팀을 주는 자리도 여기서 우리 팀만 남김(내 팀을 모르면 아무도 안 세움 — 지어내지 않음).
+     · ✓ 챙겼어요 = 있던 ckToggle('day', 'care_' + 팀원) — 실행 체크판과 같은 저장(새 표 없음).
+   점검: scripts/check-amv2.js · scripts/check-teamcare.js
    ═══════════════════════════════════════════════════════════════════ */
 (function (g) {
   'use strict';
@@ -95,6 +106,43 @@
       '.am2 .tch small{font-size:13px;color:var(--sub3);margin-left:2px}.am2 .tch.on{background:var(--ink);color:#fff}.am2 .tch.on small{color:#D1D6DB}',
       '.am2 .tgh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--sub);padding:14px 0 4px;border-top:6px solid var(--line2)}',
       '.am2 .tgh:first-child{border-top:0}.am2 .tgh span{font-size:13px;color:var(--sub3)}',
+      /* 💛 판 X1154 — 지점 칸 · 검은 띠 · 팀원 카드(시안 그대로) */
+      '.am2 .brs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}',
+      '.am2 .bc{display:block;height:auto;text-align:left;line-height:1.45;border:1px solid #E5E8EB;border-radius:14px;padding:10px 11px;background:#fff;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;min-height:44px}',
+      '.am2 .bc b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}.am2 .bc .bt{display:block;margin-top:4px;font-size:13px}',
+      '.am2 .bc.on{border:2px solid #3182F6;background:#F2F8FF;color:var(--sub)}',
+      '.am2 .th{background:#191F28;color:#fff;border-radius:16px;padding:13px 15px;margin:4px 0 10px}',
+      '.am2 .th .a{font-size:17px;font-weight:800}.am2 .th .b{font-size:13px;color:#C5CAD0;margin-top:3px}',
+      '.am2 .th .c{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.am2 .th .c span{background:rgba(255,255,255,.14);border-radius:20px;padding:4px 10px;font-size:13px}',
+      '.am2 .mc{background:#fff;border:1px solid #E5E8EB;border-radius:16px;padding:13px 14px;margin-bottom:9px}',
+      '.am2 .mh{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.am2 .mh .nm{border:0;background:none;padding:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}',
+      '.am2 .mh .rl{font-size:13px;color:var(--sub3)}.am2 .mh .chs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}',
+      '.am2 .chip{font-size:13px;font-weight:700;border-radius:20px;padding:3px 9px}',
+      '.am2 .chip.up{background:#FFF0E6;color:#E8590C}.am2 .chip.ok{background:#E8F7EE;color:#0F9D58}.am2 .chip.rest{background:#F2F4F6;color:#6B7684}.am2 .chip.new{background:#EEF4FF;color:#3182F6}.am2 .chip.gold{background:#FFF8DB;color:#B7791F}',
+      '.am2 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0 8px}',
+      '.am2 .nums div{background:#F9FAFB;border-radius:10px;padding:6px 7px;font-size:13px;color:#6B7684;line-height:1.35}',
+      '.am2 .nums b{display:block;font-size:16px;color:var(--ink)}.am2 .nums i{display:block;font-style:normal;font-size:13px}.am2 .nums .g{color:#0F9D58}.am2 .nums .rd{color:#E03131}',
+      '.am2 .cheer{background:#FFFBEA;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5;margin-bottom:7px}',
+      '.am2 .todo{font-size:14px;line-height:1.75;padding-left:2px}.am2 .todo div::before{content:"☐ ";color:#3182F6}',
+      '.am2 .old{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:6px;font-size:13px;color:var(--sub2)}.am2 .old em{font-style:normal;font-weight:700;color:var(--warn)}.am2 .old em.gp{color:#F04452}',
+      '.am2 .act{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}',
+      '.am2 .act button,.am2 .act a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:14px;font-weight:700;border:1px solid #D1D6DB;border-radius:10px;padding:0 12px;background:#fff;color:#333D4B;cursor:pointer;text-decoration:none}',
+      '.am2 .act .p{background:#3182F6;border-color:#3182F6;color:#fff}.am2 .act .on{background:#E8F7EE;border-color:#0F9D58;color:#0F9D58}.am2 .act .dis{color:#8B95A1;border-style:dashed}',
+      '.am2 .sent{font-size:13px;font-weight:700;color:#1A56DB;margin-top:8px}',
+      '.am2 .more{text-align:center;font-size:13px;color:var(--sub2);padding:10px;border:1px dashed #D1D6DB;border-radius:12px;margin-bottom:10px}',
+      /* 💛 판 X1154 ＋ 사장님 말씀 「조금만 더 디테일하고」 — 14일 막대 · 600클럽 · 할 일 「왜」 · 🙋 도움 요청(빨갛지 않게) */
+      '.am2 .todo small{font-size:13px;color:#6B7684}',
+      '.am2 .flow{display:flex;align-items:flex-end;gap:10px;margin:0 0 8px}.am2 .flow .bl{flex:1;min-width:0}',
+      '.am2 .flow .bl span{display:block;font-size:13px;color:var(--sub2);margin-bottom:3px}',
+      '.am2 .bars{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;align-items:end;height:26px}',
+      '.am2 .bars i{display:block;background:#C9DDFB;border-radius:2px 2px 0 0;min-height:2px}.am2 .bars i.z{background:#EEF0F3}.am2 .bars i.t{background:#3182F6}',
+      '.am2 .flow .c6{flex:0 0 auto;font-size:13px;color:var(--sub2);text-align:right;line-height:1.35}.am2 .flow .c6 b{display:block;font-size:15px;color:var(--ink)}',
+      '.am2 .hlp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#FFF7E6;border:1px solid #FFE1A8;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;font-weight:800;color:#8A5300}',
+      '.am2 .hlp button{font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #FFD27A;background:#fff;color:#8A5300;cursor:pointer}',
+      '.am2 .aw{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;background:#F2F8FF;border-radius:10px;padding:7px 10px;font-size:14px;color:var(--ink);margin:0 0 8px}.am2 .aw i{font-style:normal;font-weight:700;color:#0F9D58}.am2 .aw small{font-size:13px;color:var(--sub2)}',
+      '.am2 .hlp1{background:#FFF7E6;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700;color:#8A5300;margin:0 0 8px}',
+      '.am2 .mc.hl{box-shadow:0 0 0 3px #FFC94D}',
+      '.am2 .act button,.am2 .act a{white-space:nowrap}',
       /* 🤖 판 X1073 — 어제 팀 돌아보기(맨 위) */
       '.am2 .yh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:18px;font-weight:800;margin:4px 2px 8px}.am2 .yh small{font-size:15px;font-weight:700;color:var(--sub2)}',
       '.am2 .yg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
@@ -127,8 +175,10 @@
   function apptsOf(id) {
     var td = today();
     if (!T(function () { return g.AR.loaded; }, false)) return null;
-    return (T(function () { return g.AR.db; }, []) || []).filter(function (r) { return r && r.who === id && r.appt && String(r.appt).slice(0, 10) === td; })
-      .map(function (r) { return String(r.appt).slice(11, 16); }).sort();
+    /* 💛 판 X1154 — 약속 시각은 서버가 UTC 로 줍니다(14:00 → 05:00+00). 글자를 그대로 자르면 9시간 어긋나 KST 로 읽어 씁니다 */
+    var kd = function (r) { var t = Date.parse(r.appt); return isNaN(t) ? '' : new Date(t + 9 * 3600000).toISOString(); };
+    return (T(function () { return g.AR.db; }, []) || []).filter(function (r) { return r && r.who === id && r.appt && kd(r).slice(0, 10) === td; })
+      .map(function (r) { return kd(r).slice(11, 16); }).sort();
   }
   /* ══ 🏆 판 X780 — 600클럽 어제 · 오늘 점수 (사장님 말씀 2026-12-08 「응 자동으로」 — 아침점검 카톡 🏆 · 🟡 · 👥 줄) ══
      팀원 폰이 오늘 화면을 그릴 때 내 daily_checks c600 줄에 적어 둔 총점(tp · 창마다 [점수, 시각])을 <b>읽기만</b> 합니다.
@@ -190,11 +240,32 @@
   }
   /* 🧹 판 X784 · 사장님 말씀 (2026-12-09) 「인원수만 + 테스트 계정 빼기」 — 성장판 명단(GB.rows · 출근 현황과 같은 표)에 없는 분은 뺌.
      「AI 상담원 · 본부장(관리자) · 셀프검증계정」 처럼 고객 담당(CM.who)에만 걸려 있는 계정이 여기 들던 자리. 명단을 못 읽었으면 예전처럼 다(1번). */
+  /* 👥 판 X1154 — 팀 = 팀 소속표(arTeamOf). 거기 <b>빈 분만</b> 직원 정보 팀으로(대표 · 지점장 화면만 — 상승지점 다섯 분이 「소속 없음」 으로 서던 자리).
+     팀장(leader)은 소속표 그대로 — 서버(can_see_aworld)와 같은 자. */
+  function teamIdOf(id) {
+    var t = T(function () { return g.arTeamOf(id); }, '') || ''; if (t) return t;
+    if (T(function () { return g.osRole(); }, '') === 'leader' && !boss()) return '';
+    return T(function () { return GBo().profTeam[id]; }, '') || '';
+  }
   function roster() {
     var B = GBo(), on = {}, has = !!(B && B.loaded && B.rows && B.rows.length);
     if (has) B.rows.forEach(function (r) { if (r && r.id) on[r.id] = 1; });
-    return (T(function () { return g.TEAM_V2.team(); }, []) || []).filter(function (t) { return t && !t.me && (!has || on[t.id]); });
+    var L = (T(function () { return g.TEAM_V2.team(); }, []) || []).filter(function (t) { return t && !t.me && (!has || on[t.id]); }).map(function (t) {
+      if (T(function () { return g.arTeamOf(t.id); }, '')) return t;
+      var nm = T(function () { return g.arTeamName(teamIdOf(t.id)); }, ''); if (!nm) return t;
+      var o = {}; Object.keys(t).forEach(function (k) { o[k] = t[k]; }); o.tm = nm; return o;
+    });
+    /* 💛 판 X1154 — 지점장 · 팀장은 우리 팀만(팀 소속표) · 내 팀을 모르면 아무도 안 세움 */
+    if (boss()) return L;
+    var mt = myTeamId(); if (!mt) return [];
+    return L.filter(function (t) { return teamIdOf(t.id) === mt; });
   }
+  function boss() {
+    if (T(function () { return g.osIsOwner(); }, false)) return true;
+    var r = T(function () { return g.osRole(); }, '') || '';
+    return r === 'admin' || r === 'owner' || r === 'master';
+  }
+  function myTeamId() { var me = T(function () { return g.arMyId(); }, '') || ''; return me ? (T(function () { return g.arTeamOf(me); }, '') || '') : ''; }
   function rosterIds() { return roster().map(function (t) { return t.id; }); }
   function team() { return roster().map(one); }
   /* 👥 판 X788 · 사장님 말씀 (2026-12-09) 「아침 카톡 정리를 팀별로 깔끔하게 정리 · 지점장들은 내 팀원에 대한 보고를 아침에 미팅 체크」
@@ -388,34 +459,146 @@
       '<div class="foot">실행 체크판 지점장 탭과 같은 칸이에요 — 여기서 누르면 거기도, 달력도 같이 바뀌어요</div>';
   }
 
+  /* ── 💛 판 X1154 — 팀원 카드 ─────────────────────────────────────── */
+  function TC() { return T(function () { return g.TEAM_CARE; }, null); }
+  var ROLE = { member: '팀원', leader: '팀장', branch_manager: '지점장', master: '마스터', admin: '관리자', owner: '대표' };
+  function gbRow(id) { var o = null; (T(function () { return GBo().rows; }, []) || []).forEach(function (r) { if (r && r.id === id) o = r; }); return o; }
+  function leadOf(k) {
+    var o = ''; (T(function () { return GBo().rows; }, []) || []).forEach(function (r) {
+      if (!o && r && (r.role === 'leader' || r.role === 'branch_manager') && T(function () { return g.arTeamName(r.team); }, '') === k) o = String(r.name || '').replace(/님$/, '');
+    });
+    return o;
+  }
+  function careOf(t, ctx) { var C = TC(); return C ? T(function () { return C.person(t.id, ctx); }, null) : null; }
+  function withCare(M, k) {
+    var lead = leadOf(k), C = TC(), top = 0;
+    var L = M.map(function (t) { var c = careOf(t, {}); if (c && c.s.mc > top) top = c.s.mc; return { t: t, c: c }; });
+    var tops = L.filter(function (x) { return x.c && top && x.c.s.mc === top; }).length;
+    return L.map(function (x) {
+      if (C && x.c) x.c = careOf(x.t, { lead: lead, best: !!top && x.c.s.mc === top && tops === 1, gp: x.t.gp ? x.t.gp.n : 0 });
+      return x;
+    });
+  }
+  function sortCare(L) {
+    var R = T(function () { return TC().rule; }, null);
+    return L.slice().sort(function (a, b) {
+      var ra = R && a.c ? R.rank(a.c.s) : 6, rb = R && b.c ? R.rank(b.c.s) : 6; if (ra !== rb) return ra - rb;
+      var la = a.c && a.c.s.lastDays != null ? a.c.s.lastDays : 1e4, lb = b.c && b.c.s.lastDays != null ? b.c.s.lastDays : 1e4; if (la !== lb) return la - lb;
+      return String(a.t.nm).localeCompare(String(b.t.nm));
+    });
+  }
+  function sumOf(L) { var R = T(function () { return TC().rule; }, null); return R ? R.teamSum(L.map(function (x) { return { s: x.c ? x.c.s : {} }; })) : null; }
+  function dots(m) {
+    var R = T(function () { return TC().rule; }, null); if (!R || !m) return '';
+    return R.ST_ORDER.filter(function (k) { return m.st[k]; }).map(function (k) { return R.ST[k][0] + m.st[k]; }).join(' ');
+  }
+  function N(v, u) { return v == null ? '…' : v + (u || ''); }
+  function lastTx(s) { return s.lastDays == null ? (s.wk == null ? '…' : '기록 없음') : s.lastDays === 0 ? '오늘' : s.lastDays === 1 ? '어제' : s.lastDays + '일 전'; }
+  function oldLine(t) {
+    var at = t.att == null ? '출근 …' : t.att ? '출근 ✓' : '<em>출근 전</em>';
+    var mi = t.mis ? '미션 ' + MIS4.map(function (m, i) { return t.mis[i] ? m[0] : ''; }).join('') + ' ' + t.misN + '/4' : '미션 …';
+    var ap = t.ap == null ? '🤝 …' : t.ap.length ? '🤝 오늘 약속 ' + t.ap.length + '곳' + (t.ap[0] ? ' · ' + E(t.ap[0]) + '부터' : '') : '';
+    return '<div class="old"><span>' + at + '</span><span>' + mi + '</span>' + (ap ? '<span>' + ap + '</span>' : '') + '<span>📞 오늘 ' + (t.call == null ? '…' : t.call + '통') + '</span>' + c6Span(t) +
+      (t.zero ? '<em>오늘 활동 0</em>' : '') + (t.gp && t.gp.n ? '<em class="gp">⚠ 고객 정보 빈칸 ' + t.gp.n + '분 — ' + t.gp.c.map(function (x) { return x.e + ' ' + E(x.t) + ' ' + x.n; }).join(' · ') + '</em>' : '') + '</div>';
+  }
+  /* 📊 최근 14일 통화 막대(맨 오른쪽 = 오늘) · 🏆 이번 달 600클럽(그분 폰이 적은 날 총점 더하기 · 못 읽음 「…」) */
+  function flowHtml(s, c) {
+    var d = s.d14, mx = d ? Math.max.apply(null, d.concat([1])) : 1, n = d ? d.reduce(function (a, b) { return a + b; }, 0) : null;
+    var bars = d ? d.map(function (v, i) { return '<i class="' + (v ? (i === 13 ? 't' : '') : 'z') + '" style="height:' + (v ? Math.max(12, Math.round(v / mx * 100)) : 8) + '%"></i>'; }).join('') : '';
+    var c6 = c && c.c6, c6t = !c6 ? '…' : c6.d ? c6.p + 'P' : '기록 없음';
+    return '<div class="flow"><div class="bl"><span>최근 14일 통화 ' + N(n, '통') + '</span>' + (d ? '<div class="bars" aria-label="최근 14일 하루 통화 ' + E(d.join(',')) + '">' + bars + '</div>' : '<div class="bars"></div>') + '</div>' +
+      '<div class="c6">🏆 이번 달 600클럽<b>' + c6t + '</b>' + (c6 && c6.d ? '기록 ' + c6.d + '일' : '') + '</div></div>';
+  }
+  /* 🏅 판 X1154 — A+World 업적(이번 달 · 사람마다 최신 한 줄). 못 읽었으면 줄을 안 세움(0 으로 안 적음) · 읽은 날짜를 꼭 같이 */
+  function won(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function awRows(k) {
+    var A = T(function () { return TC().data.aw; }, null); if (!A) return null;
+    return Object.keys(A).filter(function (id) { return !k || (T(function () { return g.arTeamName(teamIdOf(id)); }, '') || NOTM) === k; }).map(function (id) { return A[id]; });
+  }
+  function awSumOf(k) { var L = awRows(k), R = T(function () { return TC().rule; }, null); return L && R && R.awSum ? R.awSum(L) : null; }
+  function awDay(d) { return md(d) + ' 기준' + (d === today() ? '' : ' · 오늘 것은 아직 못 읽었어요'); }
+  function awUp(c, h) { return c > 0 ? '+' + c + '건' : '환산 +' + won(h); }
+  function awLine(a) {
+    if (!T(function () { return TC().data.aw; }, null)) return '';
+    if (!a) return '<div class="aw">🏅 A+World 업적 — 표에 이름이 없어요</div>';
+    var up = +a.up_cnt || +a.up_hw;
+    return '<div class="aw">🏅 A+World 업적 <b>' + (+a.cnt || 0) + '건 · 환산 ' + won(a.hw) + '</b>' + (up ? '<i>▲ ' + (a.prev ? md(a.prev) + '보다 ' : '') + awUp(+a.up_cnt || 0, a.up_hw) + '</i>' : '') + '<small>' + E(md(a.asof)) + ' 기준</small></div>';
+  }
+  function awBand(k) {
+    var m = awSumOf(k); if (!m) return '';
+    var nm = {}; (T(function () { return GBo().rows; }, []) || []).forEach(function (r) { if (r) nm[r.id] = String(r.name || '').replace(/님$/, ''); });
+    var U = m.ups.filter(function (u) { return nm[u.id]; });
+    return '<div class="b">🏅 A+World 업적 ' + m.cnt + '건 · 환산 ' + won(m.hw) + ' (' + E(awDay(m.asof)) + ')</div>' +
+      (U.length ? '<div class="b">📈 ' + (m.prev ? md(m.prev) + '보다 ' : '') + '늘어난 분 ' + U.length + '명 — ' + U.slice(0, 5).map(function (u) { return E(nm[u.id]) + ' ' + awUp(u.c, u.h); }).join(' · ') + (U.length > 5 ? ' …' : '') + '</div>' : '');
+  }
+  function cardHtml(x) {
+    var t = x.t, c = x.c, s = c ? c.s : {}, R = T(function () { return TC().rule; }, null), row = gbRow(t.id);
+    var chips = R && c ? R.states(s).map(function (k) { var o = R.chipOf(k, s); return '<span class="chip ' + o.c + '">' + o.e + ' ' + E(o.t) + '</span>'; }).join('') : '';
+    var arrow = s.wk == null || s.avg3 == null ? '' : s.wk > s.avg3 ? '<i class="g">▲ 3주 평균 ' + s.avg3 + '통</i>' : s.wk < s.avg3 ? '<i class="rd">▼ 3주 평균 ' + s.avg3 + '통</i>' : '<i>3주 평균 ' + s.avg3 + '통</i>';
+    var lastSub = s.last != null ? '<i class="' + (s.lastDays > 14 ? 'rd' : '') + '">' + R.md(s.last) + '</i>' : '';
+    var sy = c && c.say, nd = c && c.nudge, ck = !!T(function () { return g.ckLoad('day')['care_' + t.id]; }, false);
+    var help = !!(nd && nd.status === 'open' && nd.reply === '도와주세요');
+    var h = '<div class="mc' + (help ? ' hl' : '') + '" id="amc_' + E(t.id) + '">' + (help ? '<div class="hlp1">🙋 오늘 도움을 요청했어요 — 전화나 만나서 같이 봐 주세요</div>' : '') + '<div class="mh"><button type="button" class="nm" onclick="amV2Member(\'' + Q(t.id) + '\')">' + E(t.nm) + '</button>' +
+      '<span class="rl">' + E(ROLE[row && row.role] || '팀원') + (s.join != null ? ' · ' + s.join + '일째' : '') + '</span><span class="chs">' + chips + '</span></div>' +
+      '<div class="nums"><div>이번 주 통화<b>' + N(s.wk, '통') + '</b>' + arrow + '</div><div>28일 약속<b>' + N(s.ap28, '건') + '</b></div>' +
+        '<div>이번 달 계약<b>' + N(s.mc, '건') + '</b>' + (s.cum != null ? '<i>누적 ' + s.cum + '건</i>' : '') + '</div><div>마지막 통화<b>' + lastTx(s) + '</b>' + lastSub + '</div></div>' +
+      awLine(c && c.aw) + flowHtml(s, c) +
+      (sy ? '<div class="cheer">💛 ' + E(sy.cheer) + '</div><div class="todo">' + (sy.items || []).map(function (d) { return '<div>' + E(d.t) + (d.why ? ' <small>(' + E(d.why) + ')</small>' : '') + '</div>'; }).join('') + '</div>' : '') +
+      oldLine(t);
+    var tel = c && c.tel ? '<a href="tel:' + E(String(c.tel).replace(/[^0-9+]/g, '')) + '"' + (sy && sy.call ? ' class="p"' : '') + '>📞 직접 전화</a>' : '<span class="dis" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#8B95A1">📞 번호 없음(조직도)</span>';
+    var took = '<button type="button" class="' + (ck ? 'on' : '') + '" onclick="amV2Took(\'' + Q(t.id) + '\')">' + (ck ? '✓ 챙겼어요' : '✓ 챙겼어요') + '</button>';
+    /* 📋 판 X1154 — 단추 차례: 💬 이 글 보내기(CRM 알람) · 📋 카톡 문구 복사 · ✓ 챙겼어요 · 🎉/📞
+       🙋 도움 요청 · 30일 넘게 쉰 분은 📞 직접 전화가 첫 단추 · 카톡 복사는 그 옆 */
+    var kak = '<button type="button" onclick="amV2Kakao(\'' + Q(t.id) + '\')">📋 카톡 문구 복사</button>';
+    var first = help || (sy && sy.call);
+    if (nd) {
+      var stx = nd.status === 'done' ? '✅ 했어요' : nd.reply === '도와주세요' ? '🙋 도와주세요' : nd.status === 'rejected' ? '🙏 바빠요' : '⏳ 아직';
+      h += '<div class="sent">💬 오늘 한마디 보냄 · ' + stx + '</div><div class="act">' + (first ? tel + kak + took : kak + took + (sy && sy.st.indexOf('rest') >= 0 ? tel : '')) + '</div>';
+    } else {
+      var sendB = sy ? '<button type="button" class="' + (sy.call ? '' : 'p') + '" onclick="amV2Send(\'' + Q(t.id) + '\')">💬 이 글 보내기</button>' : '';
+      var praise = '<button type="button" onclick="amV2Praise(\'' + Q(t.id) + '\')">🎉 칭찬</button>';
+      var rest = sy && sy.st.indexOf('rest') >= 0;
+      h += '<div class="act">' + (first ? tel + kak + took : sendB + kak + took + (rest ? tel : praise)) + '</div>';
+    }
+    return h + '</div>';
+  }
+  function bandHtml(k, L, c) {
+    var m = sumOf(L), lead = leadOf(k), R = T(function () { return TC().rule; }, null), r = ready();
+    var st = m && R ? R.ST_ORDER.filter(function (x) { return m.st[x]; }).map(function (x) {
+      return '<span>' + R.ST[x][0] + ' ' + (x === 'win' ? '이번 달 계약 ' + m.st[x] + '명' : R.ST[x][1] + ' ' + m.st[x]) + '</span>';
+    }).join('') : '';
+    return '<div class="th"><div class="a">' + E(k) + (lead ? ' · ' + E(lead) + ' 팀장' : '') + ' · ' + L.length + '명</div>' +
+      '<div class="b">이번 주 통화 ' + N(m && m.wk) + ' · 28일 약속 ' + N(m && m.ap) + ' · 이번 달 계약 ' + N(m && m.mc, '건') + (m && m.cum != null ? ' (누적 ' + m.cum + '건)' : '') + '</div>' +
+      '<div class="b">' + (r ? '출근 ' + (L.length - c.noatt) + ' / ' + L.length + ' · 미션 안 연 분 ' + c.nomis + '명 · ' : '') + '오늘 약속 ' + c.ap + '곳' + (c.zero ? ' · 오늘 활동 0 ' + c.zero + '명' : '') + (c.gp ? ' · 고객 정보 빈칸 ' + c.gp + '명' : '') + '</div>' +
+      awBand(k) + (st ? '<div class="c">' + st + '</div>' : '') + '</div>';
+  }
+  function tileHtml(k, A) {
+    var M = inTm(A, k), m = sumOf(withCare(M, k)), w = awSumOf(k);
+    return '<button type="button" class="tch bc' + (S.tm === k ? ' on' : '') + '" onclick="amV2T(\'' + Q(k) + '\')"><b>' + E(k) + '</b>' + M.length + '명 · 통화 ' + N(m && m.wk) + ' · 계약 ' + N(m && m.mc) + (w ? '<br>🏅 업적 ' + w.cnt + '건 · 환산 ' + won(w.hw) : '') +
+      '<span class="bt">' + (dots(m) || '&nbsp;') + '</span></button>';
+  }
   function html() {
     c6Load(rosterIds());   /* 🏆 판 X780 — 명단 먼저 읽고 · 판 X784 — 테스트 계정 뺀 같은 명단 */
+    T(function () { TC().load(rosterIds(), function () { repaint(); }); return 0; }, 0);   /* 💛 판 X1154 — 누적 숫자(1분에 한 번) */
     var A = team();
-    if (!A.length) return '<h1>☀️ 팀 아침 점검</h1><div class="wait">팀 명단을 읽는 중이에요…</div>' + ckHtml(counts([]));
+    if (!A.length) return '<h1>☀️ 팀 아침 점검</h1><div class="wait">' + (!ready() ? '팀 명단을 읽는 중이에요…' : boss() ? '보여 드릴 팀원이 없어요' : myTeamId() ? '팀 소속표에 우리 팀원이 아직 없어요' : '팀 소속표에 내 팀이 없어요 — 설정 「팀원 권한 관리」 에서 팀을 정하면 우리 팀이 보여요') + '</div>' + ckHtml(counts([]));
     var ks = teamsOf(A);
     if (S.want && ready()) { S.want = false; var mk = myTm(); if (mk && ks.length > 1 && ks.indexOf(mk) >= 0) S.tm = mk; }   /* 🏠 판 X812 — 처음엔 내 팀부터 */
-    var L0 = scoped(A), nmT = tmName(L0), c = counts(L0);   /* 👥 판 X788 — 고른 팀(지점장은 처음부터 자기 팀) */
-    var chips = ks.length > 1 ? '<div class="tc">' + [''].concat(ks).map(function (k) {
-      return '<button type="button" class="tch' + (S.tm === k ? ' on' : '') + '" onclick="amV2T(\'' + Q(k) + '\')">' + E(k || '전체') + ' <small>' + (k ? inTm(A, k).length : A.length) + '</small></button>';
-    }).join('') + '</div>' : '';
-    var L = L0.filter(function (t) {
-      if (S.q === 'noatt') return t.att === false; if (S.q === 'nomis') return t.misN === 0; if (S.q === 'ap') return !!(t.ap && t.ap.length); if (S.q === 'zero') return !!t.zero;
-      if (S.q === 'gap') return !!(t.gp && t.gp.n);
-      return true;
-    });
-    var r = ready();
-    var tile = function (k, big, lab, warn) { return '<button type="button" class="tt' + (S.q === k ? ' on' : '') + '" onclick="amV2Q(\'' + k + '\')"><b class="' + (warn ? 'w' : '') + '">' + big + '</b><span>' + lab + '</span></button>'; };
-    var tks = teamsOf(L), rowsH = tks.length > 1 ? tks.map(function (k) {   /* 👥 판 X788 — 팀이 둘 이상이면 팀마다 머리 한 줄(출근 n / 전원) 밑에 그 팀 줄 */
-      var M = inTm(L, k), cm = counts(M);
-      return '<div class="tgh">' + E(k) + '<span>' + M.length + '명' + (r ? ' · 출근 ' + (M.length - cm.noatt) + ' / ' + M.length : '') + '</span></div>' + sortL(M).map(rowHtml).join('');
-    }).join('') : sortL(L).map(rowHtml).join('');
-    return '<h1>☀️ ' + (nmT ? E(nmT) + ' ' : '팀 ') + '아침 점검</h1><div class="lead">' + E(dayLabel()) + ' · ' + L0.length + '명 · 어제 돌아보기 → 출근 → 오늘의 미션 → 약속 순서로 보세요</div>' + chips +
-      ySec(L0) + '<h2>☀️ 오늘 점검</h2>' +   /* 🤖 판 X1073 — 맨 위가 어제 · 그 밑 오늘 점검은 그대로 */
-      '<div class="tg">' + tile('noatt', r ? c.noatt + '명' : '…', '출근 전', c.noatt) + tile('nomis', r ? c.nomis + '명' : '…', '미션 아직 안 연 분', c.nomis) +
-        tile('ap', T(function () { return g.AR.loaded; }, false) ? c.ap + '곳' : '…', '오늘 약속' + (c.apN ? ' · ' + c.apN + '명' : '')) + tile('zero', r ? c.zero + '명' : '…', '오늘 활동 0', c.zero) +
-        '<button type="button" class="tt wide' + (S.q === 'gap' ? ' on' : '') + '" onclick="amV2Q(\'gap\')"><b class="' + (c.gp ? 'gp' : '') + '">' + (c.gpOk ? c.gp + '명' : '…') + '</b><span>고객 정보 빈칸 있는 팀원' + (c.gpN ? ' · 모두 ' + c.gpN + '분 — 누르면 많은 분부터' : '') + '</span></button>' + '</div>' +
-      '<div class="rows">' + (L.length ? rowsH : '<div class="wait">해당하는 사람이 없어요</div>') + '</div>' +
-      '<div class="foot">미션 네 칸 = 📞 전화·카톡 · ✍️ 기록 · 🩺 내일 자료 · 📣 SNS (팀원이 「✓ 했어요」 누른 것) · 🤝 약속은 곳 수로 · ⚠ 고객 정보 빈칸 = 배정 DB 의 번호 · 약속 날짜 · 계약일 · 동네 · 이름 칸(오늘 화면 자비스와 같은 자 · 팀원 기고객 명단은 여기서 못 읽어 안 셈)</div>' +
+    var L0 = scoped(A), nmT = tmName(L0), c = counts(L0), multi = ks.length > 1;
+    var HP = T(function () { return TC().helps(A.map(function (t) { return t.id; })); }, []) || [];
+    var hlp = HP.length ? '<div class="hlp">🙋 도움 요청 ' + HP.length + '명' + HP.map(function (id) { var t = findT(id); return '<button type="button" onclick="amV2Help(\'' + Q(id) + '\')">' + E(t ? t.nm : '팀원') + ' ›</button>'; }).join('') + '</div>' : '';
+    var tiles = multi ? '<div class="tc brs">' + ks.map(function (k) { return tileHtml(k, A); }).join('') + '</div>' : '';
+    var body;
+    var aw0 = multi && !S.tm ? awBand('') : '';   /* 🏅 대표 — 전 지점 업적 한 덩이(지점 칸 바로 위) */
+    if (multi && !S.tm) body = '<div class="more">지점 칸을 누르면 그 팀원 카드가 펼쳐져요 · 아래 카톡 문구와 체크리스트는 전체 기준이에요</div>';
+    else {
+      var k0 = multi ? S.tm : (teamsOf(L0)[0] || NOTM), W = sortCare(withCare(L0, k0));
+      body = bandHtml(k0, W, c) + W.map(cardHtml).join('');
+    }
+    return '<h1>☀️ ' + (nmT ? E(nmT) + ' ' : '팀 ') + '아침 점검</h1><div class="lead">' + E(dayLabel()) + ' · ' + (multi ? A.length : L0.length) + '명 · ' +
+      (multi ? '지점을 누르면 그 팀원 카드가 펼쳐져요' : '누적 숫자 · 격려 · 오늘 할 일') + '</div>' + hlp + (aw0 ? '<div class="th"><div class="a">전체 ' + A.length + '명</div>' + aw0 + '</div>' : '') + tiles + ySec(L0) +   /* 🤖 판 X1073 — 어제 돌아보기는 팀원 카드 바로 위 */
+      '<h2>💛 오늘 챙기기</h2>' + body +
+      '<div class="foot">숫자 = CRM 통화 기록(이번 주 · 지난 3주 · 28일 약속) · 이번 달 실적 · 입사일 — 격려와 할 일은 그 숫자로만 골라요(지어내지 않음 · 「…」 = 못 읽음). 🏅 업적 = A+World 에서 마지막으로 읽은 이번 달 숫자(CRM 팀 기준으로 묶음 · 팀원에게는 안 보임). 「💬 이 글 보내기」 는 그분 오늘의 미션 맨 위에 떠요(하루 한 번 · 고객에게는 안 가요)</div>' +
       '<h2>💬 아침 점검 카톡 문구</h2><div class="msg">' + E(msgText(L0)) + '</div>' +
       '<button type="button" class="btn p" onclick="amV2Copy()">📋 ' + (nmT ? E(nmT) + ' 문구 복사 — ' + E(nmT) + ' 단톡방에' : '문구 복사 — 팀 단톡방에') + ' 붙여넣기</button>' +
       ckHtml(c);
@@ -439,7 +622,46 @@
   }
   function setQ(k) { S.q = S.q === k ? '' : k; repaint(); }
   function ck(id) { try { g.ckToggle('day', id); } catch (e) {} repaint(); }
-  function setT(k) { S.want = false; S.tm = k || ''; S.q = ''; repaint(); }
+  function setT(k) { S.want = false; S.tm = k && S.tm !== k ? k : ''; S.q = ''; repaint(); }   /* 💛 판 X1154 — 펼친 칸을 다시 누르면 접힘 */
+  /* 💛 판 X1154 — 보내기 · 칭찬은 우리 팀원(명단 안)에게만 · 하루 한 번(TEAM_CARE.send 가 막음) */
+  function inScope(id) { return rosterIds().indexOf(id) >= 0; }
+  function findT(id) { var o = null; team().forEach(function (t) { if (t.id === id) o = t; }); return o; }
+  function send(id) {
+    var t = findT(id), C = TC(); if (!t || !C || !inScope(id)) return;
+    var c = null; withCare(inTm(team(), tmOf(t)), tmOf(t)).forEach(function (x) { if (x.t.id === id) c = x.c; });
+    if (!c || !c.say) return;
+    C.send(id, C.rule.nudgeText(c.say), inScope, function () { repaint(); }); repaint();
+  }
+  function praise(id) {
+    var t = findT(id), C = TC(); if (!t || !C || !inScope(id)) return;
+    var c = careOf(t, {}), i = rosterIds().indexOf(id);
+    C.send(id, C.rule.praiseText(c ? c.s : null, i), inScope, function () { repaint(); }); repaint();
+  }
+  /* 🙋 판 X1154 — 도움 요청 줄 · 알람(?tc=help.<id>)을 누르면 그분 팀을 펴고 그 카드로. 카드가 그려졌으면 true */
+  function isOpen() { var sh = el('hv2Sheet'); return !!(sh && sh.classList.contains('on') && sh.querySelector('.am2[data-am]')); }
+  function help(id) {
+    if (!T(function () { return g.hwhoCan(); }, false)) return false;
+    var t = findT(id); if (!isOpen()) open(); if (!t) return false;
+    S.want = false; if (teamsOf(team()).length > 1) S.tm = tmOf(t);
+    repaint(1);
+    var b = T(function () { return g.document.getElementById('amc_' + id); }, null); if (!b) return false;
+    T(function () { b.scrollIntoView({ block: 'center' }); return 0; }, 0);
+    return true;
+  }
+  /* 📋 판 X1154 — 그 팀원 1:1 카톡 글을 복사만(보내기는 사람이 · 저장 · 서버 없음) · 글은 team-care.js kakaoText 한 곳 */
+  function kakaoOf(id) {
+    var t = findT(id), C = TC(); if (!t || !C || !inScope(id)) return '';
+    var c = null; withCare(inTm(team(), tmOf(t)), tmOf(t)).forEach(function (x) { if (x.t.id === id) c = x.c; });
+    var nd = c && c.nudge, help = !!(nd && nd.status === 'open' && nd.reply === '도와주세요');
+    return C.rule.kakaoText(t.nm, c && c.say, { help: help });
+  }
+  function kakao(id) {
+    var tx = kakaoOf(id); if (!tx) return;
+    var ok = function () { try { g.toast('복사했어요 — 카톡에 붙여 넣어 주세요'); } catch (e) {} };
+    try { if (g.navigator.clipboard && g.navigator.clipboard.writeText) { g.navigator.clipboard.writeText(tx).then(ok, function () { try { g.copyText(tx); } catch (e2) {} }); return; } } catch (e) {}
+    try { if (typeof g.copyText === 'function') g.copyText(tx); } catch (e3) {}
+  }
+  function took(id) { if (!inScope(id)) return; try { g.ckToggle('day', 'care_' + id); } catch (e) {} repaint(); }
   function setY(k) { S.y = S.y === k ? '' : k; repaint(); }
   function yCopy() {
     var t = yText(scoped(team()));
@@ -464,4 +686,10 @@
   g.amV2Copy = copy;
   g.amV2Member = member;
   g.amV2Go = goTab;
+  g.amV2Send = send;
+  g.amV2Praise = praise;
+  g.amV2Took = took;
+  g.amV2Help = help;
+  g.amV2Kakao = kakao;
+  g.AM_V2.kakaoOf = kakaoOf;
 })(window);
