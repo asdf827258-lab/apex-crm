@@ -76,7 +76,13 @@ def square(im,box):
     if c.width==c.height: return c.resize((W,W),Image.LANCZOS)
     bg=ImageOps.fit(c,(W,W)).filter(ImageFilter.GaussianBlur(40)); bg=ImageEnhance.Brightness(bg).enhance(0.55)
     t=c.copy(); t.thumbnail((W,W),Image.LANCZOS); bg.paste(t,((W-t.width)//2,(W-t.height)//2)); return bg
-def point(im,no,big,small):
+EMOF='/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
+def emoji(e,size):
+    """컬러 이모지 한 개 — 노토 컬러 이모지는 109 크기로만 그려져서 그린 뒤 줄인다"""
+    f=ImageFont.truetype(EMOF,109); c=Image.new('RGBA',(160,160),(0,0,0,0))
+    ImageDraw.Draw(c).text((10,10),e,font=f,embedded_color=True); c=c.crop(c.getbbox())
+    return c.resize((int(c.width*size/c.height),size),Image.LANCZOS)
+def point(im,no,big,small,emo=None):
     """아래쪽 어둡게 · 금색 번호 · 명조 큰 글 · 작은 설명 · 얇은 금테"""
     b=im.convert('RGBA'); gh=380; g=Image.new('L',(1,gh))
     for y in range(gh): g.putpixel((0,y),int(225*(y/(gh-1))**1.6))
@@ -85,11 +91,13 @@ def point(im,no,big,small):
     d.rectangle((22,22,W-23,W-23),outline=(232,196,120,130),width=2)
     d.text((60,W-238),no,font=ORB(26),fill=GOLD); d.line((104,W-224,164,W-224),fill=GOLD,width=2)
     size=80; ws=lambda t,z:sum(z*0.3 if c==' ' else d.textlength(c,font=SF(c,z)) for c in t)
-    while ws(big,size)>W-120: size-=4
+    while ws(big,size)+(size*1.25+14 if emo else 0)>W-120: size-=4
     x=56; y=W-196
     for c in big:
         if c==' ': x+=size*0.3; continue
         f=SF(c,size); d.text((x+2,y+3),c,font=f,fill=(0,0,0,150)); d.text((x,y),c,font=f,fill=(248,244,236)); x+=d.textlength(c,font=f)
+    if emo:   # 파워블로거처럼 — 큰 글 끝에 컬러 이모지 하나 (사장님 말씀 2026-12-24 「포인트 이모지등 활용해서」)
+        e=emoji(emo,int(size*1.1)); b.alpha_composite(e,(int(min(x+14,W-60-e.width)),y+int(size*0.02)))
     d.text((60,W-86),small,font=P('SemiBold',32),fill=(232,222,206))
     return b.convert('RGB')
 def logo(im,size=130):
