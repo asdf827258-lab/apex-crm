@@ -1,4 +1,4 @@
-/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158
+/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159
    사장님 말씀 2026-12-24 「매번 상품 조합을 이 기준으로 할 수 있는 프로그램을 만들어서 넣을거야. 우리만의 기준을 세우고 상품 조합과 그 근거를 정확히 준비할수 있는 프로그램
    · 약관상 유리한 부분들을 발췌 불리한 부분은 왜 불리한지 유리한건 왜 유리한지」 → 「응 그 방식으로 보험추천에 넣어줘」(약관 지면 사진은 빼고 짧은 문장과 쪽수만)
 
@@ -9,6 +9,8 @@
      [4] 「간편」 과 건강 상황이 서로 맞는다
      [5] 기준 고치기는 대표 · 관리자만 · 저장은 app_config 의 reco_basis 한 칸 · 저장한 기준이 다른 사람 화면에 선다
      [6] 나이 · 성별 · 상황 · 심사를 바꿔 돌려 추천이 빈 칸 0 · 가입나이 밖 추천 0
+     [8] 세트 — 한 번 눌러 조합 · 근거 · 추천 카드가 같이 바뀐다 · 못 드는 상품 0 · 건강 상황을 벗어난 상품 0 · 보험료가 옛 상품을 안 따라온다
+     [9] 시뮬레이션 — 상품 자료의 금액만 더한다 · 모르는 칸은 「확인」 · 90일 안 암은 0원 · 갱신은 따로 밝힌다
      [7] 고객 화면과 종이(⌘P)에는 근거서가 안 나간다 · 폰에서 옆으로 안 넘친다 · 나이를 모르면 안 만든다 · 자녀는 안 만든다
    node scripts/check-recobasis.js */
 'use strict';
@@ -43,7 +45,7 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       is(/왜 유리해요/.test(sh) && /왜 불리해요/.test(sh) && /이렇게 채워요/.test(sh) && /왜 저에게 맡기셔도 되는지/.test(sh), '유리 · 불리 이유 · 채우는 법 · 맡기셔도 되는 까닭');
       console.log('\n[3] 두 화면이 한 답');
       const same = () => r.evaluate(() => { const A = window.APEX_RECO, bad = []; let std = 0; A.recoGaps().forEach(x => { const s = A.stdOf(x), c = [...document.querySelectorAll('.card')].find(e => e.querySelector('.g').textContent.includes(A.rowNm(x))); if (!s || !c) { bad.push(x.k); return; }
-        const t = c.querySelector('.bsl').textContent, top = A.cands(x)[0]; if (top && top.id === s.seed) { std++; if (!/같은 상품/.test(t) || !/우리 기준/.test(c.querySelector('.co').textContent)) bad.push(x.k); } else if (!t.includes(s.nm)) bad.push(x.k); }); return { bad, std }; });
+        const t = c.querySelector('.bsl').textContent, top = A.cands(x)[0]; if (top && top.id === s.seed) { std++; if (!/같은 상품/.test(t) || !c.querySelector('.co').textContent.includes(A.basis().label())) bad.push(x.k); } else if (!t.includes(s.nm)) bad.push(x.k); }); return { bad, std }; });
       const a = await same(); is(!a.bad.length && a.std >= 2, `카드마다 우리 기준과 같은지 밝힌다 · 맨 앞에 선 칸 ${a.std}` + (a.bad.length ? ' — ' + a.bad : ''));
       const nm0 = await r.evaluate(() => APEX_RECO.basis().pick(0).nm); await f.click('[data-st=solo]'); const nm1 = await r.evaluate(() => APEX_RECO.basis().pick(0).nm), b2 = await same();
       is(nm0 !== nm1 && !b2.bad.length, `상황을 누르면 조합과 카드가 같이 바뀐다 (${nm0} → ${nm1})`);
@@ -56,6 +58,23 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       console.log('\n[6] 빈 칸 0');
       const z = await f.evaluate(() => { const T = BASIS._t; let n = 0, e = 0, o = 0; for (const sex of ['F', 'M']) for (const jan of [false, true]) for (let age = 19; age <= 75; age++) for (const x of [null, ...T.CFG.sits]) for (let i = 0; i < 6; i++) { n++; const s = { ...T.S, sex, jan, age, on: x ? { [x.id]: 1 } : {} }, r = T.rec(i, s); if (!r) e++; else { const a = T.PD[r.id].age; if (a && (age < a[0] || age > a[1])) o++; } } return { n, e, o }; });
       is(z.n > 20000 && !z.e && !z.o, `${z.n}가지 — 빈 칸 ${z.e} · 가입나이 밖 ${z.o}`);
+      console.log('\n[8] 세트 고르기');
+      await f.evaluate(() => { BASIS._t.S.pick = {}; }); await p.click('#vwB'); const cards = await f.$$eval('[data-set].st1', a => a.map(x => x.dataset.set)); is(cards.length >= 3 && cards[0] === 'base', `한눈에 ${cards.length}세트`);
+      await f.fill('#sheetB [data-fee^="0:"]', '20000'); await f.evaluate(() => document.activeElement.blur());
+      let off = 0; for (const k of cards.slice(1)) { await f.click('.st1[data-set=' + k + ']'); const b4 = await same(), z4 = await f.evaluate(k => { const T = BASIS._t, D = T.sheetData(), s = T.setOf(k); return D.rows.length === s.need.length && D.rows.every(x => x.id === s.p[x.i]) && document.querySelectorAll('.st1[aria-pressed=true]').length === 1; }, k); if (b4.bad.length || !z4) { off++; console.log('    어긋남 ' + k + ' ' + b4.bad); } }
+      is(!off, '세트를 누르면 순서 · 근거서 · 추천 카드가 같이 바뀐다');
+      const fee = await f.evaluate(() => { const T = BASIS._t; return T.sheetData().rows.filter(x => x.i === 0 && T.S.fee['0:' + x.id] == null).every(x => document.querySelector('[data-fee="0:' + x.id + '"]').value === ''); }); is(fee, '상품이 바뀌면 옛 상품 보험료가 안 따라온다');
+      await f.click('.st1[data-set=base]');
+      const q = await f.evaluate(() => { const T = BASIS._t, keep = { ...T.S }; let n = 0, bad = [], sim = 0; const H = T.CFG.sits.filter(x => x.g === '건강').map(x => x.id);
+        for (const sex of ['F', 'M']) for (const jan of [false, true]) for (let age = 19; age <= 75; age += 2) for (const x of [null, ...T.CFG.sits]) { Object.assign(T.S, { sex, jan, age, have: {}, pick: {}, on: x ? { [x.id]: 1 } : {} }); T.setClear();
+          for (const k of ['base', 'two', 'early', 'paid', 'few']) { const s = T.setOf(k); n++; if (k !== 'two' && s.need.length !== 6) bad.push('빈칸 ' + k + age);
+            s.need.forEach(i => { const id = s.p[i]; if (T.no(id)) bad.push('못 듦 ' + id + age); if (x && H.includes(x.id) && id !== T.rec(i).id && !(x.p[i] || []).some(c => c.id === id)) bad.push('건강 밖 ' + id); });
+            for (const m of T.SIM) for (const w of ['d90', 'y1', 'after', 'ret']) { T.S.when = w; const r = T.run(m, i => s.p[i], s.need); sim++; if (!(r.sum >= 0) || r.rn > r.sum || r.sum !== r.L.reduce((a, l) => a + (l.v || 0), 0) || r.q !== r.L.filter(l => l.v == null).length || (w === 'd90' && m.ca && r.sum)) bad.push('셈 ' + m.k + w); } }
+          const c = k => new Set(T.setOf(k).need.map(i => T.PD[T.setOf(k).p[i]].co)).size; if (c('few') > c('base')) bad.push('회사 적게가 더 많다'); }
+        Object.assign(T.S, keep); T.setClear(); return { n, sim, bad: [...new Set(bad)].slice(0, 5) }; });
+      is(!q.bad.length, `세트 ${q.n}가지 — 빈칸 · 못 드는 상품 · 건강 상황 밖 0 ` + q.bad); console.log('\n[9] 시뮬레이션'); is(!q.bad.length, `${q.sim}가지를 돌려 합이 맞고, 90일 안 암은 0원`);
+      await f.click('[data-sim=stent]'); await f.click('[data-when=d90]'); const t9 = await f.textContent('#simB'); await f.click('[data-sim=stomach]'); const t8 = await f.textContent('#simB'); is(/원/.test(t9) && /아직 안 나와요/.test(t8), '일과 때를 누르면 바로 다시 셈한다'); await f.click('[data-when=after]');
+      is(/더 좋은 상품이라는 뜻은 아니에요/.test(await f.textContent('.simn')), '예시 금액이라고 밝힌다');
       console.log('\n[7] 고객 · 종이 · 폰');
       await p.click('#vwB'); await p.emulateMedia({ media: 'print' }); is(!(await p.isVisible('#bv')) && !/왜 불리해요/.test(await p.evaluate(() => document.body.innerText)), '이 화면을 그냥 뽑으면 근거서는 안 나간다'); await p.emulateMedia({ media: 'screen' });
       await p.click('#vwC'); is(!/우리 기준|왜 불리해요/.test(await p.evaluate(() => document.querySelector('.wrap').innerText)), '고객과 함께 보기에는 안 선다');
