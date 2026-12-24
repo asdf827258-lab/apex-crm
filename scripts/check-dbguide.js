@@ -250,7 +250,11 @@ const BR = BRm ? BRm[0] : '';
 const brFn = ['dbgoSrc', 'dbgoOpen', 'dbgoWho', 'dbgoList', 'dbgoRec', 'dbgoStage', 'dbgoNxPut', 'dbgoNext', 'dbgoCall', 'dbgoCus', 'dbgoMine'];
 const brMiss = brFn.filter(f => (IX.match(new RegExp('\\nfunction ' + f + '\\(', 'g')) || []).length !== 1 || !BR.includes('function ' + f + '('));
 is(!!BR && !brMiss.length, '앱 쪽 다리 ' + brFn.length + '개가 한 자리에 하나씩' + (brMiss.length ? ' — 없음/둘: ' + brMiss.join(', ') : ''));
-is(/cmTouchAdd\(cid,note,how/.test(BR) && /hdbTo\(dbid,to\)/.test(BR) && /cusNxAsk\(cid,''/.test(BR) && /cshOpen\(cid\|\|''/.test(BR) && /olToMine\(dbid\)/.test(BR) && !/\.from\(|\.insert\(|\.update\(/.test(BR), '저장은 앱 함수(접촉 기록 · 단계 · 다음엔 언제 · 결과 창 · 내 고객으로)로만 — 서버를 직접 안 부름 (5번)');
+/* ★ 2026-12-24 — olToMine 은 칸이 하나 늘었습니다 (olToMine(dbid,1) — 「창은 바꾸지 말라」).
+   예전엔 괄호까지 못 박아 두어(olToMine\(dbid\)) 앨이 아니라 자가 울었습니다 (8번 ★).
+   지키려던 것은 <b>앱 함수로만 저장한다</b>입니다 — 칸 수가 아니라 그 함수를 부르는가를 재고,
+   서버를 직접 부르는 .from( · .insert( · .update( 가 없는가를 그대로 재니다. */
+is(/cmTouchAdd\(cid,note,how/.test(BR) && /hdbTo\(dbid,to\)/.test(BR) && /cusNxAsk\(cid,''/.test(BR) && /cshOpen\(cid\|\|''/.test(BR) && /olToMine\(dbid\b/.test(BR) && !/\.from\(|\.insert\(|\.update\(/.test(BR), '저장은 앱 함수(접촉 기록 · 단계 · 다음엔 언제 · 결과 창 · 내 고객으로)로만 — 서버를 직접 안 부름 (5번)');
 is(/if\(cid\)nm=cmName\(/.test(BR) && /else if\(r\)nm=osMaskName\(r\.name/.test(BR), '이름 — 내 고객은 고객 명단과 같은 cmName · 아직 배정 줄이면 osMaskName 으로 가림 (3번)');
 is(/\/\^▶ \/\.test\(L\[i\]\.what/.test(BR) && /L\[k\]\.due=due; L\[k\]\.what=what/.test(BR) && /\(X\.put\|\|cusNxPut\)\(id,d,/.test(IX) && /CUS_NX\.n=0; CUS_NX\.put=null;/.test(IX), '다음 연락 — 「▶ 」 한 줄만 옮김 · 고객이 적은 할 일은 안 건드림 · 다른 자리에서 연 시트는 예전 저장 그대로');
 is(/<iframe src="'\+dbgoSrc\(\)\+'"/.test(IX) && !/onclick="dbgoOpen\(\\''\+ids\+'\\',\\'\\'\)">▶ 이 분 가이드북대로 따라하기/.test(IX) && /if\(dbid\)h\+='<button[^\n]*dbgoOpen\([^\n]*가이드북대로 따라하기 — 첫 통화부터/.test(IX), '들어가는 길 — 예전 고객 창 연락 탭 · 배정 줄 창 「▶ 따라하기」 → 그 분으로 바로');
