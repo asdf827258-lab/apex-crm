@@ -1,4 +1,4 @@
-/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159
+/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170
    사장님 말씀 2026-12-24 「매번 상품 조합을 이 기준으로 할 수 있는 프로그램을 만들어서 넣을거야. 우리만의 기준을 세우고 상품 조합과 그 근거를 정확히 준비할수 있는 프로그램
    · 약관상 유리한 부분들을 발췌 불리한 부분은 왜 불리한지 유리한건 왜 유리한지」 → 「응 그 방식으로 보험추천에 넣어줘」(약관 지면 사진은 빼고 짧은 문장과 쪽수만)
 
@@ -11,6 +11,7 @@
      [6] 나이 · 성별 · 상황 · 심사를 바꿔 돌려 추천이 빈 칸 0 · 가입나이 밖 추천 0
      [8] 세트 — 한 번 눌러 조합 · 근거 · 추천 카드가 같이 바뀐다 · 못 드는 상품 0 · 건강 상황을 벗어난 상품 0 · 보험료가 옛 상품을 안 따라온다
      [9] 시뮬레이션 — 상품 자료의 금액만 더한다 · 모르는 칸은 「확인」 · 90일 안 암은 0원 · 갱신은 따로 밝힌다
+     [10] 세트의 종류 · 이름도 고친다 — 이름 · 방법 · 담을 칸 · 정해 둔 상품 · 순서 · 더하기 · 지우기가 카드 · 추천 카드 · 팀원 화면까지 간다 (「세트 종류와 이름도 내가 수정할수 있게 해줘」)
      [7] 고객 화면과 종이(⌘P)에는 근거서가 안 나간다 · 폰에서 옆으로 안 넘친다 · 나이를 모르면 안 만든다 · 자녀는 안 만든다
    node scripts/check-recobasis.js */
 'use strict';
@@ -91,6 +92,34 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       is(sv[0].join() === 'reco_basis' && sv[1].length < 200 && JSON.parse(sv[1]).strict === 1, `「팀 전체에 적용」 → 달라진 것만 한 칸에 (${sv[1].length}자)`); await p.close();
       const m = await open('/app.html?member#' + encodeURIComponent(sv[1])); is(await m.f.evaluate(() => document.getElementById('eb').hidden) && await m.f.evaluate(() => BASIS.pick(1).nm) === n, '팀원에게는 고치기가 없고, 저장한 기준 그대로 선다'); await m.p.close();
       const x = await open('/app.html?member#' + encodeURIComponent('{깨진')); is(await x.f.evaluate(() => !!BASIS.pick(1)), '저장된 값이 깨져도 처음 기준으로 선다'); await x.p.close(); }
+    console.log('\n[10] 세트의 종류와 이름도 고친다');
+    { const { p, r, f } = await open('/app.html?admin'); await r.click('#vwB'); await f.click('#eb'); await f.click('[data-et=set]');
+      const names = () => f.$$eval('.st1', a => a.map(x => x.querySelector('b').firstChild.data)), P = () => f.evaluate(() => { const T = BASIS._t; T.setClear(); return T.setOf(T.S.set); });
+      is((await f.$$eval('#ebody [data-op]', a => a.length)) === 5, '세트 다섯 개가 고치기에 선다');
+      await f.click('[data-op=zbase]'); await f.fill('[data-f="zn:0"]', '윤단장 <b>기본'); await f.press('[data-f="zn:0"]', 'Tab');
+      is((await names())[0] === '윤단장 b기본' && await f.evaluate(() => document.activeElement.dataset.f === 'zt:0') && /윤단장 b기본/.test(await r.evaluate(() => APEX_RECO.basis().label())), '이름을 고치면 카드와 추천 카드의 이름표가 같이 바뀌고, 쓰던 칸을 안 잃는다');
+      await f.click('[data-za]'); const zi = await f.$$eval('#ebody [data-op]', a => a.length - 1), F = (k, x) => '[data-f="' + k + ':' + zi + (x == null ? '' : ':' + x) + '"]';
+      await f.fill(F('zn'), '암 집중'); await f.press(F('zn'), 'Tab'); await f.selectOption(F('zb'), 'paid'); is(/은퇴 전에/.test(await f.inputValue(F('zt'))), '방법을 바꾸면 처음 설명도 그 방법으로 바뀐다');
+      await f.selectOption(F('zc'), 'x'); for (const i of [1, 2, 3, 5]) await f.uncheck(F('zx', i));
+      const pin = await f.$eval(F('zp', 0), e => [...e.options].map(o => o.value).filter(Boolean).pop()); await f.selectOption(F('zp', 0), pin);
+      is((await names()).includes('암 집중'), '더한 세트가 카드로 선다'); await f.click('.st1:last-child'); const s1 = await P();
+      is(s1.need.slice().sort().join() === '0,4' && s1.p[0] === pin && await f.evaluate(() => BASIS._t.sheetData().rows.length === 2) && (await r.evaluate(() => APEX_RECO.basis().pick(0).why)).includes('정해 둔 상품'), '고른 두 칸만, 정해 둔 상품으로 선다 (' + pin + ')');
+      await f.uncheck(F('zx', 0)); await f.click(F('zx', 4)); is((await P()).need.join() === '4' && await f.isChecked(F('zx', 4)), '담을 칸을 다 비울 수는 없다'); await f.check(F('zx', 0));
+      const bf = (await names()).length; await f.click('[data-op=ztwo]'); await f.click('[data-zd="1"]'); is((await names()).length === bf - 1 && !(await names()).includes('먼저 두 칸'), '세트를 지운다');
+      await f.click('[data-mv="set:' + (zi - 1) + ':-1"]'); const od = await f.evaluate(() => BASIS._t.CFG.sets.map(x => x.n)); is(od[zi - 2] === '암 집중', '순서를 바꾼다');
+      for (let i = zi - 2; i > 0; i--) await f.click('[data-mv="set:' + i + ':-1"]');
+      const q = await f.evaluate(() => { const T = BASIS._t, keep = { ...T.S }, sets = T.CFG.sets, bad = []; let n = 0, lost = 0, seed = 7; const rnd = m => (seed = seed * 48271 % 2147483647) % m, HT = T.CFG.sits.filter(x => x.g === '건강').map(x => x.id), all = T.CFG.lineup;
+        for (let j = 0; j < 4000; j++) { const x = rnd(3) ? T.CFG.sits[rnd(T.CFG.sits.length)] : null, pin = {}; for (let i = 0; i < 6; i++) if (rnd(2)) pin[i] = all[i][rnd(all[i].length)];
+          T.CFG.sets = [{ k: 'q', n: 'q', t: '', by: ['base', 'early', 'paid', 'few'][rnd(4)], cnt: rnd(6), ...(rnd(2) ? { bx: [...new Set([rnd(6), rnd(6), rnd(6)])].sort() } : {}), pin }];
+          Object.assign(T.S, { set: 'q', sex: rnd(2) ? 'F' : 'M', jan: !!rnd(2), age: 19 + rnd(57), have: rnd(3) ? {} : { [rnd(6)]: 1 }, pick: {}, on: x ? { [x.id]: 1 } : {} }); T.setClear(); const m = T.CFG.sets[0], s = T.setOf('q'); n++; lost += s.lost.length;
+          if (m.bx ? s.need.some(i => !m.bx.includes(i)) : m.cnt && s.need.length > m.cnt) bad.push('칸 밖'); if (s.need.some(i => T.S.have[i])) bad.push('있는 칸');
+          s.need.forEach(i => { const id = s.p[i]; if (!T.PD[id] || T.no(id)) bad.push('못 듦 ' + id); if (pin[i] && id !== pin[i] && !s.lost.includes(i)) bad.push('말없이 바뀜'); if (x && HT.includes(x.id) && id !== T.rec(i).id && !(x.p[i] || []).some(c => c.id === id)) bad.push('건강 밖 ' + id); }); }
+        T.CFG.sets = sets; Object.assign(T.S, keep); T.setClear(); return { n, lost, bad: [...new Set(bad)].slice(0, 5) }; });
+      is(!q.bad.length && q.lost > 0, `아무렇게나 만든 세트 ${q.n}가지 — 못 드는 상품 · 건강 상황 밖 · 말없이 바뀐 상품 0 (못 들어 바꾸고 알린 칸 ${q.lost}) ` + q.bad);
+      await f.click('[data-x=team]'); await p.waitForTimeout(200); const sv = await p.evaluate(() => CF.reco_basis), o = JSON.parse(sv); is(Object.keys(o).sort().join() === 'sets,stamp,v' && sv.length < 1500, `팀 저장에는 세트만 (${sv.length}자)`); await p.close();
+      const m = await open('/app.html?member#' + encodeURIComponent(sv), 390, 844); await m.r.click('#vwB'); const mn = await m.f.$$eval('.st1', a => a.map(x => [x.querySelector('b').firstChild.data, x.getAttribute('aria-pressed')])); is(mn[0][0] === '암 집중' && mn[0][1] === 'true' && !mn.some(x => x[0] === '먼저 두 칸'), '팀원에게 고친 세트가 서고, 맨 위 세트가 처음에 골라져 있다'); is(await m.f.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '폰에서 안 넘친다'); await m.p.close();
+      const b = await open('/app.html?admin#' + encodeURIComponent(JSON.stringify({ v: 1, strict: 1, sets: [{ k: 'a b' }, null, { k: 'ok', n: '', by: 'constructor', cnt: 99, bx: ['x'], pin: { 0: '없는것' } }] }))); const y = await b.f.evaluate(() => BASIS._t.CFG.sets); is(y.length === 1 && y[0].n === '이름 없는 세트' && y[0].by === 'base' && !y[0].cnt && !Object.keys(y[0].pin).length, '엉뚱한 값은 걸러 낸다'); await b.p.close();
+      const z = await open('/app.html?admin#' + encodeURIComponent(JSON.stringify({ v: 1, strict: 1 }))); is(await z.f.evaluate(() => BASIS._t.CFG.sets.length === 5 && BASIS._t.CFG.strict === 1), '예전에 저장한 기준에는 처음 세트 다섯 개가 그대로'); await z.p.close(); }
     is(!errs.length, '화면 오류 0' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   } catch (e) { is(false, e.message.slice(0, 400)); }
   await br.close(); srv.close(); console.log(bad ? `\n✗ ${bad}가지` : '\n✓ 다 맞습니다'); process.exit(bad ? 1 : 0); });

@@ -129,7 +129,10 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
         단추: tp.length, 작은단추: tp.filter((x) => x.getBoundingClientRect().height < 44).length }; };
     const 띠 = () => { const o = {};
       ['.jvb', '.dock'].forEach((s) => { const x = document.querySelector('#hv2 ' + s);
-        o[s] = x && 보임(x) ? Math.round(innerHeight - x.getBoundingClientRect().bottom) + '/' + Math.round(x.getBoundingClientRect().width) : '없음'; });
+        /* 붙은 띠(position:fixed)만 잽니다 — 판 X1063 부터 자비스 말풍선은 화면 안에 놓인 한 칸(static)이라 위 칸이 커지면 따라 내려가는 것이 맞습니다.
+           옛 자는 그것까지 「밀렸다」 고 울어, 말풍선이 뜨는 날(한국 시각 자정 뒤)만 빨간불이었습니다 (판 X1173 · 8번 「무엇을 지키는가」).
+           붙은 띠가 zoom 에 들어 밀리면 여전히 웁니다. */
+        o[s] = x && 보임(x) ? (getComputedStyle(x).position !== 'fixed' ? '붙은 띠 아님' : Math.round(innerHeight - x.getBoundingClientRect().bottom) + '/' + Math.round(x.getBoundingClientRect().width)) : '없음'; });
       return o; };
     const 키 = () => Math.round((el('dynPane') || { scrollHeight: 0 }).scrollHeight);
     const 옆 = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
