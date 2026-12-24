@@ -1,4 +1,4 @@
-/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170
+/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170 · X1174
    사장님 말씀 2026-12-24 「매번 상품 조합을 이 기준으로 할 수 있는 프로그램을 만들어서 넣을거야. 우리만의 기준을 세우고 상품 조합과 그 근거를 정확히 준비할수 있는 프로그램
    · 약관상 유리한 부분들을 발췌 불리한 부분은 왜 불리한지 유리한건 왜 유리한지」 → 「응 그 방식으로 보험추천에 넣어줘」(약관 지면 사진은 빼고 짧은 문장과 쪽수만)
 
@@ -12,6 +12,7 @@
      [8] 세트 — 한 번 눌러 조합 · 근거 · 추천 카드가 같이 바뀐다 · 못 드는 상품 0 · 건강 상황을 벗어난 상품 0 · 보험료가 옛 상품을 안 따라온다
      [9] 시뮬레이션 — 상품 자료의 금액만 더한다 · 모르는 칸은 「확인」 · 90일 안 암은 0원 · 갱신은 따로 밝힌다
      [10] 세트의 종류 · 이름도 고친다 — 이름 · 방법 · 담을 칸 · 정해 둔 상품 · 순서 · 더하기 · 지우기가 카드 · 추천 카드 · 팀원 화면까지 간다 (「세트 종류와 이름도 내가 수정할수 있게 해줘」)
+     [11] 시뮬레이션 금액도 고친다 — 1년 안 · 1년 뒤 · 90일 안, 비우면 「설계서로 확인」, 팀원 화면까지 · 추천 상품은 안 바뀐다 (「시뮬레이션 금액도 내가 수정할수 있게 해줘」)
      [7] 고객 화면과 종이(⌘P)에는 근거서가 안 나간다 · 폰에서 옆으로 안 넘친다 · 나이를 모르면 안 만든다 · 자녀는 안 만든다
    node scripts/check-recobasis.js */
 'use strict';
@@ -120,6 +121,27 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       const m = await open('/app.html?member#' + encodeURIComponent(sv), 390, 844); await m.r.click('#vwB'); const mn = await m.f.$$eval('.st1', a => a.map(x => [x.querySelector('b').firstChild.data, x.getAttribute('aria-pressed')])); is(mn[0][0] === '암 집중' && mn[0][1] === 'true' && !mn.some(x => x[0] === '먼저 두 칸'), '팀원에게 고친 세트가 서고, 맨 위 세트가 처음에 골라져 있다'); is(await m.f.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '폰에서 안 넘친다'); await m.p.close();
       const b = await open('/app.html?admin#' + encodeURIComponent(JSON.stringify({ v: 1, strict: 1, sets: [{ k: 'a b' }, null, { k: 'ok', n: '', by: 'constructor', cnt: 99, bx: ['x'], pin: { 0: '없는것' } }] }))); const y = await b.f.evaluate(() => BASIS._t.CFG.sets); is(y.length === 1 && y[0].n === '이름 없는 세트' && y[0].by === 'base' && !y[0].cnt && !Object.keys(y[0].pin).length, '엉뚱한 값은 걸러 낸다'); await b.p.close();
       const z = await open('/app.html?admin#' + encodeURIComponent(JSON.stringify({ v: 1, strict: 1 }))); is(await z.f.evaluate(() => BASIS._t.CFG.sets.length === 5 && BASIS._t.CFG.strict === 1), '예전에 저장한 기준에는 처음 세트 다섯 개가 그대로'); await z.p.close(); }
+    console.log('\n[11] 시뮬레이션 금액도 고친다');
+    { const { p, r, f } = await open('/app.html?admin'); await r.click('#vwB'); await f.evaluate(() => { BASIS._t.S.ret = 60; }); const F = (k, c) => '[data-f="am:' + c + ':' + k + '"]', put = async (k, c, v) => { await f.fill(F(k, c), v); await f.press(F(k, c), 'Tab'); };
+      const run = (m, w, i, id) => f.evaluate(([m, w, i, id]) => { const T = BASIS._t, o = T.S.when; T.S.when = w; const x = T.run(T.SIM.find(y => y.k === m), () => id, [i]); T.S.when = o; return x.sum + '/' + x.q; }, [m, w, i, id]), msg = () => f.textContent('#esv');
+      const picks = () => f.evaluate(() => { const T = BASIS._t; T.setClear(); return JSON.stringify(T.CFG.sets.map(m => T.setOf(m.k).p)); }), p0 = await picks();
+      const ids = await f.evaluate(() => { const T = BASIS._t; return { a: T.setOf(T.S.set).p[0], b: T.setOf(T.S.set).p[1] }; });
+      await f.click('[data-sim=stomach]'); await f.click('#ab'); is(await f.isVisible('#edit') && (await f.getAttribute('[data-et=amt]', 'aria-pressed')) === 'true', '「금액 고치기」 를 누르면 그 일의 금액이 바로 열린다');
+      is(await f.evaluate(() => { const T = BASIS._t; return T.CFG.amt && !Object.keys(T.CFG.amt).length; }), '처음에는 고친 금액이 없다');
+      const ka = 'stomach:0:' + ids.a; await put(ka, 1, '7,000만원'); is((await run('stomach', 'after', 0, ids.a)) === '7000/0' && /팀이 넣은 금액/.test(await f.textContent('#simB')) && (await f.inputValue(F(ka, 1))) === '7,000', '금액을 고치면 시뮬레이션이 바로 바뀌고 팀이 넣었다고 적는다');
+      is((await run('stomach', 'd90', 0, ids.a)) === '0/0' && !(await f.$(F(ka, 2))), '암은 90일 안이 늘 0원 — 고치는 칸도 없다');
+      await put(ka, 1, ''); is((await run('stomach', 'after', 0, ids.a)) === '0/1', '비우면 「설계서로 확인」');
+      for (const v of ['오천', '-5', '9999999', '12.5']) await put(ka, 1, v); is((await run('stomach', 'after', 0, ids.a)) === '0/1' && /만원 단위 숫자/.test(await msg()), '엉뚱한 값은 안 받고 까닭을 적는다');
+      await put(ka, 1, '100'); is(/앞 기간 금액이/.test(await msg()), '첫해가 더 크면 다시 보라고 적는다'); await f.click('[data-ar=stomach]'); is(await f.evaluate(() => !Object.keys(BASIS._t.CFG.amt).length), '이 일만 처음 금액으로 돌린다');
+      await f.click('[data-asc=surg]'); await put('surg:3:kbs', 0, '300'); await put('surg:3:kbs', 1, '600'); is((await run('surg', 'd90', 3, 'kbs')) === '0/1' && (await run('surg', 'y1', 3, 'kbs')) === '300/0', '90일 안에 더 줄어드는 상품은 따로 넣기 전까지 「확인」'); await put('surg:3:kbs', 2, '60'); is((await run('surg', 'd90', 3, 'kbs')) === '60/0' && (await run('surg', 'after', 3, 'kbs')) === '600/0', '90일 안 금액도 넣는다');
+      await f.click('[data-asc=care]'); await put('careh:2:mzc', 1, '8.5'); is((await run('care', 'after', 2, 'mzc')) === '255/0', '간병은 하루 금액에 30일을 곱한다 (8.5 → 255)');
+      await f.evaluate(() => { BASIS._t.S.on.full = 1; }); is((await run('care', 'after', 2, 'mzc')) === '450/0', '하루 종일 금액은 따로'); await f.evaluate(() => { delete BASIS._t.S.on.full; });
+      const all = await f.evaluate(() => { const T = BASIS._t; let n = 0, bad = 0; const K = [...document.querySelectorAll('[data-asc]')].map(x => x.dataset.asc); for (const k of K) { document.querySelector('[data-asc=' + k + ']').click(); const s = T.SIM.find(x => x.k === k); for (const i of s.at) for (const id of T.CFG.lineup[i]) { n++; if (!document.querySelector('[data-ak="' + (k === 'care' ? 'careh' : k) + ':' + i + ':' + id + '"]')) bad++; } } return { n, bad }; }); is(all.n > 20 && !all.bad, `쓰는 상품마다 고치는 칸이 있다 (${all.n}개)`);
+      is((await picks()) === p0, '금액을 고쳐도 추천 상품은 안 바뀐다');
+      await f.click('[data-x=team]'); await p.waitForTimeout(200); const sv = await p.evaluate(() => CF.reco_basis), o = JSON.parse(sv); is(Object.keys(o).sort().join() === 'amt,stamp,v' && Object.keys(o.amt).length === 2, `팀 저장에는 고친 금액만 (${sv.length}자)`); await p.close();
+      const m = await open('/app.html?member#' + encodeURIComponent(sv), 390, 844); await m.r.click('#vwB'); is(await m.f.evaluate(() => BASIS._t.amtOf('careh', 2, 'mzc')[1] === 8.5 && BASIS._t.amtOf('surg', 3, 'kbs')[2] === 60 && document.getElementById('ab').hidden), '팀원은 고친 금액으로 보고, 고치는 단추는 없다'); await m.p.close();
+      const g = await open('/app.html?admin#' + encodeURIComponent(JSON.stringify({ v: 1, amt: { 'surg:3:kbs': [1, 'x'], 'surg:3:없음': [1, 2], 'zz:0:mirae': [1, 2], 'stomach:0:mirae': [-1, 2], 'surg:9:kbs': [1, 2], 'surg:3:mzs': [10, 20] } })), 390, 844); is(await g.f.evaluate(() => Object.keys(BASIS._t.CFG.amt).join()) === 'surg:3:mzs', '저장된 엉뚱한 금액은 걸러 낸다');
+      await g.r.click('#vwB'); await g.f.click('#ab'); let wide = 0; for (const k of ['stomach', 'breast', 'stent', 'surg', 'care']) { await g.f.click('[data-asc=' + k + ']'); if (await g.f.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.am input')].some(e => e.getBoundingClientRect().height < 44))) wide++; } is(!wide, '폰에서 안 넘치고 칸이 손가락만 하다'); await g.p.close(); }
     is(!errs.length, '화면 오류 0' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   } catch (e) { is(false, e.message.slice(0, 400)); }
   await br.close(); srv.close(); console.log(bad ? `\n✗ ${bad}가지` : '\n✓ 다 맞습니다'); process.exit(bad ? 1 : 0); });
