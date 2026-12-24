@@ -108,7 +108,7 @@
       '.am2 .tgh:first-child{border-top:0}.am2 .tgh span{font-size:13px;color:var(--sub3)}',
       /* 💛 판 X1154 — 지점 칸 · 검은 띠 · 팀원 카드(시안 그대로) */
       '.am2 .brs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}',
-      '.am2 .bc{display:block;text-align:left;border:1px solid #E5E8EB;border-radius:14px;padding:10px 11px;background:#fff;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;min-height:44px}',
+      '.am2 .bc{display:block;height:auto;text-align:left;line-height:1.45;border:1px solid #E5E8EB;border-radius:14px;padding:10px 11px;background:#fff;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;min-height:44px}',
       '.am2 .bc b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}.am2 .bc .bt{display:block;margin-top:4px;font-size:13px}',
       '.am2 .bc.on{border:2px solid #3182F6;background:#F2F8FF}',
       '.am2 .th{background:#191F28;color:#fff;border-radius:16px;padding:13px 15px;margin:4px 0 10px}',
