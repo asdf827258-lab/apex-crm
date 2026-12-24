@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · ＋ 판 X1166 📋 보내기 전 점검 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · ＋ 판 X1166 📋 보내기 전 점검 · ＋ 판 X1168 🔄 넣은 뒤 바뀐 값 다시 그리기 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -39,6 +39,8 @@ if (RV === 148) JS = JS.replace("appHtml() + bulkHtml() + '</div>';", "appHtml()
 if (RV === 149) JS = JS.replace("var p = hash && P[hash];", "var p = P[nm];");
 if (RV === 151) JS = JS.replace("    h += preHtml(k);\n", "");
 if (RV === 152) JS = JS.replace("var made = mine.some(", "var made = false && mine.some(");
+if (RV === 153) JS = JS.replace("var fresh = madeStale(k);", "var fresh = false;");
+if (RV === 154) JS = JS.replace("'=' + (m.k === 'sign' ? '' : fValT(m.k, false, t))", "''");
 if (RV === 150) JS = JS.replace("if (t.f.length && !t.pre) { r.hand.push(p.co); return; }", "");
 if (RV === 138) DATA = DATA.replace('"no": "0507-333-9999",', '"no": "0507-333-9999", "side": 1,');
 if (RV === 3) JS = JS.replace("S = { cid: '', cos: [], q: '', files: [], real: false", "S = { cid: '', cos: [], q: '', files: [], real: true");
@@ -622,7 +624,7 @@ console.log('\n⑤-15 🧪 내 팩스로 시험 보내기 (판 X960)');
      '  미리보기 → 한 번 더 묻기 → 보냄 — 보내기와 같은 길');
   is(/var no = testNo\(\) \|\| testSet\(\);/.test(TF) && !/faxFor/.test(TF), '  받는 번호는 내 시험 번호뿐 — 보험사 번호(faxFor)로 안 간다');
   is(!/afterSend|claimRec|LOG_KEY|lsSet/.test(TF), '  보낸 기록 · 청구 이력에 안 남긴다 — 청구가 아니므로 챙김 · 월별에 안 선다');
-  is(/makePdf\(co, no, true\)/.test(TF) && /makePdf\(co, '', true\)/.test(fnOf('fax')) && /put\(cover\(co, pages, test, F\), true\)/.test(MP) && /makePdf\(co\)\.then/.test(BU), '  묶음을 짓는 곳은 makePdf 하나 — 보내기 · 시험(바로 팩스판) · 내려받기(폰판)가 같이 부른다 (5번)');
+  is(/makePdf\(co, no, true\)/.test(TF) && /makePdf\(co, '', true\)/.test(fnOf('fax')) && /put\(cover\(co, pages, test, F\), true\)/.test(MP) && /makePdf\(co\)(\.then|; \}\)\.then)/.test(BU), '  묶음을 짓는 곳은 makePdf 하나 — 보내기 · 시험(바로 팩스판) · 내려받기(폰판)가 같이 부른다 (5번)');
   is(/if \(test\) \{[^}]*시험 발송 — 보험사로 가지 않습니다/.test(CV) && /fx = test \? \{ no: test \} : faxFor\(co\)/.test(CV) && /row\('받는 곳', test \?/.test(CV), '  시험 표지는 맨 위에 「🧪 시험 발송 — 보험사로 가지 않습니다」 · 받는 곳 · 받는 팩스도 내 번호');
   is(/clsTestFax\(/.test(fnOf('coCard')) && !/if \(faxFor\(co\)\) h \+= '<button type="button" class="cls-btn g" onclick="clsTestFax/.test(fnOf('coCard')), '  시험 단추는 회사에 팩스 번호가 없어도 선다 (삼성화재처럼)');
   const vm = require('vm'), store = {}; let ans = null;
@@ -1041,6 +1043,19 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
       is(/📋 보내기 전 점검/.test(T.view()) && /막지는 않습니다/.test(T.view()), '  회사 카드 「묶음 만들기」 위에 선다 · 막지는 않는다');
       T.tplSet(k, { f: [] }); delete S.forms[k]; Object.assign(S, { real: keep.real, sign: keep.sign, files: keep.files, kind: keep.kind, cos: keep.cos });
     } else is(false, '  preList 를 못 찾았습니다');
+    /* 🔄 판 X1168 — 묶음에 넣은 채운 청구서는 그때 값의 그림. 넣은 뒤 고친 값은 묶음을 만들 때 지금 값으로 다시 그린다 */
+    if (typeof T.formStamp === 'function') {
+      const S = T.S, k = T.keyOf('현대해상'), keep = { dx: S.dx, sign: S.sign, files: S.files, kind: S.kind, forms: S.forms[k] };
+      T.tplSet(k, { f: [{ k: 'dx', x: .1, y: .1, pg: 0 }, { k: 'sign', x: .5, y: .9, pg: 0 }] }); S.forms[k] = { pages: ['data:,'], sha: '' };
+      S.dx = '손목 골절'; S.sign = 'data:image/png;base64,AAAA'; const st0 = T.formStamp(k);
+      S.files = [{ made: 1, co: k, label: '보험금 청구서', pages: 1, stamp: st0 }];
+      const s0 = T.madeStale(k); S.dx = '발목 염좌'; const s1 = T.madeStale(k); S.dx = '손목 골절'; S.sign = 'data:image/png;base64,BBBB'; const s2 = T.madeStale(k); S.sign = 'data:image/png;base64,AAAA'; S.kind = S.kind === 'acc' ? 'ill' : 'acc'; const s3 = T.madeStale(k);
+      is(!s0 && s1 && s2 && s3, '  넣은 뒤 진단명 · 서명 · 질병/다침을 고치면 「옛 그림」 으로 안다 · 안 고쳤으면 그대로');
+      const BU = fnOf('build');
+      is(!!BU && /var fresh = madeStale\(k\);/.test(BU) && BU.indexOf('madeRepaint') >= 0 && BU.indexOf('madeRepaint') < BU.indexOf('makePdf(co)'), '  묶음을 만들 때 옛 그림이면 지금 값으로 다시 그린 뒤 묶는다');
+      is(/formPaint\(fm, t, false, sg\)[^]*formPaint\(fm, t, true, sg\)/.test(fnOf('madeRepaint') || '') && !/fetch\(|osClient/.test(fnOf('madeRepaint') || ''), '  다시 그리는 것도 formPaint 하나로 (바로 팩스용 빈칸 그림까지) — 서버 안 부름');
+      T.tplSet(k, { f: [] }); S.forms[k] = keep.forms; if (keep.forms === undefined) delete S.forms[k]; Object.assign(S, { dx: keep.dx, sign: keep.sign, files: keep.files, kind: keep.kind });
+    } else is(false, '  formStamp 를 못 찾았습니다');
     is(/CH\[c\]\.t \+ roOf\(CH\[c\]\.t\)/.test(fnOf('coCard')) && /앱으로 보냈어요|roOf/.test(JS), '  「앱로」 가 아니라 「앱으로 보냈어요」');
     is(need.length + off.length === L.length && !need.some(n => off.indexOf(n) >= 0), '  공식 번호가 없는 곳은 빠짐없이 「팩스 번호 필요」 — ' + need.length + '곳 + 보낼 번호 있는 곳 ' + off.length + '곳 = ' + L.length + '곳');
     const life = L.filter(c => c.g === 'life').length, lifeNeed = R.filter(r => r.g === 'life' && (r.fax === 'check' || r.fax === 'none')).length;
