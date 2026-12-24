@@ -102,8 +102,8 @@ GOLD2=(240,196,96); RED=(214,36,30); CREAM=(250,244,230)
 def poster():
     im=ImageOps.fit(warm(shot(100,(0,300,1659,1959))),(W,W),Image.LANCZOS).filter(ImageFilter.GaussianBlur(12)).convert('RGBA')
     im=Image.alpha_composite(im,Image.new('RGBA',(W,W),(14,8,4,185)))
-    # 가게 — 송년회 자리(서까래 · 현수막, 회사 이름 흐림)를 가운데 왼쪽에
-    store=warm(shot(100,(0,250,1659,1500),[(718,1193,977,1287),(165,895,325,1085),(1223,1163,1337,1277)]))
+    # 가게 — 송년회 자리(서까래 · 현수막, 회사 이름 그대로 — 사장님 말씀 2026-12-24)를 가운데 왼쪽에
+    store=warm(shot(100,(0,250,1659,1500)))
     store=ImageOps.fit(store,(640,430),Image.LANCZOS,centering=(0.4,0.6)); im.alpha_composite(feather(store,28),(20,290))
     # 아래 큰 판 — 카브리살 수육
     BH=400; big=warm(shot(105,(0,500,1659,1500)),1.1); big=ImageOps.fit(big,(W,BH),Image.LANCZOS,centering=(0.5,0.5)).convert('RGBA')
