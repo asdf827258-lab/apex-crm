@@ -57,12 +57,12 @@ const man = (s) => {
     const C = finCore(); const o = { C: { income: C.income, surplus: C.surplus, tp: C.totalPension, target: C.target, cancer: C.cancer, care: C.care, inheritTax: C.inheritTax, score: finScore(C).total } };
     const tab = (t) => { switchTab(t, document.querySelector('.report-tab')); return (document.getElementById('tab-' + t) || {}).innerText || ''; };
     const after = (txt, label) => { const m = txt.match(new RegExp(label + '\\s*\\n?\\s*([-−]?[\\d,]+(?:억\\s*[\\d,]*)?\\s*만?)')); return m ? m[1] : null; };
-    const dash = tab('dashboard'); o.dash = { income: after(dash, '월 총 소득'), surplus: after(dash, '월 잉여금'), red: /월 잉여금[\s\S]{0,40}적자/.test(dash), score: ((document.getElementById('health-svg') || {}).textContent || '').replace(/\D/g, '') };
+    const dash = tab('dashboard'); o.dash = { income: after(dash, '월 총 소득'), surplus: after(dash, '한 달에 (?:남는|모자라는) 돈'), red: /한 달에 모자라는 돈[\s\S]{0,40}적자/.test(dash), score: ((document.getElementById('health-svg') || {}).textContent || '').replace(/\D/g, '') };
     /* 최종 탭은 종합 가이드맵 한 장 — 이 칸을 그리는 덧칠이 넷이었고 셋은 그리자마자 덮였습니다(판 X213).
        탭을 한 번 열 때 이 칸에 몇 번 그리나도 셉니다 — 죽은 판이 돌아오면 2 이상이 됩니다. */
     window.__fw = 0;
     const map = tab('final');
-    o.map = { income: after(map, '월 소득'), surplus: after(map, '월 잉여금'), score: (map.match(/종합점수\s*(\d+)\s*\/\s*100/) || [])[1], writes: window.__fw };
+    o.map = { income: after(map, '월 소득'), surplus: after(map, '한 달에 남는 돈'), score: (map.match(/종합점수\s*(\d+)\s*\/\s*100/) || [])[1], writes: window.__fw };
     const T = trCalc(); o.tr = { rest: T.rest, score: trGrade(T).score };
     const d = rptData(); const sm = d.summary.join('\n');
     o.rpt = { surplus: (sm.match(/남는 돈 \*\*([^*]+)\*\*/) || [])[1], pct: (sm.match(/목표(?: 생활비)?의 \*\*(\d+)%\*\*/) || [])[1], sm: sm };

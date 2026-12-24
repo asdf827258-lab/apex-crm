@@ -142,7 +142,7 @@ async function serverRun(coreSrc, ruleSrc, call, extra) {
   is(!mm.has('X1') && !mm.has('u1'), '쉬는 지점장 · 팀원에게는 안 감');
   is([...mm.values()].every(x => !leaks(x.body)), '서버 알람 글에도 고객 실명 0');
   is(/require\('\.\.\/app\/promise-rule\.js'\)/.test(CORE) && !/STALE_DAYS\s*=|maskName\s*\(\s*s\s*\)\s*\{/.test(CORE), '서버는 promise-rule.js 를 불러 씀 — 규칙을 다시 안 적음(5번)');
-  is(/P\.promisePush\(h,\s*\{\s*min:\s*min\s*\}\)/.test(PCRON) && !/promisePush/.test(CRON), 'promise-cron 이 한 줄로 부르고 · push-cron 은 약속을 모름(30분마다 돌려도 다른 알람이 두 번 안 감)');
+  is(/P\.promisePush\(h,\s*\{\s*min:\s*min(,\s*act:[^}\n]*)?\s*\}\)/.test(PCRON) && !/promisePush/.test(CRON), 'promise-cron 이 한 줄로 부르고 · push-cron 은 약속을 모름(30분마다 돌려도 다른 알람이 두 번 안 감)');
   is(/\[functions\."promise-cron"\]\s*\r?\n\s*schedule = "0,30 \* \* \* \*"/.test(TOML) && /\[functions\."push-cron"\]\s*\r?\n\s*schedule = "0 \* \* \* \*"/.test(TOML), '예약 — promise-cron 은 30분마다 · push-cron 은 그대로 정각');
 
   /* ── [4b] 팀원 본인 알람 (사업단장 「각자 팀원들에게도 … 수시적으로 안내」) ── */

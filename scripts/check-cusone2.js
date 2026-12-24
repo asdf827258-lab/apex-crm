@@ -148,7 +148,12 @@ const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     '⛔ <b>「← 워크스페이스」 는 여전히 홈</b>인가 (사장님 2026-11-14 말씀 · check-stayput 의 몫 · 1번)');
 
   head('[4] ★★ <b>올리면 그분 한 장이 열리나</b> — 「하나로 된 고객창」');
-  const fn = (IDX.match(/function olToMine\(dbId\)\{[\s\S]*?\n\}/) || [''])[0];
+  /* ★ 2026-12-24 — 올 괄호(olToMine\(dbId\))를 못 박아 두었더니, 칸이 하나 늘자
+       (olToMine(dbId,stay) — ▶ 따라하기가 「창은 바꾸지 말라」 를 전합니다)
+       자가 함수를 통째로 못 찾아 아래 둘이 함께 울었습니다 — 앱이 아니라 자였습니다 (8번 ★).
+       이 자가 지키는 것은 <b>① 여는 길이 cusGo 하나</b>이고 <b>② 다리를 놓은 뒤에 연다</b>는
+       것이지, 칸이 몇 개인가가 아닙니다. 칸은 더 늘어도 됩니다. */
+  const fn = (IDX.match(/function olToMine\(dbId[^)]*\)\{[\s\S]*?\n\}/) || [''])[0];
   is(/cusGo\(\{cli:id/.test(fn), '올린 뒤 여는 길이 <b>cusGo 하나</b>인가 (5번)');
   is(/crmLinkSet\(dbId,id,function\(\)\{[\s\S]*?cusGo\(/.test(fn),
     '<b>다리를 놓은 뒤에</b> 여나 (먼저 열면 아직 안 이어진 분을 엽니다 · 1번)');
