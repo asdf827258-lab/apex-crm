@@ -536,7 +536,7 @@
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">4</span>회사별로 보내기</div>' +
       (S.cos.length ? '<div class="cls-s">회사마다 받는 길이 다릅니다. 묶음을 만들어 그 회사 번호 · 주소로 보내세요.</div>' : '<div class="cls-s">2에서 회사를 고르면 여기에 회사마다 보내는 길이 섭니다.</div>') +
-      appHtml() + '</div>';
+      appHtml() + bulkHtml() + '</div>';
     S.cos.forEach(function (k) { h += coCard(k); });
     h += guideHtml();
 
@@ -772,6 +772,75 @@
       '안드로이드: <a href="' + APP_AND + '" target="_blank" rel="noopener">Play 스토어에서 「모바일팩스」 찾기 ↗</a>. ' +
       '무료 앱이고 받는 번호(050…)를 줍니다. 문자(MMS)로 나가 <b>1장에 문자 1건</b> — 요금제 무료 문자 안에서는 무료입니다. 깔고 번호를 받은 뒤 위 시험을 누르세요.</div></div>';
     return h;
+  }
+  /* 📂 판 X1163 — 양식 한꺼번에 넣기. 폴더의 청구서 PDF 를 한 번에 골라 넣으면 <b>파일 지문(SHA-256)</b> 으로 어느 회사 양식인지 알아서
+     그 회사 서랍에 넣고 맞춰 둔 칸 자리를 얹습니다. 이름으로 판정하지 않습니다(5-1) · 지문을 먼저 재고 맞는 것만 그림으로 읽습니다.
+     서버로 안 갑니다 — 이 기기 안 서랍(indexedDB)에만 (9번) */
+  function bulkCos() { var P = presets(), o = {}, h; for (h in P) if (P.hasOwnProperty(h)) o[keyOf(P[h].co)] = P[h].co; return o; }
+  function bulkKeys() {
+    if (S.fkeys !== undefined) return;
+    S.fkeys = null;
+    idbDo('readonly', function (st) { return st.getAllKeys ? st.getAllKeys() : null; }).then(function (ks) { S.fkeys = ks || []; redraw(); }, function () { S.fkeys = []; });
+  }
+  function bulkHtml() {
+    bulkKeys();
+    var C = bulkCos(), all = Object.keys(C), have = (S.fkeys || []).filter(function (k) { return C[k]; }), miss = all.filter(function (k) { return have.indexOf(k) < 0; });
+    var r = S.bulk, h = '<div class="cls-note" style="margin-top:8px"><b>📂 청구서 양식 한꺼번에 넣기</b><br>' +
+      '받아 두신 청구서 PDF 를 <b>여러 개 한 번에</b> 고르세요. 파일 이름이 달라도 <b>파일 지문</b>으로 어느 회사 양식인지 알아서 그 회사에 넣고 칸 자리를 얹습니다. ' +
+      '<b>이 기기 안에만</b> 둡니다 — 서버로 안 가서, 쓰시는 기기마다 한 번씩 넣으셔야 합니다.' +
+      (S.fkeys ? '<div class="cls-s" style="margin-top:4px">이 기기: 칸 자리를 맞춰 둔 <b>' + all.length + '곳</b> 중 <b>' + have.length + '곳</b> 넣음' + (miss.length ? '' : ' ✓') + '</div>' : '') +
+      '<div class="cls-acts"><label class="cls-btn' + (S.bulkBusy ? ' g' : '') + '" style="display:inline-flex;align-items:center">' + (S.bulkBusy ? '⏳ ' + esc(S.bulkBusy) : '📂 양식 여러 개 고르기') +
+      '<input type="file" accept="application/pdf" multiple style="display:none"' + (S.bulkBusy ? ' disabled' : '') + ' onchange="clsBulk(this)"></label></div>';
+    if (S.fkeys && miss.length) h += '<details class="cls-s"><summary>아직 이 기기에 안 넣은 곳 ' + miss.length + '곳</summary>' + miss.map(function (k) { return esc(C[k]); }).join(' · ') + '</details>';
+    if (r) {
+      h += '<div class="cls-s" style="margin-top:6px"><b>방금 넣은 결과</b> — 고른 파일 ' + r.n + '개</div>';
+      if (r.ok.length) h += '<div class="cls-s">✅ 넣음 ' + r.ok.length + '곳: ' + r.ok.map(esc).join(' · ') + '</div>';
+      if (r.same.length) h += '<div class="cls-s">↩ 이미 이 기기에 있던 같은 양식 ' + r.same.length + '곳: ' + r.same.map(esc).join(' · ') + '</div>';
+      if (r.dup.length) h += '<details class="cls-s"><summary>↩ 고른 것 안에서 똑같은 파일 ' + r.dup.length + '개 — 한 번만 넣음</summary>' + r.dup.map(esc).join(' · ') + '</details>';
+      if (r.alt.length) h += '<div class="cls-s">↩ 같은 회사의 다른 판이 하나 더 있어 앞의 것을 둔 곳: ' + r.alt.map(esc).join(' · ') + ' — 다른 판을 쓰시려면 그 회사 카드에서 넣어 주세요</div>';
+      if (r.hand.length) h += '<div class="cls-s">✋ 손으로 놓은 칸 자리가 있어 바꾸지 않은 곳: ' + r.hand.map(esc).join(' · ') + ' — 바꾸시려면 그 회사 카드에서 양식을 다시 넣어 주세요</div>';
+      if (r.unk.length) h += '<div class="cls-s">❔ 칸 자리를 맞춰 둔 판이 아닌 파일 ' + r.unk.length + '개 — ' + r.unk.map(esc).join(' · ') + '<br>회사가 양식을 바꿨거나 다른 서류입니다. 그 회사 카드의 「📝 양식 채우기」 에서 넣으면 칸 자리를 손으로 놓을 수 있습니다.</div>';
+      if (r.bad.length) h += '<div class="cls-s">⚠ 못 읽은 파일 ' + r.bad.length + '개 — ' + r.bad.map(esc).join(' · ') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function bulkLoad(inp) {
+    var fs = Array.prototype.slice.call((inp && inp.files) || []); if (!fs.length || S.bulkBusy) return;
+    var P = presets(), r = { n: fs.length, ok: [], same: [], dup: [], alt: [], hand: [], unk: [], bad: [] }, seen = {}, seenH = {}, chain = Promise.resolve();
+    fs.forEach(function (f, i) {
+      chain = chain.then(function () {
+        var nm = String(f.name || '').slice(0, 60);
+        S.bulkBusy = (i + 1) + ' / ' + fs.length + ' 읽는 중'; redraw();
+        return (f.arrayBuffer ? f.arrayBuffer().then(sha256, function () { return ''; }) : Promise.resolve('')).then(function (hash) {
+          var p = hash && P[hash];
+          if (!p) { r.unk.push(nm); return; }
+          var k = keyOf(p.co);
+          if (seenH[hash]) { r.dup.push(nm + ' = ' + seenH[hash]); return; }   /* 한 묶음 안의 똑같은 파일 — 무엇과 겹쳤는지 말함 (5-1) */
+          seenH[hash] = nm;
+          if (seen[k]) { r.alt.push(p.co + ' (' + nm + ')'); return; }   /* 같은 회사의 다른 판이 또 — 앞의 것을 둠 */
+          seen[k] = 1;
+          return formGet(k).then(function (old) {
+            if (old && old.sha === hash && tplGet(k).pre === hash.slice(0, 12)) { r.same.push(p.co); return; }   /* 같은 파일을 또 안 읽음 */
+            var t = tplGet(k);
+            if (t.f.length && !t.pre) { r.hand.push(p.co); return; }   /* 손으로 놓은 자리는 묻지 않고 덮지 않음 */
+            return readPdf(f).then(function (pages) {
+              pages = (pages || []).slice(0, 6).map(function (x) { return x && x.url ? x.url : x; });
+              if (!pages.length) throw new Error('쪽 없음');
+              var v = { name: nm, pages: pages, at: new Date().toISOString(), sha: hash };
+              return idbDo('readwrite', function (st) { return st.put(v, k); }).then(function () {
+                S.forms[k] = v; tplSet(k, { f: presetF(p), pre: hash.slice(0, 12), at: p.at }); r.ok.push(p.co);
+                if (S.fkeys && S.fkeys.indexOf(k) < 0) S.fkeys.push(k);
+              });
+            });
+          });
+        }).catch(function () { r.bad.push(nm); });
+      });
+    });
+    chain.then(function () {
+      S.bulkBusy = ''; S.bulk = r; try { inp.value = ''; } catch (e) { }
+      say('📂 양식 ' + r.ok.length + '곳을 넣었습니다' + (r.unk.length ? ' · 맞춰 둔 판이 아닌 파일 ' + r.unk.length + '개' : ''), 6000);
+      redraw();
+    });
   }
   function share(k) {
     var b = S.built[k]; if (!b) return;
@@ -2253,6 +2322,7 @@
   window.clsBuild = build;
   window.clsShare = share;
   window.clsAppTest = appTest; window.clsAppMark = appMark;   /* 📠 판 X1111 */
+  window.clsBulk = bulkLoad;   /* 📂 판 X1163 */
   window.clsFax = fax;
   window.clsTestFax = testFax; window.clsTestSet = testSet; window.clsTestSt = testSt;   /* 🧪 판 X960 */
   window.clsFaxCheck = faxCheck;
@@ -2353,5 +2423,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
