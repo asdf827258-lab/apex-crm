@@ -93,6 +93,8 @@
       '#mv2Sheet .btn.sm{background:#1A73E8;color:#fff}',
       '#mv2Sheet .btn.g{background:#fff;color:var(--ink)}',
       '#mv2Sheet .btn.ok{background:var(--ink);color:#fff}',
+      /* 📞 판 X1158 — 전화는 <a href="tel:"> 라 단추와 같은 꼴을 입혀 줍니다 (글씨 15px · 판 X1071) */
+      '#mv2Sheet .btn.tel{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#fff;color:var(--blue, #1A56DB);border-color:var(--blue, #1A56DB);font-weight:800}',
       '#mv2Sheet .empty{background:#fff;border-radius:16px;padding:18px;margin-top:12px;color:var(--sub2);text-align:center}',
       /* 🖼 판 X1117 — 그림 한 장 미리 보기. 속(.pic)은 720px 그대로 두고 겉(.picw)이 줄여 보입니다 —
          굽을 때는 화면 밖 720px 제 크기로 다시 세워 굽습니다(ba-kakao 와 같은 길). */
@@ -205,6 +207,13 @@
     h += ch === 'kakao'
       ? '<button type="button" class="btn kk" onclick="MSG_V2.go()">💬 복사하고 카톡에 붙여 넣기</button>'
       : '<button type="button" class="btn sm" onclick="MSG_V2.go()">✉️ 문자 앱으로 보내기</button>';
+    /* 📞 판 X1158 — 사장님 말씀 (2026-12-24) 「여기서 사용하는 화면을 바로 보거나
+       이미지 띄우고 <b>바로 연락</b>할수 있도록」. 글과 그림은 위에 다 있는데 여기서
+       전화를 못 걸었습니다 — 번호를 <b>이미 들고서도</b> 문자에만 쏰습니다(sms:).
+       ★ 번호가 없으면 단추를 안 세웁니다 — 눌렀는데 아무 일도 안 일어나면 안 됩니다 (1번).
+       ★ 번호를 아는 곤 telOf() 한 곣입니다 — 여기서 다시 찾지 않습니다 (5번). */
+    var tel0 = telOf();
+    if (tel0) h += '<a class="btn tel" href="tel:' + E(tel0) + '">📞 ' + E(String((ST.o && ST.o.who) || '')) + '님께 전화</a>';
     h += '<button type="button" class="btn ok" onclick="MSG_V2.sent()">✅ 보냈어요</button>' +
       '<button type="button" class="btn g" onclick="MSG_V2.close()">닫기</button>';
     return h;
