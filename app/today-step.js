@@ -117,7 +117,14 @@
   if (typeof module !== 'undefined' && module.exports && !g.document) { module.exports = RULE; return; }
 
   /* ── 화면 ─────────────────────────────────────────────────────── */
+  /* ★ open — 처음엔 <b>접힌 채</b>로 섭니다 (사장님 2026-12-24 「폰에서 접기」).
+       펴 두면 아래쪽 두 칸(.hv2-g)이 398px 늘어 check-lowtrim [6] 예산을 넘습니다 (판 X1105).
+       ★★ 기억하는 곳은 <b>앱의 hmFoldOpen / hmFoldSet 하나</b>입니다 — 여기서 새로 담지
+          않습니다 (사장님 말씀 「홈에 저장 코드를 새로 짜지 마십시오. 기존 함수를 부르기만」).
+          그래서 다른 접이 칸들과 한 자리에 같이 적힙니다 (5번). */
+  var FOLD_K = 'tstep';
   var S = { at: 0, busy: false, me: '', calls: null, reqs: [], err: '', thanks: '', busyId: '', lead: null, sendOpen: false, sending: false };
+  function isOpen() { return T(function () { return !!g.hmFoldOpen(FOLD_K); }, false); }
   function el(id) { return g.document.getElementById(id); }
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function T(fn, d) { try { var v = fn(); return v == null ? d : v; } catch (e) { return d; } }
@@ -163,7 +170,10 @@
       '.tsp .ld{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}',
       '.tsp .ld span{font-size:15px;font-weight:800;border-radius:10px;padding:6px 10px;background:#F2F4F6;color:#4E5968}',
       '.tsp .nm{font-size:15px;color:#4E5968;line-height:1.6}',
-      '.tsp .mu{font-size:15px;color:#8B95A1;margin-top:6px}'
+      '.tsp .mu{font-size:15px;color:#8B95A1;margin-top:6px}',
+      /* ★ 펼치기 단추 — 눈에 바로 띄고 눌리는 크기(44px 위)로. 글씨 15px 바닥 (판 X1071). */
+      '.tsp .tspf{display:block;width:100%;min-height:46px;margin:10px 0 0;padding:12px;border:1px solid #E5E8EB;border-radius:14px;background:#F7F9FC;color:#1A56DB;font-size:15px;font-weight:800;cursor:pointer}',
+      '.tsp .tspf:hover{background:#EBF3FF;border-color:#1A56DB}'
     ].join('\n');
     d.head.appendChild(st);
   }
@@ -229,13 +239,24 @@
     var now = Date.now(), d = new Date(now + KST);
     var q = quote(now, T(function () { return g.TSTEP_QUOTES.list; }, []));
     return '<div class="th"><b>☀ 오늘의 한 걸음</b><span>' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일</span></div>' +
-      (q ? '<div class="qt">' + E(q) + '</div>' : '') + rqHtml() + ladHtml(now) + leadHtml() + boardBtn();
+      (q ? '<div class="qt">' + E(q) + '</div>' : '') + rqHtml() +
+      /* ★ 2026-12-24 — 사장님 말씀 (2026-12-24) 「폰에서 접기」. 제목 · 오늘의 한 줄 ·
+           부탁받은 것은 늘 보이고, 그 아래(사다리 · 지점장 · 판 단추)는 접습니다.
+           까닭: 이 카드가 펴진 채로 아래쪽 두 칸(.hv2-g)에 서면 398px 가 붙어
+           check-lowtrim [6] 의 예산(폰 1,130px)을 넘었습니다 — 사장님께서 「창 줄이기」
+           (판 X1105)를 시키신 그 자입니다. 접으면 <b>한 줄 단추</b>만 남습니다.
+           ⚠ 접은 채로도 숨지 않습니다 — 단추가 서 있고 눌러서 폅니다 (6번). */
+      '<button type="button" class="tspf" onclick="TSTEP.fold()" aria-expanded="' + (isOpen() ? 'true' : 'false') + '">' +
+        (isOpen() ? '접기 \u25B4' : '\uD83D\uDCC8 \uC624\uB298\uC758 \uC0AC\uB2E4\uB9AC \uBCF4\uAE30 \u25BE') + '</button>' +
+      (isOpen() ? ladHtml(now) + leadHtml() + boardBtn() : '');
   }
   function html() {
     var p = prof(); if (!p || !p.id) return '';
     css(); load();
     return '<section class="tsp" id="tstep">' + T(inner, '') + '</section>';
   }
+  /* ★ 펴고 접는 것도 앱의 hmFoldSet 하나입니다 — 여기서 담지 않습니다 (5번). */
+  function fold() { T(function () { g.hmFoldSet(FOLD_K, !isOpen()); return 0; }, 0); paint(); }
   function paint() { var b = el('tstep'); if (b) { try { b.innerHTML = inner(); } catch (e) {} } }
 
   function load(force) {
@@ -295,7 +316,7 @@
     }, function () { S.sending = false; paint(); });
   }
   var API = {
-    html: html, paint: paint, load: load, rule: RULE,
+    html: html, paint: paint, load: load, rule: RULE, fold: fold,
     done: function (id) { answer(id, 'done', '했어요'); },
     busy: function (id, go) {
       if (!go) { S.busyId = id || ''; paint(); if (id) T(function () { el('tstepWhy').focus(); return 0; }, 0); return; }

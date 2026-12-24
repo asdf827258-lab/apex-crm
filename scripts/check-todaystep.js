@@ -132,6 +132,14 @@ function fakeWin(role) {
     setInterval: () => 0, clearInterval() {}, toast() {}, Promise, Date, Math, JSON, String, Object, Array
   };
   w.window = w;
+  /* ★ 2026-12-24 — 카드가 처음엔 접힌 채로 섭니다 (사장님 「폰에서 접기」 · 판 X1105 예산).
+       기억하는 곳은 앱의 hmFoldOpen / hmFoldSet 하나라, 가짜 창에도 그 둘을 둡니다.
+       아래 [3][4] 는 <b>사다리·지점장 칸이 무엇을 말하나</b>를 재는 자리이지
+       「처음에 펴져 있나」 가 아니므로, 재기 전에 펴 둡니다.
+       「접은 채로도 안 숨나」(6번)는 따로 아래에서 잽니다. */
+  var _fold = {};
+  w.hmFoldOpen = function (k) { return _fold[k] === true; };
+  w.hmFoldSet = function (k, v) { _fold[k] = !!v; };
   return { w, log, els };
 }
 async function run(role) {
@@ -140,15 +148,27 @@ async function run(role) {
   vm.runInNewContext(QUO.replace("typeof module !== 'undefined' && module.exports", 'false'), F.w);
   vm.runInNewContext(STEP, F.w);
   const T = F.w.TSTEP;
+  const hFold = T.html();            /* 접힌 채 — 아래 [6] 에서 잽니다 */
+  T.fold();                          /* 펴고 속을 잽니다 */
   const h0 = T.html();
   const b = { innerHTML: '' }; F.els.tstep = b;
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
-  return { F, T, h0, b };
+  return { F, T, h0, hFold, b };
 }
 (async () => {
   const A = await run('member');
   is(/<section class="tsp" id="tstep">/.test(A.h0) && /☀ 오늘의 한 걸음/.test(A.h0), '카드가 선다');
   is(QL.some(q => A.h0.indexOf(q.replace(/&/g, '&amp;')) >= 0), '오늘의 한 줄이 들어 있다');
+  /* ★ 2026-12-24 — 접은 채로도 <b>숨지 않아야</b> 합니다. 사장님께서 데인 자리입니다 —
+       알람이 「다 됐다」 로 보이자 켜기 단추를 아예 안 세워 되돌릴 길이 없었습니다
+       (CLAUDE.md 6번 「다 됐다로 보이는 상태에서 고칠 단추를 감추지 않는다」).
+       그래서 접힌 판에도 ① 제목 ② 오늘의 한 줄 ③ 받은 한마디 ④ 펼치기 단추가 서야 하고,
+       속(사다리 · 지점장 · 판 단추)만 접혀야 합니다. */
+  is(/\u2600 \uc624\ub298\uc758 \ud55c \uac78\uc74c/.test(A.hFold) && /class="tspf"/.test(A.hFold) &&
+     /TSTEP\.fold\(\)/.test(A.hFold) && /\uc0ac\ub2e4\ub9ac \ubcf4\uae30/.test(A.hFold),
+     '접은 채로도 제목 · 펼치기 단추가 선다 (6번 — 숨기지 않습니다)');
+  is(!/\uc624\ub298 \ud55c \uac78\uc74c \u00b7 \d\ubc88\uc9f8 \uce78/.test(A.hFold) && A.hFold.length < A.h0.length,
+     '접으면 속(사다리 · 지점장)은 접힌다 — 접힌 ' + A.hFold.length + '자 < 편 ' + A.h0.length + '자');
   const H = A.b.innerHTML;
   is(/💬 받은 한마디/.test(H) && /윤단장/.test(H) && /&lt;b&gt;연락/.test(H), '받은 한마디 — 보낸 사람 · 글(태그는 글자로)');
   is(/TSTEP\.done\('r1'\)">✅ 했어요/.test(H) && /TSTEP\.busy\('r1'\)">🙏 바빠요/.test(H), '두 단추 ✅ 했어요 · 🙏 바빠요');
