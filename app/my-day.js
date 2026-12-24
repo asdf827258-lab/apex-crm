@@ -111,10 +111,28 @@
   function first(s) { var a = String(s || '').split(/\s*(?:·|,|\/|\n)\s*/).filter(function (x) { return x.trim(); }); return a.length ? a[0] + (a.length > 1 ? ' 외 ' + (a.length - 1) : '') : ''; }
 
   /* ── 홈 한 칸 (home-v2.js html() 이 부름) ─────────────────────────── */
+  /* ★ 2026-12-24 — <b>할 일이 있을 때만 섭니다.</b>
+     사장님 말씀 둘이 부딪혀 고르신 길입니다 — 「더 쉽게 스스로 체크」(2026-11-24)와
+     「창 줄이기부터해」(2026-12-12 · 판 X847·X1105). 이 줄은 78px 인데 check-lowtrim 의
+     남은 여유가 11px 뿐이라, 둘 다 지키려면 다 한 날엔 비켜 주는 수밖에 없었습니다.
+     ⚠ <b>문은 닫지 않습니다</b> — 줄이 없는 날에는 📅 오늘 일정 칸의 단추 줄에
+       「내 일정」 이 섭니다(home-v2.js · 가로줄이라 0px). 「다 됐다」 로 보이는 상태에서
+       고칠 단추를 감추면 안 됩니다 (6번 — 알람에서 데인 그 자리). */
+  /* 📅 일정 칸이 물어 문을 달고 불을 켭니다 — 묻는 고은 여기 하나입니다 (5번).
+     ready() = 내 줄을 읽었나 · todo() = 지금 할 일이 있나. */
+  function ready() { if (!mine() || !isMe()) return false; if (!S.loaded) { load(); return false; } return !S.err; }
+  function todo() { return ready() && !nothingToDo(); }
+  function nothingToDo() {
+    if (!mine() || !isMe() || !S.loaded || S.err) return false;   /* 못 읽었으면 「할 일 없다」 가 아니라 <b>모름</b> 입니다 (1번) */
+    var r = S.rows[today()] || {}, c = coachOf();
+    return !!r.done && (!c || !!c.seen);
+  }
+
   function html() {
     if (!mine() || !isMe()) return '';
     if (!S.loaded) { load(); return ''; }
     if (S.err) return '';
+    if (nothingToDo()) return '';
     var t = today(), r = S.rows[t] || {}, c = coachOf(), st = streak(), t1 = '오늘 내 일정', t2, ic = '📅', cls = '';
     if (c && !c.seen) { ic = '💌'; t1 = c.by + '님 한마디가 왔어요'; t2 = c.t.split('\n')[0]; cls = ' new'; }
     else if (!r.plan) { var rp = repOf(t); t2 = rp.length ? '🔁 ' + rp.join(' · ') + ' — 한 줄 더 적기' : '아직 안 적었어요 — 한 줄 적기'; cls = ' todo'; }
@@ -215,7 +233,11 @@
   function css() {
     var d = g.document; if (d.getElementById('mydCss')) return;
     var C = [
-      '.hv2 .eve.myd{margin-top:12px}',
+      /* ★ 2026-12-24 — 📅 오늘 일정 칸 <b>안</b>에 서는 줄입니다. 칸이 이미 흰 바탕·테두리를
+         가졌으니 여기서 또 가지지 않습니다 — 바탕·테두리·위 여백을 빗기고 아래만 갈라 줄을 그음.
+         따로 칸으로 세우면 78px 인데 check-lowtrim 여유가 11px 뿐이었습니다 (판 X847·X1105). */
+      '.hv2 .tlx .eve.myd{margin:0;padding:10px 2px 12px;background:none;border-radius:0;min-height:0;border-bottom:1px solid var(--line, #EEF0F3)}',
+      '.hv2 .tlx .eve.myd .tile{width:28px;height:28px;min-width:28px;font-size:17px;border-radius:9px}',
       '.hv2 .eve.myd.todo .tile,.hv2 .eve.myd.new .tile{background:var(--blue-l)}',
       '.hv2 .eve.myd.new{box-shadow:inset 0 0 0 2px #B5C7F2}',
       /* ★ 2026-12-24 — 15px 를 여기서 다시 적습니다.
@@ -255,6 +277,7 @@
   g.MY_DAY = {
     html: function () { css(); return html(); },
     open: open, save: save, done: done, typing: typing, addSug: addSug, seen: seen,
+    ready: ready, todo: todo,   /* 📅 일정 칸이 물어 문을 달지 정합니다 — 묻는 고은 여기 하나 (5번) */
     reload: function () { load(true); },
     /* 점검용 */
     _S: S, _repOf: repOf, _streak: streak, _coach: coachOf

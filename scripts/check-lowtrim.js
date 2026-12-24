@@ -100,7 +100,14 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
         inBox: m.every(x => { const r = x.getBoundingClientRect(); return r.left >= box.left - 0.5 && r.right <= box.right + 0.5 && r.right <= innerWidth + 0.5; }),
         tall: m.every(x => x.getBoundingClientRect().height >= 44), oc: m.map(x => x.getAttribute('onclick') || ''),
         chip: !!t.querySelector('.tlx-r button.ap') }; });
-    is(!!C && !C.hd && C.n === 2 && /🗺 지도/.test(C.lab[0]) && /📆 이번 주/.test(C.lab[1]) && C.chip, '[3] 일정 칸 머리줄 없음 · 일정 줄 끝에 🗺 지도 · 📆 이번 주 ← ' + (C ? C.lab.join(' | ') : '없음'));
+    /* ★ 2026-12-24 — 이 줄은 단추를 <b>딱 둘로</b> 못 박아 두었습니다(C.n === 2).
+       판 X1064 가 지키려던 것은 「<b>머리줄을 따로 안 세우고</b> 단추를 일정 줄 끝에 붙인다」 입니다 —
+       몇 개인가가 아닙니다. 단추가 하나 늘면 앵기는데, <b>앵히는지는 바로 아래 줄이</b>
+       재고 있습니다(칸 안에 다 보임 · 44px 이상) — 거기서 또 세지 않습니다 (5번).
+       그래서 ① 머리줄 없음 ② ������ 지도와 ������ 이번 주가 <b>둘 다 있음</b> ③ 칩 있음 만 재고,
+       몇 개까지인가는 묻지 않습니다. (������ 내 일정 문이 한 개 늘었습니다 · 판 X1155)
+       ⚠ 느슨하게 한 것이 아닙니다 — 둘 중 하나를 지우면 여전히 웁니다(일부러 해 보았습니다 · 8번). */
+    is(!!C && !C.hd && C.n >= 2 && C.lab.some(x => /🗺 지도/.test(x)) && C.lab.some(x => /📆 이번 주/.test(x)) && C.chip, '[3] 일정 칸 머리줄 없음 · 일정 줄 끝에 🗺 지도 · 📆 이번 주 ← ' + (C ? C.lab.join(' | ') : '없음'));
     is(!!C && C.inBox && C.tall, '[3] 두 단추가 일정 칸 안에 다 보임(안 잘림) · 44px 이상');
     is(!!C && /HOME_V2\.route\(\)/.test(C.oc[0]) && /HOME_V2\.tlWeek\(\)/.test(C.oc[1]), '[3] 🗺 → 지도 · 📆 → 이번 주(같은 길 그대로)');
 

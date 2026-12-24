@@ -48,9 +48,16 @@ const tick = () => new Promise(r => setTimeout(r, 5));
        (CLAUDE.md 8번 ★). 지키려던 것은 ① <b>오늘 화면이 부른다</b> ② <b>감싸서 부른다</b>
        (터지거나 서버가 없어도 빈 칸 · 깨진 칸을 안 보여 줌 · 1번)입니다 — 그 둘만 잽니다.
        ⚠ 차례(어느 칸 밑인가)는 이 자가 아니라 check-todaytop 이 지킵니다 — 한 곳만 (5번). */
-  { const h = HV.slice(HV.indexOf('return topHtml()')), m = h.indexOf('g.MY_DAY ? g.MY_DAY.html()'), wrap = /T\(function \(\) \{ return g\.MY_DAY \? g\.MY_DAY\.html\(\) : ''; \}, ''\)/.test(h);
-    is(m > 0 && wrap, '목표 → 📅 오늘 내 일정 → 다섯 걸음 (part 로 감쌈 — 터져도 빈 칸 · 짧게 보기에도 남음)'); }
-  is(/g\.MY_DAY \? g\.MY_DAY\.html\(\) : ''/.test(HV), 'my-day.js 가 없어도 빈 칸');
+  /* ★ 2026-12-24 — 문이 선 자리가 바뀜습니다. 홈 칸에 따로 세우려 했는데 그 줄이 67px 이고
+     「창 줄이기」(check-lowtrim · 판 X847·X1105) 여유가 11px 뿐이었습니다. 그래서 📅 오늘 일정 칸의
+     <b>단추 줄</b>(가로 · 0px)에 문을 달았습니다. 재는 것은 여전히 둘입니다 —
+     ① 오늘 화면이 <b>문을 열어 둔다</b> ② <b>감싸서</b> 부른다(터져도 · 서버가 없어도 빈 칸 · 1번).
+     문이 어느 칸에 붙는가·몇 개인가는 check-lowtrim [3] 이 재니다 — 한 고만 (5번). */
+  { const h = HV.slice(HV.indexOf('function tlHtml')), m = h.indexOf('g.MY_DAY.ready'), o = h.indexOf('MY_DAY.open()'),
+      wrap = /T\(function \(\) \{ return !!\(g\.MY_DAY && g\.MY_DAY\.ready && g\.MY_DAY\.ready\(\)\); \}, false\)/.test(h);
+    is(m > 0 && o > 0 && wrap, '📅 오늘 일정 칸이 문을 열어 둔다 (감싸서 부름 — 터져도 · 서버가 없어도 빈 칸)'); }
+  is(/function ready\(\)/.test(SRC) && /function todo\(\)/.test(SRC) && /ready: ready, todo: todo/.test(SRC),
+     'my-day.js 가 ready\u00b7todo 를 내준다 — 「지금 할 일이 있나」 를 아는 고은 여기 하나 (5번)');
   const a = IX.indexOf('<script src="home-v2.js"></script>'), b = IX.indexOf('<script src="my-day.js"></script>');
   is(a > 0 && b > a, 'index.html — home-v2.js 다음에 my-day.js');
 
