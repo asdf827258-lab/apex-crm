@@ -2246,6 +2246,7 @@
     var h = '<div class="mis' + (all ? ' all' : '') + '">' + (CM ? T(function () { return cmsHtml(CM, S[CMi], L, false, 'head'); }, '') : '<div class="mis-h"><b>🎯 오늘의 미션</b><span>' +
       (n + ' / ' + MIS.length + (todo ? ' · 할 일 ' + todo + '건' : '')) + '</span></div>' +
       '<div class="mis-bar"><i style="width:' + Math.round(n / MIS.length * 100) + '%"></i></div>');
+    h += part(function () { return g.TEAM_CARE ? g.TEAM_CARE.mineHtml() : ''; });   /* 💛 판 X1154 — 「○○ 팀장님이 오늘 챙긴 것」 한 칸(몸은 team-care.js · 받은 한마디 없으면 내 숫자로 같은 규칙) */
     /* 🌙 판 X667 — 돌아보기는 미션을 다 끝냈을 때 <b>이 자리에</b>(12차 시안) · 그 전엔 안 섬(하루 중간엔 쓸 일이 없는 칸) */
     if (!all) h += part(function () { return nowHtml(S); });   /* 🧭 판 X998 — 지금 할 일 한 줄 */
     /* 🧭 판 X1058 — ⭐ 보낼 뉴스 · 👆 오늘 한 분씩 두 줄은 「지금 이분」 카드 <b>밑</b>으로 옮김(빼지 않음) — 600클럽 · 단계 · 일정 · 카드가 한눈에 이어지게(목각 오늘_한화면) */
@@ -3497,7 +3498,19 @@
     /* 🗜 판 X1064 안 B — 머리줄(📅 오늘 일정 · 동선 + 두 단추)을 따로 안 세우고 🗺 · 📆 를 일정 줄 끝에 */
     var mn = '<div class="tlx-m"><button type="button" aria-label="오늘 일정 · 동선 지도" title="' + E(R.km != null ? '오늘 동선 ' + kmTxt(R.km, R.real) : '오늘 동선 지도') + '" onclick="HOME_V2.route()">🗺<small>지도</small></button>' +
       '<button type="button" class="' + (TL_WK ? 'on' : '') + '" aria-label="이번 주 일정" onclick="HOME_V2.tlWeek()">📆<small>' + (TL_WK ? '접기' : '이번 주') + '</small></button></div>';
-    return '<div class="tlx" id="hv2Tl">' + sub + '<div class="tlx-b"><div class="tlx-r">' + ev + '</div>' + mn + '</div>' + (TL_WK ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
+    /* 📅 2026-12-24 — 「내 일정」 문. 📅 오늘 내 일정 줄(my-day.js)은 다 체크한
+       날엔 자리를 비켜 줍니다(판 X847·X1105 「창 줄이기」 · 그 줄이 78px 입니다).
+       그럴 때 <b>고쳌 적을 길이 없으면 안 됩니다</b> — 알람이 바로 그렇게 막혔습니다 (6번).
+       이 단추 줄은 가로라 <b>키가 안 늘어납니다</b>. 줄이 서 있는 날에는 줄이 문이라 안 섭니다
+       — 「지금 할 일이 있나」 를 아는 곤 MY_DAY.hidden() 하나입니다 (5번). */
+    var myd = T(function () { return !!(g.MY_DAY && g.MY_DAY.ready && g.MY_DAY.ready()); }, false)
+      ? '<button type="button" class="' + (T(function () { return g.MY_DAY.todo(); }, false) ? 'on' : '') +
+        '" aria-label="오늘 내 일정" onclick="MY_DAY.open()">📅<small>내 일정</small></button>' : '';
+    /* 📅 오늘 내 일정 (판 X627) — <b>칸을 따로 안 세우고 여기 안에</b> 한 줄로.
+       따로 세우니 카드 테두리·여백까지 78px 였고, check-lowtrim(「창 줄이기」 · 판 X847·X1105)의
+       남은 여유는 11px 뿐이었습니다. 같은 「오늘 무엇을 하나」 를 말하는 칸이라 제자리기도 합니다 (5번).
+       묻는 고은 my-day.js 하나입니다 — 서버가 없거나 내 줄이 아니면 빈 글을 돌려줍니다 (1번). */
+    return '<div class="tlx" id="hv2Tl">' + sub + '<div class="tlx-b"><div class="tlx-r">' + ev + '</div>' + mn.replace('</div>', myd + '</div>') + '</div>' + (TL_WK ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
   }
   /* 🗺 <b>오늘 줄 하나의 배정 줄을 찾는 곳은 여기 하나입니다</b> (판 X1119 · 5번).
      여태 whereHtml 안에만 있어서, 동네로 묶으려면 같은 네 줄을 또 적어야 했습니다 —
@@ -4802,6 +4815,15 @@
       (sh ? layMb(part(jvHtml)) : (part(yrvHtml) || (yrvSeen() ? '' : layMb(part(jvHtml))))) +   /* 🗜 판 X1063 — 짧게 보기는 어제 돌아보기를 접고 🛰 챙기는 중만 */   /* 🤖 판 X1007 — 어제 돌아보기(자비스 · 맨 위) · 🧭 판 X1058 봤으면 인사 줄 「🤖 어제 ›」 단추 하나(챙기는 중도 그 안) */
       layStm(part(function () { return stmHtml(L); }) || part(stmGoalHtml)) +   /* 배정 줄을 못 읽은 판에도 🎯 목표 칩은 섬(목표를 잃지 않음) */   /* 📋 판 X1063 — 단계별 맨 위 · 600클럽 카드 바로 위(어제 돌아보기는 ✓ 봤어요 누르면 접혀 인사 줄 단추로 → 그때부터 단계별이 인사 바로 밑) */
       '<div class="hv2-g"><div class="hv2-c">' + layCol(LY.L, L, sh) +   /* ✏️ 판 X825 — 칸 차례는 오늘 꾸미기(layGet) · 안 고쳤으면 아래 옛 차례 그대로 */
+      /* ☀ 판 X1150 · 2026-12-24 모아 붙이며 — <b>단계별·600클럽 아래로 내렸습니다.</b>
+         인사 바로 밑에 두었더니 단계별 위 칸이 <b>여섯</b>이 되어 사장님 규칙 셋이 한꺼번에
+         깨졌습니다 — check-todaytop(단계별 위엔 다섯까지 · 판 X1113) · check-jvbflow(단계별
+         다섯 수가 폰 첫 화면에 · 판 X1137) · check-easy(짧게 보기를 되돌리면 말풍선이 제자리).
+         ★ <b>접기만 해서는 칸 수가 그대로</b>라 안 됩니다. 내리면 셋 다 맞고, 카드는 한 번
+         스크롤하면 서기 때문에 「작은거 부터 터치」 는 그대로입니다.
+         ★ 단계별과 600클럽 <b>사이</b>에는 못 둡니다 — 그 틈이 60px 안이어야 합니다
+           (check-todaytop [1]). 그래서 왼쪽 칸 끝에 둡니다. */
+      T(function () { return g.TSTEP ? g.TSTEP.html() : ''; }, '') +   /* ☀ 판 X1150 — 오늘의 한 걸음(today-step.js · 한 줄 · 받은 한마디 · 업적 사다리 · 지점장 팀 한마디) */
       /* ✂ 판 X819 — 사장님 말씀 (2026-12-11) 「4번은 … 뺄후보 3개 빼고, 3개는 펼치기 버튼을 제대로 만든뒤」.
        뺀 셋 = 👣 다섯 걸음(📊 영업활동 · 600클럽과 겹침) · 📇 내 고객 한눈에(고객관리 명단과 겹침) · ☰ 다른 메뉴(🧰 도구 한 곳과 겹침).
        함수(stepsHtml · roadHtml · menuHtml)는 그대로 둡니다 — 부르지만 않습니다(다른 화면 · 점검이 읽음). 📊 영업활동 네 칸은 미션 카드 안 그대로.

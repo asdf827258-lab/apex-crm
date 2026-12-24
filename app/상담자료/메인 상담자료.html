@@ -967,7 +967,7 @@
       font-family: 'Noto Sans KR', sans-serif;
     }
     #hamPanel .ham-actions button:hover { background: rgba(15,23,42, .08); }
-    /* 판 X1139 — ☰ 메뉴 맨 아래 칸이 왼쪽 아래 📎 증권 띠(famDock) · 덱 띠에 덮여 눌리지 않았습니다 — 그만큼 아래를 비워 끝까지 올라오게 */
+    /* 판 X1164 — ☰ 메뉴 맨 아래 칸이 왼쪽 아래 📎 증권 띠(famDock) · 덱 띠에 덮여 눌리지 않았습니다 — 그만큼 아래를 비워 끝까지 올라오게 */
     #hamPanel { padding-bottom: 180px; }
 
     /* 햄버거 패널 열릴 때 배경 오버레이 */
@@ -11854,7 +11854,7 @@ ${JSON.stringify(insurances.map(i => ({
             <button onclick="toggleHamMenu(false);setTimeout(()=>switchSection(2),50);">📄 결과 보고서</button>
             <button onclick="toggleHamMenu(false);setTimeout(()=>switchSection(1),50);">📊 상담으로</button>
             <button onclick="toggleHamMenu(false);setTimeout(openChapter3Ppt,50);" style="grid-column:1/-1;background:linear-gradient(135deg,#22c55e,#14b8a6);border:none;color:#fff;font-weight:800;">🎬 CHAPTER 3 발표용 PPT 열기</button>
-            <!-- 판 X1139 — 🎓 강의자료는 상담과 따로, 새 창으로 (여기 올린 증권 · 보장분석은 그대로 남습니다). 링크라 팝업 막기에 안 걸립니다 ·
+            <!-- 판 X1164 — 🎓 강의자료는 상담과 따로, 새 창으로 (여기 올린 증권 · 보장분석은 그대로 남습니다). 링크라 팝업 막기에 안 걸립니다 ·
                  「가족 설계 상담」 위에 둡니다 — 맨 끝 칸은 왼쪽 아래 📎 증권 띠(famDock)에 덮입니다 ·
                  rel=opener — 새 창이 강사 이름을 이 덱(famIntroData)에서 읽어 갑니다 -->
             <a id="lecDeckBtn" href="가족설계_상담자료.html?set=lecture" target="_blank" rel="opener" onclick="toggleHamMenu(false)" style="grid-column:1/-1;display:block;text-align:center;text-decoration:none;padding:10px;border-radius:8px;font-size:11px;font-weight:800;color:#f6ecd4;background:linear-gradient(135deg,#1c2b4a,#0b1a33);border:1px solid #c8ad74;">🎓 강의자료 — 따로 열기 · 보험이란 · 두 개의 월급 · 돈의 길 · 왜 저희인가 · 비슷한 가족은</a>
@@ -11895,7 +11895,7 @@ ${JSON.stringify(insurances.map(i => ({
       const f = document.querySelector('#famDeck iframe'); if (!f) return;
       try { f.contentWindow.postMessage({ t: 'apex:intro', data: famIntroData() }, location.origin); } catch (e) {}
     }
-    /* 판 X1139 — 가족 설계 덱에 넘길 설계사 소개는 여기 한 곳에서 짓는다 (덮개 · 🎓 강의자료 새 창이 같이 씀 · 5번) */
+    /* 판 X1164 — 가족 설계 덱에 넘길 설계사 소개는 여기 한 곳에서 짓는다 (덮개 · 🎓 강의자료 새 창이 같이 씀 · 5번) */
     function famIntroData() {
       const p = (typeof profileData === 'object' && profileData) || {};
       /* 판 X1066 — 클로징 멘트는 앱 「내 소개」(apexDeckIntro) 에만 있다 — 거기서 같이 넘긴다. 맺음 오른쪽은 이 덱 표지의 #s1Me 를 저쪽이 그대로 빌려 간다 */

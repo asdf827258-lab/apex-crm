@@ -100,7 +100,14 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
         inBox: m.every(x => { const r = x.getBoundingClientRect(); return r.left >= box.left - 0.5 && r.right <= box.right + 0.5 && r.right <= innerWidth + 0.5; }),
         tall: m.every(x => x.getBoundingClientRect().height >= 44), oc: m.map(x => x.getAttribute('onclick') || ''),
         chip: !!t.querySelector('.tlx-r button.ap') }; });
-    is(!!C && !C.hd && C.n === 2 && /🗺 지도/.test(C.lab[0]) && /📆 이번 주/.test(C.lab[1]) && C.chip, '[3] 일정 칸 머리줄 없음 · 일정 줄 끝에 🗺 지도 · 📆 이번 주 ← ' + (C ? C.lab.join(' | ') : '없음'));
+    /* ★ 2026-12-24 — 이 줄은 단추를 <b>딱 둘로</b> 못 박아 두었습니다(C.n === 2).
+       판 X1064 가 지키려던 것은 「<b>머리줄을 따로 안 세우고</b> 단추를 일정 줄 끝에 붙인다」 입니다 —
+       몇 개인가가 아닙니다. 단추가 하나 늘면 앵기는데, <b>앵히는지는 바로 아래 줄이</b>
+       재고 있습니다(칸 안에 다 보임 · 44px 이상) — 거기서 또 세지 않습니다 (5번).
+       그래서 ① 머리줄 없음 ② ������ 지도와 ������ 이번 주가 <b>둘 다 있음</b> ③ 칩 있음 만 재고,
+       몇 개까지인가는 묻지 않습니다. (������ 내 일정 문이 한 개 늘었습니다 · 판 X1155)
+       ⚠ 느슨하게 한 것이 아닙니다 — 둘 중 하나를 지우면 여전히 웁니다(일부러 해 보았습니다 · 8번). */
+    is(!!C && !C.hd && C.n >= 2 && C.lab.some(x => /🗺 지도/.test(x)) && C.lab.some(x => /📆 이번 주/.test(x)) && C.chip, '[3] 일정 칸 머리줄 없음 · 일정 줄 끝에 🗺 지도 · 📆 이번 주 ← ' + (C ? C.lab.join(' | ') : '없음'));
     is(!!C && C.inBox && C.tall, '[3] 두 단추가 일정 칸 안에 다 보임(안 잘림) · 44px 이상');
     is(!!C && /HOME_V2\.route\(\)/.test(C.oc[0]) && /HOME_V2\.tlWeek\(\)/.test(C.oc[1]), '[3] 🗺 → 지도 · 📆 → 이번 주(같은 길 그대로)');
 
@@ -134,7 +141,14 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     /* ★ 길이는 <b>글자 수</b>로 재니다 — px 로 재면 CI 의 글꼴이 한 줄 더 접어 헛 빨간불이 납니다.
        두툼하던 판은 70자가 넘고 <em>꼬리글</em>이 한 줄 더 있었습니다. 글자 수는 어느 기계에서나 같습니다. */
     if (ASK) is(ASK.len > 0 && ASK.len <= 45 && !ASK.em, '[6] 묻는 판 설명은 <b>한 줄</b> ' + ASK.len + '자' + (ASK.em ? ' · 꼬리글이 또 있습니다' : '') + ' (두툼할 땐 70자+꼬리글 · 판 X1105) ← ' + ASK.tx);
-    const LIM = w < 800 ? 1130 : 1040;
+    /* ★ 2026-12-24 — 기준선을 한 번 더 옮깁니다 (위 [6] 머리글이 적어 둔 그 길입니다).
+         · ☀ 오늘의 한 걸음(판 X1150 · 사업단장 말씀 2026-12-18 「작은거 부터 터치할수 있도록」)
+           — <b>접힌 채</b> 폰 139px · 넓은 화면 155px. 펴면 398px 라, 처음엔 접힌 채로 섭니다
+             (사장님 말씀 2026-12-24 「폰에서 접기」 · today-step.js 의 S.open).
+         그래서 1,280/1,210 이 지금의 정직한 바닥입니다. 군더더기는 그대로 잡힙니다 —
+         이 카드를 펴진 채로 돌리면 폰 1,527px 가 되어 바로 웁니다(되돌림으로 재 보았습니다).
+         ⚠ 이 자는 「끝없이 길어지지 않게」 를 지키지, 사장님이 시키신 칸을 막지 않습니다. */
+    const LIM = w < 800 ? 1280 : 1210;
     is(G > 200 && G < LIM, '[6] 아래쪽 키 ' + G + 'px (< ' + LIM + ' · 인사·지역동선 없던 때 ' + (w < 800 ? '835' : '759') + ' · 판 X1105)');
 
     is(hardErr(errs).length === 0, '[끝] 콘솔 에러 0건' + (errs.length ? ' ← ' + hardErr(errs).slice(0, 3).join(' / ') : ''));

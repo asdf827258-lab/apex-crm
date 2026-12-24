@@ -48,6 +48,11 @@ is(needN.indexOf(43) < 0 && !/300클럽/.test(JSON.stringify(N)), '📮 요청 �
 is(!/300클럽 기준은 (우리 자료|앱)에 없/.test(BK + rd('app/sinip-data.js')), '「300클럽 기준은 없다」 는 옛 말이 안 남았다');
 is(/href="#c-300"/.test(C6) && /href="#c-300"/.test(P43) && /data-c3gate/.test(P43), '600클럽 장 · 5일 활동 기록 장이 300클럽으로 잇는다');
 is(/href="#c-300">43 · 300클럽/.test(BK), '맨 위 차례에 「43 · 300클럽」');
+/* 🌱 판 X1140 — 교과서에서 앱 홈 300클럽(판 X1092 · 위촉 6개월 이내)을 바로 켜는 길 */
+const IX = rd('app/index.html'), APPB = txt((C3.match(/<div class="box" data-c3app>[\s\S]*?<\/div>/) || [''])[0]);
+is(/위촉일/.test(APPB) && /6개월/.test(APPB) && /300클럽/.test(APPB) && /반나절/.test(APPB) && /<a target="_top" href="index\.html\?go=c600" data-c3go>/.test(C3) && /\{id:'c600',/.test(IX),
+  '(판 X1140) 300클럽 장 — 「📱 앱 홈에서 바로 세기」(위촉일 · 6개월 · 교육 길이) + 🌱 켜기 단추가 앱의 그 화면(?go=c600)으로');
+is(/go=c600/.test(P43) && !/600클럽은 앱 홈이 셉니다/.test(BK), '(판 X1140) 과제 43 기준 줄도 앱 홈으로 잇고, 「600클럽만 앱이 센다」 는 옛 말이 안 남았다');
 is(!/V2<\/b> 화면 사용법 원문/.test(P17) && !/고객등록 <b>화면 순서<\/b>/.test(P18), '보강 17 · 18 — 채운 화면 순서를 「없음」 으로 남겨 두지 않았다');
 
 console.log('\n[4] 화면 순서가 다 선다');
