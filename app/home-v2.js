@@ -3107,20 +3107,13 @@
       ' — 골라서 바로 보내기" onclick="HOME_V2.news(\'' + Q(id) + '\')">📰</button>';
   }
   function newsHtml(x) {
-    var id = cliOf(x);
-    /* 📰 판 X1165 — 사장님 말씀 (2026-12-24) 「애써 뉴스랑 한장뉴스 만드는거 다 보냈는데,
-       여기서 사용하는 화면을 <b>바로 보거나 이미지 띄우고 바로 연락</b>할수 있도록」.
-       ★ 전에는 문이 <b>카드에 아예 안 섬니다</b> — 두 가지 이유가 같이 있었습니다:
-         ① 뉴스 파일(apex-insight-news.js)은 늦게 읽힙니다. 첫 그리기 때는 INW_NWS 가 아직 없어
-            줄이 빠지고, 카드를 <b>다시 그리지 않아</b> 끝날 때까지 안 뗰습니다.
-         ② 배정 DB 줄(k==='db')은 cliOf 가 빈 값이라 그에게는 애초에 뉴스가 안 보였습니다.
-       문은 <b>늘</b> 세우고, 아직 못 읽었으면 <b>눌렀을 때 그렇다고 말합니다</b> (1번).
-       「다 됐다」로 보이는 상태에서 단추를 감추지 않는다는 규칙과 같은 자리입니다 (6번).
-       ★ 고르는 자·여는 길은 inwNwsOpen 한 곣 — 여기서 따로 고르지 않습니다 (5번).
-       ★ 이분을 모르면 「이분께」 라 적지 않습니다 — 맞춘 것처럼 말하지 않습니다 (1번). */
-    return '<button type="button" class="qnews" onclick="HOME_V2.news(\'' + Q(id) + '\')">' +
-      '<b>📰 ' + (id ? '이분께 보낼 뉴스' : '오늘 보낼 뉴스') + '</b>' +
-      '<span>골라서 바로 보내기 ›</span></button>';
+    var id = cliOf(x); if (!id) return '';
+    /* 📰 판 X1030 — 복사만 하던 줄 → 이분께 맞춘 ⭐ 창(상황 · 관심 갈래로 추천 + 상황 칩으로 고르기 → 한 장 → 카톡 문구 → 📌 이분께 보냈어요).
+       고르는 자는 ⭐ 창 nwsBuild 하나 — ccNewsIdx 로 따로 고르지 않음(같은 날 다른 기사를 권하지 않게 · 5번) */
+    if (g.INW_NWS) return T(function () { return g.INW_NWS.who(id); }, '');
+    var i = T(function () { return g.ccNewsIdx(id); }, -1); if (!(i >= 0)) return '';
+    var it = T(function () { return g.NLIVE.items[i]; }, null); if (!it || !it.t) return '';
+    return '<button type="button" class="qnews" onclick="ccNews(\'' + Q(id) + '\')"><b>📰 오늘 소식</b><span>' + E(it.t) + '</span><i>복사</i></button>';
   }
 
   /* 🙋 물어볼 것 (시안 qCard qask · 판 X529) — 「한 가지만 여쭙니다」 가 고른 한 가지(cqaAsk)와 그 답 단추(cqaAnsHtml) 그대로.
