@@ -100,6 +100,45 @@ def point(im,no,big,small,emo=None):
         e=emoji(emo,int(size*1.1)); b.alpha_composite(e,(int(min(x+14,W-60-e.width)),y+int(size*0.02)))
     d.text((60,W-86),small,font=P('SemiBold',32),fill=(232,222,206))
     return b.convert('RGB')
+# ── 고급 카메라(DSLR) 느낌 — 사장님 말씀 2026-12-24 「고급 dlsr로 느낀듯한 화질 4k 그리고 전문적인 해설같은 내용」
+# 원본보다 화소를 지어 붙이지 않는다(가짜 4K 업스케일 X). 대신 ① 잡티 정리 ② 결 살리기 ③ 얕은 심도(배경 흐림) ④ 음식 색.
+def dslr(im, focus=None):
+    """im: 1080 정사각. focus=(cx,cy,r) 이면 그 원 밖을 렌즈처럼 서서히 흐린다(이미 흐린 사진은 None)."""
+    base=Image.blend(im,im.filter(ImageFilter.GaussianBlur(0.7)),0.35)                 # ① 폰 잡티 살짝
+    base=base.filter(ImageFilter.UnsharpMask(radius=1.1,percent=95,threshold=2))       # ② 결
+    base=base.filter(ImageFilter.UnsharpMask(radius=28,percent=22,threshold=0))        #    입체감(로컬 대비)
+    if focus:
+        cx,cy,r=focus
+        far=base.filter(ImageFilter.GaussianBlur(4)).filter(ImageFilter.BoxBlur(7))   # ③ 렌즈 흐림(둥근 맛)
+        far=_bloom(far,215,10,0.25)
+        m=Image.new('L',(W,W),0); ImageDraw.Draw(m).ellipse((cx-r,cy-r*0.92,cx+r,cy+r*0.92),fill=255)
+        m=m.filter(ImageFilter.GaussianBlur(r*0.32)); base=Image.composite(base,far,m)
+    r_,g_,b_=base.split()                                                              # ④ 음식 색 — 따뜻하게 · 하이라이트 부드럽게
+    r_=r_.point(_lut(lambda x: min(1,x*1.035+0.008)))
+    b_=b_.point(_lut(lambda x: x*0.965))
+    base=Image.merge('RGB',(r_,g_,b_)).point(_lut(lambda x: x if x<0.82 else 0.82+(x-0.82)*0.78)*3)
+    return ImageEnhance.Color(base).enhance(1.08)
+def note(im,no,big,n1,n2,emo=None):
+    """잡지 해설 칸 — 번호 · YUNSIBORG NOTE · 큰 글(+이모지) · 해설 두 줄"""
+    b=im.convert('RGBA'); gh=470; g=Image.new('L',(1,gh))
+    for y in range(gh): g.putpixel((0,y),int(232*(y/(gh-1))**1.5))
+    b.paste(Image.new('RGBA',(W,gh),(8,7,6,255)),(0,W-gh),g.resize((W,gh)))
+    d=ImageDraw.Draw(b)
+    d.rectangle((22,22,W-23,W-23),outline=(232,196,120,130),width=2)
+    d.text((60,W-336),no,font=ORB(24),fill=GOLD,stroke_width=2,stroke_fill=(10,8,6)); d.line((100,W-323,140,W-323),fill=GOLD,width=2)
+    d.text((152,W-334),'YUNSIBORG NOTE',font=ORB(19),fill=(232,196,120),stroke_width=2,stroke_fill=(10,8,6))
+    size=76; ws=lambda t,z:sum(z*0.3 if c==' ' else d.textlength(c,font=SF(c,z)) for c in t)
+    while ws(big,size)+(size*1.25+14 if emo else 0)>W-120: size-=4
+    x=56; y=W-296
+    for c in big:
+        if c==' ': x+=size*0.3; continue
+        f=SF(c,size); d.text((x+2,y+3),c,font=f,fill=(0,0,0,150)); d.text((x,y),c,font=f,fill=(248,244,236)); x+=d.textlength(c,font=f)
+    if emo:
+        e=emoji(emo,int(size*1.1)); b.alpha_composite(e,(int(min(x+14,W-60-e.width)),y+int(size*0.02)))
+    d.line((60,W-140,96,W-140),fill=GOLD,width=3)
+    d.text((110,W-160),n1,font=P('SemiBold',31),fill=(240,232,218),stroke_width=1,stroke_fill=(10,8,6))
+    d.text((110,W-106),n2,font=P('Medium',29),fill=(214,204,190))
+    return b.convert('RGB')
 def logo(im,size=130):
     b=im.convert('RGBA'); b.alpha_composite(LOGO.resize((size,size),Image.LANCZOS),(W-size-40,40)); return b.convert('RGB')
 CREDIT=''
