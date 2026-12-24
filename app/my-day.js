@@ -218,7 +218,13 @@
       '.hv2 .eve.myd{margin-top:12px}',
       '.hv2 .eve.myd.todo .tile,.hv2 .eve.myd.new .tile{background:var(--blue-l)}',
       '.hv2 .eve.myd.new{box-shadow:inset 0 0 0 2px #B5C7F2}',
-      '.hv2 .eve.myd .t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      /* ★ 2026-12-24 — 15px 를 여기서 다시 적습니다.
+         .hv2 .eve .t2 는 <b>본체의 공용 옷</b>(home-v2.js)이고 13px 입니다. 지금까지는
+         그 글씨가 화면에 <b>안 보였어</b> check-bigtext 가 조용했는데, 이 칸이 「아직 안
+         적었어요」 를 그 옷으로 내세우면서 처음 보이게 됐습니다 (판 X1071 · 15px 바닥).
+         ★ 공용 옷을 안 고칩니다 — 다른 칸들이 그걸 쓰고 있어 줄 길이가 달라집니다.
+         덮는 자리는 <b>여기 한 곣</b>입니다 (5번). */
+      '.hv2 .eve.myd .t2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       /* ★ 2026-12-24 살려 올리며 — 15px 아래 글씨 6곳을 15px 로 올렸습니다.
          사장님 말씀 (2026-12-19) 「작은 글씨 키우기」 · 판 X1071 이 15px 를 바닥으로
          못 박았고 check-bigtext 가 지팂니다. 이 칸은 그 판보다 먼저 만들어져 13~14px 가 남아
