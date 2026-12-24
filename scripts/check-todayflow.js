@@ -130,7 +130,12 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     /* 판 X1067 안 B — 머리줄(📅 오늘 일정 · 동선)은 안 세우고 🗺 지도 · 📆 이번 주가 일정 줄 끝 두 칸(.tlx-m) */
     const G = await Q(() => { const t = document.getElementById('hv2Tl'); return t ? { tx: t.innerText.replace(/\s+/g, ' '), hd: !!t.querySelector('.tlx-h'), mn: [...t.querySelectorAll('.tlx-m button')].map(x => x.innerText.replace(/\s+/g, ' ')), chips: [...t.querySelectorAll('.tlx-r > *')].map(x => x.innerText.replace(/\s+/g, ' ')),
       plan: !!document.querySelector('.hv2 details[data-fd="plan"], .hv2 [data-fold="plan"]') } : null; });
-    is(!!G && !G.hd && G.mn.length === 2 && /🗺 지도/.test(G.mn[0]) && /📆 이번 주/.test(G.mn[1]) && G.chips.some(c => /10:00/.test(c)) && !G.plan,
+    /* ★ 2026-12-24 — 단추를 <b>딱 둘로</b> 못 박아 둔 자리였습니다(G.mn.length === 2).
+       판 X1067 이 지키려던 것은 「<b>머리줄을 안 세우고</b> 단추를 일정 줄 끝에 붙인다 · 접힌 일정 칸은 따로 안 섬」
+       입니다 — 몇 개인가가 아닙니다. ★ 같은 것을 check-lowtrim [3] 도 재고 있어(앵혀 안 잘리나 · 44px)
+       여기서 또 세지 않습니다 (5번). 📅 내 일정 문이 하나 늘었습니다 (판 X1155).
+       ⚠ 느슨하게 한 것이 아닙니다 — 🗺 · 📆 둘 중 하나만 지워도 여전히 웁니다 (8번). */
+    is(!!G && !G.hd && G.mn.length >= 2 && G.mn.some(x => /🗺 지도/.test(x)) && G.mn.some(x => /📆 이번 주/.test(x)) && G.chips.some(c => /10:00/.test(c)) && !G.plan,
       '[G] 오늘 일정 · 동선 한 칸 — 10:00 약속 칩 + 끝에 🗺 지도 · 📆 이번 주 · 머리줄 · 접힌 일정 칸은 따로 안 섬 ← ' + (G ? G.chips.join(' | ') + ' ‖ ' + G.mn.join(' | ') : '없음'));
     await Q(() => HOME_V2.tlWeek()); await page.waitForTimeout(250);
     is(await Q(() => { const t = document.getElementById('hv2Tl'); return !!t && !!t.querySelector('.tlx-m button.on') && /접기/.test(t.innerText) && !!t.querySelector('.tlx-w') && t.innerText.length > 60; }), '[G] 📆 이번 주를 누르면 그 칸 안에서 펴짐(단추는 「접기」)');
