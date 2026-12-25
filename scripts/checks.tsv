@@ -746,3 +746,4 @@ web	📱 폰 만들기 화면이 촘촘한가 — 견본 높이 9,400px 안 · �
 web	📰 오늘 「이분」 → 뉴스 한 번에 · 📞 바로 연락 (판 X1165)	node scripts/check-newsgo.js
 web	💬 카톡으로 한 번에 보내기 (글 + 그림 · 판 X1171)	node scripts/check-kkshare.js
 fast	📣 알림톡 켜기 — 번호꼴·칸·열쇠새는지 (판 X1184)	node scripts/check-alimon.js
+fast	🪶 글꼴을 통째로 받지 않는다 · 네 곳이 같은 판인가(인쇄 창까지) (판 X1187)	node scripts/check-fontlite.js
