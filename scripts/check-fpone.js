@@ -69,7 +69,7 @@ is(/data-k="deck"[\s\S]{0,80}data-k="talk"[\s\S]{0,80}data-k="edu"/.test(JS), '�
   is(!/\bfetch\(|XMLHttpRequest|supabase/i.test(T), x[1] + ' — 서버로 보내는 요청이 없다');
 });
 
-sec('[7] 🤝 1차 · 2차 나란히 (판 X1198 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」)');
+sec('[7] 🤝 1차 · 2차 나란히 (판 X1202 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」)');
 is(/onclick="fpOneOpen\(\)"><b>1차<\/b>💼 돈의 전문가 상담 열기<\/button>[\s\S]{0,120}onclick="fpOneOpen\(\\'tfa\\'\)"><b>2차<\/b>🤝 TFA 종합재무설계 열기<\/button>/.test(fd), '맨 앞 줄에 「1차 돈의 길」 바로 옆 「2차 TFA」 단추');
 is(/onclick="fpOneOpen\(\\'tfaplus\\'\)">💵 TFA 설계사용 25장<\/button>/.test(fd), '「💵 TFA 설계사용 25장」 단추');
 const FB = fs.readFileSync(path.join(ROOT, 'app/보험아카데미/finbooks.js'), 'utf8');

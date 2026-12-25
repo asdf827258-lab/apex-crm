@@ -1,4 +1,4 @@
-/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · ＋ 판 X1166 📋 보내기 전 점검 · ＋ 판 X1168 🔄 넣은 뒤 바뀐 값 다시 그리기 · ＋ 판 X1169 👤 빈 값 짚기 · ＋ 판 X1174 💰 팩스 한도 · ＋ 판 X1191 📱 넘긴 청구 · ＋ 판 X1194 🖤 팩스용 또렷하게 · ＋ 판 X1195 ↻ 서류 돌리기 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
+/* 📮 보험사로 청구 보내기 (판 X899 · ＋ 판 X901 📠 바로 팩스 · ＋ 판 X903 📠 도착 확인 · ＋ 판 X907 🧾 보낸 것 ↔ 청구 기록 · ＋ 판 X908 📮 보완 서류 · ＋ 판 X910 📮 청구 챙김 · ＋ 판 X911 📋 서류 부탁 · ＋ 판 X921 📝 양식 채우기 · ＋ 판 X935 📊 월별 현황 · ＋ 판 X938 🧾 보내면 청구 이력 · 💬 접수 안내 · ＋ 판 X941 📣 알림톡 문구 · ＋ 판 X944 💰 지급 결과 안내 · ＋ 판 X947 🗂 전체 청구 한 판 · ＋ 판 X957 ⏳ 오래 멈춘 청구 · ＋ 판 X960 🧪 시험 보내기 · ＋ 판 X964 ⬇ 청구 엑셀 · X965 📞 청구 후 안부 · ＋ 판 X968 🖼 안부 그림 · ＋ 판 X970 📅 점검 약속 · ＋ 판 X973 · ＋ 판 X999 👤 청구서에 들어갈 것 📌 결과 날짜  · ＋ 판 X1003 📐 맞춰 둔 칸 자리 · ＋ 판 X1005 📋 회사별 준비 현황 · ＋ 판 X1019 📐 생명보험 양식 8곳 · ＋ 판 X1025 📐 글자표 · 네모 칸 · 5곳 더 · ＋ 판 X1033 · ＋ 판 X1037 📱 폰 팩스앱 📐 NH · 미래에셋 · 한화 · ＋ 판 X1053 📐 현대해상 · 흥국 · 롯데 · 한화손보 · ＋ 판 X1055 📠 양식에 찍힌 팩스 · ＋ 판 X1056 📠 생명 양식 팩스 · 우편 · ＋ 판 X1057 📞 가상 팩스 안내 · ＋ 판 X1059 📐 예별 · 캐롯 · ＋ 판 X1062 📠 KB 팩스 · 메트라이프 · AXA 가상 팩스 · ＋ 판 X1068 📱 돌아온 자리에서 「보냈어요」 · ＋ 판 X1091 📝 진단명 → 청구 내용 칸 · ＋ 판 X1093 🩹 질병 · 다침 · ＋ 판 X1111 📠 내 팩스 앱 시험 · ＋ 판 X1157 🩹 하나생명 재해 칸 · ＋ 판 X1163 📂 양식 한꺼번에 넣기 · ＋ 판 X1166 📋 보내기 전 점검 · ＋ 판 X1168 🔄 넣은 뒤 바뀐 값 다시 그리기 · ＋ 판 X1169 👤 빈 값 짚기 · ＋ 판 X1174 💰 팩스 한도 · ＋ 판 X1191 📱 넘긴 청구 · ＋ 판 X1194 🖤 팩스용 또렷하게 · ＋ 판 X1195 ↻ 서류 돌리기 · ＋ 판 X1196 🆕 새 청구로 · ＋ 판 X1200 📏 출처 줄바꿈 · 사장님 말씀 2026-12-14 「자 이제 내 모든 보험사에게 보험금청구 자동화 프로그램을 만들거야」
    → 「회사별 청구접수내용을 모두 파악하고, 보낼수 있도록 만들어야지」)
 
    지키는 것
@@ -42,6 +42,10 @@ if (RV === 152) JS = JS.replace("var made = mine.some(", "var made = false && mi
 if (RV === 153) JS = JS.replace("var fresh = madeStale(k);", "var fresh = false;");
 if (RV === 154) JS = JS.replace("'=' + (m.k === 'sign' ? '' : fValT(m.k, false, t))", "''");
 if (RV === 155) JS = JS.replace("var pm = preMiss(k);", "var pm = { miss: [] };");
+if (RV === 166) JS = JS.replace(";overflow-wrap:anywhere;word-break:break-all}", "}");
+if (RV === 167) JS = JS.replace("try { t = decodeURIComponent(t); } catch (e) { }", "");
+if (RV === 164) JS = JS.replace("if (S.tx && S.clmTx && S.tx !== S.clmTx) a.push(", "if (0) a.push(");
+if (RV === 165) JS = JS.replace("S.clmId = ''; S.clmTx = null; S.clmDx = null; S.tx = '';", "S.clmTx = null; S.clmDx = null; S.tx = '';");
 if (RV === 162) JS = JS.replace("(!f.made && wideOf(f) ?", "(false ?");
 if (RV === 163) JS = JS.replace("return rotImg(im, dir < 0 ? -1 : 1);", "return rotImg(im, 1);");
 if (RV === 160) JS = JS.replace("if (scan) { try { scanCanvas(cv); } catch (e) { } }", "");
@@ -1095,6 +1099,27 @@ console.log('\n⑤-20 📋 회사별 준비 현황 — 팩스 번호가 필요�
         const dk = (x, y) => x > 450 && y > 600;
         const pS = md(0, dk), fT = md(1, dk), lg = md(1, blk);
         is(pS >= 225 && fT <= 120 && lg <= 20 && pS - fT >= 100, '  그림자 진 종이는 하얗게(' + pS + ') · 그 자리 흐린 글씨는 남고(' + fT + ') · 진한 도장은 검게(' + lg + ') — 찍은 그대로는 종이 147 · 글씨 105 라 팩스에서 같이 뭉개짐');
+      }
+      /* 📏 판 X1200 — 긴 출처 주소가 폰 화면을 옆으로 밀던 것 */
+      {
+        const u = 'https://apps.apple.com/kr/app/%EC%8B%A4%EC%86%90%EB%B3%B4%ED%97%98-%EC%B2%AD%EA%B5%AC-%EC%A0%84%EC%82%B0%ED%99%94/id6503300000';
+        const v = T.srcShow(u);
+        is(/^apps\.apple\.com\/kr\/app\/실손보험/.test(v) && v.length <= 60 && !/%[0-9A-F]{2}/.test(v) && T.srcShow('https://x.kr/a%ZZ') === 'x.kr/a%ZZ',
+           '  출처는 사람 글로 — %EC… 는 한글로 풀고 60자에서 끊는다(못 풀면 그대로) · 누르는 주소는 그대로');
+        is(/\.cls-src\{[^}]*overflow-wrap:anywhere/.test(JS), '  긴 출처 주소는 줄을 바꾼다 — 폰 화면을 옆으로 밀지 않는다');
+      }
+      /* 🆕 판 X1196 — 같은 분 화면에서 다른 청구를 이어 하면 첫 청구 줄에 섞이던 것 */
+      {
+        const keep = { clmId: S.clmId, clmTx: S.clmTx, clmDx: S.clmDx, tx: S.tx, dx: S.dx, files: S.files, built: S.built, recMsg: S.recMsg };
+        Object.assign(S, { clmId: 'c9', clmTx: '2026-12-10', clmDx: '손목 골절', tx: '2026-12-10', dx: '손목 골절', recMsg: '' });
+        const r0 = T.recHtml(); S.tx = '2026-12-20'; const d1 = T.clmDiff(), r1 = T.recHtml(); S.clmTx = null; const d2 = T.clmDiff();
+        is(r0 && !/cls-warn/.test(r0) && /clsNewClm\(\)/.test(r0) && /치료일\(2026-12-10 → 2026-12-20\)/.test(d1) && /cls-warn/.test(r1) && /섞여 적힙니다/.test(r1) && d2 === '',
+           '  이어 가는 청구와 치료일이 다르면 알린다 · 「🆕 새 청구로 시작」 은 늘 선다 · 연 값을 모르면(고객 창에서 온 보완) 견주지 않는다');
+        S.clmTx = '2026-12-10'; S.files = [{ label: 'x', imgs: [] }]; S.built = { a: 1 }; T.newClm();
+        is(S.clmId === '' && S.clmTx === null && S.tx === '' && S.dx === '' && S.files.length === 0 && !Object.keys(S.built).length && !/clsNewClm/.test(T.recHtml()),
+           '  「🆕 새 청구로 시작」 — 이어 가던 줄 · 치료일 · 진단명 · 서류 · 묶음을 비운다 (고객 · 고른 회사는 둠)');
+        is(/if \(!again\) \{ S\.clmTx = S\.tx \|\| ''; S\.clmDx = S\.dx \|\| ''; \}/.test(fnOf('claimRec')) && /S\.clmTx = null; S\.clmDx = null;/.test(fnOf('syncCustomer')), '  새 청구 줄을 열 때 그 치료일 · 진단명을 기억 · 고객을 바꾸면 잊는다');
+        Object.assign(S, keep);
       }
       /* ↻ 판 X1195 — 누운 서류 돌리기 · 가로 사진은 알려만 (저절로 안 돌림) */
       {
