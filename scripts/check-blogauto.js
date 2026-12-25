@@ -2569,6 +2569,128 @@ const DRAFT = '## 제목 후보\n- 금리가 내려간다는데 내 노후 계�
   is(sq.hasBox && sq.sameImg && sq.pasteSame && sq.kb,
      '  ★ 작은 그림이 <b>붙여넣기에 가는 그 사진 그대로</b>다 — 화면과 클립보드가 다를 수 없다 (5번)');
 
+  /* ══════════════════════════════════════════════════════════════════
+     [36] 폰에서 읽히나 — 세미나 메모 12 · 13 · 16 · 17 · 18 · 20 · 심화 「소통 채널」 (판 X1201)
+     「단락 나누기」 「굵게 1~2개 · 10~15%」 「모바일 · 글 벽 금지」 「출근시간에 가장 많이 유입」
+     「서체·15포인트·왼쪽정렬·형광펜 · 인용구→사진→부연설명」 「태그 15개 근처 · 핵심키워드 맨 앞」.
+     ★ 재는 것은 <b>눈에 보이는 결과</b>입니다 — 글 벽을 짚나 · 헛것을 안 짚나 · 붙여넣기 끝에 채널이
+       실제로 붙나 · 앱이 「내 소개」 를 덮어써도 채널이 남나. 함수 이름을 걸개로 삼지 않습니다 (8번).
+     ══════════════════════════════════════════════════════════════════ */
+  console.log('\n[36] 폰에서 읽히나 — 단락 · 굵게 · 태그 · 서체 · 소통 채널 · 출근시간 (판 X1201)');
+  const sh = await page.evaluate(async () => {
+    const out = {};
+    localStorage.clear(); S.comply = null; await comply();
+    S.perweek = 7; plan();
+    const i = todayAt(); S.rows[i].kind = 'ask'; S.rows[i].up = false;
+    S.rows[i].seed = { kind:'ask', title:'실손보험 청구 서류는 무엇인가요?', src:'상담에서 받은 질문' };
+    /* ① 주문서 — 셋을 시키고, 숫자는 한 곳(SHAPE)에서 읽는다 */
+    const U = () => String(userPrompt(S.rows[i])).replace(/<\/?b>/g, '');
+    const u = U();
+    out.para   = /한 문단은 폰에서 3줄 안쪽/.test(u) && /글 벽을 만들지 않는다/.test(u);
+    out.split3 = /흐름이 바뀔 때/.test(u) && /새 근거를 꺼낼 때/.test(u) && /숨을 고를 때/.test(u);
+    out.bold   = /문단마다 한두 군데/.test(u) && /문장 전체를 굵게 하지 않는다/.test(u) && /10~15%/.test(u);
+    out.quote  = /인용구 → 사진 → 부연설명/.test(u) && /바로 아래에 \[사진: …\] 자리 하나/.test(u);
+    out.tags   = /## 해시태그\n15개 안팎/.test(u) && /맨 앞 태그는 위 핵심 낱말/.test(u) && !/\n10개\(대형/.test(u);
+    const keep = SHAPE.paraLines; SHAPE.paraLines = 4;
+    out.oneSrc = /한 문단은 폰에서 4줄 안쪽/.test(U()); SHAPE.paraLines = keep;
+    /* ② 글 벽 — 폰 다섯 줄(24자×5)을 넘는 문단만 짚는다. 네 줄짜리는 안 짚는다 (8번) */
+    const WALL = '실손 청구 서류는 진단서와 영수증, 세부내역서가 기본이고 병원마다 이름이 조금씩 다르며 '.repeat(3);   /* ≈150자 */
+    const FOUR = '실손 청구 서류는 진단서와 영수증이 기본입니다. 병원 창구에서 한 번에 받으시면 됩니다. 다시 갈 일이 없습니다. 서류 이름은 병원마다 조금씩 다릅니다.';   /* 폰 네 줄 */
+    const TAGS = '#실손 #실손보험 #청구 #보험금 #진단서 #영수증 #세부내역서 #병원 #서류 #보험 #청구서류 #간편청구 #보장 #상담 #가계';
+    const mk = (body, tags) => '## 제목 후보\n- 실손보험 청구 서류\n\n## 본문\n' + body + '\n보장 내용은 심사 결과에 따릅니다.\n\n## 해시태그\n' + tags +
+                               '\n\n## 이 글이 딛고 선 것\n#여기는 #안 #센다 ' + '아주 긴 출처 글 '.repeat(30) + '\n';
+    S.rows[i].out = mk(WALL + '\n' + FOUR, TAGS);
+    let v = shapeOf(i);
+    out.wall1 = v.walls.length === 1 && v.walls[0].lines >= 6;
+    /* ⚠ 처음 견본은 세 줄짜리라, 짚는 기준을 세 줄로 되돌려도 안 울었습니다 — 견본이 정말 네 줄인지 먼저 봅니다 (8번) */
+    out.fourLen = Math.ceil(FOUR.length / SHAPE.phoneCh) === 4;
+    out.fourOk = !v.walls.some(w => w.lines <= SHAPE.wallLines);
+    out.notSrc = v.walls.length === 1;   /* 「딛고 선 것」 의 긴 줄은 독자가 읽는 글이 아니다 */
+    /* ③ 굵게 — 비율 · 문장째 · 한 문단 셋 이상 */
+    S.rows[i].out = mk('**실손**은 **진단서**로 청구합니다. 영수증을 챙깁니다.', TAGS);
+    v = shapeOf(i);
+    out.pct = v.pct > 0 && v.bold === 5 && v.whole === 0 && v.crowd === 0;
+    S.rows[i].out = mk('**실손 청구 서류는 진단서와 영수증과 세부내역서로 충분합니다.** 그 밖에는 없습니다.', TAGS);
+    out.whole = shapeOf(i).whole === 1;
+    S.rows[i].out = mk('**실손** **청구** **서류** 를 챙깁니다.', TAGS);
+    out.crowd = shapeOf(i).crowd === 1;
+    /* ④ 태그 — 수 · 맨 앞이 핵심 낱말인가 (핵심 낱말은 kwOf 한 곳이 안다) */
+    S.rows[i].out = mk(FOUR, TAGS);
+    v = shapeOf(i);
+    out.t15 = v.tags === 15 && v.firstKw === true;
+    S.rows[i].out = mk(FOUR, '#보험 #실손');
+    v = shapeOf(i);
+    out.tBad = v.tags === 2 && v.firstKw === false;
+    /* ★ 핵심 낱말 횟수는 <b>본문만</b> 센다 — 해시태그 「#청구 #청구서류」 가 얹히면 「본문에 몇 번」 이 부푼다 (1번) */
+    S.rows[i].out = mk(FOUR, '#청구 #청구서류 #간편청구 #청구방법');
+    out.kwBody = ((kwOf(i).list.filter(x => x.w === '청구')[0]) || {}).n === 1;
+    /* ⑤ 화면 — 서고, 막지 않고, 가정이라 밝힌다 · 폰 너비로 보기 · 서체 챙김 */
+    S.rows[i].out = mk(WALL, '#보험 #실손');
+    S.rows[i].guard = guard(S.rows[i].out, 'ask', S.rows[i]); await show(i);
+    const seen = document.getElementById('view').innerText;
+    out.box   = /폰에서 읽히나/.test(seen) && /글 벽 1곳/.test(seen) && /맨 앞 태그에 제목의 핵심 낱말\(/.test(seen);
+    out.noBlock = /막지 않습니다 — 세어만 드립니다/.test(seen) && S.rows[i].guard.ok === true && !!document.getElementById('cpBtn');
+    out.assume = /24자로 가정한/.test(seen);
+    out.font  = /나눔고딕/.test(seen) && /왼쪽 정렬/.test(seen) && /형광펜/.test(seen);
+    const btn = document.getElementById('phoneBtn');
+    out.hasBtn = !!btn;
+    if (btn) btn.click();
+    const body = document.querySelector('#view .body');
+    out.phone = !!body && body.getBoundingClientRect().width <= 380;
+    await show(i);   /* 다시 그려도 폰 너비가 유지된다 */
+    const body2 = document.querySelector('#view .body');
+    out.keepPhone = !!body2 && body2.getBoundingClientRect().width <= 380;
+    if (document.getElementById('phoneBtn')) document.getElementById('phoneBtn').click();
+    out.wide = document.querySelector('#view .body').getBoundingClientRect().width > 380;
+    /* ⑥ 소통 채널 — 안 적으면 안 붙고, 적으면 글쓴이 다음 · 준법 앞에 붙는다 */
+    out.noCh = packText(i).indexOf('💬') < 0;
+    WHO_OPEN = true; paint();
+    const set = (id, val) => { const e = document.getElementById(id); if (e) e.value = val; return !!e; };
+    out.fields = set('w_org', '견본 본부') && set('w_name', '홍길동') && set('w_chn', '카카오채널') && set('w_chu', 'http://pf.kakao.test/x');
+    whoSave();
+    out.badUrl = packText(i).indexOf('💬') < 0;     /* https 가 아니면 안 담는다 */
+    set('w_chu', 'https://pf.kakao.test/_abc');
+    whoSave();
+    const t = packText(i), a = t.indexOf('## 글쓴이'), c = t.indexOf('💬 카카오채널 — https://pf.kakao.test/_abc'), z = t.indexOf('──────────');
+    out.chOn = c > 0;
+    out.chOrder = a >= 0 && c > a && (z < 0 || c < z);
+    out.preview = (document.querySelector('#view .body') || {}).innerText !== undefined;
+    /* ★★ 앱(APEX)이 「내 소개」 칸을 통째로 덮어써도 채널이 남는다 — 같은 칸에 두면 말없이 사라진다 */
+    localStorage.setItem('apex_intro_guest', JSON.stringify({ name:'홍길동', org:'견본 본부' }));
+    out.survive = packText(i).indexOf('💬 카카오채널') > 0;
+    set('w_chu', ''); whoSave();
+    out.cleared = packText(i).indexOf('💬') < 0;
+    /* ⑦ 출근시간 — 올리기 전일 때만 */
+    paintToday();
+    out.commute = /출근 전에 올리시면/.test(document.getElementById('today').innerText);
+    S.rows[i].up = true; paintToday();
+    out.commuteQuiet = !/출근 전에 올리시면/.test(document.getElementById('today').innerText);
+    S.rows[i].up = false;
+    localStorage.clear();
+    return out;
+  });
+  is(sh.para && sh.split3, '  주문서가 <b>폰 세 줄 안쪽</b>으로 끊고 · 나누는 자리 셋(흐름 · 새 근거 · 숨 고를 때)을 시킨다 (세미나 12 · 16)');
+  is(sh.bold,   '  굵게는 <b>문단마다 한두 군데 · 문장째 금지 · 10~15%</b> 라고 시킨다 (세미나 13)');
+  is(sh.quote,  '  ★ <b>인용구 → 사진 → 부연설명</b> 차례를 못 박는다 — 인용과 사진이 따로 놀던 자리 (세미나 18)');
+  is(sh.tags,   '  태그 <b>15개 안팎 · 맨 앞은 핵심 낱말</b> — 옛 「10개」 는 안 남았다 (세미나 20)');
+  is(sh.oneSrc, '  ★ 숫자는 <b>SHAPE 한 곳</b>에서 읽는다 — 바꾸면 주문서도 따라 바뀐다 (5번)');
+  is(sh.wall1,  '  ★★ 폰 다섯 줄이 넘는 <b>글 벽을 짚는다</b>');
+  is(sh.fourLen && sh.fourOk && sh.notSrc, '  ★ <b>헛것을 안 짚는다</b> — 네 줄짜리 문단 · 「딛고 선 것」 의 긴 출처 줄은 안 센다 (8번)');
+  is(sh.pct,    '  굵게를 <b>글자로 세어</b> 비율을 낸다 — 짧은 구문은 문장째로 안 본다');
+  is(sh.whole && sh.crowd, '  ★ <b>문장째 굵게</b> · <b>한 문단 셋 이상</b>을 짚는다');
+  is(sh.kwBody, '  ★ 핵심 낱말은 <b>본문만</b> 센다 — 해시태그가 「본문에 몇 번」 에 얹히지 않는다 (1번)');
+  is(sh.t15 && sh.tBad, '  태그 수와 <b>맨 앞이 핵심 낱말인지</b>를 센다 — 「딛고 선 것」 의 # 은 안 센다');
+  is(sh.box && sh.noBlock, '  ★★ ③ 올리기에 서되 <b>막지 않는다 — 세어만 드린다</b> (복사 단추가 그대로 선다)');
+  is(sh.assume, '  ★ 폰 줄 수는 <b>가정한 값</b>이라고 화면에 적는다 (1번)');
+  is(sh.hasBtn && sh.phone && sh.keepPhone && sh.wide, '  «📱 폰 너비로 보기» 가 미리보기를 <b>실제로 폰 폭</b>으로 줄이고 · 다시 그려도 유지되고 · 되돌아온다 (세미나 16)');
+  is(sh.font,   '  올리기 차례에 <b>서체 챙김</b>(나눔고딕 · 왼쪽 정렬 · 형광펜)이 선다 — 편집기 설정은 우리가 못 바꾼다 (세미나 18)');
+  is(sh.noCh && sh.fields, '  소통 채널을 <b>안 적으면 아무것도 안 붙인다</b> — 없는 주소를 만들지 않는다 (1번)');
+  is(sh.badUrl, '  https 가 아닌 주소는 <b>안 담는다</b>');
+  is(sh.chOn && sh.chOrder, '  ★ 적으면 <b>글마다 끝에</b> 붙는다 — 글쓴이 다음 · 준법 문구 앞 (세미나 심화 「소통 채널」)');
+  is(sh.survive, '  ★★ 앱이 「내 소개」 칸을 덮어써도 <b>채널이 남는다</b> — 같은 칸에 두면 말없이 사라진다 (5번)');
+  is(sh.cleared, '  비우면 <b>빠진다</b>');
+  is(sh.commute && sh.commuteQuiet, '  ⏰ 올리기 전 오늘 칸에 <b>「출근 전에 올리시면」</b> 이 서고 · 올린 뒤엔 안 선다 (세미나 17 · 6번)');
+
   is(errs.length === 0, '\n화면에 터진 오류가 없다' + (errs.length ? ' — ' + errs[0] : ''));
 
   await browser.close(); srv.close();
