@@ -82,7 +82,9 @@ var NEVER_EXACT=[
   'apex_toss_confirm_url','apex_pay_cfg',
   /* 📡 <b>이미 제 길로 서버에 올라갑니다</b> — 또 올리면 한 자료가 두 곳이 됩니다 (5번).
      공지는 OS_NOTICE · 조직도는 ORGS.srv · 사업자는 business_clients 가 임자입니다. */
-  'apex_notice','apex_org_chart','apex_biz'
+  'apex_notice','apex_org_chart','apex_biz',
+  /* 📱 「넘긴 청구」 — 그 폰에서 팩스 앱으로 넘긴 것. 다른 기기에 「보냈어요」 단추가 서면 헷갈립니다 (판 X1191) */
+  'apex_cls_hand_v1'
 ];
 var NEVER_PRE=[
   'apex_cli_rrn_',      /* ⛔ 주민등록번호 — 사장님 규칙 「서버 호출 0번」 */
