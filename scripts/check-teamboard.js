@@ -25,7 +25,7 @@ function ruleOf(src) { const m = { module: { exports: {} } }; vm.runInNewContext
 const B = ruleOf(BOARD), R = ruleOf(STEP);
 const at = s => Date.parse(s + '+09:00'), iso = s => new Date(at(s)).toISOString();
 const NOW = at('2026-12-18T10:00:00');
-class FixDate extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
+class FixedDate extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
 
 /* 가짜 장부 — 홍길동 집안 */
 const PROF = [
@@ -102,9 +102,9 @@ function fake(meId) {
   const w = {
     document: { getElementById: id => els[id] || null, createElement: () => ({ id: '', style: {}, innerHTML: '', set textContent(v) {} }), head: { appendChild() {} }, body },
     OS: { profile: Object.assign({}, me(meId)) }, osClient: () => ({ from: q }), pfYm: () => '2026-12', toast: m => { w._toast = m; },
-    /* 판 X1190 — 판의 시계를 견본 날(NOW)에 묶습니다. 진짜 Date 를 넘겼더니 12/25 가 되자 12/18 통화가
-       「7일 안」 을 벗어나 「7일 통화 0 · 1명」 이 2명이 되어, 앱은 그대로인데 이 자가 울었습니다 (8번 — 자가 날짜를 탔다) */
-    setInterval: () => 0, clearInterval() {}, Promise, Date: FixDate, Math, JSON, String, Object, Array
+    /* ⏱ 견본은 「오늘 = NOW(12/18)」 로 짜여 있습니다 — 실제 시계를 넘기면 12/25 부터 12/18 통화가 「7일」 밖으로 빠져 앱이 멀쩡해도 웁니다.
+       시계를 견본 날짜에 고정합니다 (판 X1192 · CLAUDE.md 8번 「자는 무엇을 지키는가를 잰다」) */
+    setInterval: () => 0, clearInterval() {}, Promise, Date: FixedDate, Math, JSON, String, Object, Array
   };
   w.window = w;
   vm.runInNewContext(STEP, w);
