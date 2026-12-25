@@ -170,7 +170,7 @@
       '<div class="bwk-cnt"><div class="up"><b>' + D.gain.length + '</b><span>늘어나는 담보</span></div>' +
       '<div class="' + (D.loss.length ? 'dn' : '') + '"><b>' + D.loss.length + '</b><span>줄어드는 담보</span></div>' +
       '<div><b>' + T.keep + '·' + T.endo + '·' + T.cancel + '</b><span>유지·배서·해지</span></div></div>' +
-      (D.loss.length ? '<div class="bwk-warn">줄어드는 담보가 있습니다 — 고객께 <b>먼저</b> 말씀드리십시오. 아래 표 「▼ 줄어듦」</div>' : '') +
+      (D.loss.length ? '<div class="bwk-warn">줄어드는 담보가 있습니다 — 고객께 <b>먼저</b> 말씀드리십시오. 아래 표 「' + (g.bmkAr ? g.bmkAr('▼') : '▼') + ' 줄어듦」</div>' : '') +
       (typeof g.bctBox === 'function' ? g.bctBox() : '') +   /* 판 X807 — ✂️ 빠지는 담보 · 💯 한장 보험료 비교 */
       '<button class="bwk-go" onclick="go(\'show\')"><span class="t">👤 고객에게 보여주기</span><small>한 장씩 넘기는 보고서</small></button>' +
       /* 판 X827 — 사장님 말씀 2026-12-12 「오른쪽 메뉴에서 중복되는것은 삭제」.
@@ -409,7 +409,7 @@
   function cmpMini() {
     var S = g.S; if (!(S.before.length || S.after.length) || typeof g.bmkData !== 'function') return '';
     var c = g.bmkData().cnt;
-    return '<div class="bwk-cmpm"><div class="t"><b>📋 전 · 후 한눈에</b><span>바뀐 담보 ' + c.chg + '가지 — ▲ 늘어남 ' + c.up + ' · ▼ 줄어듦 ' + c.dn + '</span></div>' +
+    return '<div class="bwk-cmpm"><div class="t"><b>📋 전 · 후 한눈에</b><span>바뀐 담보 ' + c.chg + '가지 — ' + g.bmkAr('▲') + ' 늘어남 ' + c.up + ' · ' + g.bmkAr('▼') + ' 줄어듦 ' + c.dn + '</span></div>' +
       '<button type="button" class="bwk-b pri" onclick="bmkCmpOpen()">⤢ 크게 보기</button></div>';
   }
 
