@@ -9,7 +9,9 @@
    [4] 「이럴 때 얼마가 나오나요」 담보 줄이 대부분 한 줄 (높이 44px 안인 줄이 8할 넘게)
    [5] 빈 곳 담보가 한 줄에 <b>두 칸</b>씩 — 그리고 여전히 <b>전부</b> 선다(끊지 않는다)
    [6] 옆으로 안 밀린다 · PC(1280)의 빈 곳은 예전 모양(flex) 그대로
-   ⚠ 되돌림 — ba-work.js 의 「판 X1172」 @media 한 덩이를 빼면 [1]~[5] 가 웁니다.                      */
+   [7] 판 X1197 — 폰에서는 「📋 전 · 후 한눈에」 표 자리가 한 줄 + ⤢ 크게 보기 · 누르면 <b>같은 표 전부</b>가 뜬다 · 인쇄와 PC 는 표 그대로 · 화면 8,000px 안
+      (2026-12-25 「폰 화면 더 줄이기 해줘」 — 숨기지 않고 한 번 눌러 크게 보는 것입니다)
+   ⚠ 되돌림 — ba-work.js 의 「판 X1172」 @media 한 덩이를 빼면 [1]~[5] 가, 「판 X1197」 덩이를 빼면 [7] 이 웁니다.                      */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -65,10 +67,35 @@ const is = (c, t) => { console.log((c ? '  ✓ ' : '  ✗ ') + t); if (!c) bad++
   is(R.sw <= 392, '[6] 옆으로 안 밀린다 — ' + R.sw + 'px');
   is(pg.__errs.length === 0, '터진 것 0 ' + (pg.__errs[0] || ''));
 
+  console.log('\n── [7] 전 · 후 한눈에 (판 X1197)');
+  const M = await pg.evaluate(async () => {
+    const w = document.querySelector('.bwk-cmpw'), t = w && w.querySelector('.bmk-cmp'), m = w && w.querySelector('.bwk-cmpm');
+    const vis = e => !!e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none';
+    const r = { tVis: vis(t), mVis: vis(m), mH: m ? Math.round(m.getBoundingClientRect().height) : 0, txt: m ? m.innerText.replace(/\s+/g, ' ') : '',
+      h: document.documentElement.scrollHeight, rows0: t ? t.querySelectorAll('.bmk-t tbody tr .bmk-p').length : 0 };
+    const b = m && m.querySelector('button'); if (b) b.click(); await new Promise(z => setTimeout(z, 300));
+    const ov = document.getElementById('bmkOv');
+    r.ov = vis(ov); r.ovRows = ov ? ov.querySelectorAll('.bmk-t tbody tr .bmk-p').length : 0; r.ovChips = ov ? ov.querySelectorAll('.bmk-chips button').length : 0;
+    if (typeof bmkClose === 'function') bmkClose();
+    return r;
+  });
+  is(!M.tVis && M.mVis && M.mH <= 120, '[7] 폰 — 표 대신 한 줄(' + M.mH + 'px) · ⟨' + M.txt.slice(0, 60) + '⟩');
+  is(/전 · 후 한눈에/.test(M.txt) && /\d+가지/.test(M.txt) && /크게 보기/.test(M.txt), '[7] 한 줄에 몇 가지 · 늘고 준 수 · ⤢ 크게 보기');
+  is(M.ov && M.ovRows > 0 && M.ovRows === M.rows0 && M.ovChips >= 5, '[7] 누르면 같은 표 전부 — 담보 ' + M.ovRows + ' / ' + M.rows0 + ' · 거르기 ' + M.ovChips);
+  is(M.h < 8000, '[7] 폰 견본 화면 ' + M.h + 'px — 8,000px 안 (판 X1172 뒤 약 9,000px)');
+  await pg.emulateMedia({ media: 'print' });
+  const PR = await pg.evaluate(() => { const t = document.querySelector('.bwk-cmpw .bmk-cmp'), m = document.querySelector('.bwk-cmpw .bwk-cmpm');
+    return { t: t ? getComputedStyle(t).display : '?', m: m ? getComputedStyle(m).display : '?' }; });
+  await pg.emulateMedia({ media: 'screen' });
+  is(PR.t !== 'none' && PR.m === 'none', '[7] 인쇄에는 표 그대로 · 한 줄은 안 나감 — 표 ' + PR.t + ' · 한 줄 ' + PR.m);
+
   const pc = await open(1280, 900);
   const P = await pc.evaluate(() => { const g = document.querySelector('#bwkGap .bwk-gapl'); return g ? getComputedStyle(g).display : '?'; });
   console.log('\n── PC 1280×900');
   is(P === 'flex', '[6] PC 의 빈 곳은 예전 모양 그대로 — display ' + P);
+  const PC7 = await pc.evaluate(() => { const t = document.querySelector('.bwk-cmpw .bmk-cmp'), m = document.querySelector('.bwk-cmpw .bwk-cmpm');
+    return { t: t ? getComputedStyle(t).display : '?', m: m ? getComputedStyle(m).display : '?' }; });
+  is(PC7.t !== 'none' && PC7.m === 'none', '[7] PC 는 전 · 후 한눈에 표 그대로 — 표 ' + PC7.t + ' · 한 줄 ' + PC7.m);
 
   console.log('\n' + (bad ? '✗ ' + bad + '가지 빨간불' : '✓ 모두 통과'));
   await br.close(); srv.close();
