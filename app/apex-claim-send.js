@@ -115,7 +115,7 @@
     if (!c) return;
     if (S.cid !== String(c.id)) {
       S.cid = String(c.id); S.cos = []; S.files = []; S.built = {}; S.vfax = {}; S.real = false; S.memo = S.pend || ''; S.pend = ''; S.ask = [];
-      S.clmId = S.pendClm || ''; S.pendClm = ''; S.tx = ''; S.dx = ''; S.kind = ''; S.amt = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
+      S.clmId = S.pendClm || ''; S.pendClm = ''; S.clmTx = null; S.clmDx = null; S.tx = ''; S.dx = ''; S.kind = ''; S.amt = ''; S.hosp = ''; S.sign = ''; S.benSame = true; S.recMsg = '';   /* 🧾 판 X938 — 청구 이력 줄은 그 분 것만 */
       var cc = contractCos(c) || [];
       cc.forEach(function (x) { if (x.co) S.cos.push(x.k); });
     }
@@ -201,7 +201,7 @@
       '.cls-v{flex:1;min-width:0;word-break:break-all}' +
       '.cls-v b{color:var(--t-ink)}' +
       '.cls-v a{color:var(--t-point-d)}' +
-      '.cls-src{font-size:13px;color:var(--t-sub)}' +
+      '.cls-src{font-size:13px;color:var(--t-sub);overflow-wrap:anywhere;word-break:break-all}' +   /* 📏 판 X1200 — 긴 주소가 폰 화면을 옆으로 밀지 않게 */
       '.cls-rd-g{margin-top:14px;font-size:16px;font-weight:800;color:var(--t-ink)}' +
       '.cls-rd-row{padding:10px 0;border-top:1px solid var(--t-line-3)}' +
       '.cls-src a{color:var(--t-sub)}' +
@@ -211,6 +211,7 @@
       '.cls-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
       '.cls-file{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
       '.cls-file img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:var(--t-bg)}' +
+      '.cls-file{flex-wrap:wrap}.cls-file .cls-v{flex:1 1 120px}.cls-file .cls-btn.g{padding:0 12px}' +   /* ↻ 판 X1195 — 폰 폭에서 단추가 넘치면 다음 줄로 */
       '.cls-file select{min-height:44px;border:1px solid var(--t-line-3);border-radius:10px;font-size:15px;padding:0 6px;color:var(--t-ink)}' +
       '.cls-note{background:var(--t-card);border:1px solid var(--t-line);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-ink-2);line-height:1.6;margin-top:8px}' +
       '.cls-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink)}' +
@@ -240,9 +241,15 @@
     if (x.trust === '공식') return '<span class="cls-tag ok">공식</span>';
     return '<span class="cls-tag chk">한 번 더 확인</span>';
   }
+  /* 📏 판 X1200 — 보이는 글만 사람 글로: 「%EC%8B%A4…」 는 한글로 풀고 60자에서 「…」. 누르면 가는 주소(href)는 그대로 */
+  function srcShow(u) {
+    var t = String(u || '').replace(/^https?:\/\//, '');
+    try { t = decodeURIComponent(t); } catch (e) { }
+    return t.length > 60 ? t.slice(0, 59) + '…' : t;
+  }
   function src(x) {
     if (!x || !x.src) return '';
-    return '<div class="cls-src">출처 <a href="' + esc(x.src) + '" target="_blank" rel="noopener">' + esc(String(x.src).replace(/^https?:\/\//, '').slice(0, 60)) + '</a></div>';
+    return '<div class="cls-src">출처 <a href="' + esc(x.src) + '" target="_blank" rel="noopener">' + esc(srcShow(x.src)) + '</a></div>';
   }
   function list(v) { return !v ? [] : (Object.prototype.toString.call(v) === '[object Array]' ? v : [v]); }
 
@@ -386,6 +393,30 @@
       L.map(function (x) { return '<div class="cls-s" style="margin-top:4px">' + (x.ok ? '✅ ' : '⚠ ') + x.t + (x.fix ? ' ' + x.fix : '') + '</div>'; }).join('') +
       '<div class="cls-s" style="margin-top:4px">막지는 않습니다 — 보시고 그대로 보내셔도 됩니다.</div></div>';
   }
+  /* ↻ 판 X1195 — 서류 돌리기. 폰으로 찍은 영수증이 옆으로 누우면 팩스 종이(세로 A4)에 반쯤 작게 · 옆으로 나갑니다.
+     가로로 찍힌 사진은 알려만 드리고 저절로 돌리지는 않습니다 — 원래 가로인 서류도 있어 어느 쪽이 맞는지 앱은 모릅니다 (1번) */
+  function wideOf(f) { return (f.imgs || []).some(function (im) { return im.w > im.h * 1.15; }); }
+  function rotImg(im, dir) {
+    return new Promise(function (res, rej) {
+      var e = new Image();
+      e.onload = function () {
+        var cv = document.createElement('canvas'); cv.width = im.h; cv.height = im.w;
+        var g = cv.getContext('2d');
+        if (dir < 0) { g.translate(0, im.w); g.rotate(-Math.PI / 2); } else { g.translate(im.h, 0); g.rotate(Math.PI / 2); }
+        g.drawImage(e, 0, 0, im.w, im.h);
+        res({ url: cv.toDataURL('image/jpeg', 0.9), w: im.h, h: im.w });
+      };
+      e.onerror = function () { rej(new Error('돌리지 못했습니다')); };
+      e.src = im.url;
+    });
+  }
+  function rot(i, dir) {
+    var f = S.files[i]; if (!f || f.made || f.rotBusy) return;
+    f.rotBusy = 1;
+    Promise.all(f.imgs.map(function (im) { return rotImg(im, dir < 0 ? -1 : 1); })).then(function (a) {
+      f.imgs = a; f.thumb = a[0] && a[0].url; f.rotBusy = 0; S.built = {}; redraw();   /* 묶음은 다시 만들게 */
+    }).catch(function (e) { f.rotBusy = 0; say((e && e.message) || '돌리지 못했습니다'); });
+  }
   function filesHtml() {
     var h = '';
     if (!S.files.length) h += '<div class="cls-s" style="margin-top:8px">아직 넣은 서류가 없습니다. 서류 없이 묶음을 만들면 표지 한 장만 나갑니다.</div>';
@@ -393,7 +424,9 @@
       h += '<div class="cls-file">' + (f.thumb ? '<img alt="" src="' + f.thumb + '">' : '<span class="cls-ic">📄</span>') +
         '<div class="cls-v">' + esc(f.name) + ' <span class="cls-s">· ' + f.pages + '장' + (f.co && coByKey(f.co) ? ' · ' + esc(coByKey(f.co).name) + '에만' : '') + '</span></div>' +
         '<select onchange="clsLabel(' + i + ',this.value)">' + DOC_T.map(function (t) { return '<option' + (t === f.label ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
-        '<button type="button" class="cls-btn g" onclick="clsDrop(' + i + ')" aria-label="빼기">✕</button></div>';
+        (f.made ? '' : '<button type="button" class="cls-btn g" onclick="clsRot(' + i + ',-1)" aria-label="왼쪽으로 돌리기" title="왼쪽으로 돌리기">↺</button><button type="button" class="cls-btn g" onclick="clsRot(' + i + ',1)" aria-label="오른쪽으로 돌리기" title="오른쪽으로 돌리기">↻</button>') +
+        '<button type="button" class="cls-btn g" onclick="clsDrop(' + i + ')" aria-label="빼기">✕</button></div>' +
+        (!f.made && wideOf(f) ? '<div class="cls-s" style="margin:-2px 0 6px 56px">↔ <b>가로로 찍혔어요</b> — 팩스 종이(세로)에는 반쯤 작게 나갑니다. 글씨가 옆으로 누워 있으면 <b>↺ · ↻</b> 로 세워 주세요.</div>' : '');
     });
     return h;
   }
@@ -1660,6 +1693,7 @@
     var sb = osClient(), co = coByKey(k), one = { co: co ? co.name : k, ch: ch, at: at, docs: docs || [] };
     var done = function (id, again) {
       S.clmId = String(id);
+      if (!again) { S.clmTx = S.tx || ''; S.clmDx = S.dx || ''; }   /* 🆕 판 X1196 — 이 줄을 연 치료일 · 진단명 (다른 청구가 섞이지 않게 견줌) */
       try { if (typeof clmLoad === 'function' && OSC.current && String(OSC.current.id) === cid) clmLoad(true); } catch (e) {}
       return { ok: true, id: S.clmId, again: again };
     };
@@ -1705,11 +1739,30 @@
       return r;
     });
   }
+  /* 🆕 판 X1196 — 같은 분 화면에서 <b>다른 청구</b>(다른 날 · 다른 병)를 이어 하면, 첫 청구 이력 줄에 섞여 적혔습니다
+     (치료일 · 진단명은 첫 청구 것 그대로). 이어 가는 줄과 치료일 · 진단명이 다르면 알리고, 「🆕 새 청구로 시작」 을 세웁니다.
+     저절로 가르지는 않습니다 — 같은 청구의 보완 서류일 수도 있어 앱은 모릅니다 (1번). 이어 가는 줄을 연 값을 모르면(고객 창에서 온 보완) 견주지 않습니다 */
+  function clmDiff() {
+    if (!S.clmId || S.clmTx == null) return '';
+    var a = [];
+    if (S.tx && S.clmTx && S.tx !== S.clmTx) a.push('치료일(' + S.clmTx + ' → ' + S.tx + ')');
+    if (S.dx && S.clmDx && S.dx !== S.clmDx) a.push('진단명(' + S.clmDx + ' → ' + S.dx + ')');
+    return a.join(' · ');
+  }
   function recHtml() {
     if (!cur()) return '';
+    var d = clmDiff();
     return '<div class="cls-note">' + (S.recMsg ? esc(S.recMsg) :
       (S.clmId ? '🧾 보내시면 <b>지금 이어 가는 청구 이력</b>에 이어 적습니다.' :
-        '🧾 보내시면 이 분 <b>청구 이력에 「접수」 로 저절로</b> 남습니다(치료받은 날 · 진단명은 적으신 것만).')) + '</div>';
+        '🧾 보내시면 이 분 <b>청구 이력에 「접수」 로 저절로</b> 남습니다(치료받은 날 · 진단명은 적으신 것만).')) +
+      (d ? '<div class="cls-warn" style="margin-top:8px">⚠ 이어 가는 청구와 <b>' + esc(d) + '</b> 이 다릅니다. 다른 청구라면 「🆕 새 청구로 시작」 을 눌러 주세요 — 안 누르면 첫 청구 이력에 섞여 적힙니다.</div>' : '') +
+      (S.clmId ? '<div class="cls-acts"><button type="button" class="cls-btn' + (d ? '' : ' g') + '" onclick="clsNewClm()">🆕 새 청구로 시작</button></div>' : '') + '</div>';
+  }
+  /* 고객 · 고른 회사는 두고, 이 청구의 값(치료일 · 진단명 · 병원 · 금액 · 질병/다침 · 서명 · 서류 · 묶음)과 이어 가던 줄을 비웁니다 */
+  function newClm() {
+    S.clmId = ''; S.clmTx = null; S.clmDx = null; S.tx = ''; S.dx = ''; S.hosp = ''; S.amt = ''; S.kind = ''; S.sign = ''; S.memo = '';
+    S.files = []; S.built = {}; S.recMsg = '';
+    redraw(); say('🆕 새 청구로 시작합니다 — 치료일 · 진단명 · 서류를 다시 넣어 주세요', 5000);
   }
 
   /* 💬 접수 안내 — 오늘 이 분께 보낸 것 */
@@ -2470,6 +2523,8 @@
   };
   window.clsLabel = function (i, v) { if (S.files[i]) { S.files[i].label = v; S.built = {}; } };
   window.clsDrop = function (i) { S.files.splice(i, 1); S.built = {}; redraw(); };
+  window.clsRot = rot;   /* ↻ 판 X1195 */
+  window.clsNewClm = newClm;   /* 🆕 판 X1196 */
   window.clsBuild = build;
   window.clsShare = share;
   window.clsAppTest = appTest; window.clsAppMark = appMark;   /* 📠 판 X1111 */
@@ -2578,5 +2633,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { srcShow: srcShow, clmDiff: clmDiff, newClm: newClm, recHtml: recHtml, wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
