@@ -29,7 +29,7 @@ console.log('💼 돈의 전문가 상담 (판 X677)');
 sec('[1] 맨 앞 단추가 합본을 제 덮개로 연다');
 const fd = SRC.slice(SRC.indexOf('function renderFpDeck(){'), SRC.indexOf('function osFpDeckAfterRender('));
 is(fd.length > 100, 'renderFpDeck 를 찾았다');
-is(/<div class="btn-row"><button class="btn btn-primary" onclick="fpOneOpen\(\)">💼 돈의 전문가 상담 열기<\/button>/.test(fd), '첫 단추(파란 단추)가 <b>💼 돈의 전문가 상담 열기</b>다');
+is(/<div class="btn-row"><button class="btn btn-primary[^"]*" onclick="fpOneOpen\(\)">(<b>1차<\/b>)?💼 돈의 전문가 상담 열기<\/button>/.test(fd), '첫 단추(파란 단추)가 <b>💼 돈의 전문가 상담 열기</b>다');
 is(/<script src="fp-one\.js\?v=[^"]+"><\/script>/.test(SRC), 'index.html 이 fp-one.js 를 부른다');
 is(JS.length > 0, 'app/fp-one.js 가 있다');
 is(/var OS_FULL_MODES=\[[^\]]*'fpone-mode'/.test(SRC), '덮개 이름(fpone-mode)이 OS_FULL_MODES 에 있다 — 빠지면 다른 화면으로 옮겨도 덮고 있습니다');
@@ -68,6 +68,18 @@ is(/data-k="deck"[\s\S]{0,80}data-k="talk"[\s\S]{0,80}data-k="edu"/.test(JS), '�
   is(x[2].every(function (w) { return T.indexOf(w) > 0; }), x[1] + ' — 큰 칸(' + x[2].join(' · ') + ')이 다 있다');
   is(!/\bfetch\(|XMLHttpRequest|supabase/i.test(T), x[1] + ' — 서버로 보내는 요청이 없다');
 });
+
+sec('[7] 🤝 1차 · 2차 나란히 (판 X1204 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」)');
+is(/onclick="fpOneOpen\(\)"><b>1차<\/b>💼 돈의 전문가 상담 열기<\/button>[\s\S]{0,120}onclick="fpOneOpen\(\\'tfa\\'\)"><b>2차<\/b>🤝 TFA 종합재무설계 열기<\/button>/.test(fd), '맨 앞 줄에 「1차 돈의 길」 바로 옆 「2차 TFA」 단추');
+is(/onclick="fpOneOpen\(\\'tfaplus\\'\)">💵 TFA 설계사용 25장<\/button>/.test(fd), '「💵 TFA 설계사용 25장」 단추');
+const FB = fs.readFileSync(path.join(ROOT, 'app/보험아카데미/finbooks.js'), 'utf8');
+[['tfa', 'tfa'], ['tfaplus', 'tfaplus']].forEach(function (x) {
+  const m = JS.match(new RegExp(x[0] + ":\\{url:'재무설계\\/([^']+)'[^}]*set:'tfa'"));
+  const b = FB.match(new RegExp("k: '" + x[1] + "',\\s*g: '[^']+', f: '([^']+)'"));
+  is(!!m && !!b && m[1] === b[1] && fs.existsSync(path.join(ROOT, 'app/재무설계', m[1])),
+    x[0] + ' — 덮개 주소와 아카데미 선반 주소가 같은 실제 파일 (' + (m ? m[1] : '없음') + ' · ' + (b ? b[1] : '없음') + ')');
+});
+is(/data-k="tfa"[\s\S]{0,120}data-k="tfaplus"/.test(JS) && /data-x="tfa"/.test(JS) && /data-x="deck"/.test(JS), '덮개 막대 — 고객용 · 설계사용 탭과 1차 ↔ 2차 단추');
 
 sec('[5] 맨 위 설명글 — osPage 가 이스케이프해 찍으므로 태그를 넣으면 글자로 보입니다 (판 X687)');
 {

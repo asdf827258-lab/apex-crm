@@ -12,13 +12,19 @@
      물고 있어서, 주소만 바꾸면 그 셋이 「화면이 답하지 않습니다」 로 조용히 깨집니다.
      그래서 이 덱은 제 틀(#fpOneScreen) 하나를 따로 세웁니다 — KB 덱과 저장 기능은 그대로입니다.
    ★ 덮개 이름 fpone-mode 는 OS_FULL_MODES 에 적혀 있어야 다른 화면으로 옮길 때 벗겨집니다.
+   ★ 1차 · 2차 (판 X1204 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」)
+     1차 = 돈의 길(왜 준비하나) · 2차 = 🤝 TFA 종합재무설계(세금 · 건보료로부터 어떻게 지키나 → 계약).
+     같은 덮개를 쓰고, 막대는 지금 묶음(set) 것만 보입니다 — 1차면 덱 · 화법 · 교육, 2차면 고객용 16장 · 설계사용 25장.
+     막대 끝 단추 하나로 1차 ↔ 2차를 오갑니다. TFA 덱은 아래 막대가 없고 슬라이드 아래쪽에 출처 줄이 있어 막대를 올리지 않습니다(deck 표시 없음). TFA 파일 이름은 아카데미 선반(보험아카데미/finbooks.js)과 같아야 합니다 — check-fpone [7].
    check-fpone 이 봅니다. */
 (function(){
   var URL='재무설계/돈의전문가_한세트합본.html';
   var DOCS={
-    deck:{url:URL, name:'덱', title:'돈의 전문가 상담'},
-    talk:{url:'재무설계/돈의전문가_상담화법_한장.html', name:'화법', title:'상담 화법 한 장'},
-    edu:{url:'재무설계/돈의전문가_이해교육.html', name:'교육', title:'이해 교육'}
+    deck:{url:URL, name:'덱', title:'돈의 전문가 상담', set:'gil', deck:1},
+    talk:{url:'재무설계/돈의전문가_상담화법_한장.html', name:'화법', title:'상담 화법 한 장', set:'gil'},
+    edu:{url:'재무설계/돈의전문가_이해교육.html', name:'교육', title:'이해 교육', set:'gil'},
+    tfa:{url:'재무설계/TFA_종합재무설계_고객용.html', name:'고객용 16장', title:'TFA 종합재무설계 — 고객 앞', set:'tfa'},
+    tfaplus:{url:'재무설계/TFA_달러와보험_은퇴_25장.html', name:'설계사용 25장', title:'TFA — 설계사용 부록', set:'tfa'}
   };
   var cur='deck';
   window.FP_ONE_URL=URL;
@@ -40,6 +46,7 @@
       '#fpOneScreen .ff-tab.on{background:#fff;color:#1c2434}'+
       '#fpOneScreen .ff-tab:hover{background:rgba(255,255,255,.22)}'+
       '#fpOneScreen .ff-tab.on:hover{background:#fff}'+
+      '#fpOneScreen .ff-x{background:rgba(217,181,106,.22);color:#F3E2B8}'+
       '@media(max-width:520px){#fpOneScreen .ff-back{padding:8px 11px}#fpOneScreen .ff-tab{padding:7px 9px}}';
     document.head.appendChild(s);
   }
@@ -55,6 +62,10 @@
         '<button class="ff-tab" data-k="deck" onclick="fpOneOpen(\'deck\')">덱</button>'+
         '<button class="ff-tab" data-k="talk" onclick="fpOneOpen(\'talk\')">화법</button>'+
         '<button class="ff-tab" data-k="edu" onclick="fpOneOpen(\'edu\')">교육</button>'+
+        '<button class="ff-tab" data-k="tfa" onclick="fpOneOpen(\'tfa\')">고객용 16장</button>'+
+        '<button class="ff-tab" data-k="tfaplus" onclick="fpOneOpen(\'tfaplus\')">설계사용 25장</button>'+
+        '<button class="ff-tab ff-x" data-x="tfa" onclick="fpOneOpen(\'tfa\')">2차 TFA →</button>'+
+        '<button class="ff-tab ff-x" data-x="deck" onclick="fpOneOpen(\'deck\')">← 1차 돈의 길</button>'+
         '<button class="ff-ico" onclick="fpOneReload()" title="새로고침">↺</button>'+
         '<button class="ff-ico" onclick="fpOneNewTab()" title="새 탭에서 열기">↗</button>'+
       '</div>';
@@ -64,8 +75,14 @@
   function frame(){return screen().querySelector('iframe');}
   function mark(){
     var d=screen();
-    d.classList.toggle('is-deck',cur==='deck');
-    [].forEach.call(d.querySelectorAll('.ff-tab'),function(b){b.classList.toggle('on',b.getAttribute('data-k')===cur);});
+    var set=DOCS[cur].set;
+    d.classList.toggle('is-deck',!!DOCS[cur].deck);
+    [].forEach.call(d.querySelectorAll('.ff-tab'),function(b){
+      var k=b.getAttribute('data-k'),x=b.getAttribute('data-x');
+      b.classList.toggle('on',k===cur);
+      /* 지금 묶음 것만 · 끝 단추는 다른 묶음으로 가는 것만 */
+      b.style.display=(k?DOCS[k].set===set:DOCS[x].set!==set)?'':'none';
+    });
     frame().title=DOCS[cur].title;
   }
 
