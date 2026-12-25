@@ -3267,7 +3267,7 @@ body.insight-mode #insightScreen{display:block;}
 <script src="질병가이드-data.js"></script>
 <script src="claim-desk-data.js?v=20261225a"></script>
 <script src="claim-form-presets.js?v=20261224a"></script>
-<script src="apex-claim-send.js?v=20261225f"></script>
+<script src="apex-claim-send.js?v=20261225g"></script>
 <script src="질병가이드-코드.js"></script>
 
 <!-- 교재 ↔ 성장판 다리 — 응시자 이름 자동 연결 + 「공부」 축을 실제 테스트 점수로.
@@ -9845,6 +9845,11 @@ function arLoad(force){
     try{ if(typeof rjnTake==='function')rjnTake(r[5],(typeof cmUid==='function')?cmUid():null); }catch(eR){}
     arPaint();
     try{ if(typeof rjnPaint==='function')rjnPaint(); }catch(eP){}
+    /* 🪪 판 X1206 — 배정 줄이 <b>이제 막 왔습니다.</b> 그 줄을 기다리던 고객 창이 열려 있으면 다시 그립니다 —
+       안 그러면 「아직 명단을 못 읽었습니다」 나 ✏️ 고치기 없는 창이 <b>다시 열 때까지</b> 그대로 굳습니다 (6번).
+       ★ 새로 그리는 코드를 짜지 않습니다 — 이미 있는 cusDbPaint 를 <b>부르기만</b> 합니다 (5번).
+       cusDbPaint 는 고객 창이 안 열려 있으면 제가 알아서 아무것도 안 합니다. */
+    try{ if(typeof cusDbPaint==='function')cusDbPaint(); }catch(eW){}
   },function(e){
     AR.busy='';AR.loaded=true;AR.err=(e&&e.message)||'네트워크 오류';arPaint();
   });
@@ -23784,8 +23789,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-25 21:50';
-var APP_BUILD_NOTE='🔺 <b>보장분석 「전 · 후 한눈에」 — 늘어남 · 줄어듦 표시가 어디서나 세모 ▲▼ 하나</b>(판 X1207 · 사장님 말씀 2026-12-25 「화살표 모양 맞추기」) — 화면 칸에서는 꺾쇠(⌃⌄), 크게 보기 창에서는 세모로 달리 서던 것을 세모로 맞췄습니다 · 같이 나가는 판: X1204 재무&amp;보장 상담자료 1차·2차 나란히 (이미 main).';
+var APP_BUILD='2026-12-26 01:46';
+var APP_BUILD_NOTE='🔺 <b>보장분석 「전 · 후 한눈에」 — 늘어남 · 줄어듦 표시가 어디서나 세모 ▲▼ 하나</b>(판 X1207 · 사장님 말씀 2026-12-25 「화살표 모양 맞추기」) — 화면 칸에서는 꺾쇠(⌃⌄), 크게 보기 창에서는 세모로 달리 서던 것을 세모로 맞췄습니다 · 같이 나가는 판: X1206 느린 망 ✏️ 고치기 단추 · X1205 청구 팩스 표지 (이미 main).';
 
 
 
@@ -29137,7 +29142,7 @@ function utpBagOpen(){
 function renderFpDeck(){
   fpCss();
   var h='<div class="card"><div class="card-body">'+
-    /* 1차 · 2차를 나란히 (판 X1204 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」) — 주소는 fp-one.js 한 곳 */
+    /* 1차 · 2차를 나란히 (판 X1206 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」) — 주소는 fp-one.js 한 곳 */
     '<div class="btn-row"><button class="btn btn-primary fp-stp" onclick="fpOneOpen()"><b>1차</b>💼 돈의 전문가 상담 열기</button>'+
     '<span class="fp-arw" aria-hidden="true">→</span>'+
     '<button class="btn btn-primary fp-stp" onclick="fpOneOpen(\'tfa\')"><b>2차</b>🤝 TFA 종합재무설계 열기</button></div>'+
@@ -31600,6 +31605,10 @@ function hmDid(key){
      (3번 · 2026-09-11 결정). 여기서 새로 가리지도, 벗기지도 않는다.     */
 var HDB={id:'',busy:'',open:false,err:'',sg:'',one:null,has:null,load:'',want:''};
 /* 그 줄을 찾는 곳은 <b>한 곳</b> — AR.db 다 (5번) */
+/* 🪪 판 X1206 — 배정 줄을 <b>이미 읽었나</b>. AR.db 는 처음에 null 이고(5964줄) 다 읽으면 배열이 됩니다.
+   ★ 「그런 줄이 <b>없다</b>」 와 「아직 <b>모른다</b>」 를 가르는 곳은 여기 하나입니다 (1번 · 5번).
+   느린 망에서 고객을 열면 줄이 아직 안 와서, 이것 없이는 「없는 분」 으로 알고 엉뚱한 창을 엽니다. */
+function hdbReady(){ try{ return !!(typeof AR!=='undefined'&&AR.db); }catch(e){ return false; } }
 function hdbRow(id){
   var L=(typeof AR!=='undefined'&&AR.db)||[],i;
   for(i=0;i<L.length;i++)if(L[i].id===id)return L[i];
@@ -85839,7 +85848,7 @@ function cusGo(o){
     var L=(typeof AR!=='undefined'&&AR.db)||[];
     for(i=0;i<L.length;i++)if((''+L[i].id)===(''+o.db)){ cid=crmLinkOf(L[i]); break; }
     /* 🪪 판 X743 — <b>배정 줄만 있는 분도 같은 고객 창</b>(cusDbGo · 아래). 줄을 못 찾으면 예전 빠른 창 */
-    if(!cid){ if(hdbRow(o.db)&&typeof cusDbGo==='function'){ cusDbGo(o.db); return; } if(typeof cshOpen==='function')cshOpen('',o.db); return; }
+    if(!cid){ if((hdbRow(o.db)||!hdbReady())&&typeof cusDbGo==='function'){ cusDbGo(o.db); return; } if(typeof cshOpen==='function')cshOpen('',o.db); return; }
   }
   if(!cid)return;
   try{ from=(typeof currentTab==='function')?(currentTab()||''):''; }catch(e){ from=''; }
@@ -86385,7 +86394,10 @@ function osBackToList(){
      「🪪 이분 창 열기」 로 여기 옵니다. */
 function cusDbGo(dbid){
   var r=hdbRow(dbid),from='';
-  if(!r)return false;
+  /* 🪪 판 X1206 — 줄이 「없다」 고 읽었을 때만 물러섭니다. 아직 <b>모를 때</b>는 창을 엽니다 —
+     cusDbHtml 이 「아직 명단을 못 읽었습니다」 라고 제 입으로 말하고(1번), 줄이 오면 arLoad 가 채워 줍니다.
+     ★ 「없다」 와 「아직 모른다」 를 가르는 자는 hdbReady 하나입니다 (5번). */
+  if(!r&&hdbReady())return false;
   try{ from=(typeof currentTab==='function')?(currentTab()||''):''; }catch(e){ from=''; }
   if(from==='clients'&&(OSC.view==='detail'||OSC.view==='dbwin')&&CUS_WIN.from)from=CUS_WIN.from;
   try{ if(typeof cshClose==='function'&&document.getElementById('cshSheet'))cshClose(); }catch(e0){}
