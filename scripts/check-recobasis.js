@@ -1,4 +1,4 @@
-/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170 · X1180 · X1202
+/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170 · X1180 · X1202 · X1208
    사장님 말씀 2026-12-24 「매번 상품 조합을 이 기준으로 할 수 있는 프로그램을 만들어서 넣을거야. 우리만의 기준을 세우고 상품 조합과 그 근거를 정확히 준비할수 있는 프로그램
    · 약관상 유리한 부분들을 발췌 불리한 부분은 왜 불리한지 유리한건 왜 유리한지」 → 「응 그 방식으로 보험추천에 넣어줘」(약관 지면 사진은 빼고 짧은 문장과 쪽수만)
 
@@ -15,6 +15,7 @@
      [11] 시뮬레이션 금액도 고친다 — 1년 안 · 1년 뒤 · 90일 안, 비우면 「설계서로 확인」, 팀원 화면까지 · 추천 상품은 안 바뀐다 (「시뮬레이션 금액도 내가 수정할수 있게 해줘」)
      [12] 비어 있던 금액은 약관에서 찾은 만큼만 — 출처 쪽수를 적고, 가입금액을 모르는 것은 비워 둔다 (「비어 있는 금액 약관에서 찾아줘」)
      [13] 설계 기준 — 최소 금액 · 보험료 상한 · 예외 확인을 단장이 정하고 「전체 팀원에게 고정」 하면 팀원 화면에 그대로 선다 · 상황별 값이 먼저 · 다른 탭에서 고치던 것은 안 보낸다 (「기준은 내가 설정해서 고정값 누르면 전체 팀원에게 고정되도록해, 각 고객의 상황별로 내가 수정해볼게」)
+     [14] 진단비가 기준보다 모자라면 저절로 알린다 — 지금 있는 보험 + 새로 설계한 금액 · 모르는 금액은 0 으로 치지 않는다 · 좁은 진단은 빼고 센다 · 다른 고객이면 비운다 (「진단비가 기준보다 모자르면 자동으로 알려줘」)
      [7] 고객 화면과 종이(⌘P)에는 근거서가 안 나간다 · 폰에서 옆으로 안 넘친다 · 나이를 모르면 안 만든다 · 자녀는 안 만든다
    node scripts/check-recobasis.js */
 'use strict';
@@ -161,6 +162,21 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       for (const w of [1360, 390]) { const m = await open('/app.html?member#' + encodeURIComponent(v), w); await m.r.click('#vwB'); const t = await m.f.textContent('#std'); is(/5,000만원 이상/.test(t) && /8%까지/.test(t) && await m.f.evaluate(() => document.getElementById('sb').hidden && document.getElementById('edit').hidden && document.documentElement.scrollWidth <= innerWidth), '팀원 화면(' + w + ') — 같은 값이 서고 고치기는 없고 안 넘친다');
         await m.f.click('[data-st=tight]'); is(/5%까지/.test(await m.f.textContent('#std')), '팀원이 상황을 눌러도 상황별 값이 선다'); await m.p.close(); }
       const e = await open('/app.html?member'); await e.r.click('#vwB'); is(await e.f.evaluate(() => document.getElementById('std').hidden), '정한 것이 없으면 팀원에게는 안 보인다'); await e.p.close(); }
+    console.log('\n[14] 진단비가 기준보다 모자라면 저절로 알린다');
+    for (const w of [1360, 390]) { const { p, r, f } = await open('/app.html?member#' + encodeURIComponent(JSON.stringify({ v: 1, std: { all: { c: 5000, b: 2000, h: 2000 }, who: '지점장님', by: { fam: { c: 7000 } } } })), w);
+      const row = k => f.textContent('[data-lk="' + k + '"] .lkr'), top = () => f.evaluate(() => { const e = document.getElementById('lkA'); return e.hidden ? '' : e.textContent; }), put = async (a, v) => { await f.fill(a, v); await f.press(a, 'Tab'); await p.waitForTimeout(120); }, bar = () => r.textContent('#bsGo'), sh = () => f.textContent('#sheetB .rd');
+      const age = async v => { await r.evaluate(v => { const a = document.getElementById('age'); a.value = v; a.dispatchEvent(new Event('input', { bubbles: true })); }, v); await p.waitForTimeout(120); };
+      const load = async L => { await r.evaluate(L => { document.getElementById('txt').value = L; document.getElementById('parse').click(); }, L); await p.waitForTimeout(150); };
+      await r.click('#vwB'); is((await top()) === '' && /넣어 주세요/.test(await row('c')) && /필요해요: 암, 뇌, 심장/.test(await sh()) && !/모자라요/.test(await bar()), w + ' — 지금 보험을 모르면 모자란다고 하지 않고 물어본다');
+      await load('암진단비 3,000만원\n뇌혈관질환진단비 1,000만원\n뇌졸중진단비 2,000만원');
+      is(/암 2,000만원, 뇌 1,000만원, 심장 2,000만원/.test(await top()) && /지점장님 확인/.test(await top()), '보장분석을 읽으면 누르지 않아도 모자란 금액이 선다'); is(/뇌졸중이나 뇌출혈만 되는 2,000만원은 빼고/.test(await row('b')), '좁은 진단은 빼고 셌다고 적는다');
+      is(/모자라요: 암 2,000만원/.test(await sh()) && !(await f.$('#sheetB .rd.ok')) && /모자라요: 암 2,000만원/.test(await bar()) && /확인: 진단비가/.test(await f.evaluate(() => BASIS._t.sheetText())), '근거서 · 복사한 글 · 보험추천 첫 화면이 같은 말을 한다');
+      await put('[data-nw=c]', '1,500만원'); is(/500만원 모자라요$/.test(await row('c')) && /암 500만원/.test(await bar()), '새로 설계한 금액을 더해 다시 센다'); await put('[data-nw=c]', '2000'); is(/채웠어요/.test(await row('c')) && !/암/.test((await top()).split('뇌')[0].split(':')[1]), '기준과 똑같으면 채운 것'); await put('[data-nw=c]', '-5'); is((await f.inputValue('[data-nw=c]')) === '2,000' && /숫자로/.test(await f.textContent('#lkE')), '엉뚱한 값은 안 받는다');
+      await f.click('[data-st=fam]'); is(/2,000만원 모자라요/.test(await row('c')), '상황별 기준이 서면 그 기준으로'); await f.click('[data-st=fam]');
+      await put('[data-cv=b]', '2000'); is((await r.evaluate(() => APEX_RECO.S.edit.brain)) === 2000 && /채웠어요/.test(await row('b')), '여기서 고친 지금 금액은 설계사 보기 칸과 한 값'); await put('[data-nw=h]', '2500'); is((await top()) === '' && !/모자라요/.test(await sh()) && !/모자라요/.test(await bar()), '다 채우면 알림이 사라진다');
+      is(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '옆으로 안 넘친다'); await age('55'); is(await f.evaluate(() => !Object.keys(BASIS._t.S.nw).length), '나이가 바뀌면(다른 고객) 새로 적은 금액을 비운다');
+      await put('[data-nw=h]', '2500'); await load('암진단비 5,000만원'); is(await f.evaluate(() => !Object.keys(BASIS._t.S.nw).length) && /채웠어요/.test(await row('c')) && /2,000만원 모자라요/.test(await row('h')), '다른 보장분석을 읽어도 비운다'); await p.close(); }
+    { const { p, r, f } = await open('/insight-reco.html?from=ba&age=45&sex=F&gap=cdiag:3000'); await f.evaluate(() => { const T = BASIS._t; T.CFG.std.all.c = 5000; }); await r.evaluate(() => APEX_RECO.render()); await p.waitForTimeout(150); is(await f.evaluate(() => BASIS._t.lack()[0].st) === 'ask', '뺀 만큼 추천에서는 뺀 금액을 지금 보험으로 치지 않는다'); await f.evaluate(() => { const e = document.querySelector('[data-cv=c]'); e.value = '4000'; e.dispatchEvent(new Event('change', { bubbles: true })); }); is(await f.evaluate(() => BASIS._t.lack()[0].g) === 1000 && await r.evaluate(() => APEX_RECO.S.edit.cdiag == null), '적은 금액이 뺀 만큼 칸에 섞이지 않는다'); await p.close(); }
     console.log('\n[12] 비어 있던 금액은 약관에서');
     { const { p, r, f } = await open('/app.html?admin', 390, 844); await r.click('#vwB'); await f.evaluate(() => { BASIS._t.S.ret = 60; });
       const run = (m, i, id) => f.evaluate(([m, i, id]) => { const T = BASIS._t, o = T.S.when, z = {}; for (const w of ['d90', 'y1', 'after']) { T.S.when = w; const l = T.run(T.SIM.find(y => y.k === m), () => id, [i]).L[0]; z[w] = [l.v, l.tg]; } T.S.when = o; return z; }, [m, i, id]);
