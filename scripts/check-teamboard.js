@@ -114,6 +114,9 @@ function fake(meId) {
 const tick = () => new Promise(r => setImmediate(r));
 (async () => {
   const F = fake('L1');
+  is(F.w.Date.now() === NOW && new F.w.Date().getTime() === NOW,
+     '★ 상자 안 시계가 NOW 로 못 박혀 있다 — 마음대로 빼면 날짜만 지나도 빨간불입니다 (8번)',
+     new Date(F.w.Date.now()).toISOString() + ' ≠ ' + new Date(NOW).toISOString());
   is(F.w.TBD.can() === true, '팀장은 열 수 있음');
   F.w.TBD.open();
   for (let i = 0; i < 6; i++) await tick();
