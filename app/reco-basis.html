@@ -104,7 +104,7 @@ body{font:400 14px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSy
 .simn{background:var(--op);color:var(--o);font-weight:700;font-size:13.5px;border-radius:10px;padding:8px 12px;margin:0 0 10px}
 @media(max-width:600px){#sets{grid-template-columns:minmax(0,1fr)}.st1[aria-pressed=false] .sl{display:none}}
 .sbx .sbh{display:flex}.sbx .sbb{display:flex}.sbx .sbl{display:inline-block}
-.am{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-top:1px solid var(--l)}.am b{font-size:15px}.am b i{font-style:normal;font-weight:500;color:var(--s)}.amy{font-size:13px;color:var(--b);font-weight:700}.a3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px}.a3 label{font-size:13.5px;color:var(--s)}.a3 input{width:100%;margin-top:4px;box-sizing:border-box;text-align:right}
+.am{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-top:1px solid var(--l)}.am b{font-size:15px}.am b i{font-style:normal;font-weight:500;color:var(--s)}.ams{grid-column:1/-1;margin:0;font-size:13.5px;color:var(--s);line-height:1.5}.amy{font-size:13px;color:var(--b);font-weight:700}.a3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px}.a3 label{font-size:13.5px;color:var(--s)}.a3 input{width:100%;margin-top:4px;box-sizing:border-box;text-align:right}
 </style></head><body>
 <p class="adv">설계사용이에요. 여러 회사를 견준 자료라 고객에게 보여 주거나 보내지 않아요.</p>
 <p id="no">보험추천 화면에서 열어 주세요.</p>
@@ -429,10 +429,32 @@ const SIM=[{k:'stomach',n:'위암',d:'위암 진단을 받고, 그해 비급여 
  {k:'surg',n:'수술',d:'질병 4종 수술을 두 번 받았을 때',at:[3]},
  {k:'care',n:'간병 30일',d:'일반병원에 입원해 30일 동안 간병인을 썼을 때',at:[2]}];
 /* ② 허혈성 진단비 — 상품 자료에 금액이 적힌 것만 [첫해, 그 뒤] */
-const HEART={nh5:[1500,3000],kb05:[null,3000]},EARLY=new Set(['dbh','kbs','kb05','kb51']);
+const HEART={nh5:[1500,3000]},EARLY=new Set(['dbh','kbs','kb05','kb51']);
 const hsick=()=>['med','lite','hxc','hxb'].some(k=>S.on[k]);
+/* 약관에서 찾은 금액 = 예시 가입금액 × 약관 지급 비율. [금액(없으면 null), 출처, 시뮬레이션에 붙일 짧은 말(때마다 다르면 {d90,y1,after})] */
+const AS={
+'stomach:1:nh1040':[[2000,2000],'소식지 예시 가입금액 2천만원. 약관 p.288(2-7 제1조): 90일이 지나면 100%, 첫해 감액이 없어요.','예시 2천만원 기준'],
+'breast:1:nh1040':[[2000,2000],'소식지 예시 가입금액 2천만원. 약관 p.288~289: 유방암도 암에 들어가고 90일이 지나면 100%예요.','예시 2천만원 기준'],
+'stent:1:nh1040':[[2000,2000],'소식지 예시 허혈성 2천만원. 약관 p.347(2-24 제1조): 첫해 감액이 없어요.','예시 2천만원 기준'],
+'breast:1:kb05':[[5000,5000],'남녀특정암Ⅱ 5천만원. 약관 p.218 제1조: 첫해에도 100%예요.',''],
+'stent:1:kb05':[[1500,3000,300],'허혈성 3천만원. 약관 p.349(진단Ⅲ): 180일 미만 10%, 1년 미만 50%. 진단Ⅱ(p.351)는 10%가 90일까지예요.',{y1:'진단Ⅲ이면 180일 전에는 300만원'}],
+'stomach:1:kb51':[[500,1000],'소식지 예시 암 1천만원. 약관 p.175(암진단Ⅱ): 1년 미만 50%.','예시 1천만원 기준'],
+'breast:1:kb51':[[500,1000],'소식지 예시 남녀특정암 1천만원. 약관 p.188(남녀특정암진단Ⅱ): 1년 미만 50%.','예시 1천만원 기준'],
+'stent:1:kb51':[[500,1000,100],'소식지 예시 허혈성 1천만원. 약관 p.349(진단Ⅲ): 180일 미만 10%, 1년 미만 50%. 진단Ⅱ(p.351)는 10%가 90일까지예요.',{d90:'예시 1천만원 기준',y1:'예시 1천만원 기준, 진단Ⅲ이면 180일 전에는 100만원',after:'예시 1천만원 기준'}],
+'stomach:1:hww':[null,'암 4천에 통합암 한 칸 1천만원. 약관 p.207~208, p.213: 첫해에 1·2종은 100%(5,000만원), 3·4·5종은 50%(2,500만원)예요.',{y1:'1·2종 5,000만원, 3·4·5종 2,500만원'}],
+'breast:1:hww':[[null,5000],'암 4천에 통합암 유방암 칸 1천만원. 약관 p.207~208, p.213: 첫해에 1·2종은 100%(5,000만원), 3·4·5종은 50%(2,500만원)예요.',{y1:'1·2종 5,000만원, 3·4·5종 2,500만원'}],
+'stent:1:hww':[null,'지금 제안서에 적힌 것은 암 진단비뿐이에요. 허혈성 진단비를 넣어 설계하면 그 금액을 적어요.','허혈성 진단비를 넣었는지 봐요'],
+'breast:1:nh5':[null,'이 상품 약관을 아직 못 구했어요. 제안서의 암 1억에 유방암이 들어가는지 확인하고 적어요.','약관을 아직 못 구했어요'],
+'surg:3:mzs':[[1250,1250],'4종 500만원. 약관 p.649: 1회 100%, 2회 150%. 약관 앞쪽 감액 표(p.17~23)에 이 특약이 없어 첫해에도 같아요.',''],
+'surg:3:hws':[null,'약관 p.417: 수술 1회마다 종별 가입금액을 줘요. 약관에는 비율만 있고 금액이 없어요. 4종 가입금액의 두 배를 적어요.','4종 가입금액 × 2회'],
+'surg:3:kbs':[null,'약관 p.586: 종이 아니라 병 이름으로 정해져요. 1년 뒤 1회에 15대 2천, 23대 5백, 22대 2백, 49대 60만원이고 90일 미만 10%, 1년 미만 50%예요.','병 이름에 따라 달라요'],
+'careh:2:mzc':[[7.5,7.5],'하루 15만원. 약관 p.235: 7만원 미만에 8시간도 안 되면 50%. 약관 앞쪽 감액 표(p.17~23)에 이 특약이 없어 첫해에도 같아요.',''],
+'care:2:mzc':[[15,15],'하루 15만원. 약관 p.235: 7만원 이상이거나 8시간 이상이면 100%. 약관 앞쪽 감액 표(p.17~23)에 이 특약이 없어 첫해에도 같아요.',''],
+'careh:2:nhc':[null,'이 상품 약관을 아직 못 구했어요. 첫해 금액은 설계서로 확인해요.',{d90:'약관을 아직 못 구했어요',y1:'약관을 아직 못 구했어요'}],
+'care:2:nhc':[null,'이 상품 약관을 아직 못 구했어요. 첫해 금액은 설계서로 확인해요.',{d90:'약관을 아직 못 구했어요',y1:'약관을 아직 못 구했어요'}],
+'stent:5:dbh':[[2000,4000,200],'1회 2천, 2회 2천만원. 약관 p.808과 p.812: 90일 미만 5%, 1년 미만 50%.','']};
 /* 처음 금액 — 간병은 하루 금액. stomachs = 한화생명 간편가입형, careh = 가족과 반나절씩 */
-function amt0(k,i,id){if(!PD[id]||id.startsWith('s:'))return[null,null];
+function amt0(k,i,id){if(!PD[id]||id.startsWith('s:'))return[null,null];const f=AS[k+':'+i+':'+id];if(f&&f[0])return f[0];
  if(k==='stomach'&&i===0)return id==='hlife'?[5000,5000]:PM[id]||[null,null];if(k==='stomachs')return PM[id]||[null,null];
  if(k==='breast'&&i===1)return[null,null];
  if(k==='stent'&&i===1)return HEART[id]||[null,null];
@@ -442,9 +464,11 @@ const aKey=(sc,id)=>sc==='care'&&!S.on.full?'careh':sc==='stomach'&&id==='hlife'
 /* [1년 안, 1년 뒤, 90일 안] — 팀이 넣은 금액이 있으면 그것 */
 const amtOf=(k,i,id)=>{const a=CFG.amt[k+':'+i+':'+id]||amt0(k,i,id);return[a[0],a[1],a.length>2?a[2]:EARLY.has(id)?null:a[0]];};
 function amt(sc,i,id){const a=amtOf(aKey(sc,id),i,id);return sc==='care'?a.map(v=>v==null?null:Math.round(v*30)):a;}
+/* 시뮬레이션 줄에 붙일 말 — 팀이 넣은 금액에는 안 붙는다. 은퇴 뒤는 1년 뒤와 같다 */
+const tagOf=(key,w)=>{const f=AS[key];return !f||CFG.amt[key]?'':typeof f[2]==='string'?f[2]:f[2][w==='ret'?'after':w]||'';};
 const seen=()=>SIM.filter(x=>!x.sex||x.sex===S.sex);
 function run(s,p,need){let sum=0,q=0,rn=0;const L=[];need.filter(i=>s.at.includes(i)).sort().forEach(i=>{const id=p(i),a=amt(s.k,i,id),w=S.when;let v=w==='d90'?(s.ca?0:a[2]):w==='y1'?a[0]:a[1];const re=w==='ret'&&PD[id].kind==='renew'&&S.age+termOf(id)<=S.ret;
-  if(v==null)q++;else{sum+=v;if(re)rn+=v;}L.push({i,id,v,re,my:!!CFG.amt[aKey(s.k,id)+':'+i+':'+id]&&!(w==='d90'&&s.ca)});});return{sum,q,rn,L};}
+  if(v==null)q++;else{sum+=v;if(re)rn+=v;}L.push({i,id,v,re,tg:w==='d90'&&s.ca?'':tagOf(aKey(s.k,id)+':'+i+':'+id,w),my:!!CFG.amt[aKey(s.k,id)+':'+i+':'+id]&&!(w==='d90'&&s.ca)});});return{sum,q,rn,L};}
 function sim(){const V=seen(),s=V.find(x=>x.k===S.sim)||V[0],W=WHEN.filter(x=>x[0]!=='ret'||S.ret>S.age+1);if(!W.some(x=>x[0]===S.when))S.when='after';
  const btn=(a,k,c)=>a.map(x=>'<button data-'+k+'="'+x[0]+'" aria-pressed="'+(x[0]===c)+'">'+x[1]+'</button>').join('');
  $('#simS').innerHTML=btn(V.map(x=>[x.k,x.n]),'sim',s.k);$('#simW').innerHTML=btn(W,'when',S.when);
@@ -453,12 +477,12 @@ function sim(){const V=seen(),s=V.find(x=>x.k===S.sim)||V[0],W=WHEN.filter(x=>x[
  const mx=Math.max(1,...A.map(x=>x.sum));
  $('#simD').textContent=s.d+(s.k==='care'?(S.on.full?' (하루 종일)':' (가족과 반나절씩)'):'')+'. '+(S.when==='d90'?'가입하고 90일이 안 됐을 때예요.':S.when==='y1'?'90일은 지났고 1년은 안 됐을 때예요.':S.when==='ret'?S.ret+'세 뒤에도 보장이 이어질 때예요.':'가입하고 1년이 지났을 때예요.');
  $('#simB').innerHTML=A.map(x=>{const on=n?!x.k:x.k===me,mo=S.inc>0&&x.sum>0?(x.sum/S.inc):0;
-  return '<'+(x.k?'button data-set="'+x.k+'"':'div')+' class="sbx'+(on?' on':'')+'"><span class="sbh"><b>'+esc(x.n)+'</b><strong>'+(x.L.length?x.sum||!x.q?won(x.sum)+(x.sum?'원':''):'확인 필요':'이 칸이 없어요')+'</strong></span>'+(x.sum?'<span class="sbb" aria-hidden="true">'+x.L.filter(l=>l.v).map((l,j)=>'<i class="bs'+j+'" style="width:'+(l.v/mx*100).toFixed(1)+'%"></i>').join('')+'</span>':'')+x.L.map(l=>'<span class="sbl">'+K6(l.i)+' <em>'+(l.v==null?'설계서로 확인':l.v===0?'아직 안 나와요':won(l.v)+'원')+(l.re?' (갱신을 이어 갔을 때만)':'')+(l.my?' · 팀이 넣은 금액':'')+'</em></span>').join('')+
+  return '<'+(x.k?'button data-set="'+x.k+'"':'div')+' class="sbx'+(on?' on':'')+'"><span class="sbh"><b>'+esc(x.n)+'</b><strong>'+(x.L.length?x.sum||!x.q?won(x.sum)+(x.sum?'원':''):'확인 필요':'이 칸이 없어요')+'</strong></span>'+(x.sum?'<span class="sbb" aria-hidden="true">'+x.L.filter(l=>l.v).map((l,j)=>'<i class="bs'+j+'" style="width:'+(l.v/mx*100).toFixed(1)+'%"></i>').join('')+'</span>':'')+x.L.map(l=>'<span class="sbl">'+K6(l.i)+' <em>'+(l.v==null?'설계서로 확인':l.v===0?'아직 안 나와요':won(l.v)+'원')+(l.re?' (갱신을 이어 갔을 때만)':'')+(l.my?' · 팀이 넣은 금액':'')+(l.tg?' · '+l.tg:'')+'</em></span>').join('')+
   (x.rn?'<span class="sbl wn">갱신을 안 하면 '+(x.sum-x.rn?won(x.sum-x.rn)+'원':'0원')+'이에요</span>':'')+(x.q&&x.sum?'<span class="sbl wn">확인할 '+x.q+'칸은 더하지 않았어요</span>':'')+(mo?'<span class="sbl">월 소득으로 '+(mo<1?'한 달이 안 돼요':'약 '+Math.floor(mo)+'달치예요')+'</span>':'')+'</'+(x.k?'button':'div')+'>';}).join('');}
 /* 기준 고치기 → 시뮬레이션 금액 */
 const AC=['1년 안','1년 뒤','90일 안'],aShow=v=>v==null?'':v.toLocaleString('ko-KR');
 function aRow(k,i,id,tag,ca){const key=k+':'+i+':'+id,v=amtOf(k,i,id);
- return '<div class="am" data-ak="'+key+'"><b>'+nm(id)+(tag?' <i>'+tag+'</i>':'')+'</b><span class="amy"'+(CFG.amt[key]?'':' hidden')+'>고침</span><div class="a3">'+(ca?[0,1]:[2,0,1]).map(c=>'<label>'+AC[c]+'<input inputmode="decimal" autocomplete="off" data-f="am:'+c+':'+key+'" value="'+aShow(v[c])+'" placeholder="확인 필요" aria-label="'+nm(id)+(tag?' '+tag:'')+' '+AC[c]+' 금액(만원)"></label>').join('')+'</div></div>';}
+ return '<div class="am" data-ak="'+key+'"><b>'+nm(id)+(tag?' <i>'+tag+'</i>':'')+'</b><span class="amy"'+(CFG.amt[key]?'':' hidden')+'>고침</span><div class="a3">'+(ca?[0,1]:[2,0,1]).map(c=>'<label>'+AC[c]+'<input inputmode="decimal" autocomplete="off" data-f="am:'+c+':'+key+'" value="'+aShow(v[c])+'" placeholder="확인 필요" aria-label="'+nm(id)+(tag?' '+tag:'')+' '+AC[c]+' 금액(만원)"></label>').join('')+'</div>'+(AS[key]?'<p class="ams">'+AS[key][1]+'</p>':'')+'</div>';}
 const aHas=k=>Object.keys(CFG.amt).filter(x=>{const q=x.split(':')[0];return q===k||(k==='care'&&q==='careh')||(k==='stomach'&&q==='stomachs');});
 function editAmt(){const s=SIM.find(x=>x.k===E.sc)||SIM[0],n=aHas(s.k).length,care=s.k==='care';
  const box=(k,t)=>s.at.map(i=>'<div class="ei"><h4>'+K6(i)+(t?' · '+t:'')+'</h4>'+PL[i].ps.map(id=>s.k==='stomach'&&i===0&&id==='hlife'?aRow('stomach',i,id,'일반·건강가입형',1)+aRow('stomachs',i,id,'간편가입형',1):aRow(k,i,id,'',s.ca)).join('')+'</div>').join('');
