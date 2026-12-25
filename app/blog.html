@@ -127,6 +127,7 @@ tr.late>td{background:#FFF7E6}
 .body h2{font-size:var(--t3);margin:20px 0 8px;font-weight:800;border-left:4px solid var(--brand);padding-left:9px}
 .body h3{font-size:var(--t4);margin:16px 0 6px;font-weight:800}
 .body p{margin:9px 0}
+.body.phone{max-width:360px;margin:0 auto;padding:14px 12px;font-size:15px;box-shadow:0 0 0 6px #EEF1F4}
 .body table{margin:10px 0;font-size:var(--t6)}
 .body th,.body td{border:1px solid var(--line)}
 .body blockquote{margin:10px 0;padding:9px 13px;background:var(--soft);border-left:4px solid var(--brand);color:var(--sub)}
@@ -725,6 +726,13 @@ function setMix(k){ if(!MIXES[k]) return; S.mix=k; save(); paint();
 const WKEY = 'apex_intro_guest';
 function whoGet(){ try{ return JSON.parse(localStorage.getItem(WKEY)||'null')||{}; }catch(e){ return {}; } }
 function whoHas(){ const w=whoGet(); return !!(w.name||w.org); }
+/* 💬 소통 채널 — 판 X1196 · 세미나 심화 「소통 채널」. 글 끝에 붙일 주소를 <b>한 번</b> 적어 두시면 글마다 붙습니다.
+   ★ 글쓴이 칸(WKEY)에 안 넣고 <b>제 칸</b>을 씁니다 — WKEY 는 앱(APEX)의 「내 소개」 와 같은 칸이라
+     앱이 저장할 때 통째로 덮어 이 값이 말없이 사라질 수 있습니다 (5번 · 1번).
+   ★ 안 적으시면 <b>아무것도 안 붙입니다</b> — 없는 주소를 만들지 않습니다 (1번). */
+const CHKEY='apex_blog_ch';
+function chGet(){ try{ const v=JSON.parse(localStorage.getItem(CHKEY)||'null')||{}; return v.url?v:null; }catch(e){ return null; } }
+function chLine(){ const c=chGet(); return c?('💬 '+(c.name||'문의')+' — '+c.url):''; }
 function whoLine(){ const w=whoGet();
   return [w.org, w.name ? (w.name+(w.title?' '+w.title:'')) : ''].filter(Boolean).join(' · '); }
 let WHO_OPEN=false;
@@ -745,19 +753,31 @@ function whoBox(){
     '</div>'+
     '<div style="margin-bottom:9px"><label>한 줄 소개 <span style="color:var(--sub)">(글 끝에 들어갑니다 · 비워 두셔도 됩니다)</span></label>'+
     '<input id="w_bio" placeholder="예: 증권을 한 장으로 읽어 드리는 일을 합니다. 안 바꿔도 되면 그렇게 말씀드립니다." value="'+esc(w.bio||'')+'"></div>'+
+    (function(){ const c=chGet()||{};
+      return '<div class="row" style="margin-bottom:9px">'+
+        '<div style="flex:1;min-width:120px"><label>💬 소통 채널 이름 <span style="color:var(--sub)">(글 끝에 붙습니다)</span></label>'+
+          '<input id="w_chn" placeholder="예: 카카오채널 · 오픈채팅 · 네이버폼 · 톡톡 · 리틀리" value="'+esc(c.name||'')+'"></div>'+
+        '<div style="flex:2;min-width:200px"><label>주소 <span style="color:var(--sub)">(https:// 로 · 비워 두시면 안 붙습니다)</span></label>'+
+          '<input id="w_chu" placeholder="https://" value="'+esc(c.url||'')+'"></div>'+
+      '</div>'; })()+
     '<div class="row"><button class="p" onclick="whoSave()">저장</button>'+
     '<button onclick="whoClear()">지우기</button></div>'+
     '<div class="note">이 브라우저에만 저장됩니다. 앱(APEX)의 「내 소개」와 <b>같은 칸</b>을 씁니다 — 한쪽에 넣으면 양쪽에서 쓰입니다. '+
     '<b>고객 실명은 적지 마십시오</b> — 여기는 글쓴이(사장님) 자리입니다.</div>';
 }
 function whoSave(){
+  /* 채널을 <b>먼저</b> 담는다 — 이름을 안 적으셨다고 채널까지 버리면 적으신 것이 말없이 사라진다 */
+  const chu=(($('w_chu')||{}).value||'').trim(), chn=(($('w_chn')||{}).value||'').trim();
+  if(chu && !/^https:\/\/[^\s]+\.[^\s]+$/.test(chu)){ toast('채널 주소는 https:// 로 시작하는 주소로 적어 주세요.'); return; }
+  try{ if(chu) localStorage.setItem(CHKEY,JSON.stringify({ name:chn, url:chu, at:Date.now() }));
+       else localStorage.removeItem(CHKEY); }catch(e){}
   const v={ org:($('w_org').value||'').trim(), name:($('w_name').value||'').trim(),
             title:($('w_title').value||'').trim(), bio:($('w_bio').value||'').trim(), at:Date.now() };
   if(!v.org&&!v.name){ toast('소속이나 이름 중 하나는 적어 주세요.'); return; }
   try{ localStorage.setItem(WKEY,JSON.stringify(v)); }catch(e){ toast('저장하지 못했습니다.'); return; }
   WHO_OPEN=true; paint(); toast('글쓴이를 저장했습니다.');
 }
-function whoClear(){ try{ localStorage.removeItem(WKEY); }catch(e){}
+function whoClear(){ try{ localStorage.removeItem(WKEY); localStorage.removeItem(CHKEY); }catch(e){}
   WHO_OPEN=true; paint(); toast('지웠습니다 — 이제 아무 데도 이름이 안 들어갑니다.'); }
 
 /* ══════════ 준법 문구 ══════════
@@ -956,6 +976,13 @@ function userPrompt(row){
       '[근거] 에 그 일이 적혀 있을 때만 쓴다 (절대 규칙 1·5).\n'+
     '· <b>결론 — 요약하고 움직이게 한다.</b> 마지막 소제목에서 <b>앞의 소제목들을 한 줄씩</b> 되짚고, '+
       '독자가 <b>오늘 할 수 있는 한 가지</b>로 닫는다. 「상담 받으세요」 로 닫지 않는다 — 혼자 할 수 있는 것을 먼저 주고, 막히면 부르시라고 한 줄 덧붙인다.\n'+
+    /* 📱 판 X1196 — 세미나 12 · 13 · 16 (단락 나누기 · 굵게 · 모바일). 숫자는 SHAPE 한 곳에서 읽는다 —
+       주문서와 ③ 올리기 눈금이 다른 수를 말하면 한 화면이 두 답을 한다 (5번 · 0-1번). */
+    '\n[폰에서 읽히게 — <b>문단 · 굵게</b>]\n'+
+    '· <b>한 문단은 폰에서 '+SHAPE.paraLines+'줄 안쪽</b>으로 끊는다(폰 한 줄은 '+SHAPE.phoneCh+'자 안팎). 글 벽을 만들지 않는다 — 대부분 폰으로 읽는다.\n'+
+    '· 문단은 이럴 때 나눈다 — ① 흐름이 바뀔 때 ② 새 근거를 꺼낼 때 ③ 읽는 사람이 숨을 고를 때.\n'+
+    '· <b>굵게(**…**)는 문단마다 한두 군데</b>, 핵심 낱말이나 짧은 구문에만 쓴다. <b>문장 전체를 굵게 하지 않는다.</b> '+
+      '글 전체에서 굵은 글자가 '+SHAPE.boldLo+'~'+SHAPE.boldHi+'% 안팎이 되게 한다.\n'+
     '\n[읽고 나서 「여긴 다르구나」 싶게 — 이것이 분량보다 중요하다]\n'+
     '· <b>첫 세 줄에 장면을 놓는다.</b> 「많은 분들이 궁금해하십니다」 같은 무른 도입은 실패다. 독자가 겪은 <b>구체적인 순간</b>으로 연다.\n'+
     '· <b>남들이 안 하는 말을 한 번은 한다.</b> 「이럴 땐 안 하셔도 됩니다」 「저희가 못 하는 것은 이것입니다」 처럼, 파는 쪽에 불리한 말을 정직하게 적는다. 이 한 대목이 신뢰를 만든다.\n'+
@@ -977,7 +1004,9 @@ function userPrompt(row){
         '답에 <b>[근거] 에 없는 숫자·한도·나이·개월 수를 적지 않는다</b> (절대 규칙 1·2번) — 모르면 [[확인 필요: …]] 로 비운다. '+
         '세금 이야기에는 「요건 충족 시」, 보험료·보장에는 「심사 결과에 따릅니다」 를 빼지 않는다.\n'
       : '')+
-    '<b>「> 」 로 시작하는 강조 한 줄을 반드시 하나</b> 넣는다 — 그 줄이 캡처해 가는 카드가 된다. 10~90자로, 그 글에서 가장 남길 만한 말로 쓴다.\n'+
+    '<b>「> 」 로 시작하는 강조 한 줄을 반드시 하나</b> 넣는다 — 그 줄이 캡처해 가는 카드가 된다. 10~90자로, 그 글에서 가장 남길 만한 말로 쓴다. '+
+      /* 판 X1196 — 세미나 18 「인용구 → 사진 → 부연설명」. 인용과 사진이 따로 놀던 자리다 */
+      '그 줄 <b>바로 아래에 [사진: …] 자리 하나</b>, 그 아래 문단에서 <b>왜 그 말인지 풀어 쓴다</b> — 인용구 → 사진 → 부연설명 차례다.\n'+
     '\n[핵심 낱말]\n'+
     '제목에 둔 <b>핵심 낱말 하나</b>를 정하고, 본문에서 그 말을 <b>자연스럽게 되풀이</b>한다 — 같은 뜻의 다른 말로 자꾸 바꾸지 않는다. '+
     '⚠ <b>횟수를 채우려고 억지로 끼워 넣지 않는다</b> — 읽다가 나가는 글이 되면 숫자를 채워도 진 것이다. '+
@@ -990,7 +1019,7 @@ function userPrompt(row){
     '⚠ 사진으로 때울 수 있다고 <b>글을 줄이지 않는다</b>.\n'+
     '[쓸 수 있는 그림] 에 적힌 <b>그림마다 하나씩, 빠짐없이</b> [이미지: 그림 이름 | alt: 대체텍스트] 자리표시를 본문에 넣는다. '+
     '하나라도 빠뜨리면 우리가 만들어 둔 그 카드는 <b>글에 못 들어간다</b> — 자리가 없으면 넣을 데가 없다.\n'+
-    '## 해시태그\n10개(대형+롱테일)\n## 메타 설명\n2줄\n## 이 글이 딛고 선 것\n위 [근거] 를 그대로 옮겨 적는다.\n\n'+
+    '## 해시태그\n'+SHAPE.tags+'개 안팎(대형+롱테일) — <b>맨 앞 태그는 위 핵심 낱말</b>로 둔다\n## 메타 설명\n2줄\n## 이 글이 딛고 선 것\n위 [근거] 를 그대로 옮겨 적는다.\n\n'+
     '길이가 모자라 끊기더라도 마지막 「## 이 글이 딛고 선 것」 까지 반드시 끝맺는다.';
 }
 /* ══════════ 자동 심의 ══════════
@@ -1347,6 +1376,8 @@ function packText(i){
   }
   /* 글쓴이 — 준법 문구보다 <b>앞</b>에, 적어 두신 것이 있을 때만.
      안 적으셨으면 이 칸 자체를 안 만든다 — 빈 「글쓴이」 가 나가면 더 이상하다. */
+  const ch=chLine();
+  if(ch) tail='\n\n'+ch+tail;
   if(whoHas()){
     const w=whoGet();
     tail='\n\n## 글쓴이\n**'+whoLine()+'**'+(w.bio?('\n'+w.bio):'')+tail;
@@ -1567,6 +1598,8 @@ function paintToday(){
         late.slice(0,3).map(x=>esc(x.r.when)+' '+KINDS[x.r.kind].ic).join(' · ')+
         (late.length>3?' 외':'')+'. 아래 표에서 <b>노란 줄</b>입니다. 몰아 쓰지 마시고 오늘 것부터 하세요.</div>'
       : '')+
+    /* 판 X1196 — 세미나 메모 17 「출근시간에 가장 많이 유입」. 올리기 전일 때만 — 올리신 뒤엔 할 일이 없다 (6번) */
+    (row.up?'':'<div class="note" style="margin-top:9px">⏰ 출근시간에 가장 많이 들어옵니다(사장님 세미나 메모) — <b>출근 전에 올리시면</b> 좋습니다.</div>')+
     '<div style="margin-top:10px">'+dots+'</div>';
 }
 function markUp(i,on){ S.rows[i].up=on; save(); paint(); if(on) toast('올린 것으로 표시했습니다'); }
@@ -1770,7 +1803,9 @@ const KW_KINDS = 10;  /* 서로 다른 핵심어가 이만큼이면 세미나 20
 function kwOf(i){
   const row=S.rows[i]||{}, md=(typeof deskCut==='function')?deskCut(row.out||''):(row.out||'');
   const ttl=(typeof pickTitle==='function'&&pickTitle(row))||((row.seed&&row.seed.title)||'');
-  const body=md.replace(/^\[(?:이미지|사진)\s*:[^\]]*\]$/gm,'');
+  /* ★ 판 X1196 — <b>본문만</b> 셉니다. 해시태그 토막을 같이 세면 「#청구 #청구서류 #간편청구」 가
+     본문 횟수에 얹혀 「본문에 몇 번」 이 부풀었습니다 (1번). 자르는 자는 shapeBody 하나입니다 (5번). */
+  const body=shapeBody(md).replace(/^\[(?:이미지|사진)\s*:[^\]]*\]$/gm,'');
   const cnt=w=>{ let n=0,k=0; while((k=body.indexOf(w,k))>=0){ n++; k+=w.length; } return n; };
   /* ★ 제목 토막은 <b>조사·어미가 붙은 꼴</b>이다 — 「청구했는데」 를 그대로 세면 1번이
      나오고, 본문에 열두 번 있는 「청구」 를 못 본다. 그래서 <b>앞에서부터 한 글자씩
@@ -1846,6 +1881,80 @@ function geoOf(i){
     tbl:(typeof tableCount==='function')?tableCount(md):0,
     list:(md.match(/^[-*]\s+\S/gm)||[]).length,
     qna:(typeof pickQna==='function')?pickQna({out:md}).length:0 };
+}
+/* ══════════ 글의 모양 — 폰에서 읽히나 (세미나 12 · 13 · 16 · 20 · 판 X1196) ══════════
+   사장님 세미나 메모 — 「단락 나누기」 「굵게는 1~2개 · 10~15%」 「모바일 버전으로 작성 · 글 벽 금지」
+   「태그 15개 근처 · 핵심키워드 맨 앞」.
+   ★ 숫자는 <b>여기 한 곳</b>입니다 — 주문서(userPrompt)도 이 칸(shapeBox)도 SHAPE 를 읽습니다.
+     따로 적으면 AI 에게는 세 줄이라 시키고 화면은 다섯 줄로 재는 일이 생깁니다 (5번).
+   ★★ <b>막지 않습니다 — 세어만 드립니다.</b> 심의가 아니라 모양 이야기라 복사 단추는 그대로 섭니다
+     (geoBox · kwBox 와 같은 결 · 6번).
+   ⚠ 폰 한 줄 글자 수는 <b>우리가 가정한 값</b>입니다 — 네이버 앱 본문 15 · 폭 360 쯤에서 24자 안팎.
+     화면에 「가정」 이라고 끝까지 적습니다 (1번).
+   ⚠ 글 벽은 주문서가 시킨 세 줄이 아니라 <b>다섯 줄</b>을 넘을 때만 짚습니다 — 세 줄에서 한 줄 넘친
+     문단까지 짚으면 거의 모든 글이 걸려, 사장님이 이 칸을 안 믿게 됩니다 (8번). */
+const SHAPE = { phoneCh:24, paraLines:3, wallLines:5, boldLo:10, boldHi:15, boldSentence:25, tags:15, tagNear:3 };
+/* 본문만 — 작업란(제목 후보·메타)은 deskCut 이 이미 걷어 냈고, 해시태그 · 딛고 선 것은 독자가 읽는 글이 아니다 */
+function shapeBody(md){ const k=md.search(/\n##\s*(해시태그|이 글이 딛고 선 것)/); return k>=0?md.slice(0,k):md; }
+function shapeText(t){ return String(t).replace(/\*\*/g,'').replace(/\[\[[^\]]*\]\]/g,'□').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1'); }
+function shapeOf(i){
+  const row=S.rows[i]||{}; if(!row.out) return null;
+  const md=deskCut(row.out), body=shapeBody(md);
+  const plain=l=>l.trim() && !/^\s*(#|\||>|[-*]\s|\d+[.)]\s|\[(?:이미지|사진)\s*:)/.test(l);
+  /* ① 글 벽 — md2html 이 <b>한 줄을 한 문단</b>으로 세우므로 줄로 잽니다 (5번 — 그리는 자와 같은 단위) */
+  const walls=[];
+  body.split('\n').forEach(l=>{ if(!plain(l)) return;
+    const n=Math.ceil(shapeText(l).trim().length/SHAPE.phoneCh);
+    if(n>SHAPE.wallLines) walls.push({ lines:n, head:shapeText(l).trim().slice(0,22) }); });
+  /* ② 굵게 — 머리글·표 칸 줄·그림 자리는 빼고, 글자(빈칸 빼고)로 셉니다 */
+  let all=0, bold=0, whole=0, crowd=0;
+  body.split('\n').forEach(l=>{
+    if(!l.trim() || /^\s*(#|\|\s*:?-)/.test(l) || /^\s*\[(?:이미지|사진)\s*:/.test(l)) return;
+    all+=shapeText(l).replace(/\s/g,'').length;
+    const hits=l.match(/\*\*([^*\n]+?)\*\*/g)||[];
+    if(hits.length>2) crowd++;
+    hits.forEach(h=>{ const t=h.slice(2,-2).trim(); bold+=t.replace(/\s/g,'').length;
+      /* 문장째 굵게 — 길고 「…다.」「…요.」 로 끝나는 것만. 짧은 구문은 안 짚는다 (8번) */
+      if(t.length>=SHAPE.boldSentence && /[다요][.!?]?$/.test(t)) whole++; });
+  });
+  /* ③ 태그 — 「## 해시태그」 토막만 */
+  const tm=md.match(/\n##\s*해시태그[^\n]*\n([\s\S]*?)(?=\n##\s|$)/);
+  const tags=tm?(tm[1].match(/#[^\s#,]+/g)||[]):[];
+  /* 맨 앞 태그 — 제목에서 뽑은 핵심 낱말(kwOf 한 곳) <b>중 하나</b>가 들어 있으면 됩니다.
+     가장 많은 하나만 맞다고 하면 「#실손」 으로 연 글을 「청구」 가 한 번 더 많다고 짚습니다 (8번). */
+  const kws=kwOf(i).list.map(x=>x.w), top=kws.slice(0,3).join(' · ');
+  return { walls, all, bold, pct: all?Math.round(bold/all*100):0, whole, crowd,
+           tags:tags.length, first:tags[0]||'', firstKw: !!(tags[0] && kws.some(w=>tags[0].indexOf(w)>=0)), top };
+}
+let PHONE_VIEW=false;
+function phoneView(){ PHONE_VIEW=!PHONE_VIEW;
+  const b=document.querySelector('#view .body'); if(b) b.classList.toggle('phone',PHONE_VIEW);
+  const t=$('phoneBtn'); if(t) t.textContent=PHONE_VIEW?'🖥 넓게 보기':'📱 폰 너비로 보기';
+  if(PHONE_VIEW&&b) b.scrollIntoView({behavior:'smooth',block:'start'}); }
+function shapeBox(i){
+  const v=shapeOf(i); if(!v) return '';
+  const chip=(ok,t)=>'<span class="chip" style="background:'+(ok?'rgba(4,120,87,.12)':'rgba(180,83,9,.14)')+
+    ';color:'+(ok?'var(--ok)':'var(--warn)')+';font-weight:800">'+(ok?'✓':'·')+' '+t+'</span>';
+  const okW=!v.walls.length, okB=v.pct>=SHAPE.boldLo&&v.pct<=SHAPE.boldHi&&!v.whole&&!v.crowd,
+        okT=Math.abs(v.tags-SHAPE.tags)<=SHAPE.tagNear, okF=v.firstKw;
+  return '<div class="note" style="margin-top:8px"><b>📱 폰에서 읽히나</b> — '+
+    chip(okW,'글 벽 '+v.walls.length+'곳')+' '+
+    chip(okB,'굵게 '+v.pct+'%')+' '+
+    chip(okT,'태그 '+v.tags+'개')+' '+
+    (v.tags?chip(okF,'첫 태그 '+esc(v.first)):'')+
+    '<ul style="margin:6px 0 0;padding-left:18px">'+
+    (v.walls.length?('<li><b>폰에서 '+SHAPE.wallLines+'줄이 넘는 문단</b> — '+
+        v.walls.slice(0,3).map(w=>'「'+esc(w.head)+'…」 '+w.lines+'줄').join(' · ')+
+        (v.walls.length>3?' 외':'')+'. 흐름이 바뀌는 자리에서 한 번 끊으시면 됩니다.</li>')
+      :'<li>글 벽이 없습니다 — 문단이 모두 폰 '+SHAPE.wallLines+'줄 안쪽입니다.</li>')+
+    '<li><b>굵게</b> — 글자 '+v.all.toLocaleString()+'자 중 '+v.bold.toLocaleString()+'자('+v.pct+'%). 세미나 기준 '+SHAPE.boldLo+'~'+SHAPE.boldHi+'%.'+
+      (v.whole?(' <b style="color:var(--warn)">문장째 굵게 '+v.whole+'곳</b> — 핵심 낱말만 남기십시오.'):'')+
+      (v.crowd?(' <b style="color:var(--warn)">한 문단에 굵게 셋 이상 '+v.crowd+'곳</b> — 한두 군데로 줄이십시오.'):'')+'</li>'+
+    '<li><b>태그</b> — '+v.tags+'개 (세미나 기준 '+SHAPE.tags+'개 근처)'+
+      (v.tags?(v.firstKw?' · 맨 앞 태그에 제목의 핵심 낱말이 들어 있습니다.'
+                        :(v.top?' · <b style="color:var(--warn)">맨 앞 태그에 제목의 핵심 낱말('+esc(v.top)+')이 없습니다</b> — 그중 하나를 맨 앞으로 옮기십시오.':'')):'')+'</li>'+
+    '</ul><span style="opacity:.82">★★ <b>막지 않습니다 — 세어만 드립니다.</b> '+
+      '⚠ 줄 수는 <b>폰 한 줄 '+SHAPE.phoneCh+'자로 가정한</b> 값입니다 — 아래 «📱 폰 너비로 보기» 로 눈으로 한 번 보십시오.</span></div>';
 }
 /* ══════════ 그림 열 장 (세미나 심화 「사진 10장 이상」) ══════════
    ★ <b>카드도 그림입니다.</b> 네이버가 세는 것은 글에 박힌 그림 수라, 우리가 그린
@@ -2031,6 +2140,7 @@ async function show(i){
     photoBox(i)+
     geoBox(i)+
     kwBox(i)+
+    shapeBox(i)+
     stayBox(i)+
     pubBox(i)+
     /* ★ 할 말이 <b>하나</b>로 줄었습니다 — 문구는 들어 있고, 비어 있는 것은
@@ -2062,6 +2172,8 @@ async function show(i){
        '<b>스티커 · 링크 · 장소</b> 셋을 넣습니다 — 장소는 정확히, 스티커는 한둘만',
        '움직이는 것을 넣으시려면 <b>동영상 말고 GIF</b> 로 올립니다',
        '«설명 복사»를 눌러 네이버 <b>글 설명</b> 칸에 붙입니다',
+       /* 판 X1196 — 세미나 18. 편집기 설정은 우리가 못 바꿉니다 — 챙김 목록으로만 둡니다 (1번) */
+       '<b>서체</b>를 챙깁니다 — 나눔고딕 · 나눔명조 · 마루부리 중 하나 · 본문 <b>15</b>(강조 19) · <b>왼쪽 정렬</b> · 글자색은 한두 가지 · 핵심에만 <b>형광펜</b>',
        '회사 준법감시(광고 심의)를 거쳐 발행합니다']
       .map(s=>'<li><input type="checkbox" onchange="this.parentNode.classList.toggle(\'done\',this.checked)"><span>'+s+'</span></li>').join('')+
     '</ol>'+
@@ -2087,8 +2199,9 @@ async function show(i){
                '<div class="row"><button class="sm" onclick="pngOne('+i+',\''+a.id+'\')">⬇ PNG</button>'+
                '<button class="sm" onclick="copyAlt('+i+',\''+a.id+'\')">alt 복사</button></div>')+
       '</div>').join('')+
-    '<h2 style="margin-top:18px">본문 — 붙여넣으면 이렇게 보입니다</h2>'+
-    '<div class="body">'+md2html(packText(i),false)+'</div>'+
+    '<h2 style="margin-top:18px">본문 — 붙여넣으면 이렇게 보입니다 '+
+      '<button class="sm" id="phoneBtn" onclick="phoneView()">'+(PHONE_VIEW?'🖥 넓게 보기':'📱 폰 너비로 보기')+'</button></h2>'+
+    '<div class="body'+(PHONE_VIEW?' phone':'')+'">'+md2html(packText(i),false)+'</div>'+
   '</div>';
   markBad(g.hits.map(h=>h.w));
   $('view').scrollIntoView({behavior:'smooth',block:'start'});
