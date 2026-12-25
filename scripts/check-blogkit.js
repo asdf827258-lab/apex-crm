@@ -28,6 +28,9 @@ const paste=KIT.pasteHtml(doc,names,Object.assign({whenText:KIT.whenText(opt.whe
 const slots=(paste.match(/class="slot"/g)||[]).length;
 ok(slots===15,'붙여넣기판 파란 줄 = 15 ('+slots+')');
 ok(names.every(n=>paste.indexOf(n)>=0),'파란 줄마다 그 차례의 파일 이름');
+// 인용구 모양을 글마다 바꾼다 (2026-12-24 블로그 코치 「인용구든 사진이든 매번 다른느낌으로」) — 고르면 안내에 서고, 안 고르면 안 선다
+{ const pq=KIT.pasteHtml(doc,names,Object.assign({whenText:'',quote:'말풍선'},opt));
+  ok(/인용구 모양은 <b>«말풍선»/.test(pq) && !/인용구 모양은/.test(paste),'고른 인용구 모양이 붙여넣기 안내에 선다 · 안 고르면 안 선다'); }
 // 서브제목은 «인용구»로 (사장님 말씀 2026-12-24 「인용구로 부제목 쓰는것도 만들어야지」) — 첫 사진보다 앞에 인용구 안내 + 인용구 칸으로 서나
 { const sm=paste.match(/<p class="mark">[^<]*서브제목[^<]*인용구[^<]*<\/p><blockquote class="quote subtitle"><h2>([^<]*)<\/h2>/);
   ok(!!sm && sm[1].indexOf('술벗상회')>=0 && paste.indexOf(sm[0])<paste.indexOf('class="slot"'),'서브제목이 첫 사진 앞에 «인용구» 안내와 함께 인용구 칸으로 선다');
@@ -46,6 +49,11 @@ ok(get('상호 자리').lv==='ok','상호는 서브제목에');
 const C2=KIT.check(KIT.parse(text.replace('오늘은 벗들이랑','내돈내산으로 벗들이랑')),opt);
 ok(C2.find(c=>c.name==='금지어').lv==='bad','★ 「내돈내산」 을 넣으면 ⛔');
 ok(C.find(c=>c.name==='확인 필요 빈칸').lv==='ok','술벗상회 원고엔 빈칸이 없다');
+// 마무리는 글마다 바꿔도 된다 (2026-12-24 「마지막 글 부분 변환」) — 말을 바꿔도 ok, 부탁을 빼면 ⚠
+{ const end1=KIT.check(KIT.parse(text.replace(/오늘 내용이 유익하셨다면 서이추·공감·댓글 부탁드립니다\.?/,'도움 되셨다면 공감 한 번, 궁금한 건 댓글로! 서로이웃도 환영이에요')),opt).find(c=>c.name==='마무리 문장');
+  ok(end1 && end1.lv==='ok','마무리 말을 바꿔도 이웃·공감·댓글 부탁이 있으면 ok — '+(end1&&end1.say));
+  const end2=KIT.check(KIT.parse(text.replace(/오늘 내용이 유익하셨다면 서이추·공감·댓글 부탁드립니다\.?/,'').replace(/공감|댓글|서이추|서로이웃/g,'')),opt).find(c=>c.name==='마무리 문장');
+  ok(end2 && end2.lv==='warn','★ 부탁을 다 빼면 ⚠ — '+(end2&&end2.say)); }
 const dn=fs.readFileSync(path.join(__dirname,'..','docs','블로그글','원고_둔산동농민뜨끈이.txt'),'utf8'), dopt={kw:'둔산동 뼈구이',place:'농민뜨끈이'};
 const D1=KIT.check(KIT.parse(dn),dopt);
 ok(D1.every(c=>c.lv!=='bad') && D1.find(c=>c.name==='제목·서브제목 겹침').lv==='ok','둔산동 원고 — ⛔ 0 · 제목과 서브제목이 안 겹친다');
