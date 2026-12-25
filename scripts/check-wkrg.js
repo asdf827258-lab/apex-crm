@@ -56,6 +56,11 @@ const ok = (n, p, i) => out.push({ n, p: !!p, i: i == null ? '' : String(i) });
   const port = srv.address().port, b = await chromium.launch();
   const c = await b.newContext({ viewport: { width: 420, height: 1000 }, deviceScaleFactor: 1 });
   await c.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + port) >= 0 ? r.continue() : r.abort());
+  /* ★ 판 X1207 — 시계를 <b>평일 수요일 낮(한국 12시)</b>으로 못 박습니다 (CLAUDE.md 8번 「날짜를 걸개로 삼지 마십시오」).
+     「모레」 약속을 이번 주 칸에서 찾는데, 한국이 <b>토 · 일요일</b>이면 모레가 다음 주로 넘어가
+     (2026-12-26 토 → 모레 12-28 월) 앱은 멀쩡한데 이 자가 9건 빨간불이었습니다.
+     박는 길은 lib-clock 한 곳입니다 — playwright clock 을 따로 쓰지 않습니다 (check-clockhome [9]). */
+  await require('./lib-clock').pinIso(c, '2026-12-23T03:00:00Z');
   const pg = await c.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(String(e).slice(0, 90)));
   await pg.goto('http://127.0.0.1:' + port + '/app/index.html', { waitUntil: 'domcontentloaded' });

@@ -223,7 +223,16 @@
     if (a === undefined) return (b > 0 ? 'go' : 'sm');
     return a > b ? 'up' : (a < b ? 'dn' : 'sm');
   }
+  /* 🔺 판 X1207 — ▲▼ 는 <b>늘고 줄었다</b>는 뜻입니다. 선 그림 갈아끼우기(apex-icon)가 화면 칸에서는
+     꺾쇠(⌃⌄ · 접고 펴는 모양)로 바꾸고, 크게 보기 창에서는 세모 그대로 두어 <b>같은 표가 두 모양</b>이었습니다.
+     data-noico 로 세모 하나로 맞춥니다 — 그 문은 apex-icon 이 이미 냅니다(새 장치 안 만듦 · 5번). */
+  function AR(c) { return '<span class="bmk-ar" data-noico>' + c + '</span>'; }
+  g.bmkAr = AR;
   var PL = { up: '▲ 늘어남', nw: '＋ 새로', dn: '▼ 줄어듦', go: '－ 빠짐', sm: '＝ 그대로', no: '안 적힘' };
+  /* PL 은 <b>글자</b>로 둡니다 — 전 · 후 좌우 판(ba-sig.js)이 g.BMK_PL 로 빌려 esc 를 지나 찍습니다.
+     칸에 그릴 때만 앞머리 ▲▼ 를 AR() 로 감쌉니다 (글에 HTML 을 섞으면 꼬리표가 글자로 찍혔습니다 · 판 X1207 에서 데임) */
+  function plH(k) { var t = PL[k] || ''; var c = t.charAt(0); return (c === '▲' || c === '▼') ? AR(c) + E(t.slice(1)) : E(t); }
+  g.bmkPlHtml = plH;
 
   function bmkData() {
     var S = g.S, C = g.calc(), D = g.diff(C), rows = [], cnt = { all: 0, chg: 0, up: 0, dn: 0, emp: 0 };
@@ -284,7 +293,7 @@
       '</div>');
     var chip = function (f, lb, n) { return '<button class="' + (V.f === f ? 'on' : '') + '" onclick="bmkCmpF(\'' + f + '\')">' + lb + '<em>' + n + '</em></button>'; };
     h += '<div class="bmk-chips" role="group" aria-label="거르기">' +
-      chip('chg', '바뀐 것만', cnt.chg) + chip('up', '▲ 늘어남', cnt.up) + chip('dn', '▼ 줄어듦', cnt.dn) +
+      chip('chg', '바뀐 것만', cnt.chg) + chip('up', AR('▲') + ' 늘어남', cnt.up) + chip('dn', AR('▼') + ' 줄어듦', cnt.dn) +
       chip('all', '적힌 담보 전부', cnt.all) + chip('emp', '빈 담보까지', cnt.all + cnt.emp) + '</div>';
     var body = '', shown = 0, curG = null;
     X.rows.forEach(function (o) {
@@ -295,7 +304,7 @@
         var gu = gs.filter(function (q) { return q.s === 'up' || q.s === 'nw'; }).length,
           gd = gs.filter(function (q) { return q.s === 'dn' || q.s === 'go'; }).length;
         body += '<tr class="bmk-gp"><td colspan="5">' + E(curG.ic) + ' ' + E(curG.mid) +
-          '<em>' + E(curG.big) + ' · ' + gs.length + '가지' + (gu ? ' · ▲' + gu : '') + (gd ? ' · ▼' + gd : '') + '</em></td></tr>';
+          '<em>' + E(curG.big) + ' · ' + gs.length + '가지' + (gu ? ' · ' + AR('▲') + gu : '') + (gd ? ' · ' + AR('▼') + gd : '') + '</em></td></tr>';
       }
       shown++;
       var d = (o.b === undefined && o.a === undefined) ? null : (o.a || 0) - (o.b || 0);
@@ -304,7 +313,7 @@
         '<td class="b">' + amt(o.b, o.rw.k) + '</td>' +
         '<td class="a">' + amt(o.a, o.rw.k) + '</td>' +
         '<td class="d ' + (d > 0 ? 'up' : (d < 0 ? 'dn' : '')) + '">' + (d === null || d === 0 ? '<span class="mt">—</span>' : ((d > 0 ? '+' : '') + g.man(d))) + '</td>' +
-        '<td class="x"><span class="bmk-p ' + o.s + '">' + PL[o.s] + '</span></td></tr>';
+        '<td class="x"><span class="bmk-p ' + o.s + '">' + plH(o.s) + '</span></td></tr>';
     });
     if (!shown) {
       body = '<tr><td colspan="5"><div class="bmk-empty">' +
