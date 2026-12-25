@@ -1,4 +1,4 @@
-/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170 · X1180
+/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170 · X1180 · X1197
    사장님 말씀 2026-12-24 「매번 상품 조합을 이 기준으로 할 수 있는 프로그램을 만들어서 넣을거야. 우리만의 기준을 세우고 상품 조합과 그 근거를 정확히 준비할수 있는 프로그램
    · 약관상 유리한 부분들을 발췌 불리한 부분은 왜 불리한지 유리한건 왜 유리한지」 → 「응 그 방식으로 보험추천에 넣어줘」(약관 지면 사진은 빼고 짧은 문장과 쪽수만)
 
@@ -14,6 +14,7 @@
      [10] 세트의 종류 · 이름도 고친다 — 이름 · 방법 · 담을 칸 · 정해 둔 상품 · 순서 · 더하기 · 지우기가 카드 · 추천 카드 · 팀원 화면까지 간다 (「세트 종류와 이름도 내가 수정할수 있게 해줘」)
      [11] 시뮬레이션 금액도 고친다 — 1년 안 · 1년 뒤 · 90일 안, 비우면 「설계서로 확인」, 팀원 화면까지 · 추천 상품은 안 바뀐다 (「시뮬레이션 금액도 내가 수정할수 있게 해줘」)
      [12] 비어 있던 금액은 약관에서 찾은 만큼만 — 출처 쪽수를 적고, 가입금액을 모르는 것은 비워 둔다 (「비어 있는 금액 약관에서 찾아줘」)
+     [13] 설계 기준 — 최소 금액 · 보험료 상한 · 예외 확인을 단장이 정하고 「전체 팀원에게 고정」 하면 팀원 화면에 그대로 선다 · 상황별 값이 먼저 · 다른 탭에서 고치던 것은 안 보낸다 (「기준은 내가 설정해서 고정값 누르면 전체 팀원에게 고정되도록해, 각 고객의 상황별로 내가 수정해볼게」)
      [7] 고객 화면과 종이(⌘P)에는 근거서가 안 나간다 · 폰에서 옆으로 안 넘친다 · 나이를 모르면 안 만든다 · 자녀는 안 만든다
    node scripts/check-recobasis.js */
 'use strict';
@@ -143,6 +144,23 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       const m = await open('/app.html?member#' + encodeURIComponent(sv), 390, 844); await m.r.click('#vwB'); is(await m.f.evaluate(() => BASIS._t.amtOf('careh', 2, 'mzc')[1] === 8.5 && BASIS._t.amtOf('surg', 3, 'kbs')[2] === 60 && document.getElementById('ab').hidden), '팀원은 고친 금액으로 보고, 고치는 단추는 없다'); await m.p.close();
       const g = await open('/app.html?admin#' + encodeURIComponent(JSON.stringify({ v: 1, amt: { 'surg:3:kbs': [1, 'x'], 'surg:3:없음': [1, 2], 'zz:0:mirae': [1, 2], 'stomach:0:mirae': [-1, 2], 'surg:9:kbs': [1, 2], 'surg:3:mzs': [10, 20] } })), 390, 844); is(await g.f.evaluate(() => Object.keys(BASIS._t.CFG.amt).join()) === 'surg:3:mzs', '저장된 엉뚱한 금액은 걸러 낸다');
       await g.r.click('#vwB'); await g.f.click('#ab'); let wide = 0; for (const k of ['stomach', 'breast', 'stent', 'surg', 'care']) { await g.f.click('[data-asc=' + k + ']'); if (await g.f.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.am input')].some(e => e.getBoundingClientRect().height < 44))) wide++; } is(!wide, '폰에서 안 넘치고 칸이 손가락만 하다'); await g.p.close(); }
+    console.log('\n[13] 설계 기준을 정하고 고정한다');
+    { const { p, r, f } = await open('/app.html?admin'); await r.click('#vwB'); const F = (i, k) => '[data-f="gv:' + i + ':' + k + '"]', put = async (i, k, v) => { await f.fill(F(i, k), v); await f.press(F(i, k), 'Tab'); }, card = () => f.textContent('#std'), std = () => f.evaluate(() => JSON.stringify(BASIS._t.CFG.std));
+      is(/아직 정한 기준이 없어요/.test(await card()) && (await std()) === '{"all":{},"who":"","by":{}}', '처음에는 비어 있다 — 값을 지어내지 않는다');
+      await f.click('[data-et=line]').catch(() => {}); await f.click('#sb'); is(await f.isVisible(F('all', 'c')) && await f.isDisabled('[data-gpin]'), '「기준 정하기」 를 누르면 바로 열리고, 바꾼 것이 없으면 고정이 꺼져 있다');
+      await put('all', 'c', '5,000만원'); await put('all', 'p', '8'); await f.fill('[data-f="gw:0"]', '지점장님'); await f.press('[data-f="gw:0"]', 'Tab');
+      is(/5,000만원 이상/.test(await card()) && /아직 고정 전/.test(await card()) && await f.isEnabled('[data-gpin]'), '넣으면 카드에 바로 서고 「아직 고정 전」 이라고 적는다');
+      const was = await std(); for (const [k, v] of [['c', '오천'], ['c', '-3'], ['p', '0'], ['p', '101'], ['c', '99999999']]) await put('all', k, v); is((await std()) === was && (await f.inputValue(F('all', 'c'))) === '5,000', '엉뚱한 값은 안 받고 쓰던 값이 남는다');
+      await f.click('[data-op=gfam]'); await put('fam', 'c', '7000'); await f.click('[data-op=gtight]'); await put('tight', 'p', '5'); const now = () => f.evaluate(() => BASIS._t.stdNow());
+      is((await now()).c.v === 5000, '상황을 안 누르면 기본 값'); await f.click('[data-st=fam]'); const n1 = await now(); is(n1.c.v === 7000 && n1.p.v === 8 && /유방암 가족력/.test(await card()), '상황을 누르면 그 상황 값, 비운 칸은 기본 값'); await f.click('[data-st=fam]');
+      await f.fill('#inc', '300'); await f.press('#inc', 'Tab'); is(/한 달 24만원까지/.test(await card()), '월 소득 300에 8% → 24만원');
+      const fee = f.locator('#sheet [data-fee]').first(); await fee.fill('250000'); await fee.press('Tab'); is(/24만원을 넘었어요/.test(await f.textContent('#sheetB')) && /지점장님 확인/.test(await f.textContent('#sheetB')) && /팀 설계 기준/.test(await f.evaluate(() => BASIS._t.sheetText())), '설계한 보험료가 넘으면 근거서에 적는다');
+      await f.click('[data-et=line]'); await f.click('[data-f="st:0"]'); await f.click('[data-et=std]'); is((await p.evaluate(() => SAVED.length)) === 0, '누르기 전에는 팀에 저장하지 않는다'); await f.click('[data-gpin]'); await p.waitForTimeout(200);
+      const [n, v] = await p.evaluate(() => [SAVED, CF.reco_basis]), o = JSON.parse(v); is(n.join() === 'reco_basis' && o.std.all.c === 5000 && o.std.by.fam.c === 7000 && !('strict' in o), '고정하면 설계 기준만 팀에 가고, 다른 탭에서 고치던 것은 안 간다');
+      is(/고정했어요/.test(await f.textContent('.gst')) && /전체 팀원에게 고정된/.test(await card()) && await f.isDisabled('[data-gpin]') && await f.evaluate(() => BASIS._t.CFG.strict) === 1, '고정 뒤에도 고치던 것은 내 화면에 남는다'); await p.close();
+      for (const w of [1360, 390]) { const m = await open('/app.html?member#' + encodeURIComponent(v), w); await m.r.click('#vwB'); const t = await m.f.textContent('#std'); is(/5,000만원 이상/.test(t) && /8%까지/.test(t) && await m.f.evaluate(() => document.getElementById('sb').hidden && document.getElementById('edit').hidden && document.documentElement.scrollWidth <= innerWidth), '팀원 화면(' + w + ') — 같은 값이 서고 고치기는 없고 안 넘친다');
+        await m.f.click('[data-st=tight]'); is(/5%까지/.test(await m.f.textContent('#std')), '팀원이 상황을 눌러도 상황별 값이 선다'); await m.p.close(); }
+      const e = await open('/app.html?member'); await e.r.click('#vwB'); is(await e.f.evaluate(() => document.getElementById('std').hidden), '정한 것이 없으면 팀원에게는 안 보인다'); await e.p.close(); }
     console.log('\n[12] 비어 있던 금액은 약관에서');
     { const { p, r, f } = await open('/app.html?admin', 390, 844); await r.click('#vwB'); await f.evaluate(() => { BASIS._t.S.ret = 60; });
       const run = (m, i, id) => f.evaluate(([m, i, id]) => { const T = BASIS._t, o = T.S.when, z = {}; for (const w of ['d90', 'y1', 'after']) { T.S.when = w; const l = T.run(T.SIM.find(y => y.k === m), () => id, [i]).L[0]; z[w] = [l.v, l.tg]; } T.S.when = o; return z; }, [m, i, id]);
