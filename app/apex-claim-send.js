@@ -211,6 +211,7 @@
       '.cls-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
       '.cls-file{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--t-line-2);font-size:15px;color:var(--t-ink)}' +
       '.cls-file img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:var(--t-bg)}' +
+      '.cls-file{flex-wrap:wrap}.cls-file .cls-v{flex:1 1 120px}.cls-file .cls-btn.g{padding:0 12px}' +   /* ↻ 판 X1195 — 폰 폭에서 단추가 넘치면 다음 줄로 */
       '.cls-file select{min-height:44px;border:1px solid var(--t-line-3);border-radius:10px;font-size:15px;padding:0 6px;color:var(--t-ink)}' +
       '.cls-note{background:var(--t-card);border:1px solid var(--t-line);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--t-ink-2);line-height:1.6;margin-top:8px}' +
       '.cls-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink)}' +
@@ -386,6 +387,30 @@
       L.map(function (x) { return '<div class="cls-s" style="margin-top:4px">' + (x.ok ? '✅ ' : '⚠ ') + x.t + (x.fix ? ' ' + x.fix : '') + '</div>'; }).join('') +
       '<div class="cls-s" style="margin-top:4px">막지는 않습니다 — 보시고 그대로 보내셔도 됩니다.</div></div>';
   }
+  /* ↻ 판 X1195 — 서류 돌리기. 폰으로 찍은 영수증이 옆으로 누우면 팩스 종이(세로 A4)에 반쯤 작게 · 옆으로 나갑니다.
+     가로로 찍힌 사진은 알려만 드리고 저절로 돌리지는 않습니다 — 원래 가로인 서류도 있어 어느 쪽이 맞는지 앱은 모릅니다 (1번) */
+  function wideOf(f) { return (f.imgs || []).some(function (im) { return im.w > im.h * 1.15; }); }
+  function rotImg(im, dir) {
+    return new Promise(function (res, rej) {
+      var e = new Image();
+      e.onload = function () {
+        var cv = document.createElement('canvas'); cv.width = im.h; cv.height = im.w;
+        var g = cv.getContext('2d');
+        if (dir < 0) { g.translate(0, im.w); g.rotate(-Math.PI / 2); } else { g.translate(im.h, 0); g.rotate(Math.PI / 2); }
+        g.drawImage(e, 0, 0, im.w, im.h);
+        res({ url: cv.toDataURL('image/jpeg', 0.9), w: im.h, h: im.w });
+      };
+      e.onerror = function () { rej(new Error('돌리지 못했습니다')); };
+      e.src = im.url;
+    });
+  }
+  function rot(i, dir) {
+    var f = S.files[i]; if (!f || f.made || f.rotBusy) return;
+    f.rotBusy = 1;
+    Promise.all(f.imgs.map(function (im) { return rotImg(im, dir < 0 ? -1 : 1); })).then(function (a) {
+      f.imgs = a; f.thumb = a[0] && a[0].url; f.rotBusy = 0; S.built = {}; redraw();   /* 묶음은 다시 만들게 */
+    }).catch(function (e) { f.rotBusy = 0; say((e && e.message) || '돌리지 못했습니다'); });
+  }
   function filesHtml() {
     var h = '';
     if (!S.files.length) h += '<div class="cls-s" style="margin-top:8px">아직 넣은 서류가 없습니다. 서류 없이 묶음을 만들면 표지 한 장만 나갑니다.</div>';
@@ -393,7 +418,9 @@
       h += '<div class="cls-file">' + (f.thumb ? '<img alt="" src="' + f.thumb + '">' : '<span class="cls-ic">📄</span>') +
         '<div class="cls-v">' + esc(f.name) + ' <span class="cls-s">· ' + f.pages + '장' + (f.co && coByKey(f.co) ? ' · ' + esc(coByKey(f.co).name) + '에만' : '') + '</span></div>' +
         '<select onchange="clsLabel(' + i + ',this.value)">' + DOC_T.map(function (t) { return '<option' + (t === f.label ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
-        '<button type="button" class="cls-btn g" onclick="clsDrop(' + i + ')" aria-label="빼기">✕</button></div>';
+        (f.made ? '' : '<button type="button" class="cls-btn g" onclick="clsRot(' + i + ',-1)" aria-label="왼쪽으로 돌리기" title="왼쪽으로 돌리기">↺</button><button type="button" class="cls-btn g" onclick="clsRot(' + i + ',1)" aria-label="오른쪽으로 돌리기" title="오른쪽으로 돌리기">↻</button>') +
+        '<button type="button" class="cls-btn g" onclick="clsDrop(' + i + ')" aria-label="빼기">✕</button></div>' +
+        (!f.made && wideOf(f) ? '<div class="cls-s" style="margin:-2px 0 6px 56px">↔ <b>가로로 찍혔어요</b> — 팩스 종이(세로)에는 반쯤 작게 나갑니다. 글씨가 옆으로 누워 있으면 <b>↺ · ↻</b> 로 세워 주세요.</div>' : '');
     });
     return h;
   }
@@ -2470,6 +2497,7 @@
   };
   window.clsLabel = function (i, v) { if (S.files[i]) { S.files[i].label = v; S.built = {}; } };
   window.clsDrop = function (i) { S.files.splice(i, 1); S.built = {}; redraw(); };
+  window.clsRot = rot;   /* ↻ 판 X1195 */
   window.clsBuild = build;
   window.clsShare = share;
   window.clsAppTest = appTest; window.clsAppMark = appMark;   /* 📠 판 X1111 */
@@ -2578,5 +2606,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
