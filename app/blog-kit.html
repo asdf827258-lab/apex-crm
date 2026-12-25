@@ -401,16 +401,19 @@ var KIT = (function(){
     else if(kw && doc.title.indexOf(kw)!==0 && doc.title.indexOf(kw)<0) add('bad','제목 · 메인키워드','제목에 「'+kw+'」 가 없습니다. 제목은 블로그의 60% — 메인키워드를 앞에.');
     else if(kw && doc.title.indexOf(kw)>8) add('warn','제목 · 메인키워드','「'+kw+'」 가 제목 뒤쪽에 있습니다. 앞으로 당기면 좋습니다.');
     else if(kw) add('ok','제목 · 메인키워드','제목 앞에 「'+kw+'」.');
-    if(place && doc.title.indexOf(place)>=0) add('warn','상호 자리','제목에 상호 「'+place+'」 가 있습니다. 체인점이 아니면 서브제목으로 (12-09 규칙).');
-    else if(place && doc.subtitle.indexOf(place)>=0) add('ok','상호 자리','상호는 서브제목에.');
-    else if(place) add('warn','상호 자리','서브제목에 상호가 없습니다.');
+    /* 상호는 제목에, 메인키워드 뒤에 — 2026-12-25 사장님 결정 「가게 이름 넣기」 (상위 맛집 글 27개 중 26개가 제목에 상호).
+       12-09 코치 규칙(상호는 서브제목)을 이것이 바꾼다. 키워드는 여전히 맨 앞. */
+    var pi=place?doc.title.indexOf(place):-1, ki=kw?doc.title.indexOf(kw):-1;
+    if(place && pi<0) add('warn','상호 자리','제목에 상호 「'+place+'」 가 없습니다 — 메인키워드 뒤에 넣습니다 (12-25 결정 · 예: '+(kw||'키워드')+' … \''+place+'\').');
+    else if(place && ki>=0 && pi<ki) add('warn','상호 자리','상호가 메인키워드보다 앞에 있습니다 — 키워드를 맨 앞에, 상호는 그 뒤에.');
+    else if(place) add('ok','상호 자리','상호는 제목의 키워드 뒤에.');
     if(!doc.subtitle) add('warn','서브제목','제목 다음 줄(서브제목)이 비었습니다.');
     /* 서브제목은 제목에 나온 낱말을 다시 쓰지 않는다 (사장님 말씀 2026-12-09 「메인 메뉴와 겹치면 안된다」 · 「메인 제목과 겹친다」).
        낱말 통째로, 그리고 세 글자 이상 낱말은 앞 두 글자로도 본다 — 「숙성회」 와 「숙성하는」 처럼 꼴만 바뀐 것도 겹침이다. */
     if(doc.title && doc.subtitle){
       var sub=doc.subtitle.replace(place||'\u0000',' '), seen={}, dup=[];
-      doc.title.split(/[\sㅣ|,·.!?~()\[\]「」—-]+/).forEach(function(w){
-        if(w.length<2 || seen[w]) return; seen[w]=1;
+      doc.title.split(/[\sㅣ|,·.!?~()\[\]「」—'"‘’“”-]+/).forEach(function(w){
+        if(w.length<2 || seen[w] || (place && w===place)) return; seen[w]=1;
         if(sub.indexOf(w)>=0 || (w.length>=3 && sub.indexOf(w.slice(0,2))>=0)) dup.push(w);
       });
       add(dup.length?'bad':'ok','제목·서브제목 겹침',dup.length?('서브제목에 제목 낱말이 또 나옵니다: '+dup.join(', ')+' — 서브제목은 상호 + 제목에 없는 말로.'):'겹치는 낱말 없음');

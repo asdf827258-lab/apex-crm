@@ -44,7 +44,10 @@ const C=KIT.check(doc,opt), get=n=>C.find(c=>c.name===n)||{};
 ok(get('키워드 횟수').lv==='ok' && /10번/.test(get('키워드 횟수').say),'키워드 「순천 숙성회」 10번을 센다 — '+get('키워드 횟수').say);
 ok(get('금지어').lv==='ok','금지어 0');
 ok(get('태그').lv==='ok' && get('첫 태그').lv==='ok','태그 15개 · 맨 앞 #순천숙성회');
-ok(get('상호 자리').lv==='ok','상호는 서브제목에');
+{ const cp=KIT.check(KIT.parse(text.replace('[제목] 순천 숙성회 맛집',"[제목] 순천 숙성회 맛집 '술벗상회'")),opt);
+  ok(cp.find(c=>c.name==='상호 자리').lv==='ok','상호를 키워드 뒤 제목에 넣으면 ok (12-25 결정)');
+  ok(!/술벗상회/.test(cp.find(c=>c.name==='제목·서브제목 겹침').say),'제목과 서브제목에 상호가 둘 다 있어도 상호는 겹침으로 안 센다'); }
+ok(get('상호 자리').lv==='warn','★ 제목에 상호가 없으면 ⚠️ (12-25 결정)');
 // ③ 되돌림
 const C2=KIT.check(KIT.parse(text.replace('오늘은 벗들이랑','내돈내산으로 벗들이랑')),opt);
 ok(C2.find(c=>c.name==='금지어').lv==='bad','★ 「내돈내산」 을 넣으면 ⛔');
@@ -77,7 +80,7 @@ let t9=text, k=0; t9=t9.replace(/순천 숙성회/g,m=>(++k===4?'순천 회':m))
 const c9=KIT.check(KIT.parse(t9),opt).find(c=>c.name==='키워드 횟수');
 ok(c9.lv==='bad','★ 키워드를 9번으로 줄이면 ⛔ — '+c9.say);
 const c3=KIT.check(KIT.parse(text.replace('[제목] 순천 숙성회 맛집','[제목] 술벗상회 순천 숙성회 맛집')),opt).find(c=>c.name==='상호 자리');
-ok(c3.lv==='warn','★ 상호를 메인제목에 넣으면 ⚠️ (12-09 규칙)');
+ok(c3.lv==='warn','★ 상호가 메인키워드보다 앞이면 ⚠️');
 // ④ zip
 const fake=names.map(n=>({name:n,data:Uint8Array.from([0xff,0xd8,0xff,0xd9])}));
 const set=KIT.build(text,opt,fake);
