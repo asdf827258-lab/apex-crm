@@ -329,7 +329,8 @@
        처음(계약 0건)에는 🧭 이 맨 위 — 무엇부터 할지가 먼저입니다. 결과는 내려가면 아래 띠(bwk-dock)가 따라옵니다 */
     h += '</div><aside class="bwk-side">' + railTools() + guideHtml() + resultCard(C) + '</aside></div>';
     /* 아래 — 전·후 한눈에 표 (ba-mok.js · 숫자 칸은 오른쪽과 겹치므로 접습니다) */
-    if (typeof g.bmkCmpHtml === 'function') h += '<div class="bwk-cmpw">' + g.bmkCmpHtml(false, true) + '</div>';
+    /* 판 X1197 — 폰에서는 표 대신 한 줄 요약 + ⤢ 크게 보기(같은 표를 팝업으로 · bmkCmpOpen) — 아래 cmpMini 참고 */
+    if (typeof g.bmkCmpHtml === 'function') h += '<div class="bwk-cmpw' + (S.before.length || S.after.length ? ' m' : '') + '">' + cmpMini() + g.bmkCmpHtml(false, true) + '</div>';
     /* 판 X773 의 ④ 📚 자료 · ⑤ 📦 내보내기 칸은 판 X795 에서 걷었습니다 — 같은 단추가 「🧰 메뉴」 한 곳에 있습니다 */
     /* 폰 — 손가락 닿는 곳에 결과 한 줄 + 보여주기 */
     var d = P.monD;
@@ -397,6 +398,19 @@
            판 X827 — 같은 예전 화면으로 가는 단추 셋(③ 걸음 · ② 걸음 · 처음)을 둘로: 담보 고치기 · 예전 화면 */
         ['✏️', '담보 한 칸씩 고치기 · 보험료 · 표준표', '예전 「③ 바꿀 것」 걸음', 'bwkPro(3)', '담보 고치기'],
         ['🔧', '자세히 — 예전 네 걸음 화면', '① 고객 ② 지금 보험(숨은 보험금) ③ 바꿀 것 ④ 보여주기', 'bwkSet(\'pro\')', '예전 화면']].filter(Boolean) }];
+  }
+
+  /* ── 📋 폰 · 전·후 한눈에 한 줄 (판 X1197) ─────────────────────────────
+     사장님 말씀 (2026-12-25) 「폰 화면 더 줄이기 해줘」 — 판 X1172 뒤에도 폰에서 「📋 전 · 후 한눈에」 표가 약 2,000px 였고,
+     위 「이럴 때 얼마가 나오나요」(📊 전·후 판)와 같은 담보를 한 번 더 세웁니다. 그 자리를 <b>한 줄 + ⤢ 크게 보기</b> 로 바꿉니다.
+     ★ 숨기는 것이 아닙니다 — 누르면 <b>같은 표 전부</b>(bmkCmpOpen · 거르기 · 엑셀 미리보기까지)가 한 화면으로 뜹니다.
+       세는 곳은 bmkData 한 곳 — 여기서 다시 세지 않습니다 (5번). 컴퓨터 · 인쇄 · 고객에게 보여주기는 표 그대로입니다.
+     지키는 자: check-bwkphone [7] */
+  function cmpMini() {
+    var S = g.S; if (!(S.before.length || S.after.length) || typeof g.bmkData !== 'function') return '';
+    var c = g.bmkData().cnt;
+    return '<div class="bwk-cmpm"><div class="t"><b>📋 전 · 후 한눈에</b><span>바뀐 담보 ' + c.chg + '가지 — ▲ 늘어남 ' + c.up + ' · ▼ 줄어듦 ' + c.dn + '</span></div>' +
+      '<button type="button" class="bwk-b pri" onclick="bmkCmpOpen()">⤢ 크게 보기</button></div>';
   }
 
   /* ── 🧭 지금 어디까지 했나 — <b>여기 한 곳</b>에서만 셉니다 (5번 · 「지금 됐나」 를 두 곳에서 따로 세지 않는다) ──
@@ -735,6 +749,16 @@
     ' .bwk .bmk-p{font-size:11px;padding:2px 5px}.bwk .bmk-t tr.bmk-gp td{padding:7px 8px;font-size:13px}.bwk .bmk-t tr.bmk-pm td{white-space:nowrap;font-size:12.5px}',
     ' .bwk .bwk-gapl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}',
     ' .bwk .bwk-gapl span{display:block;padding:6px 8px;font-size:13px;line-height:1.3}.bwk .bwk-gapl span b{margin-right:4px}.bwk .bwk-gapl span small{display:block;font-size:11px;margin-top:1px}',
+    '}',
+    /* 판 X1197 — 폰(화면)에서만 전·후 한눈에 표 자리를 한 줄 + ⤢ 크게 보기로. 인쇄는 screen 이 아니라 표 그대로 나갑니다 */
+    '.bwk-cmpm{display:none}',
+    '@media screen and (max-width:640px){',
+    ' .bwk-cmpw.m>.bmk-cmp{display:none}',
+    ' .bwk-cmpw.m>.bwk-cmpm{display:flex;align-items:center;gap:10px;padding:14px 12px;border:1px solid var(--e-line,#E5E8EB);border-radius:16px;background:#fff}',
+    ' .bwk-cmpm .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.bwk-cmpm .t b{font-size:15px}.bwk-cmpm .t span{font-size:13px;color:var(--e-sub,#4E5968);line-height:1.35}',
+    ' #bmkOv .bmk-t th,#bmkOv .bmk-t td{padding:7px 5px}#bmkOv .bmk-t td.n{width:44%;font-size:13px}#bmkOv .bmk-t td.n small{font-size:11.5px}',
+    ' #bmkOv .bmk-p{font-size:11px;padding:2px 5px;white-space:nowrap}#bmkOv .bmk-t tr.bmk-gp td{padding:7px 8px;font-size:13px}#bmkOv .bmk-t tr.bmk-pm td{white-space:nowrap;font-size:12.5px}',
+    ' .bwk-cmpm .bwk-b{flex:none;background:var(--e-ora,#5025FF);border-color:var(--e-ora,#5025FF);color:#fff}',
     '}',
     /* ══ 판 X826 — 🧼 토스 한 벌 (사장님 말씀 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 고르신 3번
          「카드 테두리 · 색 띠 · 아이콘 장식을 줄이고, 흰 바탕에 파랑 하나만 쓰는 토스 테마 한 가지」)
