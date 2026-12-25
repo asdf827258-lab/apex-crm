@@ -5159,7 +5159,23 @@ function bmIntro(k){var x=bkOf(k); if(!x||!x.me)return '';
 /* ★ <b>묻는 곳은 여기 하나</b>입니다 (5번) — 네 걸음 옆과 📚 보는 자료 옆이
    같은 답을 씁니다. 두 곳에서 각자 세면 한쪽만 고쳐지고 어긋납니다.
    ★ <b>지어내지 않습니다</b> (1번) — 나이 · 계약 수 · 바꾼 수를 읽어서만 말합니다. */
+/* 판 X1176 — 작업대(🧭 따라하기 다섯 걸음)에서는 말풍선도 <b>그 다섯 걸음</b>을 읽습니다 (5번 · 「지금 됐나」 를 두 곳에서 따로 세지 않는다).
+   사장님 말씀 (2026-12-24) 「자 또 돌려봐 안되는거 있는지 더 쉽게 사용할 아이디어 없는지」 — 돌려 보니
+   같은 화면 맨 위 말풍선은 예전 네 걸음(① 고객 ② 지금 보험 ③ 바꿀 것 ④ 보여주기)으로 <b>따로</b> 세어,
+   띠는 「1 지금 보험 넣기」 인데 말풍선은 「① 고객 칸에 나이부터」, 끝에는 띠 「5 · 4/5」 · 말풍선 「④ 보여주기」 로 어긋났습니다.
+   ★ 셈은 bwkFlow(ba-work.js) 한 곳 — 여기서는 읽기만 합니다. 예전 네 걸음 화면(작업대 밖)은 아래 bmSay 그대로. 지키는 자: check-bmflow */
+var BM_NO=['','①','②','③','④','⑤'];
+function bmSayWork(){
+  if(typeof bwkFlow!=='function'||!document.body||!document.body.classList.contains('bwk-on'))return null;
+  var F=bwkFlow(),x=F.st[F.cur-1],nx=x?F.st[F.cur]:null;
+  if(!x)return {s:5,now:'🎉 <b>다섯 걸음</b>을 다 했어요 — 수고하셨어요',
+    next:'다른 고객은 💾 저장하신 뒤 새로 넣으시면 돼요',why:'',doc:'brain',ask:BM_ASK[5]};
+  return {s:x.n,now:'지금은 <b>'+BM_NO[x.n]+' '+esc(x.t)+'</b> 차례예요',
+    next:nx?'<b>'+BM_NO[nx.n]+' '+esc(nx.t)+'</b>':'이게 마지막 걸음이에요',
+    why:esc(x.how),doc:['','age','fit','fit','fit','brain'][x.n],ask:BM_ASK[x.n]};
+}
 function bmSay(){
+  var w=bmSayWork(); if(w)return w;
   var age=null,b=0,a=0;
   try{ age=num(S.who.age); b=(S.before||[]).length; a=(S.after||[]).length; }catch(e){}
   if(age===null)
