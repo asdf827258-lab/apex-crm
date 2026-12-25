@@ -23784,8 +23784,8 @@ function owCss(){
    ★ 자로는 안 세웠습니다. CI 는 저장소를 얕게 받아 origin/main 과
      견줄 수 없고, 글자만 보고 짐작하는 자는 <b>헛것을 잡습니다</b> (8번).
      대신 여기 적어 둡니다 — 다음 세션이 이 줄을 먼저 읽습니다. */
-var APP_BUILD='2026-12-25 15:28';
-var APP_BUILD_NOTE='↻ <b>청구 — 누운 서류 사진 돌리기</b> (판 X1195) — 폰으로 찍은 영수증이 옆으로 누우면 팩스 종이(세로)에 반쯤 작게 · 옆으로 나갔습니다. 청구 화면 3의 서류마다 <b>↺ · ↻</b> 단추가 서고, 가로로 찍힌 사진에는 「↔ 가로로 찍혔어요」 를 알려 드립니다(원래 가로인 서류도 있어 저절로 돌리지는 않습니다). 돌리면 묶음은 다시 만듭니다. 폰 폭에서 서류 줄이 넘쳐 이름이 안 보이던 것도 고침. 같이 나가는 판: 🖤 X1194 서류 사진을 팩스용으로 또렷하게.';
+var APP_BUILD='2026-12-25 15:36';
+var APP_BUILD_NOTE='🤝 <b>재무&amp;보장 상담자료 — 1차 돈의 길 · 2차 TFA 를 나란히</b>(판 X1198 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」) — 맨 앞 줄에 「1차 💼 돈의 전문가 상담」 → 「2차 🤝 TFA 종합재무설계」 단추가 나란히 서고, 「💵 TFA 설계사용 25장」 단추가 붙었습니다. 같은 덮개 아래 막대가 1차면 덱 · 화법 · 교육, 2차면 고객용 16장 · 설계사용 25장을 보이고, 끝 단추로 1차 ↔ 2차를 오갑니다.';
 
 
 
@@ -29137,15 +29137,23 @@ function utpBagOpen(){
 function renderFpDeck(){
   fpCss();
   var h='<div class="card"><div class="card-body">'+
-    '<div class="btn-row"><button class="btn btn-primary" onclick="fpOneOpen()">💼 돈의 전문가 상담 열기</button>'+
+    /* 1차 · 2차를 나란히 (판 X1198 · 사장님 말씀 2026-12-25 「돈의길 옆에 1차 2차로 나란히 붙여줘」) — 주소는 fp-one.js 한 곳 */
+    '<div class="btn-row"><button class="btn btn-primary fp-stp" onclick="fpOneOpen()"><b>1차</b>💼 돈의 전문가 상담 열기</button>'+
+    '<span class="fp-arw" aria-hidden="true">→</span>'+
+    '<button class="btn btn-primary fp-stp" onclick="fpOneOpen(\'tfa\')"><b>2차</b>🤝 TFA 종합재무설계 열기</button></div>'+
+    '<div class="fp-stx">1차 — 왜 준비해야 하나(민수 · 준호 · 돈의 자리) &nbsp;→&nbsp; 2차 — 세금 · 건보료로부터 어떻게 지키나(달러 · 변액 → 계약)</div>'+
+    '<div class="btn-row" style="margin-top:10px">'+
     '<button class="btn btn-ghost" onclick="fpOneOpen(\'talk\')">📄 화법 한 장</button>'+
     '<button class="btn btn-ghost" onclick="fpOneOpen(\'edu\')">🎓 이해 교육</button>'+
+    '<button class="btn btn-ghost" onclick="fpOneOpen(\'tfaplus\')">💵 TFA 설계사용 25장</button>'+
     '<button class="btn btn-ghost" onclick="fpDeckOpen()">KB 보장분석 덱</button>'+
     '<button class="btn btn-ghost" onclick="go(\'fp_talk\')">실전화법서</button>'+
     '<button class="btn btn-ghost" onclick="go(\'finance\')">재무설계 계산기</button>'+
     '<button class="btn btn-ghost" onclick="fpOneNewTab()">새 탭에서</button></div>'+
     '<div class="notice"><b>💼 돈의 전문가 상담</b> — 한 세트 51장(민수·준호 이야기 → 보험의 정의 → 돈의 자리 → 연금 한 장(900만원까지 연금저축 · 그 위 비과세 · 세금 차이 · 요건) → 변액 한 장(매달 나눠 사기 · S&amp;P500 · 세금 없는 그릇) → 바닥 보증과 비용 → 달러 한 장). '+
     '화면에서 <b>N</b> 을 누르면 대본이 열리고, 장마다 <b>⚠ 조심 · 📌 알기</b>가 맨 위에 있습니다. 고객 숫자는 그 덱 안에만 남고 서버로 가지 않습니다.</div>'+
+    '<div class="notice"><b>🤝 2차 상담 · TFA 종합재무설계</b> — 고객 앞 16장(20년 영상 → 불황 때 달러 → 세금 계단 → 피부양자 절벽 → 오르는 건보료 → 「이제 지키러」 달러 · 변액 → 그릇만 바꾸면 → 왜 ETF가 아니라 보험인가 → 고객님 숫자 → 세 연금 비교 → 퇴직하는 날 A · B → 방향 → 클로징). '+
+    '12장에 고객님 숫자를 넣으면 13~16장이 그 자리에서 바뀝니다. 설계사용 25장은 질문이 나오면 펼치는 부록입니다 — 덮개 아래 <b>고객용 16장 · 설계사용 25장</b> 으로 오가고, <b>← 1차 돈의 길</b> 로 돌아갑니다.</div>'+
     '<div class="notice"><b>📄 화법 한 장 · 🎓 이해 교육</b> — 화법 한 장은 51장을 묶음 11개로 줄여 <b>꼭 할 말 · 묻는 질문 · 고객 말 받기 · 조심</b>과 외울 숫자 · 하지 말 것 · 바꿔 말하기를 모은 설계사용 정리입니다(상담 전 5분). '+
     '이해 교육은 왜 이 순서인지 · 꼭 알아야 할 개념 9가지 · 연습법 · 확인 문제를 담은 교육 자료입니다. 둘 다 고객 앞에 띄우지 않습니다 — 덮개 아래 <b>덱 · 화법 · 교육</b> 으로 오갑니다.</div>'+
     '<div class="notice"><b>KB 보장분석 덱</b> — KB 보장분석 PDF 를 읽어 보여 주는 화면입니다. 열기 전에 <b>설계사 프로필</b>을 한 번만 채워 두면 '+
@@ -29200,6 +29208,9 @@ function fpCss(){
   if(document.getElementById('fpStyle'))return;
   var st=document.createElement('style');st.id='fpStyle';
   st.textContent=
+    '.fp-stp b{display:inline-block;font-size:12px;font-weight:900;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 8px;margin-right:7px;vertical-align:1px}'+
+    '.fp-arw{font-weight:900;color:var(--ink-5)}'+
+    '.fp-stx{font-size:var(--t6);color:var(--ink-5);margin-top:8px;line-height:1.5}'+
     '.fp-n{font-family:var(--mono,ui-monospace,monospace);font-size:var(--t6);font-weight:800;color:var(--ink-5);margin-left:auto}'+
     '.fp-q{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ink-7);border-radius:var(--r-sm);'+
       'padding:10px 12px;font-size:var(--t6);font-family:inherit;color:var(--ink-1);background:#fff;margin-bottom:12px}'+
@@ -97523,7 +97534,7 @@ try{osNoticeLoad();}catch(e){}
 <script src="apex-ac90auto.js?v=20261125a"></script>
 <!-- ✏️ 판 X625 — 🧰 도구 메뉴를 내 마음대로(묶음 옮기기 · 내 묶음 · 🙈 빼기) · 도구 함수 뒤에 싣습니다 -->
 <script src="tlp-my.js?v=20261129a"></script>
-<script src="fp-one.js?v=20261202b"></script>
+<script src="fp-one.js?v=20261225a"></script>
 <script src="tools-guide.js?v=20261201c"></script>
 <!-- 📣 판 X774 — 고객뉴스: 캐러셀 마지막 장에 내 사진·이름 + 상품전략기 → 캐러셀 · 캐러셀 테마 뒤에 싣습니다 -->
 <script src="apex-insight-news.js?v=20261218x1016"></script>
