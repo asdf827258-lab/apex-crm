@@ -69,6 +69,10 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     await CLK.pin(ctx, 8);
     /* 자동 점검 브라우저는 예전 화면을 봅니다(home-v2 robot) — 이 기기는 새 화면을 고른 것으로 */
     await ctx.addInitScript(() => { try { localStorage.setItem('apex_home_v2', '1'); } catch (e) {} });
+    /* ★ 주인에게 하루 한 번 <b>3.2초 뒤에 저절로 뜨는 덮개</b>(owMaybe · z=10000)를 재워 둡니다.
+       느린 기계에선 덮개를 걷은 <b>뒤에</b> 그 타이머가 터져 단추를 덮고, 그러면 「단추가 없다」 고 울어
+       헛것을 잡습니다(8번). 재는 것은 「단추가 서고 눌리는가」 이지 「덮개가 언제 뜨나」 가 아닙니다. */
+    await ctx.addInitScript(() => { try { localStorage.setItem('apex_ow_snooze', new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10)); localStorage.setItem('apex_guide_seen_v2', '1'); } catch (e) {} });
     await ctx.route('**://**', r => {   /* 바깥은 끊습니다(check-netblock) — 견본 서버와 이 통의 파일만 */
       const u = r.request().url();
       if (/supabase-js/.test(u)) return r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB });

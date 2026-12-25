@@ -733,6 +733,13 @@
     return '기타';
   }
 
+  /* 📄 판 X1205 — 표지 「들어 있는 서류」 자리 잡기. 아래 안내 상자(H - 250) 위에서 끝나게 한 칸 → 두 칸 → 글씨 줄여 세 칸,
+     그래도 넘치면 cap 번째 자리에 「외 n가지」. 그림 없이 셈만 — 점검이 바로 잽니다 */
+  function docLay(n, y, H) {
+    var bottom = H - 280, LAY = [[1, 52, 34], [2, 46, 30], [2, 38, 26], [3, 36, 24]], L = LAY[LAY.length - 1], per = 1, i;
+    for (i = 0; i < LAY.length; i++) { L = LAY[i]; per = Math.max(1, Math.floor((bottom - y) / L[1]) + 1); if (per * L[0] >= n) break; }
+    return { cols: L[0], lh: L[1], font: L[2], per: per, cap: per * L[0], last: y + (Math.min(per, n) - 1) * L[1], bottom: bottom };
+  }
   /* ── 표지 — 캔버스에 그립니다(폰 글꼴로 한글이 그대로 섭니다) ── */
   function cover(co, pagesTotal, test, FS) {
     var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -746,8 +753,11 @@
     var y = 300;
     function row(k, v) {
       g.fillStyle = '#6B7684'; g.font = '700 34px ' + F; g.fillText(k, 100, y);
-      g.fillStyle = '#191F28'; g.font = '700 40px ' + F;
-      var t = v || '________________________';
+      g.fillStyle = '#191F28';
+      var t = v || '________________________', fs = 40;
+      g.font = '700 ' + fs + 'px ' + F;
+      while (fs > 28 && g.measureText(t).width > 740) { fs -= 2; g.font = '700 ' + fs + 'px ' + F; }   /* 📄 판 X1205 — 긴 값은 글씨를 줄여 종이 안에 */
+      while (t.length > 1 && g.measureText(t).width > 740) t = t.slice(0, -2) + '…';
       g.fillText(t, 400, y);
       g.strokeStyle = '#E5E8EB'; g.lineWidth = 2; g.beginPath(); g.moveTo(100, y + 28); g.lineTo(1140, y + 28); g.stroke();
       y += 92;
@@ -762,6 +772,9 @@
     row('피보험자', c ? curName(c) : '');
     row('생년월일', S.real ? pinfo().birth : '');   /* 👤 판 X999 — 주민번호 앞자리에서. 주민번호 자체는 표지에 안 적습니다 */
     row('청구 내용', S.memo || '');
+    /* 📄 판 X1205 — 치료일 · 병원 · 진단명(적은 것만). 보험사 담당자가 서류를 맞춰 보는 값 · 하나도 없으면 줄을 안 씁니다 */
+    var txl = [ymdOf(S.tx), S.hosp || '', S.dx || ''].filter(Boolean).join(' · ');
+    if (txl) row(S.kind === 'acc' ? '사고 내용' : '치료 내용', txl);
     row('보낸 날', ymd);
     row('모두', pagesTotal + '장 (이 표지 포함)');
     y += 20;
@@ -772,7 +785,17 @@
     FL.forEach(function (f) { cnt[f.label] = (cnt[f.label] || 0) + f.pages; });
     var ks = Object.keys(cnt);
     if (!ks.length) { g.fillStyle = '#6B7684'; g.fillText('(서류 없음 — 표지만)', 120, y); y += 52; }
-    ks.forEach(function (k) { g.fillStyle = '#333D4B'; g.fillText('☐  ' + k + '  ' + cnt[k] + '장', 120, y); y += 52; });
+    /* 📄 판 X1205 — 서류가 많으면 아래 안내 상자에 가려 일곱 번째부터 안 읽혔습니다. 한 줄에 다 안 들어가면 두 줄(두 칸)로,
+       그래도 넘치면 마지막 자리에 「외 n가지」 — 상자(H - 250) 위에서 끝냅니다 */
+    var D = docLay(ks.length, y, H), cols = D.cols, lh = D.lh, per = D.per, colW = 1040 / cols - 20; g.font = '500 ' + D.font + 'px ' + F;
+    var cap = D.cap, show = ks.length > cap ? ks.slice(0, cap - 1) : ks, y0 = y;
+    function at(i) { return [120 + Math.floor(i / per) * (1040 / cols), y0 + (i % per) * lh]; }
+    show.forEach(function (k, i) {
+      var p = at(i), t = '☐  ' + k + '  ' + cnt[k] + '장'; g.fillStyle = '#333D4B';
+      while (t.length > 4 && g.measureText(t).width > colW) t = t.slice(0, -2) + '…';
+      g.fillText(t, p[0], p[1]);
+    });
+    if (show.length < ks.length) { var rest = ks.length - show.length, pr = at(cap - 1); g.fillStyle = '#333D4B'; g.fillText('외 ' + rest + '가지 (' + ks.slice(show.length).reduce(function (a, k) { return a + cnt[k]; }, 0) + '장)', pr[0], pr[1]); }
     g.fillStyle = '#FFF8E6'; g.fillRect(100, H - 250, 1040, 150);
     g.fillStyle = '#7A4B00'; g.font = '600 28px ' + F;
     g.fillText('이 팩스에는 개인 의료정보가 들어 있습니다.', 130, H - 195);
@@ -2633,5 +2656,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { srcShow: srcShow, clmDiff: clmDiff, newClm: newClm, recHtml: recHtml, wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { docLay: docLay, srcShow: srcShow, clmDiff: clmDiff, newClm: newClm, recHtml: recHtml, wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
