@@ -551,7 +551,7 @@
     }
     syncCustomer();
     var c = cur(), me = lsGet(ME_KEY, {});
-    var h = '<div class="cls-box">';
+    var h = '<div class="cls-box">' + handHtml();
     h += '<div class="cls-card"><div class="cls-h">📮 보험사로 청구 보내기</div><div class="cls-s">' +
       '회사마다 청구를 받는 길(팩스 · 이메일 · 앱 · 홈페이지 · 우편)과 양식을 한 자리에 모았습니다 — <b>' + coList().length + '곳</b> · 확인한 날 ' + esc(d.checked || '') + '. ' +
       '서류를 찍어 넣으면 회사마다 <b>팩스 표지 + 서류</b>를 한 묶음(PDF)으로 만들어 바로 보냅니다.</div>' +
@@ -893,6 +893,39 @@
       redraw();
     });
   }
+  /* 📱 판 X1191 — 「넘긴 청구」. 폰에서 팩스 앱으로 넘어갔다 돌아오면 브라우저가 이 화면을 <b>새로 불러오는</b> 일이 있습니다.
+     그러면 묶음 · 「✅ 팩스로 보냈어요」 단추가 사라져 청구 이력이 안 남았습니다. 넘기기 직전에 무엇을 넘겼는지만 이 기기에 적어 두고
+     (고객 번호 · 회사 · 치료일 · 진단명 · 서류 종류 — 이름 · 주민번호 · 서류 그림은 안 적음), 돌아왔을 때 그 단추를 다시 세웁니다.
+     기기 나눔(apex-kv-sync)으로 안 갑니다 — 그 폰에서 넘긴 것이므로. 하루가 지나면 버립니다 */
+  var HAND_KEY = 'apex_cls_hand_v1';
+  function handSave(k) {
+    var b = S.built[k];
+    lsSet(HAND_KEY, { at: new Date().toISOString(), cid: S.cid || '', co: k, tx: S.tx || '', dx: S.dx || '', clm: S.clmId || '', pages: b ? b.pages : null,
+      docs: S.files.filter(function (f) { return !f.co || f.co === k; }).map(function (f) { return f.label; }) });
+  }
+  function handGet() {
+    var h = lsGet(HAND_KEY, null);
+    if (!h || !h.co || !h.cid || !h.at) return null;
+    if (Date.now() - new Date(h.at).getTime() > 864e5) { handClear(); return null; }
+    return h;
+  }
+  function handClear() { try { localStorage.removeItem(HAND_KEY); } catch (e) { } }
+  function handHtml() {
+    var h = handGet(); if (!h) return '';
+    var b = S.built[h.co]; if (b && b.shared && h.cid === S.cid) return '';   /* 화면이 살아 있으면 회사 카드의 파란 쪽지가 맡습니다 */
+    var co = coByKey(h.co), nm = co ? co.name : h.co, d = new Date(h.at), when = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+    var same = h.cid === S.cid && !!cur();
+    return '<div class="cls-note" style="border-color:#2563eb;background:#eff6ff;margin-bottom:10px">📱 <b>' + esc(nm) + '</b> 로 팩스 앱에 넘긴 청구가 있습니다 <span class="cls-s">(' + esc(when) + (h.pages ? ' · ' + h.pages + '장' : '') + ')</span><br>' +
+      (same ? '팩스 앱에서 보내셨으면 <b>「✅ 보냈어요」</b> 를 눌러 주세요 — 그래야 이 분 청구 이력에 「접수」 로 남습니다.' +
+        '<div class="cls-acts"><button type="button" class="cls-btn" onclick="clsHandDone()">✅ 보냈어요</button><button type="button" class="cls-btn g" onclick="clsHandDrop()">안 보냈어요 — 지우기</button></div>'
+        : '그 고객 창을 열고 이 화면으로 오시면 여기서 「✅ 보냈어요」 로 남길 수 있습니다.<div class="cls-acts"><button type="button" class="cls-btn g" onclick="clsHandDrop()">지우기</button></div>') + '</div>';
+  }
+  function handDone() {
+    var h = handGet(); if (!h || h.cid !== S.cid) return;
+    if (!S.tx) S.tx = h.tx; if (!S.dx) S.dx = h.dx; if (!S.clmId && h.clm) S.clmId = h.clm;   /* 새로 불러와 비었으면 넘길 때 값으로 */
+    say('보낸 기록에 남겼습니다');
+    afterSend(h.co, 'fax', { docs: h.docs || [], pages: h.pages, back: 1 });
+  }
   function share(k) {
     var b = S.built[k]; if (!b) return;
     var co = coByKey(k), fx = co ? faxFor(co) : null, cp = fx ? copyNo(fx.no) : false;
@@ -900,8 +933,9 @@
     var f = null;
     try { f = new File([b.blob], b.name, { type: 'application/pdf' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      handSave(k);
       navigator.share({ files: [f], title: b.name }).then(function () { b.shared = 1; redraw(); })
-        .catch(function (e) { if (!e || e.name !== 'AbortError') save(k); });
+        .catch(function (e) { handClear(); if (!e || e.name !== 'AbortError') save(k); });   /* 넘기다 그만두었으면 「넘긴 청구」 도 지움 */
     } else {
       say('이 기기는 바로 보내기를 못 합니다 — 내려받아 팩스 · 메일로 보내 주세요', 6000);
       save(k);
@@ -1606,7 +1640,8 @@
   }
   /* 보낸 기록 한 줄을 남기고 → 청구 이력 → 알림. 보낸 기록을 쓰는 두 자리(바로 팩스 · 「✅ ~로 보냈어요」)가 이것 하나를 부릅니다 (5번) */
   function afterSend(k, ch, extra) {
-    var L = lsGet(LOG_KEY, []), at = new Date().toISOString(), docs = S.files.map(function (f) { return f.label; });
+    var L = lsGet(LOG_KEY, []), at = new Date().toISOString(), docs = (extra && extra.docs) || S.files.map(function (f) { return f.label; });
+    var hd = handGet(); if (hd && hd.co === k && hd.cid === S.cid) handClear();   /* 📱 판 X1191 — 남겼으면 「넘긴 청구」 를 지움 */
     var x = { at: at, cid: S.cid || '', co: k, ch: ch, docs: docs, pages: S.built[k] ? S.built[k].pages : null };
     for (var p in (extra || {})) x[p] = extra[p];
     L.push(x);
@@ -2392,7 +2427,8 @@
   window.clsBuild = build;
   window.clsShare = share;
   window.clsAppTest = appTest; window.clsAppMark = appMark;   /* 📠 판 X1111 */
-  window.clsBulk = bulkLoad;   /* 📂 판 X1163 */
+  window.clsBulk = bulkLoad;
+  window.clsHandDone = handDone; window.clsHandDrop = function () { handClear(); redraw(); };   /* 📱 판 X1191 */   /* 📂 판 X1163 */
   window.clsFax = fax;
   window.clsTestFax = testFax; window.clsTestSet = testSet; window.clsTestSt = testSt;   /* 🧪 판 X960 */
   window.clsFaxCheck = faxCheck;
@@ -2495,5 +2531,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
