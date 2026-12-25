@@ -1620,7 +1620,10 @@
        못 열면 그쪽이 예전 빠른 창(cshOpen)으로 엽니다. crmSoloOpen 이 없는 판이면 예전 그대로. */
     /* 🪪 판 X743 — 사장님 말씀 (2026-12-05) 「고객 창을 "하나로"」 → 계획 1판 「여는 창 하나」: 이름을 누르면 <b>고객 창 하나</b>(cusGo · db).
        이어진 분은 고객 창, CRM 에만 있는 분도 같은 껍데기 — 판 X734 의 ✏️ 고치기(crmSoloOpen)는 그 창 맨 위 단추입니다(한 번 더 누름). */
-    if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.cusGo === 'function') { try { g.cusGo({ db: id }); } catch (e0) { try { g.cshOpen('', id); } catch (e1) {} } return; }
+    /* 🪪 판 X1204 — 줄을 아직 못 읽었으면(hdbReady 거짓) 에도 고객 창을 엽니다.
+       그 창은 「아직 명단을 못 읽었습니다」 라고 <b>제 입으로 말하고</b>(1번), 줄이 오면 저절로 채워집니다(arLoad).
+       예전엔 여기서 조용히 다른 데로 가서, 느린 망에선 이름을 눌러도 고객 창이 안 뗴습니다. */
+    if (id && (T(function () { return g.hdbRow(id); }, null) || !T(function () { return g.hdbReady(); }, true)) && typeof g.cusGo === 'function') { try { g.cusGo({ db: id }); } catch (e0) { try { g.cshOpen('', id); } catch (e1) {} } return; }
     if (id && T(function () { return g.hdbRow(id); }, null) && typeof g.cshOpen === 'function') { try { g.cshOpen('', id); } catch (e) {} return; }
     if (key) { try { g.hmOpen(key); } catch (e2) {} return; }
     if (id) { try { g.hmRtPerson(id); } catch (e3) {} }
