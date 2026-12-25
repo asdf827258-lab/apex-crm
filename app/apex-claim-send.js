@@ -582,6 +582,7 @@
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">3</span>서류를 찍어 넣어요</div>' +
       '<div class="cls-s">청구서는 <b>고객이 직접 서명한 것</b>을 찍어 넣어 주세요. 찍은 서류는 <b>이 화면 안에만</b> 있습니다 — 저장도 서버도 안 갑니다. 화면을 나가면 사라집니다.</div>' +
       '<div class="cls-acts"><label class="cls-btn" style="display:inline-flex;align-items:center">📷 사진 · PDF 넣기<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="clsAdd(this)"></label></div>' +
+      '<label class="cls-s" style="display:flex;gap:6px;align-items:flex-start;margin-top:6px"><input type="checkbox"' + (scanOn() ? ' checked' : '') + ' onchange="clsScan(this.checked)"><span>🖤 <b>사진을 팩스용으로 또렷하게</b> — 흑백으로 바꾸고 그림자 · 회색 바탕을 걷어 냅니다(글자는 그대로). 팩스는 흑백이라 찍은 그대로 보내면 받는 쪽에서 뭉개질 수 있어요. 끄면 찍은 그대로 넣습니다 — 바꾼 뒤 넣는 사진부터.</span></label>' +
       '<div id="clsFiles">' + filesHtml() + '</div></div>';
 
     h += '<div class="cls-card"><div class="cls-h"><span class="cls-step">4</span>회사별로 보내기</div>' +
@@ -606,12 +607,12 @@
   }
 
   /* ── 파일 넣기 — 사진은 줄여서, PDF 는 장마다 그림으로 (기억에만) ── */
-  function readImg(file) {
+  function readImg(file, scan) {
     return new Promise(function (res, rej) {
       var fr = new FileReader();
       fr.onload = function () {
         var im = new Image();
-        im.onload = function () { res([shrink(im, im.naturalWidth, im.naturalHeight)]); };
+        im.onload = function () { res([shrink(im, im.naturalWidth, im.naturalHeight, scan)]); };
         im.onerror = function () { rej(new Error('사진을 읽지 못했습니다')); };
         im.src = fr.result;
       };
@@ -619,12 +620,57 @@
       fr.readAsDataURL(file);
     });
   }
-  function shrink(src, w, h) {
+  function shrink(src, w, h, scan) {
     var max = 1654, r = Math.min(1, max / Math.max(w, h));
     var cv = document.createElement('canvas'); cv.width = Math.round(w * r); cv.height = Math.round(h * r);
     var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
     g.drawImage(src, 0, 0, cv.width, cv.height);
+    if (scan) { try { scanCanvas(cv); } catch (e) { } }   /* 보정이 안 되면 찍은 그대로 — 사진을 잃지 않습니다 */
     return { url: cv.toDataURL('image/jpeg', 0.82), w: cv.width, h: cv.height };
+  }
+  /* 🖤 판 X1194 — 팩스용으로 또렷하게. 팩스는 흑백이라, 폰으로 찍은 영수증의 그림자 · 회색 바탕이 받는 쪽에서 시커멓게 뭉개지거나
+     흐린 글씨가 사라집니다. 찍은 <b>사진만</b> 흑백으로 바꾸고 바탕의 밝기 얼룩(그림자)을 걷어 종이는 하얗게 · 글씨는 진하게 합니다.
+     글자를 고치거나 지우지 않습니다 — 밝기만 폅니다. PDF · 채운 청구서는 이미 깨끗해 건드리지 않습니다. 끄면 찍은 그대로 (이 기기에 기억) */
+  var SCAN_KEY = 'apex_cls_scan_v1';
+  function scanOn() { return lsGet(SCAN_KEY, 1) !== 0; }
+  function scanCore(g, w, h) {
+    var B = 32, gw = Math.ceil(w / B), gh = Math.ceil(h / B), bg = [], x, y, i, cx, cy, hist, n, c, k;
+    for (cy = 0; cy < gh; cy++) for (cx = 0; cx < gw; cx++) {   /* 칸마다 밝은 쪽 90% — 그 칸의 「종이 밝기」 */
+      hist = []; for (k = 0; k < 256; k++) hist[k] = 0; n = 0;
+      for (y = cy * B; y < Math.min(h, cy * B + B); y += 2) for (x = cx * B; x < Math.min(w, cx * B + B); x += 2) { hist[g[y * w + x]]++; n++; }
+      c = 0; for (k = 255; k >= 0; k--) { c += hist[k]; if (c >= n * 0.1) break; }
+      bg[cy * gw + cx] = k;
+    }
+    var bg2 = [];   /* 글씨 · 도장으로 꽉 찬 칸(이웃보다 확 어두운 칸)만 이웃 칸의 종이 밝기를 빌림 — 그림자 경사는 그대로 따라감 */
+    for (cy = 0; cy < gh; cy++) for (cx = 0; cx < gw; cx++) {
+      var own = bg[cy * gw + cx], mx = own, su = 0, sn = 0, dy, dx, yy, xx, v2;
+      for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { yy = cy + dy; xx = cx + dx; if (yy >= 0 && yy < gh && xx >= 0 && xx < gw && bg[yy * gw + xx] > mx) mx = bg[yy * gw + xx]; }
+      if (own < mx * 0.75) {
+        for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { yy = cy + dy; xx = cx + dx; if (yy >= 0 && yy < gh && xx >= 0 && xx < gw) { v2 = bg[yy * gw + xx]; if (v2 >= mx * 0.75) { su += v2; sn++; } } }
+        own = sn ? su / sn : mx;
+      }
+      bg2[cy * gw + cx] = Math.max(own, 48);   /* 아주 어두운 자리(종이 밖 책상)는 키우지 않음 */
+    }
+    var out = new Uint8ClampedArray(w * h), all = []; for (k = 0; k < 256; k++) all[k] = 0;
+    for (y = 0; y < h; y++) {
+      var fy = Math.min(gh - 1, Math.max(0, y / B - 0.5)), y0 = Math.floor(fy), y1 = Math.min(gh - 1, y0 + 1), ty = fy - y0;
+      for (x = 0; x < w; x++) {
+        var fx = Math.min(gw - 1, Math.max(0, x / B - 0.5)), x0 = Math.floor(fx), x1 = Math.min(gw - 1, x0 + 1), tx = fx - x0;
+        var b = (bg2[y0 * gw + x0] * (1 - tx) + bg2[y0 * gw + x1] * tx) * (1 - ty) + (bg2[y1 * gw + x0] * (1 - tx) + bg2[y1 * gw + x1] * tx) * ty;
+        i = y * w + x; var v = Math.min(255, Math.round(g[i] * 255 / b)); out[i] = v; all[v]++;
+      }
+    }
+    c = 0; for (k = 0; k < 256; k++) { c += all[k]; if (c >= w * h * 0.01) break; }   /* 제일 진한 1% 를 검정으로 */
+    var lo = Math.min(k, 200);
+    for (i = 0; i < out.length; i++) { var t = (out[i] - lo) / (255 - lo); t = t < 0 ? 0 : t; out[i] = Math.round(255 * Math.pow(t, 1.4)); }   /* 1.4 — 흐린 글씨를 한 번 더 진하게 */
+    return out;
+  }
+  function scanCanvas(cv) {
+    var ctx = cv.getContext('2d'), w = cv.width, h = cv.height, d = ctx.getImageData(0, 0, w, h), p = d.data, g = new Uint8ClampedArray(w * h), i;
+    for (i = 0; i < w * h; i++) g[i] = (p[i * 4] * 299 + p[i * 4 + 1] * 587 + p[i * 4 + 2] * 114) / 1000;
+    var o = scanCore(g, w, h);
+    for (i = 0; i < w * h; i++) { p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = o[i]; }
+    ctx.putImageData(d, 0, 0);
   }
   /* 📐 판 X1025 — 한글 글자를 양식 안에 안 넣은 PDF(하나생명 · 푸본현대 · 삼성화재 …)는 글자표(CMap)가 있어야 그려집니다.
      없으면 칸 이름이 통째로 빠진 빈 표가 팩스로 나갑니다. 같은 판(3.11.174)의 것을 씁니다 — cdnjs 는 .bcmap 을 안 내줘 jsdelivr 에서 받습니다. */
@@ -2415,8 +2461,8 @@
     fs.forEach(function (file) {
       chain = chain.then(function () {
         var isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
-        return (isPdf ? readPdf(file) : readImg(file)).then(function (imgs) {
-          S.files.push({ name: file.name, label: guessLabel(file.name), imgs: imgs, pages: imgs.length, thumb: imgs[0] && imgs[0].url });
+        return (isPdf ? readPdf(file) : readImg(file, scanOn())).then(function (imgs) {
+          S.files.push({ name: file.name, label: guessLabel(file.name), imgs: imgs, pages: imgs.length, thumb: imgs[0] && imgs[0].url, scan: !isPdf && scanOn() ? 1 : 0 });
         }).catch(function (e) { say(file.name + ' — ' + ((e && e.message) || '읽지 못했습니다'), 6000); });
       });
     });
@@ -2428,6 +2474,7 @@
   window.clsShare = share;
   window.clsAppTest = appTest; window.clsAppMark = appMark;   /* 📠 판 X1111 */
   window.clsBulk = bulkLoad;
+  window.clsScan = function (on) { lsSet(SCAN_KEY, on ? 1 : 0); say(on ? '🖤 이제 넣는 사진은 팩스용으로 또렷하게 바꿉니다' : '이제 넣는 사진은 찍은 그대로 넣습니다'); };   /* 🖤 판 X1194 */
   window.clsHandDone = handDone; window.clsHandDrop = function () { handClear(); redraw(); };   /* 📱 판 X1191 */   /* 📂 판 X1163 */
   window.clsFax = fax;
   window.clsTestFax = testFax; window.clsTestSet = testSet; window.clsTestSt = testSt;   /* 🧪 판 X960 */
@@ -2531,5 +2578,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
