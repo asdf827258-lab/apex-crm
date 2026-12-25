@@ -49,6 +49,11 @@ ok(get('상호 자리').lv==='ok','상호는 서브제목에');
 const C2=KIT.check(KIT.parse(text.replace('오늘은 벗들이랑','내돈내산으로 벗들이랑')),opt);
 ok(C2.find(c=>c.name==='금지어').lv==='bad','★ 「내돈내산」 을 넣으면 ⛔');
 ok(C.find(c=>c.name==='확인 필요 빈칸').lv==='ok','술벗상회 원고엔 빈칸이 없다');
+// 한 줄 짧게 (2026-12-25 상위 맛집 글 27개 분석) — 긴 줄이 많으면 ⚠, 짧게 끊으면 ok
+{ const longT='[제목] 순천 숙성회 맛집\n\n'+Array(8).fill('이 문장은 일부러 아주 길게 늘여 써서 한 줄에 스물다섯 글자를 훌쩍 넘기도록 만든 줄입니다').join('\n\n');
+  const shortT='[제목] 순천 숙성회 맛집\n\n'+Array(8).fill('짧게 끊은 한 줄이에요').join('\n\n');
+  const a1=KIT.check(KIT.parse(longT),opt).find(c=>c.name==='한 줄 짧게'), a2=KIT.check(KIT.parse(shortT),opt).find(c=>c.name==='한 줄 짧게');
+  ok(a1&&a1.lv==='warn'&&a2&&a2.lv==='ok','★ 긴 줄이 많으면 ⚠ · 짧게 끊으면 ok — '+(a1&&a1.say)); }
 // 마무리는 글마다 바꿔도 된다 (2026-12-24 「마지막 글 부분 변환」) — 말을 바꿔도 ok, 부탁을 빼면 ⚠
 { const end1=KIT.check(KIT.parse(text.replace(/오늘 내용이 유익하셨다면 서이추·공감·댓글 부탁드립니다\.?/,'도움 되셨다면 공감 한 번, 궁금한 건 댓글로! 서로이웃도 환영이에요')),opt).find(c=>c.name==='마무리 문장');
   ok(end1 && end1.lv==='ok','마무리 말을 바꿔도 이웃·공감·댓글 부탁이 있으면 ok — '+(end1&&end1.say));

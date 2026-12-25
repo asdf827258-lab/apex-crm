@@ -428,7 +428,12 @@ var KIT = (function(){
     doc.blocks.forEach(function(b){ if(b.k!=='p') return; var j=b.lines.join('\n'), nb=(j.match(/\*\*(.+?)\*\*/g)||[]).length;
       if(nb>2) many.push(b.lines[0].slice(0,14));
       var info=/^[📍✔·🏁]|^\*\*Q\./.test(b.lines[0]);
-      if(b.lines.length>3 && !info) long.push(b.lines[0].slice(0,14)); });
+      /* 2026-12-25 상위 맛집 글 27개 — 한 줄은 짧게(중앙값 16.5자) 끊고 줄 수는 늘린다. 그래서 「세 줄」 을 줄 수가 아니라 양으로 잰다 — 폰 세 줄 ≈ 공백 빼고 80자 · 많아야 6줄 */
+      var pc=j.replace(/\*\*|==/g,'').replace(/\s/g,'').length;
+      if((pc>80 || b.lines.length>6) && !info) long.push(b.lines[0].slice(0,14)); });
+    var ln=[]; doc.blocks.forEach(function(b){ if(b.k==='p') b.lines.forEach(function(l){ var n=l.replace(/\*\*|==/g,'').replace(/\s/g,'').length; if(n) ln.push(n); }); });
+    var over=ln.filter(function(n){return n>25;}).length;
+    add(ln.length&&over/ln.length>0.25?'warn':'ok','한 줄 짧게', ln.length?('25자 넘는 줄 '+over+'/'+ln.length+' — 상위 맛집 글은 한 줄 16자 안팎으로 끊습니다'):'—');
     add(many.length?'warn':'ok','문단당 강조 1~2개', many.length?('셋 이상: '+many.join(' / ')):'지킴');
     add(long.length?'warn':'ok','문단 세 줄 안쪽', long.length?('넘는 곳: '+long.join(' / ')):'지킴');
     var hit=BAN.filter(function(w){return (doc.title+body).indexOf(w)>=0;});
@@ -519,7 +524,7 @@ var KIT = (function(){
 
   function htmlHead(title,css){ return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+esc(title)+'</title>\n<style>'+css+'</style>\n</head>\n'; }
   var ARTCSS='body{margin:0;background:#f5f5f5;font-family:"NanumGothic","나눔고딕","Apple SD Gothic Neo","Malgun Gothic",sans-serif}'+
-    'article{max-width:720px;margin:0 auto;background:#fff;padding:32px 24px 48px;font-size:15pt;line-height:1.8;color:#222;text-align:left}'+
+    'article{max-width:720px;margin:0 auto;background:#fff;padding:32px 24px 48px;font-size:15pt;line-height:1.8;color:#222;text-align:center}'+
     'h1{font-size:24pt;line-height:1.4;margin:0 0 8px}.subtitle{color:#666;margin-top:0}'+
     'blockquote.quote{margin:36px 0 18px;padding:10px 16px;border-left:4px solid #222;background:#fafafa}blockquote.quote h2{font-size:16pt;margin:0}'+
     'p.slot{background:#e8f0fe;color:#1a56db;font-weight:700;padding:8px 12px;border-radius:6px}p.mark{color:#c2410c;font-size:11pt;margin:30px 0 4px}'+
@@ -568,12 +573,12 @@ var KIT = (function(){
       else if(x.k==='tags') cards.push(['tags','#️⃣ 태그 칸에 치기 (하나 치고 Enter)',esc(x.tags.join(' '))]);
       else if(x.k==='p') cards.push(['text','✍️ 본문에 치기',x.lines.map(fmt).join('<br>')]);
     });
-    cards.push(['end','📍 마무리','«장소» → '+esc(opt.place||'')+' · 나눔고딕 15pt 왼쪽 정렬 · 맞춤법 검사 · 발행 → 예약 <b>'+esc(opt.whenText||'')+'</b>']);
+    cards.push(['end','📍 마무리','«장소» → '+esc(opt.place||'')+' · 나눔고딕 15pt 가운데 정렬 · 맞춤법 검사 · 발행 → 예약 <b>'+esc(opt.whenText||'')+'</b>']);
     var key='yunsiborg_kit_'+String(opt.name||'post').replace(/[^\w가-힣]/g,'');
     var body=cards.map(function(c,n){ return '<div class="c '+c[0]+'" data-i="'+n+'"><div class="no">'+(n+1)+'</div><div class="bd"><div class="lb">'+c[1]+'</div><div class="say">'+c[2]+'</div></div><button onclick="done('+n+')">다 쳤어요 ✓</button></div>'; }).join('');
     var css='body{margin:0;background:#f3f4f6;font-family:"NanumGothic","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none}.top{position:sticky;top:0;background:#111;color:#fff;padding:10px 16px;font-size:14px;z-index:2}.bar{height:6px;background:#333;margin-top:6px;border-radius:3px}.bar i{display:block;height:6px;background:#22c55e;border-radius:3px;width:0}.wrap{max-width:640px;margin:0 auto;padding:12px}.guide{background:#fff7e6;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7;margin-bottom:12px}.c{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:12px;margin:8px 0;border:2px solid transparent}.c.now{border-color:#2563eb;box-shadow:0 2px 10px #2563eb33}.c.ok{opacity:.35}.no{font-size:12px;color:#888;min-width:22px}.bd{flex:1}.lb{font-size:12px;color:#2563eb;font-weight:700;margin-bottom:4px}.say{font-size:19px;line-height:1.7;color:#111}.photo .say,.line .say,.end .say{font-size:15px}.title .say{font-weight:700}.quote .say{border-left:4px solid #111;padding-left:10px}b{text-decoration:underline 3px #16a34a;text-underline-offset:4px}mark{background:#fde047}td{border:1px solid #ccc;padding:4px 10px}button{border:0;background:#2563eb;color:#fff;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}';
     var js='var K='+JSON.stringify(key)+',N='+cards.length+';function get(){try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}}function paint(){var d=get(),first=-1;document.querySelectorAll(".c").forEach(function(c){var i=+c.dataset.i,ok=d.indexOf(i)>=0;c.classList.toggle("ok",ok);c.classList.remove("now");if(!ok&&first<0)first=i;});if(first>=0){document.querySelector(\'.c[data-i="\'+first+\'"]\').classList.add("now");}document.getElementById("cnt").textContent=d.length+" / "+N;document.getElementById("bar").style.width=(100*d.length/N)+"%";return first;}function done(i){var d=get();if(d.indexOf(i)<0)d.push(i);localStorage.setItem(K,JSON.stringify(d));var f=paint();if(f>=0)document.querySelector(\'.c[data-i="\'+f+\'"]\').scrollIntoView({behavior:"smooth",block:"center"});}function reset(){localStorage.removeItem(K);paint();scrollTo(0,0);}document.addEventListener("copy",function(e){e.preventDefault();});document.addEventListener("contextmenu",function(e){e.preventDefault();});paint();';
-    return htmlHead('보고 치기 — '+(opt.name||doc.title),css)+'<body>\n<div class="top">보고 치기 — '+esc(opt.name||'')+' · <span id="cnt"></span> · <a href="#" onclick="reset();return false" style="color:#93c5fd">처음부터</a><div class="bar"><i id="bar"></i></div></div>\n<div class="wrap"><div class="guide">왼쪽엔 이 창, 오른쪽엔 네이버 글쓰기 (<b>Win+←</b>, <b>Win+→</b>).<br>파란 테두리 칸을 보고 네이버에 <b>직접 치고</b> «다 쳤어요»를 누르세요.<br><b>초록 밑줄</b> = 굵게 · <mark>노란 칠</mark> = 형광펜 · 서체 나눔고딕 15pt 왼쪽 정렬.</div>\n'+body+'</div>\n<script>'+js+'<\/script></body></html>\n';
+    return htmlHead('보고 치기 — '+(opt.name||doc.title),css)+'<body>\n<div class="top">보고 치기 — '+esc(opt.name||'')+' · <span id="cnt"></span> · <a href="#" onclick="reset();return false" style="color:#93c5fd">처음부터</a><div class="bar"><i id="bar"></i></div></div>\n<div class="wrap"><div class="guide">왼쪽엔 이 창, 오른쪽엔 네이버 글쓰기 (<b>Win+←</b>, <b>Win+→</b>).<br>파란 테두리 칸을 보고 네이버에 <b>직접 치고</b> «다 쳤어요»를 누르세요.<br><b>초록 밑줄</b> = 굵게 · <mark>노란 칠</mark> = 형광펜 · 서체 나눔고딕 15pt 가운데 정렬.</div>\n'+body+'</div>\n<script>'+js+'<\/script></body></html>\n';
   }
 
   function orderText(doc,names,opt,checks){
@@ -589,7 +594,7 @@ var KIT = (function(){
     t.push('5. 파란 줄 '+doc.photos.length+'곳: 줄을 지우고 «사진» 단추로 사진 폴더의 같은 번호 파일. ★ 01 을 «대표»로.');
     t.push('6. 주황 안내 '+ng+'곳: 안내 줄을 지우고 바로 아래 줄을 «인용구» 또는 «소제목»으로.'+(opt.quote?' 이번 글 인용구 모양은 «'+opt.quote+'» (지난 글과 다르게 — 2026-12-24 블로그 코치).':''));
     if(nt.length) t.push('7. [표] 자리: «표» 단추로 '+nt.map(function(x){return (x.rows[0]||[]).length+'칸×'+x.rows.length+'줄';}).join(', ')+' 표를 만들어 옮겨 적기.');
-    t.push('8. 서체 나눔고딕 · 15pt · 왼쪽 정렬. 굵게·형광펜은 원고 표시대로.');
+    t.push('8. 서체 나눔고딕 · 15pt · 가운데 정렬(상위 맛집 글 27개 중 22개). 굵게·형광펜은 원고 표시대로.');
     t.push('9. «장소» → '+(opt.place||'(가게 이름)')+' 찾아 넣기.');
     t.push('10. 태그 '+doc.tags.length+'개 넣기'+(doc.tags[0]?' ('+doc.tags[0]+' 맨 앞)':'')+'.');
     t.push('11. 발행 전: Ctrl+F 로 「'+(opt.kw||'메인키워드')+'」 10개 이상 · 네이버 맞춤법 검사 · 글자수세기 · 데이터랩 툴즈 유사성 50~60%.');
