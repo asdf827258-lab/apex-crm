@@ -65,7 +65,7 @@
         (F[5] ? B('되돌리기', 'bwkFlowMark(5,false)', 'ln') : B('✓ 다 했어요', 'bwkFlowMark(5)'));
     }
     if (!Fw.nb && n > 1) { say = '이 걸음은 <b>① 지금 보험</b>을 넣으면 열려요.'; acts = B('① 로 가기', 'bfwSel(1)', 'pri'); }
-    return '<div class="bfw-b"><b class="bfw-t">' + NOn(n) + x.t + (x.done ? ' <i class="ok">✓ 됐어요</i>' : '') + (n !== Fw.cur && Fw.cur ? ' <i class="vw">지금 할 일은 ' + Fw.cur + '번</i>' : '') + '</b>' +
+    return '<div class="bfw-b"><b class="bfw-t" onclick="bfwTop()">' + NOn(n) + x.t + (x.done ? ' <i class="ok">✓ 됐어요</i>' : '') + (n !== Fw.cur && Fw.cur ? ' <i class="vw">지금 할 일은 ' + Fw.cur + '번</i>' : '') + '</b>' +
       '<p class="bfw-say">' + say + '</p><div class="bfw-acts">' + acts + '</div>' + ask(n) + '</div>';
   }
 
@@ -135,6 +135,14 @@
     el.classList.remove('bfw-hi'); void el.offsetWidth; el.classList.add('bfw-hi');
     setTimeout(function () { el.classList.remove('bfw-hi'); }, 2800);
   }
+  /* 📱 판 X1212 — 폰에서 붙은 띠는 <b>한 줄</b>(걸음 이름 + 첫 단추 하나)입니다. 이름을 누르면 띠가 처음 자리로
+     돌아가 설명 · 단추가 다 보이는 곳까지 올라갑니다 — 접고 펴는 단추를 따로 두지 않습니다(판 X773 「접는 칸 없이」 · check-bfw [7]) */
+  function bfwTop() {
+    if (!BFW.stk) return;
+    var sen = document.getElementById('bfwSen'), bar = document.querySelector('.bar'); if (!sen) return;
+    var y = sen.getBoundingClientRect().top + g.pageYOffset - (bar ? bar.getBoundingClientRect().bottom : 0) - 8;
+    g.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
   function bfwGo(n) {
     var Fw = g.bwkFlow(), x = Fw.st[n - 1]; if (!x) return;
     var el = n === 4 ? (document.querySelector('#bwkRes .bct-box') || document.getElementById('bwkRes')) :
@@ -183,10 +191,15 @@
       '.bfw-hi{animation:bfwHi 1.3s ease 2;border-radius:16px}',
       /* 폰 — 띠가 화면을 덜 먹게: 말은 작게, 단추는 손가락 크기 그대로 */
       '@media (max-width:760px){.bfw.stk .bfw-h{display:none}.bfw.stk .bfw-b{margin-top:2px}.bfw{top:calc(var(--barh,56px) + 4px);padding:8px 10px 10px;border-radius:14px}.bfw-tag{display:none}.bfw-say{font-size:13.5px;line-height:1.5;margin:2px 0 6px}.bfw-t{font-size:15px}.bfw-a{padding:0 12px;font-size:13.5px}.bfw-st{flex-basis:100%}}',
+      /* 📱 판 X1212 — 폰에서 붙으면 <b>한 줄</b>: 걸음 이름(넘치면 …) + 첫 단추 하나. 나머지 단추 · 물음은 처음 자리에서 (bfwTop) */
+      '@media (max-width:760px){.bfw.stk{padding:6px 8px 6px 12px}.bfw.stk .bfw-b{display:flex;align-items:center;gap:8px;margin-top:0}' +
+      '.bfw.stk .bfw-t{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.bfw.stk .bfw-t i{display:none}' +
+      '.bfw.stk .bfw-acts{flex:none;flex-wrap:nowrap;max-width:48%}.bfw.stk .bfw-acts>*{display:none}' +
+      '.bfw.stk .bfw-acts>.pri:not(.pri~.pri),.bfw.stk .bfw-acts:not(:has(.pri))>.bfw-a:first-of-type{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px;font-size:13px}}',
       '@media print{.bfw{display:none!important}}'
 ].join('');
     document.head.appendChild(st);
   })();
 
-  g.bfwBand = bfwBand; g.bfwSel = bfwSel; g.bfwGo = bfwGo; g.bfwWho = bfwWho;
+  g.bfwBand = bfwBand; g.bfwSel = bfwSel; g.bfwGo = bfwGo; g.bfwWho = bfwWho; g.bfwTop = bfwTop;
 })(window);
