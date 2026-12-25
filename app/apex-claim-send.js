@@ -201,7 +201,7 @@
       '.cls-v{flex:1;min-width:0;word-break:break-all}' +
       '.cls-v b{color:var(--t-ink)}' +
       '.cls-v a{color:var(--t-point-d)}' +
-      '.cls-src{font-size:13px;color:var(--t-sub)}' +
+      '.cls-src{font-size:13px;color:var(--t-sub);overflow-wrap:anywhere;word-break:break-all}' +   /* 📏 판 X1200 — 긴 주소가 폰 화면을 옆으로 밀지 않게 */
       '.cls-rd-g{margin-top:14px;font-size:16px;font-weight:800;color:var(--t-ink)}' +
       '.cls-rd-row{padding:10px 0;border-top:1px solid var(--t-line-3)}' +
       '.cls-src a{color:var(--t-sub)}' +
@@ -241,9 +241,15 @@
     if (x.trust === '공식') return '<span class="cls-tag ok">공식</span>';
     return '<span class="cls-tag chk">한 번 더 확인</span>';
   }
+  /* 📏 판 X1200 — 보이는 글만 사람 글로: 「%EC%8B%A4…」 는 한글로 풀고 60자에서 「…」. 누르면 가는 주소(href)는 그대로 */
+  function srcShow(u) {
+    var t = String(u || '').replace(/^https?:\/\//, '');
+    try { t = decodeURIComponent(t); } catch (e) { }
+    return t.length > 60 ? t.slice(0, 59) + '…' : t;
+  }
   function src(x) {
     if (!x || !x.src) return '';
-    return '<div class="cls-src">출처 <a href="' + esc(x.src) + '" target="_blank" rel="noopener">' + esc(String(x.src).replace(/^https?:\/\//, '').slice(0, 60)) + '</a></div>';
+    return '<div class="cls-src">출처 <a href="' + esc(x.src) + '" target="_blank" rel="noopener">' + esc(srcShow(x.src)) + '</a></div>';
   }
   function list(v) { return !v ? [] : (Object.prototype.toString.call(v) === '[object Array]' ? v : [v]); }
 
@@ -2627,5 +2633,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { clmDiff: clmDiff, newClm: newClm, recHtml: recHtml, wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { srcShow: srcShow, clmDiff: clmDiff, newClm: newClm, recHtml: recHtml, wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
