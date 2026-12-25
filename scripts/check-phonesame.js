@@ -144,7 +144,14 @@ const 본다 = () => {
 
   console.log('\n[5] 글꼴 길이 깔려 있다');
   is(/preconnect[^>]*cdn\.jsdelivr\.net/.test(SRC), '  글꼴 CDN 에 <b>미리 손을 내민다</b> (preconnect)');
-  is(/pretendard@v[\d.]+\/dist\/web\/static\/pretendard\.css/.test(SRC), '  글꼴 <b>스타일시트를 싣는다</b>');
+  /* ★ 2026-12-25 — 여기가 <b>static/pretendard.css 라는 이름에 못 박혀</b> 있었습니다.
+     글꼴을 <b>쎪개 받는 판</b>으로 바꾸자(판 X1187 · 글꼴 5,417KB → 820KB · 홈까지 5.1초 → 2.9초)
+     <b>글자는 한 픽셀도 안 바뀜는데</b> 이 자가 울었습니다.
+     지키려던 것은 「글꼴 길이 깔려 있나」 이지 「그 파일 이름인가」 가 아닙니다 (8번).
+     ⚠ 느슨하게 풀지는 않았습니다 — Pretendard 의 스타일시트가 맞는지까지 봅니다.
+     「통째로 받는가 · 네 곣이 같은 판인가」 는 check-fontlite 가 따로 봅니다 (5번 — 두 고에서 안 셀니다). */
+  is(/pretendard@v[\d.]+\/dist\/web\/[a-z/]*pretendard[a-z-]*\.css/i.test(SRC),
+     '  글꼴 <b>스타일시트를 싣는다</b> (통째 · 쎪개 받는 판 둘 다 받습니다 — 이름이 아니라 「깔렸나」 를 봅니다)');
   console.log('  ⚠ <b>글꼴이 폰마다 같은지는 여기서 못 잽니다</b> — 이 컨테이너에 한글 글꼴이 없어'
     + '\n     어느 이름을 적어도 폭이 같게 나옵니다. 길이 깔렸는지만 봤습니다 (1번).');
 
