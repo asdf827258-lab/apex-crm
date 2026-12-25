@@ -13,6 +13,7 @@
      [9] 시뮬레이션 — 상품 자료의 금액만 더한다 · 모르는 칸은 「확인」 · 90일 안 암은 0원 · 갱신은 따로 밝힌다
      [10] 세트의 종류 · 이름도 고친다 — 이름 · 방법 · 담을 칸 · 정해 둔 상품 · 순서 · 더하기 · 지우기가 카드 · 추천 카드 · 팀원 화면까지 간다 (「세트 종류와 이름도 내가 수정할수 있게 해줘」)
      [11] 시뮬레이션 금액도 고친다 — 1년 안 · 1년 뒤 · 90일 안, 비우면 「설계서로 확인」, 팀원 화면까지 · 추천 상품은 안 바뀐다 (「시뮬레이션 금액도 내가 수정할수 있게 해줘」)
+     [12] 비어 있던 금액은 약관에서 찾은 만큼만 — 출처 쪽수를 적고, 가입금액을 모르는 것은 비워 둔다 (「비어 있는 금액 약관에서 찾아줘」)
      [7] 고객 화면과 종이(⌘P)에는 근거서가 안 나간다 · 폰에서 옆으로 안 넘친다 · 나이를 모르면 안 만든다 · 자녀는 안 만든다
    node scripts/check-recobasis.js */
 'use strict';
@@ -142,6 +143,16 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       const m = await open('/app.html?member#' + encodeURIComponent(sv), 390, 844); await m.r.click('#vwB'); is(await m.f.evaluate(() => BASIS._t.amtOf('careh', 2, 'mzc')[1] === 8.5 && BASIS._t.amtOf('surg', 3, 'kbs')[2] === 60 && document.getElementById('ab').hidden), '팀원은 고친 금액으로 보고, 고치는 단추는 없다'); await m.p.close();
       const g = await open('/app.html?admin#' + encodeURIComponent(JSON.stringify({ v: 1, amt: { 'surg:3:kbs': [1, 'x'], 'surg:3:없음': [1, 2], 'zz:0:mirae': [1, 2], 'stomach:0:mirae': [-1, 2], 'surg:9:kbs': [1, 2], 'surg:3:mzs': [10, 20] } })), 390, 844); is(await g.f.evaluate(() => Object.keys(BASIS._t.CFG.amt).join()) === 'surg:3:mzs', '저장된 엉뚱한 금액은 걸러 낸다');
       await g.r.click('#vwB'); await g.f.click('#ab'); let wide = 0; for (const k of ['stomach', 'breast', 'stent', 'surg', 'care']) { await g.f.click('[data-asc=' + k + ']'); if (await g.f.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.am input')].some(e => e.getBoundingClientRect().height < 44))) wide++; } is(!wide, '폰에서 안 넘치고 칸이 손가락만 하다'); await g.p.close(); }
+    console.log('\n[12] 비어 있던 금액은 약관에서');
+    { const { p, r, f } = await open('/app.html?admin', 390, 844); await r.click('#vwB'); await f.evaluate(() => { BASIS._t.S.ret = 60; });
+      const run = (m, i, id) => f.evaluate(([m, i, id]) => { const T = BASIS._t, o = T.S.when, z = {}; for (const w of ['d90', 'y1', 'after']) { T.S.when = w; const l = T.run(T.SIM.find(y => y.k === m), () => id, [i]).L[0]; z[w] = [l.v, l.tg]; } T.S.when = o; return z; }, [m, i, id]);
+      const V = z => [z.d90[0], z.y1[0], z.after[0]].join();
+      const want = { 'surg:3:mzs': '1250,1250,1250', 'breast:1:kb05': '0,5000,5000', 'stent:1:kb05': '300,1500,3000', 'stent:1:kb51': '100,500,1000', 'stomach:1:nh1040': '0,2000,2000', 'stent:1:nh1040': '2000,2000,2000', 'breast:1:hww': '0,,5000', 'stent:5:dbh': '200,2000,4000', 'care:2:mzc': '225,225,225' }, off = [];
+      for (const k in want) { const [m, i, id] = k.split(':'), g = V(await run(m, +i, id)); if (g !== want[k]) off.push(k + '=' + g); } is(!off.length, '찾은 금액 = 예시 가입금액 × 약관 비율 ' + off);
+      const e = []; for (const [m, i, id] of [['surg', 3, 'hws'], ['surg', 3, 'kbs'], ['breast', 1, 'nh5'], ['stent', 1, 'hww']]) { const z = await run(m, i, id); if (V(z) !== (m === 'breast' ? '0,,' : ',,') || !z.after[1]) e.push(id); } is(!e.length, '약관에 금액이 없는 것은 지어내지 않고 까닭을 적는다 ' + e);
+      is(/예시 1천만원/.test((await run('stomach', 1, 'kb51')).y1[1]) && /180일/.test((await run('stent', 1, 'kb05')).y1[1]) && !(await run('stent', 1, 'kb05')).after[1], '예시 기준과 180일 조건을 그때만 적는다');
+      await f.click('#ab'); await f.click('[data-asc=surg]'); is(/p\.649/.test(await f.textContent('[data-ak="surg:3:mzs"]')) && await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '고치는 칸 밑에 약관 쪽수가 서고 폰에서 안 넘친다');
+      await f.fill('[data-f="am:1:surg:3:mzs"]', '1500'); await f.press('[data-f="am:1:surg:3:mzs"]', 'Tab'); is((await run('surg', 3, 'mzs')).after.join() === '1500,', '팀이 넣은 금액이 먼저다'); await p.close(); }
     is(!errs.length, '화면 오류 0' + (errs.length ? ' — ' + errs.slice(0, 3).join(' / ') : ''));
   } catch (e) { is(false, e.message.slice(0, 400)); }
   await br.close(); srv.close(); console.log(bad ? `\n✗ ${bad}가지` : '\n✓ 다 맞습니다'); process.exit(bad ? 1 : 0); });
