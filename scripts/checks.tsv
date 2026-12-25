@@ -746,6 +746,6 @@ web	📱 폰 만들기 화면이 촘촘한가 — 견본 높이 9,400px 안 · �
 web	📰 오늘 「이분」 → 뉴스 한 번에 · 📞 바로 연락 (판 X1165)	node scripts/check-newsgo.js
 web	💬 카톡으로 한 번에 보내기 (글 + 그림 · 판 X1171)	node scripts/check-kkshare.js
 fast	📣 알림톡 켜기 — 번호꼴·칸·열쇠새는지 (판 X1184)	node scripts/check-alimon.js
-fast	🪶 글꼴을 통째로 받지 않는다 · 네 곳이 같은 판인가(인쇄 창까지) (판 X1187)	node scripts/check-fontlite.js
+fast	🪶 글꼴을 통째로 받지 않는다 · 부르는 이름을 그 판이 적어 주는가 (판 X1198)	node scripts/check-fontlite.js
 web	🤖 말풍선이 🧭 따라하기 띠와 같은 걸음을 말하나 — 빈 화면 · 지금 보험만 · 해지 · 새 보험 · 끝 다섯 상태에서 번호(①~⑤)와 걸음 이름이 띠와 같다 · 작업대 밖은 예전 말 그대로 (판 X1190 · 사장님 말씀 2026-12-24 「자 또 돌려봐 안되는거 있는지 더 쉽게 사용할 아이디어 없는지」)	node scripts/check-bmflow.js
 web	📷 팔짱 배너가 사진마다 맞춰지나 — 밝은 얼굴 구멍 없음 · 아래 끝 흰 셔츠 안 빠짐 · 이음 줄 V 하나 · 어깨 바깥 혹 없음 (판 X1199 · 사장님 말씀 2026-12-25 「사진마다 전부 다른데 합성 이미지는 매번 똑같은 곳에서 되는거라」)	node scripts/check-bnfit.js
