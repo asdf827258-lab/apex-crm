@@ -134,7 +134,10 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
     /* 고객 창의 ✏️ 고치기 → 그분 CRM 창 */
     const openEdit = async id => {
       await clearOvl();
-      /* 머리가 자리를 잡을 때까지 기다림(느린 기계 · 최대 3초) — 덮인 채로 굳으면 아래에서 그대로 빨간불 */
+      /* 머리가 자리를 잡을 때까지 기다림(느린 기계 · 최대 15초) — 덮인 채로 굳으면 아래에서 그대로 빨간불
+         ★ 3초였는데 2026-12-25 에 CI 에서만 한 번 울었습니다 — 제 자리에선 네 번 다 초록이고 main 도 초록이었습니다.
+         이 자가 지키려는 것은 「단추가 서고 눌린다」 이지 「3초 안에」 가 아닙니다 (8번).
+         옆에 있는 같은 종류 대기(고객 창이 뜨는 것)가 15초라 거기 맞춥니다. 안 서면 15초 뒤에 그대로 빨간불입니다. */
       await page.waitForFunction(o => {
         const e = [...document.querySelectorAll('#cusWin [onclick]')].find(x => x.getAttribute('onclick') === o);
         if (!e) return false;
@@ -142,7 +145,7 @@ const hardErr = e => e.filter(x => !/favicon|net::ERR|Failed to load resource|ER
         if (e.getBoundingClientRect().bottom > innerHeight - 70) e.scrollIntoView({ block: 'center' });
         const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2);
         return !!t && (t === e || e.contains(t));
-      }, "crmSoloOpen('" + id + "','edit')", { timeout: 3000 }).catch(() => {});
+      }, "crmSoloOpen('" + id + "','edit')", { timeout: 15000 }).catch(() => {});
       const p = await box('#cusWin [onclick]', "crmSoloOpen('" + id + "','edit')");
       if (!p) return '✏️ 고치기 단추가 없다';
       if (!p.hit) { const why = await page.evaluate(([x, y]) => { const t = document.elementFromPoint(x, y); const c = []; for (let e = t; e && c.length < 5; e = e.parentElement) c.push(e.tagName + '.' + (e.className + '').slice(0, 24) + '#' + e.id); return c.join(' < ') + ' | ' + ((t && t.textContent) || '').trim().slice(0, 30); }, [p.x, p.y]); if (shotDir) await page.screenshot({ path: path.join(shotDir, 'cover_' + id + '_' + w + '.png') }); return '✏️ 고치기 위를 다른 것(' + why + ')이 덮고 있다'; }
