@@ -353,8 +353,10 @@ function bnCutout(img, t0){
   var gm = [0,0,0], gc = 0;
   for (y = 0; y < h; y++) for (x = 0; x < w; x++){
     i = y*w+x;
-    var dr = R[i]-ref[0], dg = G[i]-ref[1], db = B[i]-ref[2];
-    var isbg = (dr*dr+dg*dg+db*db) < 38*38;
+    var dr = R[i]-ref[0], dg = G[i]-ref[1], db = B[i]-ref[2], dm = (dr+dg+db)/3;
+    /* 판 X1199 — 바탕 표본을 고를 때도 빛깔을 두 배로 셉니다. 안 그러면 밝은 볼이 바탕 표본으로 뽑혀
+       그 자리 「바탕색」 이 얼굴색이 되고, 얼굴이 통째로 바탕으로 빠졌습니다 */
+    var isbg = (3*dm*dm + 4*((dr-dm)*(dr-dm)+(dg-dm)*(dg-dm)+(db-dm)*(db-dm))) < 38*38;
     var c = ((y/CS)|0)*gw + ((x/CS)|0); cnt[c]++;
     if (isbg){ sR[c] += R[i]; sG[c] += G[i]; sB[c] += B[i]; sC[c]++; gm[0] += R[i]; gm[1] += G[i]; gm[2] += B[i]; gc++; }
   }
@@ -382,7 +384,10 @@ function bnCutout(img, t0){
   var core = new Uint8Array(n);
   for (i = 0; i < n; i++){
     var e1 = R[i]-bgR[i], e2 = G[i]-bgG[i], e3 = B[i]-bgB[i];
-    na[i] = bnClamp((Math.sqrt(e1*e1+e2*e2+e3*e3) - t0)/34, 0, 1);
+    /* 판 X1199 — 밝은 볼 · 이마가 밝은 회색 바탕과 <b>밝기</b>는 거의 같아 바탕으로 빠졌습니다(얼굴에 구멍).
+       살은 바탕과 <b>빛깔</b>이 다릅니다 — 밝기 차이는 그대로 두고 빛깔 차이만 두 배로 셉니다(무채색 바탕끼리는 예전 그대로) */
+    var el = (e1+e2+e3)/3, c1 = e1-el, c2c = e2-el, c3 = e3-el;
+    na[i] = bnClamp((Math.sqrt(3*el*el + 4*(c1*c1+c2c*c2c+c3*c3)) - t0)/34, 0, 1);
     core[i] = na[i] > 0.5 ? 1 : 0;
   }
   /* 가장 큰 덩어리만 · 속 구멍 메우기 */
@@ -404,7 +409,9 @@ function bnCutout(img, t0){
      가장 큰 것 하나만 남기면 머리가 통째로 지워졌다 (판 X897). 작은 티끌(10% 아래)만 버린다 */
   for (i = 0; i < n; i++) core[i] = (lab[i] && sizes[lab[i]] >= bestSz*0.1) ? 1 : 0;
   var seen = new Uint8Array(n); qh = 0; qt = 0;
-  for (x = 0; x < w; x++){ [x, (h-1)*w+x].forEach(function(s){ if (!core[s] && !seen[s]){ seen[s] = 1; q[qt++] = s; } }); }
+  /* 판 X1199 — 바탕 찾기는 <b>위 · 양옆</b>에서만 시작합니다. 아래 끝은 몸이 닿는 자리라, 거기서 시작하면
+     흰 셔츠 V · 목이 사진 아래 끝에 닿을 때 몸 속이 바탕으로 비었습니다(목에 검은 얼룩). 아래 양 구석의 바탕은 옆에서 닿습니다 */
+  for (x = 0; x < w; x++){ if (!core[x] && !seen[x]){ seen[x] = 1; q[qt++] = x; } }
   for (y = 0; y < h; y++){ [y*w, y*w+w-1].forEach(function(s){ if (!core[s] && !seen[s]){ seen[s] = 1; q[qt++] = s; } }); }
   while (qh < qt){
     p = q[qh++]; x = p % w; y = (p/w)|0;
@@ -541,6 +548,13 @@ function bnPerson(o, k, cut){
         var cost = Math.abs((Rr-L) - nW) + 0.15*Math.abs((L+Rr)/2 - nC) + dy*0.02;
         if (cost < best){ best = cost; DY = dy; DX = bnClamp(nC - (L+Rr)/2, -60, 60); }
       });
+    } else {
+      /* 판 X1199 — 사진 속 재킷이 이음 줄에서 <b>이미 여며져</b> 셔츠가 안 보이면(가슴까지 찍은 사진), 받침의 흰 V 가
+         그 아래에서 다시 벌어져 V 가 두 개 섰습니다. 받침을 끌어올려 받침 V 의 끝(여민 자리)을 이음 줄에 댑니다 */
+      var op = 0, tot = 0;
+      for (x = Math.max(Math.round(380*k), x0|0); x < Math.min(Math.round(1100*k), x1|0); x++){ tot++; if (PA[rowY*w+x] > 0.9) op++; }
+      var tip = A.body.vtable[A.body.vtable.length - 1][0], dyt = tip - (ybB - 10);
+      if (tot && op > tot*0.6 && dyt > 0 && dyt <= 420) DY = dyt;
     }
   }
   if (ybB > 3050) DY = 0;
@@ -566,6 +580,76 @@ function bnPerson(o, k, cut){
     }
     var cut = (A.body.headCut || 2405);
     for (y = 0; y < h; y++){ var fc = bnClamp(((y + R0)/k - cut)/25, 0, 1); if (fc < 1) for (x = 0; x < w; x++) TA[y*w+x] *= fc; }
+  }
+
+  /* ── 판 X1199 — 빌린 몸을 <b>사진마다</b> 그 사진의 어깨 · 셔츠 V 에 맞춰 옆으로 늘이고 줄입니다 ──────────
+     사장님 말씀 「사진마다 전부 다른데 합성 이미지는 매번 똑같은 곳에서 되는거라」.
+     예전에는 머리 폭만 맞추고 몸은 늘 같은 자리 · 같은 폭이라, 어깨가 좁은 분 · 고개를 기울인 사진은
+     이음 줄에서 어깨가 계단처럼 꺾이고 셔츠 V 가 두 개 섰습니다.
+     이음 줄(사진 아래 끝)에서 사진의 [재킷 왼끝 · V 왼끝 · V 오른끝 · 재킷 오른끝] 과 받침의 같은 네 점을 재어,
+     받침을 가로로만 조각조각 늘여 맞춥니다. 이음 줄에서 아래로 갈수록 덜 고쳐 320px 아래에선 원래 받침(팔짱) 그대로입니다.
+     ⚠ 얼굴 · 사진 쪽은 손대지 않습니다 — 고치는 것은 빌린 몸뿐입니다. 모르는 점(사진 틀에 닿은 어깨 · V 없는 셔츠)은 안 맞춥니다 (1번) */
+  /* 이음 줄은 사진 <b>틀</b>의 아래 끝이 아니라 사진 속 사람이 <b>아직 꽉 찬</b> 가장 아래 줄 — 기울인 사진은 아래 끝이 비스듬해
+     틀 끝 줄에는 사람이 반쯤만 있습니다 */
+  var wRow = Math.round(yb - 12*k);
+  (function(){
+    var covAt = function(yy){ var c = 0; for (var xx = Math.max(0, x0|0); xx < Math.min(w, x1|0); xx++) if (PA[yy*w+xx] > 0.5) c++; return c; };
+    var ya = Math.round(yb - 2*k), yz = Math.max(0, Math.round(yb - 220*k)), mx = 0, yy, cv2 = [];
+    for (yy = ya; yy >= yz; yy--){ var cc = (yy >= 0 && yy < h) ? covAt(yy) : 0; cv2.push([yy, cc]); if (cc > mx) mx = cc; }
+    for (var q = 0; q < cv2.length; q++) if (mx > 0 && cv2[q][1] >= 0.9*mx){ wRow = Math.min(wRow, Math.round(cv2[q][0] - 8*k)); break; }
+  })();
+  if (wRow > 0 && wRow < h){
+    var runOf = function(Aa, Rr, Gg, Bb, lo, hi, white){
+      /* 흰 셔츠는 <b>가장 긴 흰 토막</b> 하나(목걸이 · 반짝임 한 점에 속지 않게), 몸은 처음부터 끝까지 */
+      var L = -1, Rt = -1, bL = -1, bR = -1, gap = Math.max(2, 3*k);
+      for (var xx = Math.max(0, lo|0); xx <= Math.min(w-1, hi|0); xx++){
+        var j = wRow*w+xx, on = Aa[j] >= 0.5;
+        if (on && white){ var lu = (Rr[j]+Gg[j]+Bb[j])/3, sa = Math.max(Rr[j],Gg[j],Bb[j]) - Math.min(Rr[j],Gg[j],Bb[j]); on = lu > 165 && sa < 45; }
+        if (!on){ if (white && L >= 0 && xx - Rt > gap){ if (Rt - L > bR - bL){ bL = L; bR = Rt; } L = -1; } continue; }
+        if (L < 0) L = xx; Rt = xx;
+      }
+      if (white){ if (L >= 0 && Rt - L > bR - bL){ bL = L; bR = Rt; } return bL < 0 ? null : [bL, bR]; }
+      return L < 0 ? null : [L, Rt];
+    };
+    var pOut = runOf(PA, PR, PG, PB, x0 + 2*k, x1 - 2*k, false), tOut = runOf(TA, TR, TG, TB, 0, w - 1, false);
+    var ctrl = [];   /* [받침 x, 사진 x] */
+    if (pOut && tOut){
+      if (pOut[0] > x0 + 16*k) ctrl.push([tOut[0], pOut[0]]);          /* 사진 틀에 닿은(틀 안쪽 몇 px 까지) 어깨는 진짜 끝이 아닙니다 */
+      if (pOut[1] < x1 - 16*k) ctrl.push([tOut[1], pOut[1]]);
+      var pV = runOf(PA, PR, PG, PB, pOut[0], pOut[1], true), tV = runOf(TA, TR, TG, TB, tOut[0], tOut[1], true);
+      if (pV && tV){ ctrl.push([tV[0], pV[0]]); if (pV[1] - pV[0] >= 3*k && tV[1] - tV[0] >= 3*k) ctrl.push([tV[1], pV[1]]); }
+      /* 사진은 이음 줄에서 셔츠가 안 보이는데(팔짱 · 단추 잠근 재킷 · 기울인 사진) 받침만 V 가 열려 있으면 흰 V 가 재킷 한가운데 따로 섰습니다.
+         받침 V 를 이음 줄에서 <b>한 점으로 오므려</b> 아래로 내려가며 다시 벌어지게 합니다 */
+      else if (!pV && tV && tV[1] - tV[0] >= 3*k){ var cm = (tV[0] + tV[1])/2; ctrl.push([tV[0], cm - 1]); ctrl.push([tV[1], cm + 1]); }
+    }
+    ctrl = ctrl.filter(function(c){ return Math.abs(c[0] - c[1]) < 240*k; }).sort(function(a, b){ return a[1] - b[1]; });
+    for (var ci = 1; ci < ctrl.length; ci++) if (ctrl[ci][0] <= ctrl[ci-1][0] + 4*k || ctrl[ci][1] <= ctrl[ci-1][1] + 4*k){ ctrl.splice(ci, 1); ci--; }
+    if (ctrl.length){
+      var P2T = [[0, 0]].concat(ctrl.map(function(c){ return [c[1], c[0]]; })).concat([[w - 1, w - 1]]);   /* 사진 x → 받침 x */
+      var mapX = function(xx){ for (var m = 1; m < P2T.length; m++) if (xx <= P2T[m][0]){ var a = P2T[m-1], b = P2T[m], t = (xx - a[0])/Math.max(b[0] - a[0], 1e-3); return a[1] + (b[1] - a[1])*t; } return xx; };
+      var shiftX = new Float32Array(w); for (x = 0; x < w; x++) shiftX[x] = mapX(x) - x;
+      var wR = TR.slice(), wG = TG.slice(), wBb = TB.slice(), wA = TA.slice(), span = 320*k;
+      for (y = 0; y < h; y++){
+        var gy = y <= wRow ? 1 : bnSmooth(1 - (y - wRow)/span); if (gy <= 0.001) continue;
+        for (x = 0; x < w; x++){
+          var sxw = bnClamp(x + shiftX[x]*gy, 0, w - 1), Xa = Math.floor(sxw), Xb2 = Math.min(Xa + 1, w - 1), tt = sxw - Xa, a0 = y*w + Xa, a1 = y*w + Xb2; i = y*w + x;
+          TR[i] = wR[a0]*(1-tt) + wR[a1]*tt; TG[i] = wG[a0]*(1-tt) + wG[a1]*tt; TB[i] = wBb[a0]*(1-tt) + wBb[a1]*tt; TA[i] = wA[a0]*(1-tt) + wA[a1]*tt;
+        }
+      }
+      out.fit = ctrl.length;
+    }
+    /* 이음 줄 위에서 사진이 <b>바탕이라고 한</b> 자리(진짜 어깨 바깥)에 받침 어깨가 비쳐 어깨 옆에 흐린 혹이 섰습니다.
+       사진 틀에 닿지 않은 쪽만 — 그쪽 어깨 바깥은 이음 줄 위에선 받침을 지웁니다(아래로 30px 에 걸쳐 되살림) */
+    if (pOut){
+      var hideL = pOut[0] > x0 + 16*k, hideR = pOut[1] < x1 - 16*k, yTop = Math.max(0, Math.round(TY*k - R0));
+      if (hideL || hideR) for (y = yTop; y < Math.min(h, wRow + 30*k); y++){
+        var hv = y <= wRow ? 1 : 1 - (y - wRow)/(30*k);
+        for (x = Math.max(0, x0|0); x < Math.min(w, x1|0); x++){
+          if (!((hideL && x < pOut[0]) || (hideR && x > pOut[1]))) continue;
+          i = y*w + x; if (PA[i] < 0.05) TA[i] *= (1 - hv);
+        }
+      }
+    }
   }
 
   /* 정장 톤을 사진 정장에 맞춤 (빌린 몸 쪽만 고침) */
