@@ -374,7 +374,7 @@ let TG = JSON.parse(JSON.stringify(TDEF));
 try { const v = JSON.parse(localStorage.getItem('apexRecoTg') || 'null'); if (v) for (const r in TG) for (const k in TG[r]) if (v[r] && v[r][k] >= 0) TG[r][k][0] = +v[r][k]; } catch (e) {}
 const saveTg = () => { try { const o = {}; for (const r in TG) { o[r] = {}; for (const k in TG[r]) o[r][k] = TG[r][k][0]; } localStorage.setItem('apexRecoTg', JSON.stringify(o)); } catch (e) {} };
 
-const S = { age: 40, sex: 'M', role: 'earn', roleSet: false, uw: 'std', lines: [], edit: {}, pick: {}, silson: null, view: 'p' };
+const S = { age: 40, sex: 'M', role: 'earn', roleSet: false, uw: 'std', lines: [], edit: {}, hv: {}, pick: {}, silson: null, view: 'p' };
 let D = null, P = [];
 const roleOf = a => a < 19 ? 'kid' : a >= 60 ? 'par' : 'earn';
 const teamOf = k => ((S.role === 'par' ? TEAM_PAR : S.role === 'kid' ? TEAM_KID : TEAM)[k] || []);
@@ -519,6 +519,7 @@ function cands(r) { const g = GK[r.k], st = stdOf(r), sp = st && P.find(p => p.i
    · 상품전략기에 같은 상품이 있으면 그 상품을 카드 맨 앞에, 없으면 「우리 기준 조합에서는 ○○」 한 줄로 밝힌다 · 자녀는 어른 기준에 안 넣는다 */
 const BCELL = { brain: 1, heart: 1, care: 2, surg: 3, ctreat: 4, cnon: 4, circ: 5 };
 const BKEYS = [['cdiag'], ['cdiag', 'brain', 'heart'], ['care'], ['surg'], ['ctreat', 'cnon'], ['circ']];
+const BSTD = [['c', 'cdiag'], ['b', 'brain'], ['h', 'heart']];
 const cellOf = r => r.k === 'cdiag' ? (r.part === 'base' ? 1 : 0) : BCELL[r.k];
 const basis = () => { try { return $('bsFrame').contentWindow.BASIS || null; } catch (e) { return null; } };
 let FAMRUN = false;
@@ -530,7 +531,9 @@ function basisSend() { const B = basis(); if (!B || !D) return;
     if (!L.length) { have[i] = 2; return; }   /* 이 역할의 목표(3번 칸)에 없는 칸 */
     const open = L.filter(r => r.gap > 0); if (!open.length) { have[i] = 1; return; }
     if (filled) note[i] = open.map(r => { const n = r.k === 'cdiag' ? '암 진단비' : GK[r.k].nm.replace(/\s*\(.*\)$/, ''); return S.gap ? n + ' ' + unit(r.k, r.gap) + ' 빠짐' : n + ' ' + unit(r.k, r.gap) + ' 비어 있음(지금 ' + (r.cur ? unit(r.k, r.cur) : '없음') + ')'; }).join(', '); });
-  B.set({ products: D.products, age: S.age, sex: S.sex, role: S.role, uw: S.uw, have, note,
+  /* 진단비 셋 — 지금 있는 보험의 합(2026-12-25 「진단비가 기준보다 모자르면 자동으로 알려줘」). 읽은 것도 적은 것도 없으면 null = 모름(0 으로 치지 않는다 · 1번) · 좁은 진단은 따로 */
+  const C = current(), cur = {}, nar = {}; for (const [k, g] of BSTD) { const e = S.gap ? S.hv : S.edit; cur[k] = e[g] != null ? e[g] : !S.gap && S.lines.length ? C.c[g] : null; nar[k] = S.gap || S.edit[g] != null ? 0 : C.nar[g]; }
+  B.set({ cur, nar, src: S.lines, products: D.products, age: S.age, sex: S.sex, role: S.role, uw: S.uw, have, note,
     msg: S.noAge ? '「설계사 보기」에서 나이를 먼저 넣어 주세요. 모르는 나이로는 만들지 않아요.' : S.role === 'kid' ? '이 기준은 어른용이에요. 자녀는 「설계사 보기」의 어린이 종합부터 봐 주세요.' : '' }); }
 /* 팀 기준은 앱이 로그인할 때 읽어 둔 설정(app_config)의 한 칸 — 새로 부르지 않는다(7번) · 고치기는 대표 · 관리자만(서버 규칙도 같다) */
 const appWin = () => { let w = window; for (let i = 0; i < 5; i++) { try { if (typeof w.osCfgGet === 'function') return w; if (w.parent === w) break; w = w.parent; } catch (e) { break; } } return null; };
@@ -538,16 +541,17 @@ window.APEX_BASIS_HOST = {
   cfg: () => { const w = appWin(); try { return w ? w.osCfgGet('reco_basis', '') : ''; } catch (e) { return ''; } },
   canEdit: () => { const w = appWin(); try { return !!(w && w.osIsAppAdmin()); } catch (e) { return false; } },
   saveCfg: (v, cb) => { const w = appWin(); if (!w) { cb(false); return; } w.osCfgSet('reco_basis', v, () => cb(w.osCfgGet('reco_basis', '') === v)); },
+  setCur: (k, v) => { const g = BSTD.find(x => x[0] === k)[1], e = S.gap ? S.hv : S.edit; if (v == null) delete e[g]; else e[g] = v; render(); },   /* 3번 칸과 같은 값 — 뺀 만큼(ba) 화면은 그 칸의 뜻이 달라 따로 둔다 */
   setUw: v => { S.uw = v; S.pick = {}; render(); },
   onChange: () => { S.pick = {}; render(); },
-  onDraw: () => basisSize() };
+  onDraw: () => { basisSize(); if (D) basisGo(); } };
 function basisSize() { const f = $('bsFrame'); if ($('bv').hidden) return; try { const h = f.contentDocument.body.scrollHeight; if (h) f.style.height = h + 'px'; } catch (e) {} }
 function basisLoad() { const f = $('bsFrame'); if (f.src) return;
   f.addEventListener('load', () => { if (!basis()) return; try { new ResizeObserver(basisSize).observe(f.contentDocument.body); } catch (e) {} render(); });
   f.src = 'reco-basis.html'; }
 function basisGo() { const B = basis(), el = $('bsGo'); if (!B || S.noAge || S.role === 'kid') { el.hidden = true; return; }
   const L = B.road().slice(0, 2).map(i => B.pick(i)).filter(Boolean); el.hidden = false;
-  el.innerHTML = `<div><b>📋 이 빈칸으로 ${esc(B.label())} 조합을 만들었어요</b><div class="note">${L.length ? '먼저 볼 칸 · ' + L.map(x => esc(x.k + ' ' + x.nm)).join(' / ') : '새로 준비할 칸이 없어요'}</div></div><button class="btn p" data-bs="1">세트 고르고 근거 보기</button>`; }
+  el.innerHTML = `<div><b>📋 이 빈칸으로 ${esc(B.label())} 조합을 만들었어요</b><div class="note">${L.length ? '먼저 볼 칸 · ' + L.map(x => esc(x.k + ' ' + x.nm)).join(' / ') : '새로 준비할 칸이 없어요'}</div>${B.low() ? '<div class="note" style="color:var(--t-neg);font-weight:700">' + esc(B.low()) + '</div>' : ''}</div><button class="btn p" data-bs="1">세트 고르고 근거 보기</button>`; }
 function basisLine(r, p) { const s = stdOf(r), lb = s ? esc(basis().label()) : ''; if (!s) return '';
   return `<div class="bsl"><span>${p && s.seed === p.id ? '📋 ' + lb + ' 조합과 같은 상품이에요' : '📋 ' + lb + ' 조합에서는 <b>' + esc(s.nm) + '</b>'}</span><button class="btn" data-bs="1">근거 보기</button></div>`; }
 const chosen = r => { const L = cands(r); return L.length ? L[Math.min(S.pick[pkOf(r)] || 0, L.length - 1)] : null; };
