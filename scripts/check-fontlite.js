@@ -76,6 +76,18 @@ for (const [p, urls] of loads) {
   /* 그 파일이 싣는 판들이 적어 주는 이름 */
   const given = new Set();
   for (const u of urls) for (const [re, fam] of DECLARES) if (re.test(u)) { given.add(fam); break; }
+  /* \u2605 \ud55c \uae38 \ub354 \ub530\ub77c\uac11\ub2c8\ub2e4 \u2014 \ud398\uc774\uc9c0\uac00 \ubd88\ub7ec\uc624\ub294 .js \uac00 \uae00\uaf34 CSS \ub97c \ub7f0\ud0c0\uc784\uc5d0 \ub2ec\uae30\ub3c4 \ud569\ub2c8\ub2e4.
+     \ubcf8\uccb4\uac00 \uadf8\ub807\uc2b5\ub2c8\ub2e4 \u2014 apex-cn-themes.js \uac00 \uc774\ub984 \uac19\uc740 \ud310\uc744 \ub2ec\uc544 \uc8fc\uc5b4 Pretendard \uac00 \uc12d\ub2c8\ub2e4.
+     \uc608\uc678\ub85c \ube7c\uc9c0 \uc54a\uace0 \uadf8 \uc790\ub9ac\ub97c \uc77d\uc2b5\ub2c8\ub2e4 \u2014 \uadf8 \uc904\uc744 \ube7c\uba74 \uadf8\ub54c \ube68\uac04\ubd88\uc774 \ucf1c\uc838\uc57c \ud558\uae30 \ub54c\ubb38\uc785\ub2c8\ub2e4 (8\ubc88). */
+  for (const m of src.match(/<script[^>]+src\s*=\s*["']([^"']+\.js(?:\?[^"']*)?)["']/gi) || []) {
+    const rel2 = (m.match(/src\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+    if (/^https?:/i.test(rel2)) continue;
+    const rel3 = rel2.split('?')[0];
+    const jp = path.resolve(path.dirname(p), rel3);
+    if (!jp.startsWith(path.join(ROOT, 'app')) || !fs.existsSync(jp)) continue;
+    for (const u of live(fs.readFileSync(jp, 'utf8')).match(RE_CSS) || [])
+      for (const [re, fam] of DECLARES) if (re.test(u)) { given.add(fam); break; }
+  }
   if (!given.size) continue;                                    /* 모르는 판은 넘어갑니다 (8번) */
   /* 그 파일이 부르는 글꼴 이름 — font-family 와 font: 줄임꼴 둘 다 */
   const asks = new Set();
