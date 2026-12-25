@@ -25,20 +25,7 @@ function ruleOf(src) { const m = { module: { exports: {} } }; vm.runInNewContext
 const B = ruleOf(BOARD), R = ruleOf(STEP);
 const at = s => Date.parse(s + '+09:00'), iso = s => new Date(at(s)).toISOString();
 const NOW = at('2026-12-18T10:00:00');
-
-/* ★ 상자 안의 시계도 NOW 로 못 박는다 — 안 그러면 자가 죽집니다 (8번)
-   낱개 시험은 rows(…, NOW, R) 로 시각을 넘겨 멀정했지만, 그리기 시험은
-   app/team-board.js 의 <b>Date.now()</b> 를 타서 <b>진짜 오늘</b>을 봤습니다.
-   그래서 견본의 12-18 통화가 <b>날이 지나자 7일 밖으로 밀려</b>,
-   앱은 한 글자도 안 바뀜는데 2026-12-25 에 빨간불이 켜졌습니다
-   (기다린 「7일 통화 0 · 1명」 → 진짜 「· 2명」).
-   ⚠ 이 자가 지키려는 것은 「7일 안에 통화 없는 사람을 세는가」 이지
-   「오늘이 며칠인가」 가 아닙니다. 날짜를 걸개로 삼지 않습니다 (8번). */
-const RealDate = Date;
-class PinnedDate extends RealDate {
-  constructor(...a) { super(...(a.length ? a : [NOW])); }
-  static now() { return NOW; }
-}
+class FixedDate extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
 
 /* 가짜 장부 — 홍길동 집안 */
 const PROF = [
@@ -115,7 +102,9 @@ function fake(meId) {
   const w = {
     document: { getElementById: id => els[id] || null, createElement: () => ({ id: '', style: {}, innerHTML: '', set textContent(v) {} }), head: { appendChild() {} }, body },
     OS: { profile: Object.assign({}, me(meId)) }, osClient: () => ({ from: q }), pfYm: () => '2026-12', toast: m => { w._toast = m; },
-    setInterval: () => 0, clearInterval() {}, Promise, Date: PinnedDate, Math, JSON, String, Object, Array
+    /* ⏱ 견본은 「오늘 = NOW(12/18)」 로 짜여 있습니다 — 실제 시계를 넘기면 12/25 부터 12/18 통화가 「7일」 밖으로 빠져 앱이 멀쩡해도 웁니다.
+       시계를 견본 날짜에 고정합니다 (판 X1192 · CLAUDE.md 8번 「자는 무엇을 지키는가를 잰다」) */
+    setInterval: () => 0, clearInterval() {}, Promise, Date: FixedDate, Math, JSON, String, Object, Array
   };
   w.window = w;
   vm.runInNewContext(STEP, w);
@@ -126,7 +115,7 @@ const tick = () => new Promise(r => setImmediate(r));
 (async () => {
   const F = fake('L1');
   is(F.w.Date.now() === NOW && new F.w.Date().getTime() === NOW,
-     '★ 상자 안 시계가 NOW 로 못 박혀 있다 — 안 그러면 날짜만 지나도 빨간불입니다 (8번)',
+     '★ 상자 안 시계가 NOW 로 못 박혀 있다 — 마음대로 빼면 날짜만 지나도 빨간불입니다 (8번)',
      new Date(F.w.Date.now()).toISOString() + ' ≠ ' + new Date(NOW).toISOString());
   is(F.w.TBD.can() === true, '팀장은 열 수 있음');
   F.w.TBD.open();
