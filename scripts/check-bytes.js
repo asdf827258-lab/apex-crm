@@ -24,7 +24,7 @@ const RB = require('./lib-rowbytes.js');
 const ROOT = path.join(__dirname, '..'), PORT = 8993;
 
 /* ★ 세어서 적은 수입니다 (2026-12-26 · 판 X1220) */
-const 선 = { KB: 2600, 모름: 6 };
+const 선 = { KB: 2100, 모름: 6 };
 
 let bad = 0;
 const is = (ok, msg, info) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg + (ok ? '' : '  ← ' + (info || ''))); if (!ok) bad++; };
