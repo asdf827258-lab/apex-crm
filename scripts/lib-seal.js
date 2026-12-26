@@ -39,6 +39,14 @@ var NEVER = /(^|\.)(supabase\.co|netlify\.app)$/i;
    ⚠ 빠졌다고 끝이 아닙니다 — check-seal 이 그 자를 <b>직접 돌려</b> 사장님 서버를
    부르는지 재어 봅니다. 부르면 빨간불입니다 (8번). */
 var SKIP = false, SKIPWHY = '';
+/* ★ <b>열어 두는 주소는 여기 한 곩입니다</b> (5번) — 앱이 제 입으로 불러 쓰는
+   <b>라이브러리·글꼴</b>뿐입니다. 사장님 자료가 없고 사장님 한도를 깎지 않습니다.
+   왜 여는가 — 제안서·PDF 를 다루는 자 열여섯은 <b>pdf.js 가 있어야</b> 「뽑아 낸 PDF 를
+   다시 읽는」 왜복 시험을 합니다 (CLAUDE.md 4-1번). 파일 열여섯에 예외를 흔뿌리면
+   나중에 어느 것이 왜 열려 있는지 아무도 모릅니다.
+   ⚠ 여기에 <b>사장님 서버를 적을 수 없습니다</b> — NEVER 가 먼저 걸러냅니다. check-seal 이 봅니다. */
+var LIB = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
 
 try {
   if (who && fs.existsSync(who)) {
@@ -108,8 +116,9 @@ function dress(pw) {
     var h = hostOf(u);
     if (!h || LOCAL.test(h)) return true;
     if (NEVER.test(h)) return false;           /* 사장님 서버는 적어 두어도 안 열립니다 */
-    for (var i = 0; i < FREE.length; i++) {
-      var f = FREE[i];
+    var all = LIB.concat(FREE);
+    for (var i = 0; i < all.length; i++) {
+      var f = all[i];
       if (h === f || h.slice(-(f.length + 1)) === '.' + f) return true;
     }
     return false;
@@ -162,6 +171,10 @@ function dress(pw) {
      route 가 아니므로 about:blank 창의 하위 파일을 흔들지 않습니다. 사장님 서버만 적습니다. */
   function cdpBlock(pg) {
     if (MODE !== 'block') return;
+    /* ★ <b>route 를 안 거는 자(막지말기)에게만</b> 겁니다. 모두에게 걸었더니 점검이 제 손으로
+       세우던 가짜 응답(fulfill)까지 끊겨, 앱이 다시 부르기를 되풀이해 check-boot 의
+       「홈 처음 25번」 이 318번이 됐습니다 — 멀쩡한 자를 깨뜨리는 것입니다 (8번). */
+    if (!SKIP) return;
     try {
       var c = pg.context && pg.context();
       if (!c || typeof c.newCDPSession !== 'function') return;

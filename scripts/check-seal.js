@@ -24,9 +24,22 @@ const is = (ok, m, info) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m + (ok |
 
 /* [5] 띄우는 자리에 걸려 있나 — 글로 봅니다(그 파일을 돌려 볼 수는 없으므로) */
 const RC = fs.readFileSync(path.join(ROOT, 'scripts', 'run-checks.js'), 'utf8');
+const SEALSRC = fs.readFileSync(path.join(ROOT, 'scripts', 'lib-seal.js'), 'utf8')
 is(/lib-seal\.js/.test(RC) && /APEX_SEAL/.test(RC) && /NODE_OPTIONS/.test(RC),
    '[5] run-checks 가 점검을 띄울 때 막는 자를 읽힌다');
 is(/,\s*SEAL\s*\)\s*\}\)/.test(RC) || /SEAL\s*\)/.test(RC), '[5b] 그 설정이 진짜 env 로 넘어간다');
+/* [5d] ★ <b>열어 둔 라이브러리 명단에 사장님 서버가 없는가.</b> 한 곩에 적어
+   열어 두는 자리라, 여기에 사장님 서버가 들어가면 막는 자가 통째로 헛것이 됩니다.
+   글자로 재고, 진짜 닿는지는 [1] 과 [7b] 가 따로 재어 봅니다. */
+(function () {
+  var m = SEALSRC.match(/var LIB = \[([^\]]*)\]/);
+  var lst = m ? m[1].split(',').map(function (x) { return x.replace(/['\s]/g, ''); }).filter(Boolean) : [];
+  var bad = lst.filter(function (h) { return /supabase\.co$|netlify\.app$/i.test(h); });
+  is(lst.length > 0 && bad.length === 0,
+     '[5d] ★ 열어 둔 명단(' + lst.length + '개)에 사장님 서버가 없다',
+     bad.join(' ') || (lst.length ? '' : 'LIB 을 못 찾았습니다'));
+  is(lst.length <= 8, '[5e] 명단이 짧다 (' + lst.length + '개 · 여덟 이하) — 늘어나면 막는 뜻이 없습니다', String(lst.length));
+})();
 /* [5c] ★ <b>기본값이 「막기」 인가.</b> ⚠ 이 한 가지만은 <b>글자를 봅니다</b> —
    run-checks 가 제 자식에게 넘기는 env 를 밖에서 볼 길이 없습니다. 못 재는 것은
    못 재는 대로 적습니다 (1번). 그래도 APEX_SEAL 을 'off' 로 바꾸면 여기서 웁니다. */
