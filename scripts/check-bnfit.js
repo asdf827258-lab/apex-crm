@@ -14,8 +14,11 @@
      [3] ★★ 셔츠 V 가 한가운데가 아닌 사진 — 이음 줄 바로 아래에 흰 V 가 <b>둘</b> 서지 않는다 · 빌린 몸이 맞춰졌다(fit)
      [4] ★★ 어깨가 좁은 사진 — 이음 줄 위, 사진이 바탕이라 한 어깨 바깥에 빌린 어깨가 비치지 않는다
      [5] 보통 사진은 그대로 만들어진다 · 오류 0
+     [6] ★★ (판 X1214 · 「다른 사진으로 팔짱도 해봐」) 밝은 빨강 → 어두운 빨강 바탕에 빛줄기가 가로지르는 사진 —
+         「꽉 찬 사진」 으로 거절하지 않고 · 머리 폭을 바르게 재고 · 어두운 바탕과 빛줄기를 사람으로 남기지 않는다
    ⚠ 되돌려 본 것: 빛깔 두 배를 빼면 [1] · 아래 끝에서도 바탕 찾기를 시작하면 [2] ·
-     맞춤(ctrl)을 비우면 [3] · 어깨 바깥 지우기를 빼면 [4] 가 빨간불입니다.  */
+     맞춤(ctrl)을 비우면 [3] · 어깨 바깥 지우기를 빼면 [4] 가 빨간불입니다.
+     짙은 바탕의 빛깔 비율 셈을 빼면 [6] 셋 · 몸 · 머리만 남기기를 빼면 [6] 빛줄기가 빨간불입니다.  */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), PORT = 9293;
@@ -93,6 +96,27 @@ const srv = http.createServer((q, s) => {
       for (let y = yb - 80; y < yb - 30; y++) for (let x = Math.max(x0 + 4, pxL - 40); x < pxL - 8; x++){ const i = y*w + x; ghost += P.A[i]; gn++; }
       return { fit: P.fit || 0, maxRuns, worstY: worstY - yb, ghost: gn ? ghost/gn : 0, real: pxL - x0 };
     }
+    /* [6] 빛깔 짙은 바탕 — 왼쪽 밝은 빨강 → 오른쪽 어두운 빨강 · 바탕을 가로지르는 가는 빛줄기 둘 (배너에서 오린 얼굴 같은 사진) */
+    {
+      const cv = document.createElement('canvas'); cv.width = 600; cv.height = 900; const x = cv.getContext('2d');
+      const g = x.createLinearGradient(0, 0, 600, 0); g.addColorStop(0, 'rgb(205,24,44)'); g.addColorStop(1, 'rgb(92,6,22)');
+      x.fillStyle = g; x.fillRect(0, 0, 600, 900);
+      x.strokeStyle = 'rgb(255,205,150)'; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(0, 160); x.quadraticCurveTo(300, 60, 600, 200); x.stroke();
+      x.beginPath(); x.moveTo(0, 90); x.lineTo(600, 470); x.stroke();
+      /* 사람: 머리 · 얼굴 · 목 · 정장 · 셔츠 (draw 와 같은 모양 — 바탕만 다름) */
+      x.fillStyle = '#5a3424'; x.beginPath(); x.ellipse(300, 330, 170, 215, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgb(244,224,214)'; x.beginPath(); x.ellipse(300, 370, 118, 155, 0, 0, 7); x.fill();
+      x.fillStyle = 'rgb(240,218,206)'; x.fillRect(262, 500, 76, 140);
+      x.fillStyle = '#1f1d26'; x.beginPath(); x.moveTo(0, 900); x.lineTo(0, 700); x.quadraticCurveTo(120, 610, 240, 600);
+      x.lineTo(360, 600); x.quadraticCurveTo(480, 610, 600, 700); x.lineTo(600, 900); x.fill();
+      x.fillStyle = 'rgb(247,247,247)'; x.beginPath(); x.moveTo(266, 610); x.lineTo(334, 610); x.lineTo(312, 900); x.lineTo(288, 900); x.fill();
+      const im = new Image(); await new Promise(r => { im.onload = r; im.src = cv.toDataURL('image/png'); });
+      const c = bnCutout(im, 14), au = bnAuto(c), A = (xx, yy) => c.a[Math.round(yy*c.h/900)*c.w + Math.round(xx*c.w/600)];
+      let dark = 0, dn = 0; for (let yy = 120; yy < 420; yy += 5) for (let xx = 520; xx < 596; xx += 4){ dark += A(xx, yy); dn++; }
+      let st = 0, sn = 0; for (let xx = 8; xx < 110; xx += 3){ st += A(xx, 90 + 380*xx/600); sn++; }
+      out.colored = { size: c.w + 'x' + c.h, tight: !!(au && au.tight), why: bnCutWhy(au), hw: au ? au.headW/c.w : 0, dark: dark/dn, streak: st/sn };
+    }
     out.shift = await person({ bg: '#dedee2', vx: 360, sh: 300 });
     out.narrow = await person({ bg: '#dedee2', vx: 300, sh: 200 });
     out.normal = await person({ bg: '#dedee2', vx: 300, sh: 300 });
@@ -111,6 +135,12 @@ const srv = http.createServer((q, s) => {
   sec('[4] ★★ 어깨가 좁은 사진');
   is(R.narrow.real > 20, '견본이 정말 틀 안쪽에 어깨 끝이 있는 사진이다 — 틀에서 ' + R.narrow.real + 'px');
   is(R.narrow.ghost < 0.15, '이음 줄 위 어깨 바깥에 빌린 어깨가 비치지 않는다 — 평균 알파 ' + R.narrow.ghost.toFixed(3));
+  sec('[6] ★★ 빛깔 짙은 바탕(밝은 빨강 → 어두운 빨강) · 바탕을 가로지르는 빛줄기');
+  is(R.colored.size === '600x900', '견본 자리 그대로 — ' + R.colored.size);
+  is(!R.colored.tight && R.colored.why === '', '「꽉 찬 사진」 으로 거절하지 않는다 — ' + (R.colored.why || '만들 수 있음'));
+  is(R.colored.hw > 0.5 && R.colored.hw < 0.65, '머리 폭을 바탕 무늬까지 넣어 재지 않는다 — 사진 폭의 ' + R.colored.hw.toFixed(2) + ' (진짜 0.57)');
+  is(R.colored.dark < 0.1, '어두운 쪽 바탕이 사람으로 남지 않는다 — 평균 알파 ' + R.colored.dark.toFixed(3));
+  is(R.colored.streak < 0.1, '빛줄기가 사람으로 남지 않는다 — 평균 알파 ' + R.colored.streak.toFixed(3));
   sec('[5] 보통 사진');
   is(R.normal.maxRuns <= 1, '보통 사진도 V 하나 — ' + R.normal.maxRuns);
   is(errs.length === 0, '화면 오류 0 — ' + errs.join(' | '));
