@@ -187,6 +187,7 @@
       '.cls-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--t-line-3);background:var(--t-card);font-size:15px;font-weight:700;color:var(--t-ink);cursor:pointer}' +
       '.cls-chip.on{background:var(--t-point-l);border-color:var(--t-point);color:var(--t-point-d)}' +
       '.cls-chip.unk{border-style:dashed;color:var(--t-sub);display:inline-flex;align-items:center}' +
+      '.cls-fld{display:block;flex:1 1 0;min-width:0}.cls-lb{display:block;font-size:13px;font-weight:700;color:var(--t-ink-2,#4E5968);margin:0 0 4px 2px}' +
       '.cls-in{width:100%;min-height:44px;border:1px solid var(--t-line-3);border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box;color:var(--t-ink)}' +
       '.cls-btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--t-point);color:#fff;font-size:15px;font-weight:800;cursor:pointer}' +
       '.cls-btn.g{background:var(--t-bg);color:var(--t-ink)}' +
@@ -600,9 +601,9 @@
       h += '<div class="cls-s">고객 창에서 고객을 열고 보장 탭의 「🧾 청구」 에서 <b>📮 보험사로 보내기</b>를 누르시면 그 분 계약의 회사가 저절로 골라집니다. ' +
         '지금은 회사만 골라 보낼 수 있습니다(표지의 고객 칸은 비어서 나갑니다 — 손으로 적어 주세요).</div>';
     }
-    h += '<div style="margin-top:10px"><input class="cls-in" id="clsMemo" placeholder="청구 내용 한 줄(선택) — 표지에 적힙니다. 예: 입원 · 수술 청구" value="' + esc(S.memo) + '" oninput="clsMemo(this.value)"></div>';
-    h += '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" id="clsMeTel" placeholder="표지에 적을 내 연락처" value="' + esc(me.tel || '') + '" onchange="clsMe()">' +
-      '<input class="cls-in" id="clsMeFax" placeholder="회신 받을 내 팩스(선택)" value="' + esc(me.fax || '') + '" onchange="clsMe()"></div>';
+    h += '<div style="margin-top:10px">' + fld('청구 내용 한 줄 (선택 · 표지에)', '<input class="cls-in" id="clsMemo" placeholder="예: 입원 · 수술 청구" value="' + esc(S.memo) + '" oninput="clsMemo(this.value)">') + '</div>';
+    h += '<div style="display:flex;gap:8px;margin-top:8px">' + fld('내 연락처 (표지에)', '<input class="cls-in" id="clsMeTel" inputmode="tel" placeholder="010-" value="' + esc(me.tel || '') + '" onchange="clsMe()">') +
+      fld('회신 받을 내 팩스 (선택)', '<input class="cls-in" id="clsMeFax" inputmode="tel" placeholder="0504-" value="' + esc(me.fax || '') + '" onchange="clsMe()">') + '</div>';
     /* 🧾 판 X938 — 청구 이력에 함께 남길 두 칸 (표지에는 안 나갑니다) */
     if (c) h += pinfoHtml() + recHtml();   /* 👤 판 X999 — 고객 창에서 불러온 청구서 값 + 치료일 · 병원 · 진단명 */
     h += '</div>';
@@ -2204,6 +2205,9 @@
     if (!(c && c.phone)) m.push('연락처'); if (!S.tx) m.push('치료(사고)일'); if (!S.dx) m.push('진단명'); if (!S.hosp) m.push('병원');
     return m;
   }
+  /* 🏷 판 X1213 — 칸 이름을 위에 적습니다. 자리글(placeholder)만 두면 폰 폭에서 잘리고, 날짜 칸은 「연도-월-일」 만 보여
+     무슨 날인지 몰랐습니다. 자리글은 예시만 */
+  function fld(lb, inp) { return '<label class="cls-fld"><span class="cls-lb">' + lb + '</span>' + inp + '</label>'; }
   function pinfoHtml() {
     var c = cur(); if (!c) return '';
     var P = pinfo(), id = esc(String(c.id));
@@ -2221,14 +2225,14 @@
       row('주소', P.addr ? esc(P.addr) : '<i>비어 있음</i>' + go('적기')) +
       row('이메일', P.email ? esc(P.email) : '<i>비어 있음</i>') +
       row('받을 계좌', ac) +
-      '<div style="display:flex;gap:8px;margin-top:8px"><input class="cls-in" type="date" id="clsTx" title="치료(사고)받은 날" value="' + esc(S.tx) + '" onchange="clsRecIn()">' +
-      '<input class="cls-in" id="clsHosp" placeholder="병원 이름" value="' + esc(S.hosp) + '" onchange="clsRecIn()"></div>' +
-      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="cls-in" id="clsAmt" type="number" inputmode="numeric" min="0" step="1" placeholder="청구 금액 (대략 · 만원)" value="' + esc(S.amt) + '" onchange="clsRecIn()"><span class="cls-s">만원 — 회사마다 팩스로 받는 금액에 한도가 있어 견줘 봅니다 (저장 안 함)</span></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' + fld(S.kind === 'acc' ? '사고일' : '치료일', '<input class="cls-in" type="date" id="clsTx" title="치료(사고)받은 날" value="' + esc(S.tx) + '" onchange="clsRecIn()">') +
+      fld('병원', '<input class="cls-in" id="clsHosp" placeholder="병원 이름" value="' + esc(S.hosp) + '" onchange="clsRecIn()">') + '</div>' +
+      '<div style="margin-top:8px">' + fld('청구 금액 (대략 · 만원)', '<input class="cls-in" id="clsAmt" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 50" value="' + esc(S.amt) + '" onchange="clsRecIn()">') + '<div class="cls-s">만원 — 회사마다 팩스로 받는 금액에 한도가 있어 견줘 봅니다 (저장 안 함)</div></div>' +
       '<div class="cls-chips" style="margin-top:8px">' + [['ill', '🤒 질병'], ['acc', '🩹 다침(재해)']].map(function (o) {
         return '<button type="button" class="cls-chip' + (S.kind === o[0] ? ' on' : '') + '" onclick="clsKind(\'' + o[0] + '\')">' + (S.kind === o[0] ? '✓ ' : '') + o[1] + '</button>';
       }).join('') + '</div>' +
       '<div class="cls-s">「다침(재해)」 을 고르면 <b>「사고내용(질병제외)」 칸</b>이 있는 양식(NH농협생명 · 미래에셋 · 한화생명)에 사고일 · 경위가 들어갑니다. 질병이거나 안 고르면 그 칸은 비웁니다.</div>' +
-      '<div style="margin-top:8px"><input class="cls-in" id="clsDx" placeholder=""진단명 · 사고 내용 — 청구서 양식 · 청구 이력에 (표지엔 안 나가요)" value="' + esc(S.dx) + '" onchange="clsRecIn()"></div>' +
+      '<div style="margin-top:8px">' + fld(S.kind === 'acc' ? '진단명 · 사고 내용' : '진단명', '<input class="cls-in" id="clsDx" placeholder="예: 손목 골절" value="' + esc(S.dx) + '" onchange="clsRecIn()">') + '<div class="cls-s">청구서 양식 · 청구 이력 · 팩스 표지에 들어갑니다.</div></div>' +
       '<div class="cls-s" style="margin-top:6px">' + (miss.length ? '빈 칸: <b>' + esc(miss.join(' · ')) + '</b> — 비어 있으면 양식에도 빈칸으로 나갑니다(고객이 손으로 적습니다). 지어 채우지 않습니다.' : '✅ 청구서에 들어갈 것이 다 있습니다.') + '</div>' +
       '<div class="cls-s">주민번호 · 계좌는 <b>폰에서 만드는 PDF · 사진</b>(보험사 앱 · 메일 · 내 팩스 앱)에만 들어갑니다. <b>「📠 앱에서 바로 팩스」</b>는 우리 서버를 지나므로 그 칸을 <b>빈칸</b>으로 보냅니다.</div>' +
       '<div class="cls-acts"><button type="button" class="cls-btn' + (S.sign ? ' g' : '') + '" onclick="clsSign()">' + (S.sign ? '✍ 서명 다시 받기 (받음 ✓)' : '✍ 고객 서명 받기') + '</button></div>' +
@@ -2656,5 +2660,5 @@
     if (typeof go === 'function') go('claims');
   };
   /* 점검이 들여다보는 자리 */
-  window.CLS_T = { docLay: docLay, srcShow: srcShow, clmDiff: clmDiff, newClm: newClm, recHtml: recHtml, wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
+  window.CLS_T = { fld: fld, docLay: docLay, srcShow: srcShow, clmDiff: clmDiff, newClm: newClm, recHtml: recHtml, wideOf: wideOf, rot: rot, filesHtml: filesHtml, scanCore: scanCore, scanOn: scanOn, handSave: handSave, handGet: handGet, handHtml: handHtml, handDone: handDone, faxMaxOf: faxMaxOf, faxOver: faxOver, preMiss: preMiss, formStamp: formStamp, madeStale: madeStale, madeRepaint: madeRepaint, preList: preList, preHtml: preHtml, bulkHtml: bulkHtml, bulkLoad: bulkLoad, bulkCos: bulkCos, appHtml: appHtml, appOk: appOk, appSheet: appSheet, fValT: fValT, view: view, presetApply: presetApply, presetF: presetF, tplGet: tplGet, tplSet: tplSet, rdOf: rdOf, rdText: rdText, rdHtml: rdHtml, formPaint: formPaint, fVal: fVal, fShow: fShow, pinfo: pinfo, pinfoMiss: pinfoMiss, FORM_F: FORM_F, FX_BLANK: FX_BLANK, photoList: photoList, faxWarn: faxWarn, upVal: upVal, makePdf: makePdf, birthOf: birthOf, careDue: careDue, careCanvas: careCanvas, careAsk: careAsk, bdCsv: bdCsv, bdExport: bdExport, BD: BD, bdLoad: bdLoad, bdSum: bdSum, bdList: bdList, boardView: boardView, resultLines: resultLines, resultText: resultText, resultShare: resultShare, sync: syncCustomer, claimRec: claimRec, afterSend: afterSend, guideLines: guideLines, guideText: guideText, keyOf: keyOf, coMatch: coMatch, faxFor: faxFor, CH: CH, DOC_T: DOC_T, S: S, FAX_KEY: FAX_KEY, LOG_KEY: LOG_KEY };
 })();
