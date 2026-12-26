@@ -1,4 +1,4 @@
-/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170 · X1180 · X1202 · X1208
+/* 📋 보험추천 → 조합 근거서 (app/reco-basis.html) — 판 X1158 · X1159 · X1170 · X1180 · X1202 · X1221
    사장님 말씀 2026-12-24 「매번 상품 조합을 이 기준으로 할 수 있는 프로그램을 만들어서 넣을거야. 우리만의 기준을 세우고 상품 조합과 그 근거를 정확히 준비할수 있는 프로그램
    · 약관상 유리한 부분들을 발췌 불리한 부분은 왜 불리한지 유리한건 왜 유리한지」 → 「응 그 방식으로 보험추천에 넣어줘」(약관 지면 사진은 빼고 짧은 문장과 쪽수만)
 
@@ -177,6 +177,20 @@ srv.listen(0, async () => { const B = 'http://127.0.0.1:' + srv.address().port, 
       is(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '옆으로 안 넘친다'); await age('55'); is(await f.evaluate(() => !Object.keys(BASIS._t.S.nw).length), '나이가 바뀌면(다른 고객) 새로 적은 금액을 비운다');
       await put('[data-nw=h]', '2500'); await load('암진단비 5,000만원'); is(await f.evaluate(() => !Object.keys(BASIS._t.S.nw).length) && /채웠어요/.test(await row('c')) && /2,000만원 모자라요/.test(await row('h')), '다른 보장분석을 읽어도 비운다'); await p.close(); }
     { const { p, r, f } = await open('/insight-reco.html?from=ba&age=45&sex=F&gap=cdiag:3000'); await f.evaluate(() => { const T = BASIS._t; T.CFG.std.all.c = 5000; }); await r.evaluate(() => APEX_RECO.render()); await p.waitForTimeout(150); is(await f.evaluate(() => BASIS._t.lack()[0].st) === 'ask', '뺀 만큼 추천에서는 뺀 금액을 지금 보험으로 치지 않는다'); await f.evaluate(() => { const e = document.querySelector('[data-cv=c]'); e.value = '4000'; e.dispatchEvent(new Event('change', { bubbles: true })); }); is(await f.evaluate(() => BASIS._t.lack()[0].g) === 1000 && await r.evaluate(() => APEX_RECO.S.edit.cdiag == null), '적은 금액이 뺀 만큼 칸에 섞이지 않는다'); await p.close(); }
+    console.log('\n[15] 들어가는 길 — 첫 화면에서 바로 열고, 목표는 팀 기준과 한 값');
+    { const V = std => '#' + encodeURIComponent(JSON.stringify({ v: 1, std })), T = { all: { c: 5000, b: 1500 }, who: '', by: { fam: { c: 7000 } } };
+      for (const w of [1360, 390]) for (const who of ['admin', 'member']) { const { p, r, f } = await open('/app.html?' + who + V(T), w), t = who + ' ' + w + ' — ';
+        const cov = () => r.textContent('#cov'); is(/팀 기준 5,000만/.test(await cov()) && /팀 기준 1,500만/.test(await cov()) && !/8,000만/.test(await cov()) && /심장.*?목표 2,000만/.test(await cov()), t + '정한 칸은 팀 기준, 안 정한 칸(심장)은 예전 목표');
+        is(/암 · 뇌 진단비 목표는 팀 설계 기준/.test(await r.textContent('#tgtSay')) && /암 5,000만원/.test(await r.textContent('#stdGo')), t + '첫 화면 맨 위에 기준이 선다');
+        await r.click('#stdGo button'); await p.waitForTimeout(250);
+        const at = await r.evaluate(id => { const g = document.getElementById('bsFrame'), e = g.contentDocument.getElementById(id); return e.hidden ? -1 : g.getBoundingClientRect().top + e.getBoundingClientRect().top; }, who === 'admin' ? 'edit' : 'std');
+        is(at > 40 && at < 260, t + '단추 한 번에 ' + (who === 'admin' ? '고치는 칸' : '기준 카드') + '이 눈앞에 선다 ' + Math.round(at)); is(who === 'admin' ? await f.isVisible('[data-f="gv:all:c"]') : await f.evaluate(() => document.getElementById('edit').hidden), t + (who === 'admin' ? '바로 적을 수 있다' : '고치기는 안 열린다'));
+        await f.click('[data-st=fam]'); await p.waitForTimeout(120); is(/팀 기준 7,000만/.test(await cov()), t + '상황을 누르면 그 상황 기준으로');
+        if (who === 'admin') { await f.fill('[data-f="gv:all:h"]', '3000'); await f.press('[data-f="gv:all:h"]', 'Tab'); await p.waitForTimeout(150); is(/팀 기준 3,000만/.test(await cov()) && /고정 전/.test(await r.textContent('#stdGo')), t + '적는 대로 목표가 따라오고 고정 전이라고 적는다'); }
+        const fam = await r.evaluate(() => { const A = APEX_RECO; A.S.role = 'kid'; A.render(); const kid = document.getElementById('cov').textContent + document.getElementById('stdGo').hidden; A.S.role = 'sp1'; A.render(); return [kid, document.getElementById('cov').textContent, document.documentElement.scrollWidth <= innerWidth]; });
+        is(!/팀 기준/.test(fam[0]) && /true$/.test(fam[0]) && /팀 기준/.test(fam[1]) && fam[2], t + '자녀에게는 안 쓰고 배우자에게는 쓴다 · 옆으로 안 넘친다'); await p.close(); }
+      const a = await open('/app.html?admin'); is(/목표 8,000만/.test(await a.r.textContent('#cov')) && !/팀 기준/.test(await a.r.textContent('#cov')) && /아직 정한 기준이 없어요/.test(await a.r.textContent('#stdGo')), '정한 것이 없으면 목표는 예전 그대로'); await a.p.close();
+      const m = await open('/app.html?member'); is(await m.r.evaluate(() => document.getElementById('stdGo').hidden), '정한 것이 없으면 팀원에게는 안 보인다'); await m.p.close(); }
     console.log('\n[12] 비어 있던 금액은 약관에서');
     { const { p, r, f } = await open('/app.html?admin', 390, 844); await r.click('#vwB'); await f.evaluate(() => { BASIS._t.S.ret = 60; });
       const run = (m, i, id) => f.evaluate(([m, i, id]) => { const T = BASIS._t, o = T.S.when, z = {}; for (const w of ['d90', 'y1', 'after']) { T.S.when = w; const l = T.run(T.SIM.find(y => y.k === m), () => id, [i]).L[0]; z[w] = [l.v, l.tg]; } T.S.when = o; return z; }, [m, i, id]);

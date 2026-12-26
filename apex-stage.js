@@ -79,7 +79,8 @@ var BOX=[
      제안 도구는 다시 PC 줄로 갑니다(판 X858 전 차례 그대로). 보장분석(bojang)은 AP 에도 둡니다 — 만남 자리에서 펴 놓는 것입니다. */
   /* 🧭 판 X1001 — 사장님 말씀 (2026-12-17) 「흐름 별로 정리해서 … 도구 들어가면 바로 확인할 수 있도록」: 보장분석 다음 자리에
      🧩 보험추천 · 가족 한 장(가족 설계 상담자료 · 상담 레일이 거기서 열림)을 <b>더합니다</b> — 앞 셋(①②③)은 그대로 */
-  items:['sangdam','fp_deck','fp_talk','brain','cs_needs','frmake','utphoto','dz_guide','wallets','fact_find','bojang','reco']},
+  /* 🧩 보험추천을 둘째로(앞 셋에 듦) — 단장님 말씀 (2026-12-26) 「들어가는 경로가 안 복잡한지도」: 아홉째 줄이라 찾기 어려웠습니다 */
+  items:['sangdam','reco','fp_deck','fp_talk','brain','cs_needs','frmake','utphoto','dz_guide','wallets','fact_find','bojang']},
  {when:'PC', sub:'제안 · 청약 — 걸리는 것을 풀고, 걸릴 것을 먼저 본다', st:['PC','CS'],
   /* 🪜 판 X858 — 사장님 말씀 (2026-12-12) 「pc가 청약」. 옛 「CS」 줄(청약)이 이 줄이 되었습니다.
      st 의 'CS' 는 <b>옛 뜻으로 적힌 배정 줄</b>(팀 DB 의 「CS」 는 모두 계약 전 · 2026-12-12 셈)이 이 도구를 받게 둔 것입니다.
