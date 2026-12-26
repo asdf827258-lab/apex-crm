@@ -347,6 +347,7 @@ function bnCutout(img, t0){
   }
   function med(c){ var a = samp.map(function(p){ return p[c]; }).sort(function(p, q){ return p-q; }); return a[a.length>>1]; }
   var ref = [med(0), med(1), med(2)];
+  var refSat = Math.max(ref[0], ref[1], ref[2]) - Math.min(ref[0], ref[1], ref[2]), refS = Math.max(ref[0]+ref[1]+ref[2], 1), refN = [ref[0]/refS, ref[1]/refS, ref[2]/refS];
   /* 바탕으로 보이는 점만 모아 성긴 판에서 흐림 → 자리마다 바탕색 */
   var CS = 8, gw = Math.ceil(w/CS), gh = Math.ceil(h/CS), gn = gw*gh;
   var sR = new Float32Array(gn), sG = new Float32Array(gn), sB = new Float32Array(gn), sC = new Float32Array(gn), cnt = new Float32Array(gn);
@@ -357,6 +358,10 @@ function bnCutout(img, t0){
     /* 판 X1199 — 바탕 표본을 고를 때도 빛깔을 두 배로 셉니다. 안 그러면 밝은 볼이 바탕 표본으로 뽑혀
        그 자리 「바탕색」 이 얼굴색이 되고, 얼굴이 통째로 바탕으로 빠졌습니다 */
     var isbg = (3*dm*dm + 4*((dr-dm)*(dr-dm)+(dg-dm)*(dg-dm)+(db-dm)*(db-dm))) < 38*38;
+    /* 판 X1214 — 빨강 · 남색처럼 <b>빛깔이 짙은 바탕</b>이 한쪽은 밝고 한쪽은 어두우면(빛 번짐), 어두운 쪽이 바탕 표본에서 빠져
+       사람으로 남았습니다. 그런 바탕에서는 밝기가 달라도 <b>빛깔 비율</b>이 같으면 바탕으로 셉니다(살 · 머리 · 정장은 비율이 딴판).
+       회색 · 흰 · 크림 바탕은 이 줄을 타지 않습니다 */
+    if (!isbg && refSat > 60){ var sm = R[i]+G[i]+B[i]; if (sm > 40){ var nr = R[i]/sm - refN[0], ng = G[i]/sm - refN[1], nb = B[i]/sm - refN[2]; if (nr*nr+ng*ng+nb*nb < 0.05*0.05) isbg = true; } }
     var c = ((y/CS)|0)*gw + ((x/CS)|0); cnt[c]++;
     if (isbg){ sR[c] += R[i]; sG[c] += G[i]; sB[c] += B[i]; sC[c]++; gm[0] += R[i]; gm[1] += G[i]; gm[2] += B[i]; gc++; }
   }
@@ -408,6 +413,40 @@ function bnCutout(img, t0){
   /* 큰 덩어리는 다 남긴다 — 흰 배경에 흰 셔츠면 목이 끊겨 머리와 몸이 두 덩어리가 되는데,
      가장 큰 것 하나만 남기면 머리가 통째로 지워졌다 (판 X897). 작은 티끌(10% 아래)만 버린다 */
   for (i = 0; i < n; i++) core[i] = (lab[i] && sizes[lab[i]] >= bestSz*0.1) ? 1 : 0;
+  /* 판 X1214 — 사장님 말씀 「다른 사진으로 팔짱도 해봐」. 바탕에 빛줄기 · 곡선 무늬가 있는 사진(배너에서 오린 얼굴 등)은
+     그 무늬가 바탕과 달라 사람으로 남았고, 사진 양옆까지 닿은 무늬 때문에 머리 폭을 사진 폭으로 재어
+     「얼굴이 꽉 찬 사진」 으로 거절하거나 머리를 아주 작게 붙였습니다.
+     ① 가는 줄은 깎아 냈다 되살리기(열기)로 떼고 ② 몸(사진 아래 끝에 닿은 덩어리)과 그 위 머리만 남깁니다 —
+     양옆 틀에 닿았는데 아래에 닿지 않은 덩어리는 바탕 무늬입니다. 사람은 손대지 않습니다(남길지 말지만 고름) */
+  (function(){
+    var r = Math.max(2, Math.round(Math.min(w, h)*0.006)), cf0 = new Float32Array(n), ii;
+    for (ii = 0; ii < n; ii++) cf0[ii] = core[ii];
+    var er = bnMinMax(cf0, w, h, r, false), lb = new Int32Array(n), qq = new Int32Array(n), M = 0, info = [null], big = 0;
+    for (ii = 0; ii < n; ii++){
+      if (er[ii] < 0.5 || lb[ii]) continue;
+      M++; var h0 = 0, t0q = 0, sz2 = 0, bx0 = w, bx1 = 0, by1 = 0, side = false; qq[t0q++] = ii; lb[ii] = M;
+      while (h0 < t0q){
+        var pp = qq[h0++], px = pp % w, py = (pp/w)|0; sz2++;
+        if (px < bx0) bx0 = px; if (px > bx1) bx1 = px; if (py > by1) by1 = py; if (px <= r || px >= w-1-r) side = true;
+        if (px > 0 && er[pp-1] >= 0.5 && !lb[pp-1]){ lb[pp-1] = M; qq[t0q++] = pp-1; }
+        if (px < w-1 && er[pp+1] >= 0.5 && !lb[pp+1]){ lb[pp+1] = M; qq[t0q++] = pp+1; }
+        if (py > 0 && er[pp-w] >= 0.5 && !lb[pp-w]){ lb[pp-w] = M; qq[t0q++] = pp-w; }
+        if (py < h-1 && er[pp+w] >= 0.5 && !lb[pp+w]){ lb[pp+w] = M; qq[t0q++] = pp+w; }
+      }
+      info[M] = {sz: sz2, x0: bx0, x1: bx1, bot: by1 >= h-1-r, side: side}; if (sz2 > big) big = sz2;
+    }
+    var bodyX0 = w, bodyX1 = -1, keep = new Uint8Array(M+1), m;
+    for (m = 1; m <= M; m++) if (info[m].bot && info[m].sz >= big*0.02){ keep[m] = 1; bodyX0 = Math.min(bodyX0, info[m].x0); bodyX1 = Math.max(bodyX1, info[m].x1); }
+    if (bodyX1 < 0) return;                                    /* 몸이 아래에 닿지 않는 사진은 예전 그대로 */
+    /* 머리는 몸 한가운데 위에 있습니다 — 얼굴이 양옆 틀에 닿은 사진도 머리는 남겨야 「꽉 찬 사진」 이라고 알려 줄 수 있습니다 */
+    var bc = (bodyX0 + bodyX1)/2, bq = (bodyX1 - bodyX0)*0.25;
+    for (m = 1; m <= M; m++){ var f = info[m], mid = (f.x0 + f.x1)/2;
+      if (!keep[m] && f.sz >= big*0.1 && ((!f.side && mid >= bodyX0 && mid <= bodyX1) || Math.abs(mid - bc) <= bq)) keep[m] = 1; }
+    var kf = new Float32Array(n);
+    for (ii = 0; ii < n; ii++) kf[ii] = (lb[ii] && keep[lb[ii]]) ? 1 : 0;
+    var kd = bnMinMax(kf, w, h, r + 1, true);
+    for (ii = 0; ii < n; ii++) if (kd[ii] < 0.5) core[ii] = 0;
+  })();
   var seen = new Uint8Array(n); qh = 0; qt = 0;
   /* 판 X1199 — 바탕 찾기는 <b>위 · 양옆</b>에서만 시작합니다. 아래 끝은 몸이 닿는 자리라, 거기서 시작하면
      흰 셔츠 V · 목이 사진 아래 끝에 닿을 때 몸 속이 바탕으로 비었습니다(목에 검은 얼룩). 아래 양 구석의 바탕은 옆에서 닿습니다 */
@@ -614,8 +653,10 @@ function bnPerson(o, k, cut){
     var pOut = runOf(PA, PR, PG, PB, x0 + 2*k, x1 - 2*k, false), tOut = runOf(TA, TR, TG, TB, 0, w - 1, false);
     var ctrl = [];   /* [받침 x, 사진 x] */
     if (pOut && tOut){
-      if (pOut[0] > x0 + 16*k) ctrl.push([tOut[0], pOut[0]]);          /* 사진 틀에 닿은(틀 안쪽 몇 px 까지) 어깨는 진짜 끝이 아닙니다 */
-      if (pOut[1] < x1 - 16*k) ctrl.push([tOut[1], pOut[1]]);
+      /* 판 X1214 — 사진 틀에 잘린 어깨도 받침 끝을 거기 댑니다. 안 대면 빌린 어깨가 틀 밖으로 튀어나와 어깨 옆에 혹이 섰습니다
+         (틀에 잘린 쪽은 받침이 이음 줄 아래에서 제 폭으로 천천히 돌아갑니다) */
+      ctrl.push([tOut[0], pOut[0]]);
+      ctrl.push([tOut[1], pOut[1]]);
       var pV = runOf(PA, PR, PG, PB, pOut[0], pOut[1], true), tV = runOf(TA, TR, TG, TB, tOut[0], tOut[1], true);
       if (pV && tV){ ctrl.push([tV[0], pV[0]]); if (pV[1] - pV[0] >= 3*k && tV[1] - tV[0] >= 3*k) ctrl.push([tV[1], pV[1]]); }
       /* 사진은 이음 줄에서 셔츠가 안 보이는데(팔짱 · 단추 잠근 재킷 · 기울인 사진) 받침만 V 가 열려 있으면 흰 V 가 재킷 한가운데 따로 섰습니다.
@@ -628,7 +669,7 @@ function bnPerson(o, k, cut){
       var P2T = [[0, 0]].concat(ctrl.map(function(c){ return [c[1], c[0]]; })).concat([[w - 1, w - 1]]);   /* 사진 x → 받침 x */
       var mapX = function(xx){ for (var m = 1; m < P2T.length; m++) if (xx <= P2T[m][0]){ var a = P2T[m-1], b = P2T[m], t = (xx - a[0])/Math.max(b[0] - a[0], 1e-3); return a[1] + (b[1] - a[1])*t; } return xx; };
       var shiftX = new Float32Array(w); for (x = 0; x < w; x++) shiftX[x] = mapX(x) - x;
-      var wR = TR.slice(), wG = TG.slice(), wBb = TB.slice(), wA = TA.slice(), span = 320*k;
+      var wR = TR.slice(), wG = TG.slice(), wBb = TB.slice(), wA = TA.slice(), span = Math.max(320*k, (h - wRow)*0.85);   /* 판 X1214 — 아래 끝 가까이까지 천천히 돌아감: 짧게 돌아가면 어깨 좁은 분은 팔꿈치 자리가 혹처럼 부풀었습니다 */
       for (y = 0; y < h; y++){
         var gy = y <= wRow ? 1 : bnSmooth(1 - (y - wRow)/span); if (gy <= 0.001) continue;
         for (x = 0; x < w; x++){
@@ -642,9 +683,10 @@ function bnPerson(o, k, cut){
        사진 틀에 닿지 않은 쪽만 — 그쪽 어깨 바깥은 이음 줄 위에선 받침을 지웁니다(아래로 30px 에 걸쳐 되살림) */
     if (pOut){
       var hideL = pOut[0] > x0 + 16*k, hideR = pOut[1] < x1 - 16*k, yTop = Math.max(0, Math.round(TY*k - R0));
+      /* 판 X1214 — 틀 밖까지 지웁니다. 틀 안만 지우면 틀 바로 밖에 빌린 어깨가 네모 귀퉁이로 남아 어깨 옆에 혹이 섰습니다 */
       if (hideL || hideR) for (y = yTop; y < Math.min(h, wRow + 30*k); y++){
         var hv = y <= wRow ? 1 : 1 - (y - wRow)/(30*k);
-        for (x = Math.max(0, x0|0); x < Math.min(w, x1|0); x++){
+        for (x = 0; x < w; x++){
           if (!((hideL && x < pOut[0]) || (hideR && x > pOut[1]))) continue;
           i = y*w + x; if (PA[i] < 0.05) TA[i] *= (1 - hv);
         }
