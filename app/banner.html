@@ -653,8 +653,10 @@ function bnPerson(o, k, cut){
     var pOut = runOf(PA, PR, PG, PB, x0 + 2*k, x1 - 2*k, false), tOut = runOf(TA, TR, TG, TB, 0, w - 1, false);
     var ctrl = [];   /* [받침 x, 사진 x] */
     if (pOut && tOut){
-      if (pOut[0] > x0 + 16*k) ctrl.push([tOut[0], pOut[0]]);          /* 사진 틀에 닿은(틀 안쪽 몇 px 까지) 어깨는 진짜 끝이 아닙니다 */
-      if (pOut[1] < x1 - 16*k) ctrl.push([tOut[1], pOut[1]]);
+      /* 판 X1214 — 사진 틀에 잘린 어깨도 받침 끝을 거기 댑니다. 안 대면 빌린 어깨가 틀 밖으로 튀어나와 어깨 옆에 혹이 섰습니다
+         (틀에 잘린 쪽은 받침이 이음 줄 아래에서 제 폭으로 천천히 돌아갑니다) */
+      ctrl.push([tOut[0], pOut[0]]);
+      ctrl.push([tOut[1], pOut[1]]);
       var pV = runOf(PA, PR, PG, PB, pOut[0], pOut[1], true), tV = runOf(TA, TR, TG, TB, tOut[0], tOut[1], true);
       if (pV && tV){ ctrl.push([tV[0], pV[0]]); if (pV[1] - pV[0] >= 3*k && tV[1] - tV[0] >= 3*k) ctrl.push([tV[1], pV[1]]); }
       /* 사진은 이음 줄에서 셔츠가 안 보이는데(팔짱 · 단추 잠근 재킷 · 기울인 사진) 받침만 V 가 열려 있으면 흰 V 가 재킷 한가운데 따로 섰습니다.
@@ -667,7 +669,7 @@ function bnPerson(o, k, cut){
       var P2T = [[0, 0]].concat(ctrl.map(function(c){ return [c[1], c[0]]; })).concat([[w - 1, w - 1]]);   /* 사진 x → 받침 x */
       var mapX = function(xx){ for (var m = 1; m < P2T.length; m++) if (xx <= P2T[m][0]){ var a = P2T[m-1], b = P2T[m], t = (xx - a[0])/Math.max(b[0] - a[0], 1e-3); return a[1] + (b[1] - a[1])*t; } return xx; };
       var shiftX = new Float32Array(w); for (x = 0; x < w; x++) shiftX[x] = mapX(x) - x;
-      var wR = TR.slice(), wG = TG.slice(), wBb = TB.slice(), wA = TA.slice(), span = 320*k;
+      var wR = TR.slice(), wG = TG.slice(), wBb = TB.slice(), wA = TA.slice(), span = Math.max(320*k, (h - wRow)*0.85);   /* 판 X1214 — 아래 끝 가까이까지 천천히 돌아감: 짧게 돌아가면 어깨 좁은 분은 팔꿈치 자리가 혹처럼 부풀었습니다 */
       for (y = 0; y < h; y++){
         var gy = y <= wRow ? 1 : bnSmooth(1 - (y - wRow)/span); if (gy <= 0.001) continue;
         for (x = 0; x < w; x++){
@@ -681,9 +683,10 @@ function bnPerson(o, k, cut){
        사진 틀에 닿지 않은 쪽만 — 그쪽 어깨 바깥은 이음 줄 위에선 받침을 지웁니다(아래로 30px 에 걸쳐 되살림) */
     if (pOut){
       var hideL = pOut[0] > x0 + 16*k, hideR = pOut[1] < x1 - 16*k, yTop = Math.max(0, Math.round(TY*k - R0));
+      /* 판 X1214 — 틀 밖까지 지웁니다. 틀 안만 지우면 틀 바로 밖에 빌린 어깨가 네모 귀퉁이로 남아 어깨 옆에 혹이 섰습니다 */
       if (hideL || hideR) for (y = yTop; y < Math.min(h, wRow + 30*k); y++){
         var hv = y <= wRow ? 1 : 1 - (y - wRow)/(30*k);
-        for (x = Math.max(0, x0|0); x < Math.min(w, x1|0); x++){
+        for (x = 0; x < w; x++){
           if (!((hideL && x < pOut[0]) || (hideR && x > pOut[1]))) continue;
           i = y*w + x; if (PA[i] < 0.05) TA[i] *= (1 - hv);
         }
