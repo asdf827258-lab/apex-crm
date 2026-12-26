@@ -1044,8 +1044,24 @@
      ★ 이 줄은 <b>이 화면이 실제로 접은 것</b>만 적습니다. 옛 홈의 안내 줄을 그대로
        쓰면 또 거짓말이 됩니다(그 줄은 옛 홈이 접는 것을 적습니다).                */
   function shortNote() {
-    /* 🗜 판 X1063 — 안내는 두 줄 안(접은 이름은 다 적음 · 1번) */
-    return '<div class="hv2-sn">🗜 <b>짧게</b> — 접은 것: 팀 명단 · 어제 돌아보기 · 이번 달 목표 · 상품전략 · 이번 주 · 동선 · 영업 한 바퀴 · 저녁 · 다른 메뉴 · <b>「🗜 다 보기」</b> 로 돌아와요</div>';
+    /* 🗜 판 X1209 — <b>적는 이름을 접는 표(LAY_C · layGet)에서 가져옵니다</b> (5번).
+       예전에는 아홉을 글로 박아 두어 두 가지를 거짓말을 했습니다 (1번) —
+       ① 꺼 둔 칸(오늘 꾸미기에서 off)까지 「접었다」 고 적었고, ② 켜 둔 📆 이번 주는 접지도 않고 적었습니다.
+       이제 <b>진짜 접은 것만</b> 섬니다 — 항상 접는 둘(팀 명단 · 어제 돌아보기) · 사장님 차례에 서 있는 칸 · 켜 둔 이번 주. */
+    return '<div class="hv2-sn">🗜 <b>짧게</b> — 접은 것: ' + shortFolded().join(' · ')
+         + ' · <b>「🗜 다 보기」</b> 로 돌아와요</div>';
+  }
+  /* 🗜 판 X1209 — <b>짧게가 진짜로 접은 칸의 이름</b>. 안내 줄도 점검도 <b>여기 하나</b>를 봅니다 (5번).
+     항상 접는 둘(팀 명단 whoHtml · 어제 돌아보기 yrvHtml) + 사장님 차례(layGet 의 L·R)에 서 있는 칸
+     + 켜 두셨던 📆 이번 주. 꺼 둔 칸(off)은 원래 화면에 없었으니 접을 것도 없습니다 (1번).
+     이름 안의 가운뙙점은 지웁니다 — 가운뙙점으로 잉는 줄에 들어가면 칸 수가 다르게 읽힙니다. */
+  function shortFolded() {
+    var o = T(layGet, null) || {}, nm = ['팀 명단', '어제 돌아보기'];
+    [].concat(o.L || [], o.R || []).forEach(function (k) {
+      if (k !== 'mis' && LAY_C[k]) nm.push(String(LAY_C[k][1]).replace(/\s*·\s*/g, ' '));
+    });
+    if (TL_WK) nm.push('이번 주');
+    return nm;
   }
   /* 🔎 <b>큰 글씨</b> (판 X597) — 사장님 말씀 「50대가 봐도 할 수 있을 정도로」.
      ★ 켜고 끄는 <b>자리는 여기 하나</b>입니다 — 크기를 정하는 옷은 <code>css()</code> 의
@@ -3494,6 +3510,12 @@
      ★ H 카드 맨 위 「📍 동네 · 약속에서 N km · ⏰ 시각」 — 동네를 모르면 지어내지 않고 「📍 동네 적기 ›」 (1번).
      ★ I 약속이 있는 날은 카드 차례 = 약속 → 그 동네 가는 김에 → 다음 약속 → 나머지(연락). 없는 날은 예전 🌱 가벼운 분부터 그대로. */
   var TL_ON = false, TL_WK = false, NEAR_F = false;
+  /* 🗜 판 X1209 — 📆 <b>이번 주를 켜 둔 채 🗜 짧게를 누르면 짧게인데 더 길었습니다</b>
+     (재어 보니 2307 → 2803 → 2654px). 안내 줄은 「이번 주를 접었다」 고 적는데 안 접혔습니다 (1번).
+     ★ <b>묻는 고은 여기 하나</b>입니다 — 단추 꼴도 펀쳐지는 판도 이 자에게 묻습니다 (5번).
+     짧게를 끄면 사장님이 열어 두셨던 그대로 돌아옵니다(TL_WK 는 그대로 둡니다). */
+  function wkOpen() { return TL_WK && !shortOn(); }
+
   function hmMin(s) { var m = String(s || '').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   function tlItems() {
     var it = T(function () { return g.mcalItems(); }, null); if (!it) return null;
@@ -3521,7 +3543,7 @@
     var sub = L.length ? '' : '<div class="tlx-e">오늘 시각이 잡힌 일정이 없어요 — 🗺 지도에서 동네를 고르면 하루를 묶어 드려요</div>';
     /* 🗜 판 X1064 안 B — 머리줄(📅 오늘 일정 · 동선 + 두 단추)을 따로 안 세우고 🗺 · 📆 를 일정 줄 끝에 */
     var mn = '<div class="tlx-m"><button type="button" aria-label="오늘 일정 · 동선 지도" title="' + E(R.km != null ? '오늘 동선 ' + kmTxt(R.km, R.real) : '오늘 동선 지도') + '" onclick="HOME_V2.route()">🗺<small>지도</small></button>' +
-      '<button type="button" class="' + (TL_WK ? 'on' : '') + '" aria-label="이번 주 일정" onclick="HOME_V2.tlWeek()">📆<small>' + (TL_WK ? '접기' : '이번 주') + '</small></button></div>';
+      '<button type="button" class="' + (wkOpen() ? 'on' : '') + '" aria-label="이번 주 일정" onclick="HOME_V2.tlWeek()">📆<small>' + (wkOpen() ? '접기' : '이번 주') + '</small></button></div>';
     /* 📅 2026-12-24 — 「내 일정」 문. 📅 오늘 내 일정 줄(my-day.js)은 다 체크한
        날엔 자리를 비켜 줍니다(판 X847·X1105 「창 줄이기」 · 그 줄이 78px 입니다).
        그럴 때 <b>고쳌 적을 길이 없으면 안 됩니다</b> — 알람이 바로 그렇게 막혔습니다 (6번).
@@ -3534,7 +3556,7 @@
        따로 세우니 카드 테두리·여백까지 78px 였고, check-lowtrim(「창 줄이기」 · 판 X847·X1105)의
        남은 여유는 11px 뿐이었습니다. 같은 「오늘 무엇을 하나」 를 말하는 칸이라 제자리기도 합니다 (5번).
        묻는 고은 my-day.js 하나입니다 — 서버가 없거나 내 줄이 아니면 빈 글을 돌려줍니다 (1번). */
-    return '<div class="tlx" id="hv2Tl">' + sub + '<div class="tlx-b"><div class="tlx-r">' + ev + '</div>' + mn.replace('</div>', myd + '</div>') + '</div>' + (TL_WK ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
+    return '<div class="tlx" id="hv2Tl">' + sub + '<div class="tlx-b"><div class="tlx-r">' + ev + '</div>' + mn.replace('</div>', myd + '</div>') + '</div>' + (wkOpen() ? '<div class="tlx-w">' + part(weekHtml) + '</div>' : '') + '</div>';
   }
   /* 🗺 <b>오늘 줄 하나의 배정 줄을 찾는 곳은 여기 하나입니다</b> (판 X1119 · 5번).
      여태 whereHtml 안에만 있어서, 동네로 묶으려면 같은 네 줄을 또 적어야 했습니다 —
@@ -6626,6 +6648,13 @@ nextNow: function () { railStep(1); },
     },
     tlNear: function () { NEAR_F = !NEAR_F; stmSet(''); paint(); try { var r = el('hv2Rail') || el('hv2Tl'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} },
     tlWeek: function () { TL_WK = !TL_WK; paint(); },
+    /* 🗜 판 X1209 — 짧게가 진짜로 접은 칸의 이름(읽기만). 점검(check-short)이 안내 줄과
+       <b>같은 자</b>를 보게 하려고 내줍니다 — 점검이 표를 또 들고 있으면 한쪽만 닭습니다 (5번). */
+    shortFolded: function () { return shortFolded(); },
+    /* 칸 하나의 이름(읽기만) — 점검이 「꺼 둔 칸을 접었다고 말하나」 를 따로 재도록. 표는 LAY_C 하나입니다 (5번). */
+    layLabel: function (k) { return (LAY_C[k] ? String(LAY_C[k][1]).replace(/\s*·\s*/g, ' ') : ''); },
+
+
     /* E — 「💬 이 말로 보내기」: 이 카드의 🎣 한 줄을 고객 창 「💬 보낼 말」 맨 위로 넘기고 그분 창을 엶(넓은 화면이면 오른쪽 창 그대로) */
     pass: function (key) {
       var x = rowOf(key); if (!x) return;
