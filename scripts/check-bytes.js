@@ -1,4 +1,4 @@
-/* ═══ 🧮 한 번 열 때 서버에서 몇 바이트 받나 (판 X1219) ═══════════════════
+/* ═══ 🧮 한 번 열 때 서버에서 몇 바이트 받나 (판 X1220) ═══════════════════
 
    사장님 규칙 CLAUDE.md 7번 — 「서버를 아껴 쓴다」. 전에 무료 한도를 세 배로
    넘겨 로그인까지 막힌 적이 있습니다.
@@ -23,7 +23,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), url = 
 const RB = require('./lib-rowbytes.js');
 const ROOT = path.join(__dirname, '..'), PORT = 8993;
 
-/* ★ 세어서 적은 수입니다 (2026-12-26 · 판 X1219) */
+/* ★ 세어서 적은 수입니다 (2026-12-26 · 판 X1220) */
 const 선 = { KB: 2600, 모름: 6 };
 
 let bad = 0;
@@ -43,7 +43,7 @@ const srv = http.createServer((rq, rs) => {
 });
 
 (async () => {
-  console.log('\n🧮 한 번 열 때 서버에서 몇 바이트 받나 (판 X1219)\n');
+  console.log('\n🧮 한 번 열 때 서버에서 몇 바이트 받나 (판 X1220)\n');
 
   /* [1] 잰 값이 남아 있나 — 없으면 아무것도 셀 수 없습니다 */
   const W = RB.widths();

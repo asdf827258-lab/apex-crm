@@ -32,7 +32,7 @@ const head = (t) => console.log('\n' + t);
 const 읽기 = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return ''; } };
 
 const SCAN0 = 읽기('scripts/scan.js');
-/* ★ scan.js 가 <code>require</code> 로 불러 쓰는 자까지 함께 읽습니다 (판 X1219).
+/* ★ scan.js 가 <code>require</code> 로 불러 쓰는 자까지 함께 읽습니다 (판 X1220).
    여태는 「<code>createClient:</code> 가 scan.js <b>안에</b> 있나」 를 못 박아 두었는데,
    가짜 client 를 <code>lib-rowbytes.js</code> 로 옮기자 <b>멀정한 자가 웬습니다</b>.
    자가 지키려던 것은 「<b>진짜 서버를 안 부른다</b>」 이지 「그 글자가 어느 파일에 있나」 가
