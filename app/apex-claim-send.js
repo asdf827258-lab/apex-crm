@@ -184,6 +184,7 @@
       '.cls-s{font-size:15px;color:var(--t-ink-2);line-height:1.6}' +
       '.cls-step{display:inline-block;min-width:26px;height:26px;border-radius:13px;background:var(--t-point);color:#fff;font-size:14px;font-weight:800;text-align:center;line-height:26px;margin-right:6px}' +
       '.cls-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
+      '.cls-sent{margin-top:12px;padding:12px;border-radius:14px;background:var(--t-bg-2,#F2F4F6)}.cls-sent .cls-chips{margin-top:8px}' +
       '.cls-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--t-line-3);background:var(--t-card);font-size:15px;font-weight:700;color:var(--t-ink);cursor:pointer}' +
       '.cls-chip.on{background:var(--t-point-l);border-color:var(--t-point);color:var(--t-point-d)}' +
       '.cls-chip.unk{border-style:dashed;color:var(--t-sub);display:inline-flex;align-items:center}' +
@@ -337,9 +338,13 @@
       (b.test ? '<br>' + esc(b.test.msg) + (b.test.st ? '<br>' + esc(b.test.st) : '') +
         ((b.test.mid || b.test.gid) ? ' <button type="button" class="cls-btn g" style="padding:4px 10px" onclick="clsTestSt(\'' + esc(k) + '\')">' + (S.busy === 'tst:' + k ? '묻는 중…' : '📠 도착 확인') + '</button>' : '') : '') + '</div>';
     h += upHtml(k, co);   /* 👤 판 X999 — 앱 · 홈페이지에 올릴 사진 + 앱이 묻는 칸 */
-    h += '<div class="cls-acts">' + CH_ORDER.filter(function (c) { return c !== 'visit'; }).map(function (c) {
-      return '<button type="button" class="cls-btn g" onclick="clsLogAdd(\'' + esc(k) + '\',\'' + c + '\')">✅ ' + CH[c].t + roOf(CH[c].t) + ' 보냈어요</button>';
-    }).join('') + '</div>';
+    /* ✅ 판 X1215 — 「~로 보냈어요」 여섯 개가 한 줄씩 서서 회사 하나에 화면 한 장을 먹었습니다. 한 묶음의 작은 단추로 —
+       무엇을 누르는지는 이름표(aria-label · title)가 끝까지 말합니다 */
+    h += '<div class="cls-sent"><div class="cls-s"><b>✅ 보냈으면 눌러 주세요</b> — 어디로 보냈나요? 그 고객 청구 이력에 「접수」 로 남습니다</div><div class="cls-chips">' +
+      CH_ORDER.filter(function (c) { return c !== 'visit'; }).map(function (c) {
+        var lb = CH[c].t + roOf(CH[c].t) + ' 보냈어요';
+        return '<button type="button" class="cls-chip" aria-label="' + lb + '" title="' + lb + '" onclick="clsLogAdd(\'' + esc(k) + '\',\'' + c + '\')">' + CH[c].ic + ' ' + CH[c].t + '</button>';
+      }).join('') + '</div></div>';
     h += formHtml(k, co);
     h += '</div>';
     return h;
