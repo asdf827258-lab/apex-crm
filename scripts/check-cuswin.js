@@ -171,10 +171,10 @@ const SEED = () => {
 
   console.log('\n[5] 어디서 누르든 <b>cusGo 하나</b> — 누르던 자리로 돌아간다');
   const R5 = await p.evaluate(() => ({
-    tab: currentTab(), from: CUS_WIN.from, win: !!document.getElementById('cusWin'),
+    tab: currentTab(), from: CUS_WIN.from, win: !!document.getElementById('cusWin'), over: !!document.querySelector('#cusOver.on #cusWin'),
     back: (document.querySelector('.osc-detail-back') || {}).innerText || ''
   }));
-  is(R5.tab === 'clients' && R5.win, '  홈에서 열면 고객 창이 선다');
+  is(R5.tab === 'home' && R5.win && R5.over, '  홈에서 열면 고객 창이 선다 — 판 X814 부터 홈을 안 떠나고 그 위(#cusOver)에');
   is(R5.from === 'home' && /돌아가기/.test(R5.back), '  「← 돌아가기」 — 누르던 자리(home)를 안다');
   is(/cusGo\(\{cli:id\}\)/.test(body(SRC, 'function osOpenClient(')), '  명단의 osOpenClient 도 cusGo 를 부른다');
   const R5b = await p.evaluate(() => { osBackToList(); return currentTab(); });
@@ -256,7 +256,9 @@ const SEED = () => {
   console.log('\n[8-1] 내려가도 <b>이름 줄이 앱 머리띠 뒤로 안 숨는다</b>');
   /* 찍어 보고 알았습니다 — 머리를 top:0 에 붙였더니 내려갈 때 이름 줄이 topnav(폰 86px)
      뒤로 숨고 탭 띠만 보였습니다. 머리는 topnav 바로 밑에 붙어야 합니다 (cusHeadFit). */
-  await p.evaluate(() => { go('home'); cusGo({ cli: 'c1' }); });
+  for (const how of ['home', 'clients']) {
+  /* 판 X814 — 홈에서 연 창은 오늘 위 덮개(#cusOverBox)가 굴리는 칸이라 머리는 그 칸 맨 위 · 명단에서 연 창은 예전처럼 머리띠 밑 */
+  await p.evaluate(h => { go(h); if (h === 'clients') OSC.view = 'list'; cusGo({ cli: 'c1' }); }, how);
   await p.waitForTimeout(800);
   /* ★ <b>실제로 굴리는 칸</b>을 굴립니다 — 폰에서는 main 입니다. 처음에 창(window)을
      굴려 재다가 머리를 86px 더 내려 붙이는 잘못을 놓쳤습니다(맨 위에 빈 틈). */
@@ -269,13 +271,15 @@ const SEED = () => {
     const o = { gap0: bt() - Math.round(back.getBoundingClientRect().bottom) };
     if (sc) sc.scrollTop = 900; else window.scrollTo(0, 900);
     await new Promise(r => setTimeout(r, 300));
-    o.y = sc ? sc.scrollTop : window.scrollY; o.nb = nb(); o.bt = bt(); o.who = sc ? (sc.tagName + (sc.id ? '#' + sc.id : '')) : 'window';
+    o.y = sc ? sc.scrollTop : window.scrollY; o.nb = sc && sc.id === 'cusOverBox' ? Math.round(sc.getBoundingClientRect().top) : nb(); o.bt = bt(); o.who = sc ? (sc.tagName + (sc.id ? '#' + sc.id : '')) : 'window';
     if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0);
     return o;
   });
-  is(R81.gap0 >= 0 && R81.gap0 <= 20, '  맨 위에서는 「← 돌아가기」 바로 밑이다 — 틈 ' + R81.gap0 + 'px');
+  if (how === 'home') is(R81.gap0 >= 0 && R81.gap0 <= 20, '  맨 위에서는 「← 돌아가기」 바로 밑이다 — 틈 ' + R81.gap0 + 'px');
   is(R81.y > 0 && Math.abs(R81.bt - R81.nb) <= 1,
-     '  ' + R81.who + ' 를 ' + R81.y + 'px 내린 뒤 이름 줄 위 ' + R81.bt + 'px = 머리띠 아래 ' + R81.nb + 'px (숨지도 · 뜨지도 않음)');
+     '  [' + how + '] ' + R81.who + ' 를 ' + R81.y + 'px 내린 뒤 이름 줄 위 ' + R81.bt + 'px = ' + (R81.who.indexOf('cusOverBox') >= 0 ? '덮개 맨 위 ' : '머리띠 아래 ') + R81.nb + 'px (숨지도 · 뜨지도 않음)');
+  await p.evaluate(() => { if (CUS_OVER.on) cusOverClose(); else osBackToList(); });
+  }
 
   console.log('\n[10] ✂️ <b>겹친 칸을 걷었나</b> (사장님 말씀 2026-10-23 「고객창에서 중복된 부분 줄이고 자간·높낮이 최소화로」)');
   await p.evaluate(() => { go('home'); cusGo({ cli: 'c1' }); });
@@ -306,7 +310,9 @@ const SEED = () => {
   is(R10.note.join(',') === 'sh-story', '  📝 이야기 고치는 칸은 <b>시트 한 곳</b>(보기는 요약·정보) — ' + R10.note.join(','));
   is(R10.tl && R10.bday === 1,
      '  연락 기록은 <b>한 줄기</b> 한 곳 — 접촉(생일 축하)이 창 전체에 ' + R10.bday + '번');
-  is(/여쭙|한눈에|지금/.test(R10.f.glance) && /사람/.test(R10.f.info),
+  /* ✂ 판 X847 — 사장님 말씀 (2026-12-12) 「창 줄이기부터해」: 통화하며 누르는 「✍ 기록 한 칸」 이 요약 탭 맨 위로 올라왔습니다 */
+  /* 🪜 판 X857 — 사장님 말씀 (2026-12-12) 「단계 띠 진행해」: 기록 한 칸 위에 단계 띠(TA · AP · PC · CS)가 섭니다 — 첫 글이 「TA약속 잡기…」 */
+  is(/여쭙|한눈에|지금|기록 한 칸|^TA ?약속/.test(R10.f.glance) && /사람/.test(R10.f.info),
      '  탭 맨 위 — 요약: 「' + R10.f.glance + '」 · 정보: 「' + R10.f.info + '」');
   is(R10.names === 0, '  큰 이름(t-h1)을 또 안 세운다 — 머리 줄에 있습니다');
   is(R10.full.length >= 6, '  ★ CRM 카드(전부)는 그대로 — ' + R10.full.join(' · '));
@@ -325,6 +331,20 @@ const SEED = () => {
     o.meta = ((top && top.querySelector('.cuw-meta')) || {}).textContent || '';
     o.tel = !!(top && top.querySelector('a[href^="tel:"]'));
     o.acts = top ? top.textContent : '';
+    /* 🧭 판 X1118 — 「번호를 넣을 길이 있나」 를 <b>눈에 보이는 결과</b>로 잽니다.
+       예전엔 단추 글자(「📞 번호 넣기」)를 못 박아 두었는데, 그 줄이 다섯 칸이 되어 글을
+       「번호」 로 줄이자 <b>앱이 아니라 자가</b> 울었습니다. 자는 꼴이 아니라 지키려는 것을
+       재야 합니다 (8번) — 눌러서 <b>번호 넣는 칸이 서는가</b>. */
+    o.telBtn = (function () {
+      var bs = top ? [].slice.call(top.querySelectorAll('button,a')) : [], b = null, i;
+      for (i = 0; i < bs.length; i++) if (/번호/.test(bs[i].textContent || '')) { b = bs[i]; break; }
+      if (!b) return '번호 단추 없음';
+      b.click();
+      var s = document.getElementById('cusWin').getAttribute('data-sheet') || '(안 열림)';
+      var ph = !!(document.getElementById('cliPhone') && document.getElementById('cliPhone').offsetParent !== null);
+      try { cuwSheet(''); } catch (e) {}
+      return s + (ph ? ' · 번호 칸 보임' : ' · 번호 칸 안 보임');
+    })();
     /* 지금 할 일 — 차례는 오늘 약속 → 기한 지난 할 일 → 물음 하나 */
     const keep = { db: CUS.db, m: CM.meta.c1 };
     const t = cuwToday();
@@ -351,7 +371,7 @@ const SEED = () => {
   });
   is(R11.stg === 1 && R11.stgTxt === 0, '  단계는 머리의 <b>딱지 하나</b> — 딱지 ' + R11.stg + '곳 · 「지금 단계」 글 ' + R11.stgTxt + '곳');
   is(/모름/.test(R11.meta), '  모르는 것은 「모름」 이라 적는다 (1번) — ' + R11.meta.replace(/\s+/g, ' ').slice(0, 60));
-  is(!R11.tel && /번호 넣기/.test(R11.acts), '  번호가 없으면 전화 단추 대신 「📞 번호 넣기」 — 빈 tel: 을 안 건다');
+  is(!R11.tel && R11.telBtn.indexOf('base') === 0 && R11.telBtn.indexOf('번호 칸 보임') > 0, '  번호가 없으면 빈 tel: 을 안 걸고, 그 단추가 <b>번호 넣는 칸</b>을 연다 — ' + R11.telBtn);
   is(/오늘 약속/.test(R11.n1) && R11.n1.indexOf('기한 지남') < 0, '  ① 오늘 약속이 있으면 그것이 먼저');
   is(/기한 지남/.test(R11.n2) && /만기 안내/.test(R11.n2), '  ② 약속이 없으면 기한 지난 할 일');
   is(!/cuw-now/.test(R11.n3), '  ③ 둘 다 없으면 「지금 할 일」 칸을 안 세우고 물음 하나로');

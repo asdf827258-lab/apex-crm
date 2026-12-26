@@ -66,10 +66,10 @@ const 폰 = { width: 390, height: 844 };
   const TRK = fs.existsSync(path.join(ROOT, 'apex-track.js'))
     ? fs.readFileSync(path.join(ROOT, 'apex-track.js'), 'utf8') : '';
 
-  /* 판 X723 — 사장님 말씀 (2026-12-01) 「발표덱이라고 하지말고, 안에 내용을 메뉴에다가 풀어줘」.
-     PC 는 메뉴 STEP 4 「보여 줄 자료」 에 재무 트랙 일곱이 <b>펴져</b> 섭니다. 폰은 메뉴가 접혀(판 X254) 그 일곱이 안 보이므로
-     머리줄 「📚 보여 줄 자료」 단추(dkmBtn)가 같은 일곱을 엽니다. 이 자는 <b>두 화면 모두에서 안 펴도 닿나</b>를 잽니다 */
-  head('[1] ★ 보여 줄 자료(재무 트랙 일곱) — 폰은 머리줄 단추, PC 는 메뉴에 펴져 · 안 펴도 닿는다 (판 X723)');
+  /* 판 X975 — 사장님 카드 「시안 그대로」(2026-12-16): 머리줄 ▶️ 발표 덱 단추는 뺐습니다. 그 자리를 메뉴 위 「컨 설 팅」 칸(판 X962)이
+   맡습니다 — 덱 다섯이 저마다 큰 단추로 서 있어 고르개를 한 번 더 거치지 않습니다. 지키는 것은 그대로 「카테고리를 안 펴도
+   폰 첫 화면에서 발표 덱으로 바로 간다」 입니다. 단추는 「컨 설 팅」 칸의 맨 앞(연금)을 잽니다. */
+  head('[1] ★ 계산기 「컨 설 팅」 칸의 발표 덱 단추 — 폰에서도 보인다');
   for (const vp of [폰, { width: 1440, height: 900 }]) {
     const ctx = await br.newContext({ viewport: vp });
     /* 🔌 바깥을 막습니다 — 점검이 사장님 진짜 서버를 읽지 않습니다 (7번) */
@@ -79,32 +79,35 @@ const 폰 = { width: 390, height: 844 };
     const errs = []; pg.on('pageerror', e => errs.push(String(e).slice(0, 130)));
     await pg.goto('http://127.0.0.1:' + PORT + '/app/finance.html', { waitUntil: 'load' });
     await pg.waitForTimeout(2200);
-    const 폰인가 = vp.width <= 480, 이름 = 폰인가 ? '폰 ' + vp.width + 'px' : '컴퓨터 ' + vp.width + 'px';
-    const r = await pg.evaluate((sel) => {
-      const b = document.querySelector(sel);
+    const r = await pg.evaluate(() => {
+      const b = document.querySelector('#cslBox .csl-go');
       const cs = b ? getComputedStyle(b) : null, rr = b ? b.getBoundingClientRect() : null;
       const grid = document.querySelector('.top-tab-grid');
-      return { 있나:!!b, 보이나: !!(cs && cs.display !== 'none' && rr.height > 0),
-               높이: rr ? Math.round(rr.height) : 0, 윗변: rr ? Math.round(rr.top) : 0, 글: b ? b.innerText : '',
+      return { 있나:!!b, 보이나: cs ? cs.display !== 'none' : false,
+               높이: rr ? Math.round(rr.height) : 0, 윗변: rr ? Math.round(rr.top) : 0,
                격자펴짐: grid ? getComputedStyle(grid).display !== 'none' : false,
-               표: !!(window.APEX_TRACKS && window.APEX_TRACKS.ORDER.length) };
-    }, '#finEmptyCard .fe-show');   /* 판 X671 — 숫자가 비면 첫 화면은 신입 길 카드이고, 그 카드의 「📚 보여 줄 자료」 가 같은 일곱을 엽니다(폰 · PC 같은 자리).
-                                      숫자가 들어온 뒤의 머리줄 단추 · 메뉴 칸은 check-deckdoor · check-rookie 가 봅니다 */
-    is(r.있나 && r.보이나 && !/발표\s*덱/.test(r.글), '  ' + 이름 + ' — ' + '첫 화면 「보여 줄 자료」' + '가 <b>보이고</b> 「발표 덱」 이라 부르지 않는다 — 「' + (r.글 || '').replace(/\s+/g, ' ').trim() + '」');
+               표: !!(window.APEX_TRACK && window.APEX_TRACK.keys && window.APEX_TRACK.keys().length) };
+    });
+    const 이름 = vp.width <= 480 ? '폰 ' + vp.width + 'px' : '컴퓨터 ' + vp.width + 'px';
+    is(r.있나 && r.보이나, '  ' + 이름 + ' — 단추가 <b>보인다</b>' +
+       (r.있나 ? '' : ' (단추가 아예 없습니다)'));
     is(r.높이 >= 44, '  ' + 이름 + ' — 누르는 자리가 <b>' + r.높이 + 'px</b> (44px 이상 · 사장님 계약)');
-    if (폰인가) {
-      is(!r.격자펴짐, '  폰에서 카테고리 격자는 <b>접혀 있다</b> — 그래서 첫 화면 단추가 필요한 것입니다 ' +
+    if (vp.width <= 480) {
+      is(!r.격자펴짐, '  폰에서 카테고리 격자는 <b>접혀 있다</b> — 그래서 이 단추가 필요한 것입니다 ' +
          '(펴져 있으면 이 자가 거짓 자리를 보고 있는 것입니다 · 8번)');
       is(r.윗변 + r.높이 <= 폰.height, '  폰 <b>첫 화면(' + 폰.height + 'px) 안</b>에 든다 — 윗변 ' +
          r.윗변 + 'px + 높이 ' + r.높이 + 'px = ' + (r.윗변 + r.높이) + 'px');
-    } else {
-      is(await pg.evaluate(() => { const b = document.getElementById('dkmBtn'); return !b || getComputedStyle(b).display === 'none'; }), '  컴퓨터에서는 머리줄 단추를 숨긴다 — 메뉴에 이미 펴져 있어 두 번 세우지 않는다');
     }
-    is(r.표, '  ' + 이름 + ' — 트랙 표(apex-tracks.js)를 읽었다');
+    is(r.표, '  ' + 이름 + ' — 트랙 표(apex-track.js)를 읽었다');
+    /* 눌러서 고르개가 뜨나 */
     if (r.있나 && r.보이나) {
-      await pg.click('#finEmptyCard .fe-show'); await pg.waitForTimeout(1500);
-      const t = await pg.evaluate(() => { const f = document.querySelector('#apexDeckModal iframe'); return f ? decodeURIComponent(f.getAttribute('src') || '') : ''; });
-      is(/재무설계\/계산기\.html\?/.test(t) && /[?&]show=\d/.test(t), '  ' + 이름 + ' — 누르면 <b>보여 줄 자료</b>(새 계산기의 보여 주기 · 판 X732)가 앱 안 창으로 열린다');
+      await pg.click('#cslBox .csl-go'); await pg.waitForTimeout(450);
+      const t = await pg.evaluate(() => {
+        const f = document.getElementById('apexDeckFrame'), src = f ? f.getAttribute('src') || '' : '';
+        return { src, 칸: document.querySelectorAll('#cslBox .csl-go').length };
+      });
+      is(/[?&]present=1/.test(t.src) && /[?&]track=w\b/.test(t.src) && t.칸 >= 5,
+         '  ' + 이름 + ' — 눌러서 연금 덱이 발표 모드로 열리고, 덱 단추가 <b>' + t.칸 + '개</b> 선다');
     }
     is(errs.length === 0, '  ' + 이름 + ' — 조용하다' + (errs.length ? (' — ' + errs[0]) : ''));
     await ctx.close();
@@ -160,7 +163,7 @@ const 폰 = { width: 390, height: 844 };
     await ctx.close();
   }
 
-  head('[3] ★ 「오늘」 의 <b>AP·PC</b> 에 트랙 다섯 — 눌러서 그 트랙 덱으로');
+  head('[3] ★ 「오늘」 의 <b>AP(만남·보장분석)</b> · <b>PC(제안·청약)</b> 에 트랙 다섯 — 눌러서 그 트랙 덱으로 (판 X950)');
   const ctx2 = await br.newContext({ viewport: 폰 });
   await ctx2.route('**://**', r => r.request().url().indexOf('127.0.0.1:' + PORT) >= 0
                                   ? r.continue() : r.abort());
@@ -180,13 +183,15 @@ const 폰 = { width: 390, height: 844 };
   is(K.표, '  본체가 트랙 표를 읽었다');
   is(K.길, '  트랙으로 가는 자(osDeckGo)가 <b>있다</b>');
   const 다 = 열쇠;
+  /* 🪜 판 X950 — 사장님 말씀 (2026-12-15) 「PC는 제안&청약」: 제안(걸리는 것을 덱으로 푸는 자리)이 다시 PC 안입니다.
+     덱은 AP(펴 놓는 자리) 와 PC(푸는 자리) 에 다섯씩 · 옛 「CS」(이미 청약 중)는 청약 말만 읽습니다. */
   ['AP', 'PC'].forEach(k => {
     const got = K[k] || [];
     const 빠짐 = 다.filter(t => got.indexOf(t) < 0);
     is(빠짐.length === 0, '  <b>' + k + '</b> 에 트랙 ' + got.length + '개 — ' +
        (빠짐.length ? ('빠진 것: ' + 빠짐.join(' ')) : '다 있다 (' + got.join(' ') + ')'));
   });
-  is((K.CS || []).length === 0, '  <b>CS</b> 에는 트랙을 <b>안 넣었다</b> — 청약 자리는 설명을 다시 하지 않는 자리입니다');
+  is((K.CS || []).length === 0, '  <b>옛 CS</b>(이미 청약 중)에는 트랙을 안 넣었다 — 청약 자리는 설명을 다시 하지 않는 자리입니다');
   ['AP', 'PC'].forEach(k => {
     const h = K[k === 'AP' ? 'apH' : 'pcH'] || '';
     const 줄 = (h.match(/osDeckGo\('[a-z]'\)/g) || []).length;
@@ -208,7 +213,7 @@ const 폰 = { width: 390, height: 844 };
   head('[5] 조용한가');
   console.log('\n──────────────────────────────');
   console.log(bad ? ('✗ ' + bad + '가지 빨간불')
-                  : '보여 줄 자료 길 점검 통과 — 계산기에서도(메뉴 · 폰 머리줄), 「오늘」 의 AP·PC 에서도 바로 보입니다.');
+                  : '발표 덱 길 점검 통과 — 계산기에서도, 「오늘」 의 AP(만남·보장분석) · PC(제안·청약)에서도 바로 보입니다.');
   await br.close(); srv.close();
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); srv.close(); process.exit(1); });

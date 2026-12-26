@@ -20,9 +20,10 @@
      [2] ★★ <b>EUC-KR</b> — 윈도우 엑셀의 「CSV(쉼표로 분리)」 는 UTF-8 이
          아닙니다. utf-8 로 읽으면 이름이 통째로 깨져 사장님은 「앱이
          고장났다」 고 보십니다. 깨진 글자를 보고 되읽나.
-     [3] ★★ <b>주민등록번호를 안 받나</b> (사장님 규칙) — 머리글이 주민이면
-         고를 수 없게 잠기나 · 미리보기에 번호가 안 찍히나 · 다른 칸에 섞여
-         있으면 지워서 담나 · 서버로 나가는 글에 번호가 없나
+     [3] ★★ <b>주민등록번호를 서버로 안 보내나</b> (사장님 규칙 「서버 호출 0번」) — 배정 DB 로 넣을 때는
+         머리글이 주민이면 잠기나 · 고객 365일로 넣을 때는 <b>이 기기에만</b> 받는 칸으로 가나(판 X1162 ·
+         자세한 왕복은 check-xlsrrn) · 미리보기에 번호가 안 찍히나 · 다른 칸에 섞여 있으면 지워서 담나 ·
+         서버로 나가는 글에 번호가 없나
      [4] ★ 값을 <b>지어내지 않나</b> (1번) — 못 읽은 칸은 아예 안 보내나
          (0 으로 보내면 「소득이 0원」 이 됩니다) · 생년 네 꼴을 다 읽나 ·
          <b>나이를 생년으로 고쳐 적지 않나</b>
@@ -295,8 +296,13 @@ const CSVTXT = '고객명,연락처,성별\n홍길동,010-1111-2222,남\n홍길�
   const R = await p.evaluate(() => {
     const H = CIMP.head, out = { lock: -1, pick: '', shown: '', payHas: false };
     for (let j = 0; j < H.length; j++) if (H[j] === '주민번호') out.lock = j;
-    out.pick = CIMP.map[out.lock] === '' ? '안 가져옴' : ('?' + CIMP.map[out.lock]);
+    /* 🔒 판 X1162 — 고객 365일로 넣을 때는 <b>이 기기에만</b> 받는 rrn 칸으로 갑니다(사장님 말씀 2026-12-24).
+       배정 DB 로 넣을 때는 여전히 잠깁니다 — 아래 locked 는 그 쪽으로 바꿔 재고 돌려 놓습니다. */
+    out.pick = CIMP.map[out.lock] === 'rrn' ? 'rrn' : ('?' + CIMP.map[out.lock]);
+    var d0 = CIMP.dest; CIMP.dest = 'db';
     out.locked = cimpLocked('주민번호') && cimpLocked('주민등록번호') && cimpLocked('RRN');
+    CIMP.dest = d0;
+    out.cliOpen = !cimpLocked('주민번호') && cimpLocked('여권') && cimpLocked('계좌');
     out.html = document.querySelector('.cimp-box').innerHTML;
     /* ⚠ 처음에 /850312/ 로 찾다가 <b>제 도움말</b>에 적힌 보기 글자를 잡아
        헛 빨간불을 켰습니다. 재야 하는 것은 앞 여섯 자리가 아니라 <b>주민번호
@@ -333,8 +339,9 @@ const CSVTXT = '고객명,연락처,성별\n홍길동,010-1111-2222,남\n홍길�
   is(SHOW.nm.t === '홍길동' && !SHOW.nm.raw, '그대로인 칸에는 <b>날값을 또 안 적는다</b>');
 
   is(R.lock === 7, '주민번호 칸을 찾았다');
-  is(R.locked, '주민·주민등록번호·RRN 을 다 잠근다');
-  is(R.pick === '안 가져옴', '그 칸은 <b>안 가져옴</b>으로 고정 (받음 ' + R.pick + ')');
+  is(R.locked, '<b>배정 DB</b> 로 넣을 때는 주민·주민등록번호·RRN 을 다 잠근다');
+  is(R.cliOpen, '고객 365일로 넣을 때는 주민번호만 열고 <b>여권 · 계좌는 그대로 잠근다</b> (판 X1162)');
+  is(R.pick === 'rrn', '그 칸은 <b>🔒 주민번호 (이 기기에만)</b> 으로 잡힌다 (받음 ' + R.pick + ')');
   is(R.shown === '안 찍힘', '미리보기에도 번호가 <b>안 찍힌다</b> (받음 ' + R.shown + ')');
   is(!/850312/.test(R.erase) && /주민번호 지움/.test(R.erase), '다른 칸에 섞여 있으면 지운다 — ' + R.erase);
   is(R.keepTel === '010-1111-2222', '전화번호는 <b>안 지운다</b> — 헛것을 안 잡는다 (8번)');
@@ -575,6 +582,93 @@ const CSVTXT = '고객명,연락처,성별\n홍길동,010-1111-2222,남\n홍길�
   is(CD.n >= 2, '칸이 모자라면 <b>그 칸만 빼고 다시</b> 보낸다 (받음 ' + CD.n + '번)');
   is(CD.last && CD.last.pay && !CD.last.pay.phone && CD.last.pay.name_masked,
      '마지막 글은 이름만 — 넣는 것 자체가 막히지 않는다');
+
+  console.log('\n[\uB2A6\uAC8C \uC628 \uBA85\uB2E8] \u2605\u2605 <b>\uBA85\uB2E8\uC774 \uB2A6\uAC8C \uC640\uB3C4 \uB123\uAE30\uAC00 \uC0B4\uC544\uB098\uB294\uAC00</b> (\uD310 X1076)');
+  /* ★★ 사장님 말씀 2026-12-17 「새로운 설계사들이 … <b>엑셀로 넣기 했는데 안 들어가져서</b>」.
+     나눈 결과(CIMP.sort)를 <b>한 번 지고 다시 안 지어</b>, 명단이 아직 오는 중에 나누면
+     「이미 계신 분을 못 읽었다」 가 <b>그대로 굳어</b> 넣기 단추가 영영 꺼진 채였습니다.
+     화면은 「잠시 뒤 다시 눌러 주십시오」 라고 하는데 다시 눌러도 안 됩니다 (1번).
+     ★ <b>새 설계사가 꼭 걸립니다</b> — 고객이 0명이라 고객 365일을 한 번도 안 열고
+       바로 엑셀로 들어오시고, 그때 명단은 아직 오는 중입니다.
+     ⚠ 이름이 아니라 <b>눌러지나</b>로 잰니다 (8번). */
+  /* ★ 이 칸은 <b>화면을 새로 열어</b> 제 상태를 스스로 세웁니다 — 앞 칸이
+     osLoadClients 를 가짜로 막아 두었기 때문입니다. 앞 칸에 기대면 조용히 헛것이 됩니다 (8번). */
+  await p.goto('http://127.0.0.1:' + PORT + '/app/index.html');
+  await p.waitForTimeout(1800);
+  const LATE = await p.evaluate(async () => {
+    const t = (ms) => new Promise((r) => setTimeout(r, ms));
+    let release = null;
+    /* ★ 늦추는 자리는 <b>osCliAll</b> 하나입니다 — 고객 표를 부르는 곧이 거기라고
+       index.html 에 적혀 있습니다(판 X281). 그뿐이고 나머지 길은 진짜 그대로 둡니다. */
+    /* 서버는 답합니다 — <b>고객 표만</b> 늦게 옵니다 */
+    const ok = (v) => { const o = { then: function (f, g) { try { f(v); } catch (e) {} return o; },
+      catch: function () { return o; } };
+      ['eq','neq','select','order','limit','in','gte','lte','is','not','or','filter','ilike','like','range']
+        .forEach((k) => { o[k] = function () { return o; }; });
+      o.single = function () { return ok({ data: null }); };
+      o.maybeSingle = function () { return ok({ data: null }); }; return o; };
+    window.__ins = 0;
+    window.osClient = function () { return { from: function () { return {
+      select: function () { return ok({ data: [] }); },
+      insert: function (rows) { window.__ins += (rows && rows.length) || 1;
+        return ok({ data: (rows || []).map((r) => ({ id: r.id })) }); },
+      update: function () { return ok({}); }, upsert: function () { return ok({}); },
+      delete: function () { return ok({}); } }; } }; };
+    /* ★ 늦추는 자리는 <b>osCliAll</b> 하나입니다 — 고객 표를 부르는 곧이 거기라고
+       index.html 에 적혀 있습니다(판 X281). */
+    window.osCliAll = function () { return new Promise((res) => { release = () => res({ data: [] }); }); };
+    OS.profile = { id: 'me', user_id: 'me', name: '\uC0C8\uC124\uACC4\uC0AC', role: 'fp', active: true };
+    OS.session = { user: { id: 'me' } };
+    window.toast = function () {};
+    OSC.loaded = false; OSC.busy = false; OSC.list = [];
+    cimpOpen('cli');
+    cimpTake([['\uC774\uB984', '\uC5F0\uB77D\uCC98'], ['\uD64D\uAE38\uB3D9', '010-1111-2222']], 'a.xlsx');
+    cimpGoSort();
+    await t(300);
+    const btn = () => document.querySelector('.cimp-b1');
+    const before = !!(btn() && btn().disabled);
+    if (release) release();                 /* 명단이 이제 옵니다 — 손은 안 뗼니다 */
+    await t(900);
+    const after = !!(btn() && btn().disabled);
+    let err = '';
+    try { cimpGo(); } catch (e) { err = String(e).slice(0, 40); }
+    await t(400);
+    return { before: before, after: after, err: CIMP.err || err,
+      ok: ((CIMP.res && CIMP.res.ok) || 0) || window.__ins };
+  });
+  is(LATE.before, '명단이 오는 동안은 <b>잠길다</b> (같은 분이 한 줄 더 생기면 안 됩니다)');
+  is(!LATE.after, '★★ 명단이 온 뒤에는 <b>스스로 살아난다</b> — 다시 누르라 할 필요 없이');
+  is(!LATE.err, '눌렀을 때 <b>가로막는 말이 없다</b> — ⟨' + (LATE.err || '없음') + '⟩');
+  /* 🔗 넣은 뒤 <b>DB 통합 CRM 으로 올리는 길</b>이 그 자리에 서나 (판 X1076)
+     사장님 말씀 2026-12-17 「고객 창에서 db통합crm까지 모두 관리 되는지
+     <b>창 전환없이 마무리</b> 되는지」. 엑셀로 넣은 분은 고객 365일에만 서고
+     DB 통합 CRM 에는 없어, 그 분들은 고객 창에서 「✏️ CRM 칸 고치기」 가
+     아예 안 섭니다. 끝 화면에서 바로 올릴 수 있어야 합니다.
+     ⚠ 이름이 아니라 <b>누를 것이 있나</b>로 잰니다 (8번). */
+  const BAND = await p.evaluate(async () => {
+    const t = (ms) => new Promise((r) => setTimeout(r, ms));
+    /* 넣은 분은 있고, 그분은 아직 DB 통합 CRM 에 없는 상황 */
+    window.crmLinkOn = function () { return true; };
+    window.arMyId = function () { return 'me'; };
+    if (typeof AR !== 'undefined') { AR.loaded = true; AR.db = []; }
+    OSC.loaded = true;
+    OSC.list = [{ id: 'cN', name_masked: '\uD64D\u25CB\u25CB', advisor_id: 'me' }];
+    try { cmRealSet('cN', '\uD64D\uAE38\uB3D9'); } catch (e) {}
+    CIMP.step = 'done';
+    CIMP.res = { ok: 1, fail: 0, noid: 0, why: '', note: '', ids: ['cN'], put: [] };
+    cimpPaint(); await t(400);
+    const host = document.getElementById('cimpSheet');
+    const txt = (host && host.innerText) || '';
+    const btn = [].slice.call((host || document).querySelectorAll('button'))
+      .filter((b) => /\uD55C \uBC88\uC5D0 \uB9DE\uCD94\uAE30/.test(b.textContent || ''));
+    return { 말: /DB \uD1B5\uD569 CRM/.test(txt), 단추: btn.length,
+      부름: (btn[0] && btn[0].getAttribute('onclick')) || '' };
+  });
+  is(BAND.말, '★★ 끝 화면이 <b>DB 통합 CRM 에 아직 없다</b>고 말하나');
+  is(BAND.단추 >= 1, '★★ 그 자리에 <b>「한 번에 맞추기」</b>가 서나 — ' + BAND.단추 + '개');
+  is(/crmOneAll\(/.test(BAND.부름), '그 단추가 <b>쓰던 길</b>을 부르나 (crmOneAll · 5번) — ⟨' + BAND.부름 + '⟩');
+
+  is(LATE.ok >= 1, '★★ <b>실제로 들어간다</b> — ' + LATE.ok + '명');
 
   is(errs.length === 0, '조용히 터진 곳이 없다' + (errs.length ? ' — ' + errs.slice(0, 2).join(' / ') : ''));
   await b.close(); srv.close();

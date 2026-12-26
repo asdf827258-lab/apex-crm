@@ -82,7 +82,9 @@ var NEVER_EXACT=[
   'apex_toss_confirm_url','apex_pay_cfg',
   /* 📡 <b>이미 제 길로 서버에 올라갑니다</b> — 또 올리면 한 자료가 두 곳이 됩니다 (5번).
      공지는 OS_NOTICE · 조직도는 ORGS.srv · 사업자는 business_clients 가 임자입니다. */
-  'apex_notice','apex_org_chart','apex_biz'
+  'apex_notice','apex_org_chart','apex_biz',
+  /* 📱 「넘긴 청구」 — 그 폰에서 팩스 앱으로 넘긴 것. 다른 기기에 「보냈어요」 단추가 서면 헷갈립니다 (판 X1191) */
+  'apex_cls_hand_v1'
 ];
 var NEVER_PRE=[
   'apex_cli_rrn_',      /* ⛔ 주민등록번호 — 사장님 규칙 「서버 호출 0번」 */
@@ -112,7 +114,11 @@ var ALSO_EXACT=['ba_agent_v1','wk_v1','utp_bag','s6_profile',
   /* 🎓 보험 아카데미 — <b>배운 것·연습·시험 기록</b>입니다. 노트북에서 열면
      처음부터 다시였습니다. ⚠ bohum_device(기기 번호)·bohum_tester(시험용 표시)는
      기기마다 달라야 하므로 <b>앞머리로 묶지 않고 셋만</b> 적습니다. */
-  'bohum_academy_v1', 'bohum_prac_v1', 'bohum_test_v1'
+  'bohum_academy_v1', 'bohum_prac_v1', 'bohum_test_v1',
+  /* 📈 변액 과정 합격 기록(판 X888) — 노트북에서 열면 처음부터가 되지 않게. 요약(_sum)은 🌱 성장 과정이 읽습니다 */
+  'bohum_var_v1', 'bohum_var_sum_v1',
+  /* 🛡️ 리스크 매니저 과정 합격 기록(판 X963) — 변액 과정과 같은 까닭 */
+  'bohum_rm_v1', 'bohum_rm_sum_v1'
 ];
 var ALSO_PRE=['mikki_'];
 /* 📦 너무 큰 값은 안 올립니다 — 저장할 때마다 서버로 나가면 무료 한도를 먹습니다 (7번).

@@ -1,0 +1,221 @@
+<!doctype html>
+<html data-theme="light" lang="ko"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX 목각 · 오늘 화면 메뉴 정리 — 문은 하나씩</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+/* 사장님 말씀 (2026-12-17) 「다음 파트도 진행해 메뉴가 오늘에서 너무 복잡해, 이 부분을 어떻게 잡을건지 계획부터 세우고 목각 띄워」
+   ★ 목각입니다 — 아직 앱은 안 바꿨습니다. 승인하시면 이대로 만듭니다.
+   ★ 재어 본 것: 폰 390 · 첫 화면에 늘 보이는 「메뉴처럼 눌리는 단추」 18개. 같은 곳으로 가는 문이 두세 개씩 있었습니다.
+   ★ 원칙 — 오늘 화면은 <b>할 일만</b>. 길 찾기(메뉴)는 <b>아래 탭 다섯</b>이 맡습니다. 빼는 것은 없고 <b>옮기기만</b> 합니다(6번). */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,'Pretendard Variable',sans-serif;background:#F2F4F6;color:#191F28;padding:28px 18px 60px}
+.wrap{max-width:1180px;margin:0 auto}.ph .m{top:-4px;right:-4px}
+.k{font-size:12px;font-weight:800;letter-spacing:.14em;color:#3182F6}
+h1{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:4px 0 6px}
+h1 em{font-style:normal;color:#3182F6}
+.lead{font-size:16px;line-height:1.65;color:#4E5968;margin-bottom:18px}
+.lead b{color:#191F28}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.kpi div{background:#fff;border-radius:16px;padding:14px 18px;min-width:170px}
+.kpi small{display:block;font-size:13px;color:#8B95A1;font-weight:600}
+.kpi b{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.kpi b i{font-style:normal;font-size:16px;color:#8B95A1;margin:0 6px}
+.kpi .g b{color:#3182F6}
+
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:26px}
+.col h2{font-size:19px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.col h2 .tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+.tag.b{background:#FFEBEE;color:#F04452}.tag.a{background:#E8F3FF;color:#1B64DA}
+.ph{width:360px;margin:0 auto;background:#F9FAFB;border:10px solid #191F28;border-radius:38px;overflow:hidden;position:relative;font-size:13px}
+.ph .scr{height:720px;overflow:hidden;position:relative}
+.top{background:#fff;padding:10px 12px 8px;border-bottom:1px solid #EEF0F3}
+.top .r1{display:flex;align-items:center;gap:8px;font-weight:800}
+.top .r1 .lg{flex:1;color:#3182F6;font-size:14px}
+.ib{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:30px;border-radius:9px;background:#F2F4F6;font-size:12px;font-weight:700;padding:0 8px;white-space:nowrap;position:relative}
+.band{display:flex;gap:5px;margin-top:8px;overflow:hidden}
+.d{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:700;color:#4E5968}
+.d .ibs{display:flex;gap:5px}
+.hi{padding:4px 12px 8px;font-size:19px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;justify-content:space-between}
+.hi em{font-style:normal;color:#3182F6}
+.card{background:#fff;border-radius:16px;margin:0 10px 10px;padding:11px 12px}
+.card .h{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.card .h span{color:#3182F6;font-size:12.5px}
+.now{background:#EEF4FF;border-radius:12px;padding:8px 10px;margin:8px 0}
+.now small{display:block;color:#3182F6;font-weight:800;font-size:11.5px}
+.now b{font-size:14px}
+.st5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+.st5 div,.ac4 div{background:#F2F4F6;border-radius:9px;text-align:center;padding:5px 0;font-size:11px;font-weight:700;color:#4E5968}
+.st5 div b,.ac4 div b{display:block;font-size:15px;color:#191F28}
+.ac4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.c6{background:#F2F6FD;border-radius:12px;padding:8px 10px;font-weight:800;color:#1B64DA;margin:6px 0}
+.who{border:1px solid #E5E8EB;border-radius:12px;padding:9px 10px;margin-top:6px}
+.who .n{font-weight:800;font-size:14px}
+.chip4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+.chip4 div{background:#F2F4F6;border-radius:8px;text-align:center;padding:5px 0;font-weight:800;font-size:12px}
+.chip4 div.on{background:#3182F6;color:#fff}
+.t3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.t3 div{background:#E8F3FF;border-radius:8px;text-align:center;padding:6px 2px;font-size:11px;font-weight:700;color:#1B64DA}
+.fold{display:flex;justify-content:space-between;background:#fff;border-radius:14px;margin:0 10px 8px;padding:10px 12px;font-weight:700}
+.fold span{color:#3182F6;font-size:12px}
+.dock{position:absolute;left:10px;right:52px;bottom:66px;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;grid-template-columns:repeat(3,1fr);padding:9px 0;text-align:center;font-weight:800;font-size:12.5px}
+.tabs{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #EEF0F3;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 0 9px;text-align:center;font-size:11px;font-weight:700;color:#8B95A1}
+.tabs div i{display:block;font-style:normal;font-size:17px}
+.tabs .on{color:#3182F6}
+/* 번호 표 — 지금(빨강) · 정리 후(파랑) */
+.m{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:#F04452;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #fff;z-index:3}
+.m.a{background:#3182F6}
+.rel{position:relative}
+.x{outline:2.5px dashed #F04452;outline-offset:2px;border-radius:10px}
+.sheet{position:absolute;left:0;right:0;bottom:54px;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.15);padding:12px 14px 16px;z-index:4}
+.sheet .g{width:36px;height:4px;border-radius:2px;background:#D1D6DB;margin:0 auto 10px}
+.sheet b{display:block;font-size:15px;margin-bottom:8px}
+.sheet .row{display:flex;justify-content:space-between;padding:9px 2px;border-top:1px solid #F2F4F6;font-weight:700}
+.sheet .row span{color:#8B95A1;font-weight:600;font-size:12px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:3}
+.cap{text-align:center;font-size:13px;color:#8B95A1;margin-top:8px}
+
+.plan{background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:18px}
+.plan h2{font-size:20px;font-weight:800;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #F2F4F6;vertical-align:top;line-height:1.5}
+th{font-size:13px;color:#8B95A1;font-weight:700}
+td .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#F04452;color:#fff;font-size:11.5px;font-weight:800;margin-right:6px}
+td b{color:#191F28}
+td.to{color:#1B64DA;font-weight:700}
+td .why{display:block;color:#8B95A1;font-size:13px;font-weight:500}
+.keep{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keep div{background:#F9FAFB;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:#4E5968}
+.keep div b{display:block;color:#191F28;font-size:15px;margin-bottom:2px}
+.ask{background:#FFF8E6;border-radius:16px;padding:14px 18px;font-size:15px;line-height:1.6;color:#6B4E00}
+.ask b{color:#191F28}
+.ft{font-size:12.5px;color:#8B95A1;margin-top:18px;line-height:1.6}
+@media (max-width:820px){.phones{grid-template-columns:1fr}.keep{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<div class="k">APEX 목각 · 오늘 화면</div>
+<h1>오늘 화면 메뉴 정리 — <em>문은 하나씩</em></h1>
+<p class="lead">오늘 화면에는 <b>할 일만</b> 둡니다. 다른 화면으로 가는 길은 <b>아래 탭 다섯(오늘 · 고객 · 도구 · 배움 · 달력)</b>이 맡습니다.
+  지금은 같은 곳으로 가는 문이 두세 개씩 있어서 어디를 눌러야 할지 헷갈립니다. <b>빼는 기능은 없고, 겹친 문만 하나로 모읍니다.</b></p>
+
+<div class="kpi">
+  <div><small>첫 화면에 늘 보이는 메뉴 단추</small><b>18<i>→</i></b><b style="color:#3182F6">10</b></div>
+  <div><small>단계 글자 줄 (TA · AP · PC · CS)</small><b>3<i>→</i></b><b style="color:#3182F6">2</b></div>
+  <div><small>「상품전략」 가는 문</small><b>3<i>→</i></b><b style="color:#3182F6">2</b></div>
+  <div class="g"><small>없어지는 기능</small><b>0</b></div>
+</div>
+
+<div class="phones">
+  <!-- ── 지금 ── -->
+  <div class="col">
+    <h2>지금 <span class="tag b">겹친 문 ①~⑤</span></h2>
+    <div class="ph"><div class="scr">
+      <div class="top">
+        <div class="r1"><span class="ib">☰</span><span class="lg">APEX YUN PRO</span><span class="ib">🎙</span></div>
+        <div class="band rel x"><span class="m">1</span><span class="ib">🙈 이름 가리기</span><span class="ib">🗜 짧게</span><span class="ib">🖼 오늘 뉴스</span><span class="ib">☰ 메뉴 전체</span></div>
+      </div>
+      <div class="d">12월 17일 목요일<span class="ibs rel x"><span class="m">1</span><span class="ib">🔎 글씨 크게</span><span class="ib">↩ 예전 화면</span></span></div>
+      <div class="hi"><span>홍길동님, 오늘 <em>6분</em></span><span><span class="ib">🤖</span> <span class="ib">🙋</span></span></div>
+      <div class="card">
+        <div class="h">🎯 오늘의 미션<span>🏆 0 / 30P · 6명</span></div>
+        <div class="now"><small>☀️ 아침 5분 · 지금 할 일</small><b>📞 고객관리 시작</b></div>
+        <div class="st5 rel"><div>TA<b>2</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>증권<b>0</b></div><div>CS<b>0</b></div></div>
+        <div class="c6">🏆 고객관리 [600클럽] ⌄</div>
+        <div class="who"><div class="n">홍○○님 · 연락할 분</div>
+          <div style="font-size:11.5px;color:#8B95A1;margin-top:4px">🙋 고객에게 뭐가 필요할까요?</div>
+          <div class="chip4 rel x"><span class="m">3</span><div class="on">TA</div><div>AP</div><div>PC</div><div>CS</div></div>
+          <div class="t3"><div>☎️ TA 스크립트</div><div>💬 AI 상담</div><div>📋 보장분석</div></div>
+          <div class="t3 rel x" style="margin-top:4px;grid-template-columns:1fr"><span class="m">4</span><div>🧭 이번 달 1위 상품전략기 ›</div></div>
+        </div>
+        <div class="ac4 rel"><div>TA<b>0</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>CS<b>0</b></div></div>
+      </div>
+      <div class="fold rel x"><span class="m">4</span>🧭 이번 달 상품전략<span>펼치기 ▾</span></div>
+      <div class="fold rel x"><span class="m">5</span>📆 이번 주<span>펼치기 ▾</span></div>
+      <div class="fold rel x">🗺 오늘 어디로?<span>펼치기 ▾</span></div>
+      <div class="dock x"><span class="m">2</span><div>🧭 상품전략</div><div>💬 화법</div><div>📚 공부</div></div>
+      <div class="tabs"><div class="on"><i>🏠</i>오늘</div><div><i>📇</i>고객</div><div><i>🧰</i>도구</div><div><i>🌱</i>배움</div><div><i>📅</i>달력</div></div>
+    </div></div>
+    <div class="cap">재어 본 것 · 폰 390 · 첫 화면에 늘 보이는 메뉴 단추 18개 (☰ · 🎙 · 맨 위 넷 · 날짜 옆 둘 · 🤖 · 🙋 · 떠 있는 바 셋 · 아래 탭 다섯)</div>
+  </div>
+
+  <!-- ── 정리 후 ── -->
+  <div class="col">
+    <h2>정리 후 <span class="tag a">문 하나씩</span></h2>
+    <div class="ph"><div class="scr">
+      <div class="top">
+        <div class="r1"><span class="ib">☰</span><span class="lg">APEX YUN PRO</span><span class="ib rel">👁 보기<span class="m a">1</span></span><span class="ib">🎙</span></div>
+      </div>
+      <div class="d">12월 17일 목요일</div>
+      <div class="hi"><span>홍길동님, 오늘 <em>6분</em></span><span><span class="ib">🤖</span> <span class="ib">🙋</span></span></div>
+      <div class="card">
+        <div class="h">🎯 오늘의 미션<span>🏆 0 / 30P · 6명</span></div>
+        <div class="now"><small>☀️ 아침 5분 · 지금 할 일</small><b>📞 고객관리 시작</b></div>
+        <div class="st5"><div>TA<b>2</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>증권<b>0</b></div><div>CS<b>0</b></div></div>
+        <div class="c6">🏆 고객관리 [600클럽] ⌄</div>
+        <div class="who"><div class="n">홍○○님 · 연락할 분</div>
+          <div style="font-size:11.5px;color:#1B64DA;font-weight:800;margin-top:4px" class="rel">☎️ TA — 이분께 지금 쓸 것<span class="m a" style="right:auto;left:150px;top:-3px">3</span></div>
+          <div class="t3" style="margin-top:4px"><div>☎️ TA 스크립트</div><div>💬 AI 상담</div><div>📋 보장분석</div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-top:6px;color:#4E5968"><span>🧭 권할 것 ›</span><span style="color:#3182F6">다른 단계 도구 ›</span></div>
+        </div>
+        <div class="ac4"><div>TA<b>0</b></div><div>AP<b>0</b></div><div>PC<b>1</b></div><div>CS<b>0</b></div></div>
+      </div>
+      <div class="fold">🧭 이번 달 상품전략<span>펼치기 ▾</span></div>
+      <div class="fold rel">📅 오늘 일정 · 동선<span>펼치기 ▾</span><span class="m a">5</span></div>
+      <div class="dim"></div>
+      <div class="sheet"><div class="g"></div><b>👁 보기 <span style="font-size:12px;color:#8B95A1;font-weight:600">— 이 폰에서만</span></b>
+        <div class="row">🙈 이름 가리기<span>지금: 이름 보임</span></div>
+        <div class="row">🗜 짧게 보기<span>칸을 접어 한눈에</span></div>
+        <div class="row">🔎 글씨 크게<span>50대 팀원용</span></div>
+        <div class="row">🖼 오늘 뉴스 한 장<span>이미지로 복사</span></div>
+        <div class="row">↩ 예전 화면<span>언제든 돌아오기</span></div>
+      </div>
+      <div class="tabs" style="z-index:5"><div class="on"><i>🏠</i>오늘</div><div><i>📇</i>고객</div><div><i>🧰</i>도구</div><div><i>🌱</i>배움</div><div><i>📅</i>달력</div></div>
+    </div></div>
+    <div class="cap">「👁 보기」 를 누르면 아래에서 올라오는 시트 · 메뉴 단추 10개(☰ · 👁 · 🎙 · 🤖 · 🙋 · 아래 탭 다섯)</div>
+  </div>
+</div>
+
+<div class="plan">
+  <h2>무엇이 어디로 가나</h2>
+  <table>
+    <tr><th style="width:30%">지금</th><th style="width:34%">정리 후</th><th>왜</th></tr>
+    <tr><td><span class="n">1</span><b>맨 위 단추 여섯</b> — 🙈 이름 가리기 · 🗜 짧게 · 🖼 오늘 뉴스 · ☰ 메뉴 전체 · 🔎 글씨 크게 · ↩ 예전 화면</td>
+      <td class="to">「👁 보기」 단추 하나 → 시트에 다섯(이름 가리기 · 짧게 · 글씨 크게 · 오늘 뉴스 · 예전 화면)<br>「☰ 메뉴 전체」 는 뺌</td>
+      <td>다섯 다 <b>이 폰에서 어떻게 보일지</b> 고르는 단추라 한 곳에 모입니다.<span class="why">「☰ 메뉴 전체」 는 아래 🧰 도구 탭과 <b>같은 화면</b>을 엽니다 — 문이 둘이었습니다.</span></td></tr>
+    <tr><td><span class="n">2</span><b>떠 있는 바</b> — 🧭 상품전략 · 💬 화법 · 📚 공부</td>
+      <td class="to">뺌 → 상품전략 · 화법은 🧰 도구 탭, 공부는 🌱 배움 탭</td>
+      <td>아래 탭과 <b>같은 곳</b>으로 가는 두 번째 줄이었습니다. 화면 아래를 가려 카드 끝 단추가 안 눌리기도 했습니다.</td></tr>
+    <tr><td><span class="n">3</span><b>고객 카드 안 단계 고르기</b> — TA · AP · PC · CS 네 칸</td>
+      <td class="to">그분 단계로 <b>저절로</b> 한 줄(「☎️ TA — 이분께 지금 쓸 것」) + 도구 세 칸 그대로 + 「다른 단계 도구 ›」</td>
+      <td>단계 글자 줄이 한 화면에 <b>세 번</b>(단계별 · 카드 안 · 영업활동) 서 있었습니다. 카드 안 것은 그분 단계가 이미 정해져 있어 고를 일이 드뭅니다.</td></tr>
+    <tr><td><span class="n">4</span><b>상품전략 가는 문 셋</b> — 떠 있는 바 · 카드 안 「이번 달 1위」 · 밑 「이번 달 상품전략」 칸</td>
+      <td class="to">둘 — 카드 안 「🧭 권할 것」(그분께) · 밑 접힌 칸(이번 달 전체)</td>
+      <td>② 를 빼면 저절로 하나가 줄어듭니다. 남는 둘은 묻는 것이 다릅니다(이분께 무엇 · 이번 달 무엇).</td></tr>
+    <tr><td><span class="n">5</span><b>밑 접힌 칸</b> — 📆 이번 주 · 🗺 오늘 어디로?</td>
+      <td class="to">「📅 오늘 일정 · 동선」 하나로 접기 — 펴면 이번 주 일정 밑에 오늘 동선</td>
+      <td>둘 다 「오늘 어디서 누구를 만나나」 를 묻는 칸입니다. 펴는 단추가 하나 줄어듭니다.</td></tr>
+  </table>
+</div>
+
+<div class="plan">
+  <h2>그대로 두는 것 — 사장님이 정하신 자리</h2>
+  <div class="keep">
+    <div><b>📊 영업활동 네 칸</b>「영업활동 네칸은 빼지마 한눈에 내 활동은 중요하니까」(2026-12-01) — 미션 카드 안 그대로</div>
+    <div><b>📋 단계별 다섯 칸</b>오늘 사람이 어느 단계에 몇 분인지 — 누르면 그분들만 보기 그대로</div>
+    <div><b>🏠 아래 탭 다섯</b>오늘 · 고객 · 도구 · 배움 · 달력 (판 X955) — 길 찾기는 여기 하나로</div>
+    <div><b>☰ 서랍</b>「서랍에서는 숨기지마」 — 서랍 목록은 손대지 않습니다</div>
+    <div><b>🧭 지금 할 일 · 🏆 600클럽 · 지금 이분</b>오늘 할 일의 몸통 — 자리 · 단추 그대로</div>
+    <div><b>🛰 자비스가 챙기는 중</b>증권 D+ · 소개 차례 — 그대로</div>
+  </div>
+</div>
+
+<div class="ask">
+  <b>여쭐 것 하나 — 🙈 이름 가리기</b><br>
+  11월 9일에 「오늘 화면은 실명이 기본, 맨 위 띠 🙈 를 누르면 가린다」 고 정하셨습니다(판 X399).
+  고객 앞에서 <b>한 번에</b> 눌러야 하는 단추라면 👁 보기 시트에 넣지 않고 <b>맨 위에 따로</b> 남겨 두겠습니다(그러면 맨 위 단추 셋: ☰ · 🙈 · 👁).
+</div>
+
+<p class="ft">목각입니다 — 앱은 아직 안 바꿨습니다. 그림 속 숫자 · 이름은 견본(홍○○)입니다.
+  재는 법(만들 때): 폰 390에서 첫 화면 메뉴 단추 수 · 단계 글자 줄 수를 세는 자를 두고, 옮긴 기능이 <b>새 자리에서 눌리는지</b>를 하나씩 누릅니다 — 「빼지 않고 옮기기만」 이 지켜지는지 봅니다.</p>
+</div></body></html>

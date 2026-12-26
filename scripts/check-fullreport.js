@@ -871,11 +871,11 @@ const CODE = APP.replace(/\/\*[\s\S]*?\*\//g, ' ');
   is(menu.btn === 0, '★ 풀리포트 안의 <b>「비포&애프터에서 가져오기」 단추가 없다</b> — ' + menu.btn + '개');
   is(/function frFromBaba/.test(CODE),
      '⚠ 그래도 <b>frFromBaba 함수는 남아 있다</b> — 지우지 말고 부르는 자리만 거둔다 (이 집 규칙)');
-  is(/frOpenBaba/.test(CODE) && /보장분석 전&후 만들기/.test(CODE),
-     '풀리포트에서 <b>전&후 만들기</b>로 들어가는 길은 그대로다 (이름만 frOpenBaba 로 남은 옛 이름)');
+  is(/frOpenBaba/.test(CODE) && /🔀 보장분석 컨설팅 자료<\/button>/.test(CODE),
+     '풀리포트에서 <b>보장분석 컨설팅 자료</b>로 들어가는 길은 그대로다 (이름만 frOpenBaba 로 남은 옛 이름 · 판 X1123 옛 이름 「전&후 만들기」 걷음)');
 
   /* ── 메뉴에서 바로 들어가기 · 관리자 칸의 돈 ── */
-  console.log('\n[13] 「보장분석 전&후 만들기」 — 메뉴에서 그 자리로 바로 가는가');
+  console.log('\n[13] 「보장분석 컨설팅 자료」 — 메뉴에서 그 자리로 바로 가는가');
   const mk = await page.evaluate(() => {
     var it = null, grp = null;
     TABS.forEach(function (g) {
@@ -895,11 +895,18 @@ const CODE = APP.replace(/\/\*[\s\S]*?\*\//g, ' ');
     try { frMakeGo(); } catch (e) { went2 = 'ERR:' + e.message; }
     var view2 = OSC.view;
     window.go = realGo;
-    return { has: !!it, grp: grp, ak: it && it.ak, title: it && it.title, hide: !!(it && it.hide),
+    /* 판 X887 — 「증권 분석」 이 「🛡 보장분석」 묶음 판 한 칸이 되어 이 줄은 목록에서 숨고 판에 섭니다.
+       지키는 것은 「메뉴에서 그 자리로 가는 길」 — 제 줄이 보이거나, 같은 칸에 <b>보이는</b> 묶음 판의 줄로 서 있거나 */
+    var host = (typeof csgHostOf === 'function') ? csgHostOf('frmake') : '', hostVis = false;
+    TABS.forEach(function (g) { if (g.group === grp) (g.items || []).forEach(function (x) { if (x.id === host && !x.hide) hostVis = true; }); });
+    /* 판에 줄이 서는가는 표(HUB_MAP)로 봅니다 — 위 「제 줄이 보이나」 도 등급과 상관없이 표(TABS)로 보던 것과 같은 자 */
+    var row = !!(host && typeof csgMembers === 'function' && csgMembers(host).indexOf('frmake') >= 0);
+    return { has: !!it, grp: grp, ak: it && it.ak, title: it && it.title, hide: !!(it && it.hide), host: host, hostVis: hostVis, row: row,
              went: went, view1: view1, page1: page1, went2: went2, view2: view2 };
   });
   is(mk.has, '메뉴에 「' + (mk.title || '?') + '」 가 있다 (' + mk.grp + ' 칸)');
-  is(mk.grp === '증권 분석' && mk.hide === false, '증권 분석 칸에 <b>보이게</b> 선다');
+  is(mk.grp === '증권 분석' && (mk.hide === false || (mk.hostVis && mk.row)),
+     '증권 분석 칸에서 <b>가는 길이 보인다</b> — ' + (mk.hide === false ? '제 줄이 보임' : ('「' + mk.host + '」 묶음 판(' + (mk.hostVis ? '보임' : '숨음 ✗') + ')의 줄 ' + (mk.row ? '있음' : '없음 ✗'))));
   is(mk.ak === '고객', "권한 열쇠는 <b>실제로 여는 화면</b>(고객) 것을 쓴다 — 못 여는 사람에게 단추만 보이지 않게");
   is(mk.went === 'clients' && mk.view1 === 'detail',
      '보던 고객이 있으면 <b>그 고객 상세</b>로 간다 (' + mk.went + '/' + mk.view1 + ')');

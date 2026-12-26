@@ -44,7 +44,10 @@ const SIAN = fs.readFileSync(path.join(ROOT, 'docs/토스판_사본.html'), 'utf
   + '\n' + fs.readFileSync(path.join(ROOT, 'docs/편집판_시안.html'), 'utf8')
   /* ★ 판 X718 — 시안이 <b>셋</b>입니다. 돈의길판은 돈의길 덱의 종이·선·잉크·상태색을
      그대로 옮기고 청록이 하던 역할만 저장소에 있는 보라로 바꾼 것입니다. */
-  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/돈의길판_시안.html'), 'utf8');
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/돈의길판_시안.html'), 'utf8')
+  /* ★ 판 X832 — 시안이 <b>넷</b>입니다. 사장님 말씀 2026-12-12 「시그널플래너 … 글씨, 테마 등은 그대로 복사해서」 —
+     강조색이 시그널 보라(#5025FF)로 바뀌었고, 그 값과 출처는 docs/시그널판_시안.html 에 적혀 있습니다(check-bajob 과 같은 시안). */
+  + '\n' + fs.readFileSync(path.join(ROOT, 'docs/시그널판_시안.html'), 'utf8');
 const IDX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8').toUpperCase();
 
 /* 시안의 값을 <b>달달 외워 적지 않습니다</b> — 그 파일에서 읽습니다.

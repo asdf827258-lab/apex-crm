@@ -103,11 +103,12 @@ const SEED = () => {
     cusGo({ db: 'd2' });
     const w = document.getElementById('cusWin');
     const sh = document.getElementById('cshSheet');
-    return { tab: currentTab(), view: OSC.view, win: !!w && w.getAttribute('data-db'), shown: !!(w && w.offsetParent),
+    return { tab: currentTab(), over: !!document.querySelector('#cusOver.on #cusWin'), view: OSC.view, win: !!w && w.getAttribute('data-db'), shown: !!(w && w.offsetParent),
              sheet: !!(sh && sh.classList.contains('on')), solo: document.body.classList.contains('crm-solo'),
              q: window.__Q.length, txt: w ? w.innerText.replace(/\s+/g, ' ') : '', html: w ? w.innerHTML : '' };
   });
-  is(R1.tab === 'clients' && R1.view === 'dbwin' && R1.win === 'd2' && R1.shown,
+  /* 판 X814 — 홈에서 부르면 홈을 안 떠나고 그 위 덮개(#cusOver)에 · 다른 화면에서 부르면 예전처럼 고객 화면 */
+  is((R1.tab === 'clients' || (R1.tab === 'home' && R1.over)) && R1.view === 'dbwin' && R1.win === 'd2' && R1.shown,
      '  cusGo({db:d2}) → 고객 창(#cusWin · data-db=d2)이 화면에 선다 — ' + [R1.tab, R1.view, R1.win, R1.shown].join(' · '));
   is(!R1.sheet && !R1.solo, '  빠른 창 · CRM 덮개는 <b>안 뜬다</b> — 창이 하나');
   const R1b = await p.evaluate(() => { cusGo({ db: 'd1' }); return { view: OSC.view, cur: OSC.current && OSC.current.id }; });

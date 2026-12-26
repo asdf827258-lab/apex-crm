@@ -73,7 +73,7 @@ is(/요건 충족 시/.test(T.brain) && /한도·나이·개월·세율 숫자�
 is(/연금은 상품부터 시작하지 않는다/.test(T.brain), '두뇌 규칙에 연금 풀어가는 순서가 들어 있다');
 
 console.log('\n[5] 본체 — AI 보장분석이 전&후 만들기 안으로');
-is(/\{id:'bojang',icon:'📑',title:'전&후 만들기 · AI 리포트',cnt:'',hide:true/.test(IDX), 'AI 보장분석은 목록에서 숨고 이름이 「전&후 만들기 · AI 리포트」 다 (지운 게 아니다 · 6번)');
+is(/\{id:'bojang',icon:'📑',title:'보장분석 AI 리포트',cnt:'',hide:true/.test(IDX), 'AI 보장분석은 목록에서 숨고 이름이 「보장분석 AI 리포트」 다 (지운 게 아니다 · 6번 · 판 X1123 옛 이름 「전&후 만들기」 걷음)');
 is(/\{id:'bapd',[^}]*hide:true/.test(IDX), '제안서 설명자료 칸이 있다 (찾기·주소로 열린다)');
 is(IDX.indexOf("title:'AI 보장분석'") < 0 && IDX.indexOf("'bojang','📑','AI 보장분석'") < 0, '메뉴·칩에 「AI 보장분석」 이름표가 안 남았다');
 is(/onclick="bapdSw\('bapd:brain'\)"/.test(IDX) && /onclick="bapdSw\('bapd:sum'\)"/.test(IDX) && /onclick="bapdSw\('bapd:kakao'\)"/.test(IDX) && !/bapdSw\('bojang'\)/.test(IDX), '전·후 만들기 떠 있는 띠에 🧠 · 📄 · 💬 세 칸이 있다 (판 X787 — 📑 AI 리포트는 걷음)');
@@ -81,7 +81,7 @@ is(/if\(typeof e\.html==='function'\)return e\.html\(\);/.test(IDX), '머리띠 
 is((IDX.match(/<script src="ba-pd\.js"><\/script>/g) || []).length === 1, 'ba-pd.js 는 한 줄로 한 번만 싣는다');
 is(C.CUSTOM.length === 1 && C.CUSTOM[0].tab === 'bapd' && typeof C.TAB_ELSEWHERE.bapd.html === 'function' && !C.TAB_ELSEWHERE.bojang, '화면 등록은 CUSTOM 한 줄 · 머리띠는 bapd 하나 (판 X787 — bojang 은 TAB_MOVED 로)');
 const sw = C.TAB_ELSEWHERE.bapd.html();
-is(/🔀 전·후 만들기/.test(sw) && /🧠 윤시현의 두뇌/.test(sw) && /📄 AI 제안서 요약/.test(sw) && /💬 카카오톡용 요약/.test(sw) && !/📑 AI 리포트|제안서 설명자료/.test(sw) && /bapd-sw-b on[^>]*>🧠/.test(sw), '머리 띠 = 🔀 · 🧠 · 📄 · 💬 네 칸 · 처음은 🧠 두뇌에 불 (판 X787)');
+is(/🔀 컨설팅 자료/.test(sw) && /🧠 윤시현의 두뇌/.test(sw) && /📄 AI 제안서 요약/.test(sw) && /💬 카카오톡용 요약/.test(sw) && !/📑 AI 리포트|제안서 설명자료/.test(sw) && /bapd-sw-b on[^>]*>🧠/.test(sw), '머리 띠 = 🔀 · 🧠 · 📄 · 💬 네 칸 · 처음은 🧠 두뇌에 불 (판 X787)');
 
 console.log('\n[되돌림] 일부러 망가뜨리면 우나');
 {
@@ -238,10 +238,11 @@ console.log('\n[10] 🧠 윤시현의 두뇌 · 📄 AI 제안서 요약 · 💬
   is(r0.type === '공백발견형' && /얼마 내세요/.test(r0.anchor) && r0.miss.length && /\d/.test(r0.line) === false, '아무것도 없으면 숫자를 지어내지 않고 「지금 매달 보험에 얼마 내세요?」 부터 — ' + r0.anchor);
   Q.S.ff.worry = ['간병 · 요양']; Q.S.ff.note = '맞벌이';
   const ft = Q.ffText(o);
-  is(/45세 남/.test(ft) && /지금 보험: 3건/.test(ft) && /간병 · 요양 F/.test(ft) && /걱정 · 돈 계획: 간병 · 요양/.test(ft) && !/홍길동/.test(ft), 'AI · 요약 · 카톡에 같이 가는 팩트 — 이름은 없다(3번)');
+  is(/45세 남/.test(ft) && /지금 보험: 3건/.test(ft) && /간병 · 요양 F/.test(ft) && /걱정 · 돈 계획[^\n]*간병 · 요양/.test(ft) && !/홍길동/.test(ft), 'AI · 요약 · 카톡에 같이 가는 팩트 — 이름은 없다(3번)');
   /* 세 화면 · 띠 */
   Q.S.view = 'brain'; const pb = Q.page();
-  is(/🧭 상담 방향 잡기/.test(pb) && /전·후 만들기에서 읽은 것/.test(pb) && /👂 고객이 한 말/.test(pb) && !/bapdGo/.test(pb), '🧠 두뇌 — 읽은 팩트 · 걱정 · 건강 · 상황 · 고객이 한 말 · 「상담 방향 잡기」');
+  /* 판 X827 — 「선택없이 이 고객의 상황과 보험을 풀어줘야지」: 칩 · 「방향 잡기」 단추 대신 한 장에 읽어 둔다 (이 화면의 자는 check-bacut [8]) */
+  is(/이 고객을 읽었습니다/.test(pb) && /이 고객은/.test(pb) && /아직 모르는 것/.test(pb) && /고객이 직접 한 말/.test(pb) && !/bapdChip\('(job|worry|health|sit)'/.test(pb) && !/bapdGo/.test(pb), '🧠 두뇌 — 고를 것 없이 읽은 팩트 · 모르는 것은 묻기 · 고객이 한 말은 적어 두는 칸');
   Q.S.dirR = r1; Q.S.dirA = null;
   const pd = Q.dirOut();
   is(/재배치형/.test(pd) && /처음 물을 말/.test(pd) && /bapdSw\('bapd:sum'\)/.test(pd) && /bapdSw\('bapd:kakao'\)/.test(pd), '방향 카드 → 📄 제안서 요약 · 💬 카톡으로 바로 넘어가는 단추');

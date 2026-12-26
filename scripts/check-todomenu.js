@@ -19,7 +19,11 @@ const IX = rd('app/index.html'), HV = rd('app/home-v2.js');
 
 function check(ix, hv) {
   const r = {};
-  { const a = ix.indexOf("{id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈'},"), b = ix.indexOf("{id:'mytodo',icon:'📋',title:'내 할 일',cnt:'',ak:'홈'}"); r.tabs = a > 0 && b > a && b - a < 900; }
+  /* 판 X883 — 예전에는 「내 업적 입력 바로 다음」 을 걸개로 삼았습니다. 하루 시작을 묶으며 내 업적 입력이 「🗂 하루 도구」 로
+     들어가(hide) 그 줄의 글이 바뀌자, 내 할 일은 멀쩡히 서 있는데 이 줄만 울었습니다. 지키려던 것은
+     「하루 시작 묶음에 내 할 일이 <b>누구나 보이게</b>(hide 없이 · 문 = 홈) 서 있나」 입니다 (CLAUDE.md 8번). */
+  { const gi = ix.indexOf("{group:'하루 시작',items:["), ge = gi > 0 ? ix.indexOf("{group:'", gi + 10) : -1, blk = gi > 0 ? ix.slice(gi, ge > 0 ? ge : gi + 9000) : '';
+    r.tabs = blk.indexOf("{id:'mytodo',icon:'📋',title:'내 할 일',cnt:'',ak:'홈'}") > 0; }
   r.meta = /\n mytodo:\{tag:'MY',title:'내 할 일',desc:'[^']{1,80}'\}/.test(ix);
   r.when = /myperf:'today', mytodo:'today'/.test(ix);
   r.skin = /var T_SKIN=\{myperf:1,mytodo:1,/.test(ix);
@@ -34,7 +38,7 @@ function check(ix, hv) {
 }
 const R = check(IX, HV);
 console.log('[1] 왼쪽 메뉴 다섯 자리');
-is(R.tabs, "TABS 「하루 시작」 — 내 업적 입력 다음에 {id:'mytodo',icon:'📋',title:'내 할 일',ak:'홈'} (누구나)");
+is(R.tabs, "TABS 「하루 시작」 묶음 안에 {id:'mytodo',icon:'📋',title:'내 할 일',ak:'홈'} — 숨김 없이 (누구나)");
 is(R.meta && R.when && R.skin, 'TAB_META · NAV_WHEN(today) · T_SKIN');
 is(R.links && !!R.site, "LINKS — 「열기」 단추가 TODO_SITE(" + R.site + ')');
 console.log('[2] 누르면 새 창');

@@ -122,18 +122,22 @@ const look = (p) => p.evaluate(() => {
   is(!W[1280].bar && W[1280].pillar,
      '  1280px — <b>기둥이 서고 띠는 안 선다</b> — 둘 다 세우면 같은 것이 두 곳이 된다 (5번)');
 
-  console.log('\n[2] <b>다섯 칸</b>이 서고 · 눌리고 · 44px 아래가 없다');
+  console.log('\n[2] 칸이 <b>표와 같은 수</b>로 서고 · 눌리고 · 44px 아래가 없다');
   const A = await open(b, 390, 900);
   const T = await look(A.p);
-  is(T.n === 5, '  칸이 <b>다섯</b>이다 — ' + T.labels.join(' | '));
-  /* 이름은 <b>앱의 표(TB)</b> 에서 읽습니다 — 손으로 적으면 바꿀 때마다 낡습니다 */
+  /* 이름도 수도 <b>앱의 표(TB)</b> 에서 읽습니다 — 손으로 「다섯」 이라 적었다가
+     사장님이 ✍️ 콘텐츠 칸을 시키시자(판 X1116) 앱이 아니라 이 자가 울었습니다 (8번).
+     지키려던 뜻은 「빈 자리도 군더더기도 없다」 — 그래서 표와 견줍니다. */
   const TBT = await A.p.evaluate(() => TB.map(x => x.t));
+  is(T.n === TBT.length && T.n >= 5, '  칸 수가 표(TB)와 같다 — ' + T.n + '칸 / 표 ' + TBT.length + ' — ' + T.labels.join(' | '));
   TBT.forEach(t => {
     is(T.labels.some(x => x.indexOf(t) >= 0), '  「' + t + '」 칸이 있다');
   });
   /* 목업 다섯 중 넷은 <b>글자 그대로</b> 같아야 합니다 (달력은 사장님이 남기신 것) */
-  ['오늘', '고객', '도구', '콘텐츠'].forEach(t => {
-    is(TBT.indexOf(t) >= 0, '  목업의 「' + t + '」 가 그대로 있다');
+  /* ⚠ 2026-12-16 (판 X955) — 사장님 결정 「오늘·고객·도구·배움·달력」. 콘텐츠는 끌 수 있는 모듈이 되어(X953)
+     띠에서 내려와 🧰 도구 칸이 켭니다. 그 자리에 🌱 배움(정착 4주 교과서 · X939 대표 칸). */
+  ['오늘', '고객', '도구', '배움'].forEach(t => {
+    is(TBT.indexOf(t) >= 0, '  「' + t + '」 칸이 있다 (사장님 결정 2026-12-16)');
   });
   is(TBT.indexOf('달력') >= 0, '  <b>달력은 남겼다</b> — 사장님이 「달력은 유지해」 하셨다');
   is(T.small === 0, '  칸도 <b>44px 아래가 없다</b>' + (T.small ? (' ← ' + T.small + '개') : ''));
@@ -148,7 +152,7 @@ const look = (p) => p.evaluate(() => {
        한 화면에 섭니다(check-conthub 가 그 화면을 잽니다).
        ★ 이 자가 지키려던 뜻은 그대로입니다 — <b>그 칸이 정말 그 화면을
          여나</b>. 가는 곳만 새 답으로 고칩니다. */
-    for (const [t, want] of [['고객', 'clients'], ['콘텐츠', 'content'], ['달력', 'mycal'], ['오늘', 'home']]) {
+    for (const [t, want] of [['고객', 'clients'], ['배움', 'sinip'], ['달력', 'mycal'], ['오늘', 'home']]) {
       const el = by(t); if (!el) { out[t] = '(칸 없음)'; continue; }
       el.click(); await new Promise(r => setTimeout(r, 600));
       out[t] = lastTab + (lastTab === want ? '' : ' ← ' + want + ' 이어야 함');
@@ -173,7 +177,7 @@ const look = (p) => p.evaluate(() => {
     try { go('home'); } catch (e) {}
     return out;
   });
-  ['오늘', '고객', '콘텐츠', '달력'].forEach(t => {
+  ['오늘', '고객', '배움', '달력'].forEach(t => {
     is((went[t] || '').indexOf('←') < 0, '  「' + t + '」 를 누르면 <b>그 화면으로</b> 간다 — ' + went[t]);
   });
   is(went.tools === 'tools',
@@ -193,29 +197,32 @@ const look = (p) => p.evaluate(() => {
       const k = tbOnOf(id);
       return TB.filter(x => x.id === k).length !== 1;
     });
-    /* 칸마다 <b>제 화면</b>을 켜는가 — pin 이 갈래보다 먼저여야 한다 */
-    const own = { home: 'home', clients: 'clients', fact_find: 'clients',
-                  crm: 'clients', mycal: 'mycal', airep: 'home',
-    /* 2026-10-13 (판 X99) — 콘텐츠 칸의 id 가 news_live → <b>content</b> 로
-       바뀌었습니다. 켜지는 칸은 그대로 <b>✍️ 콘텐츠</b> 입니다 — 이름이
-       바뀐 것이고, news_live·blog 에 서 있으면 여전히 그 칸이 켜집니다. */
-                  content: 'content', news_live: 'content', blog: 'content',
-    /* ⚠ 2026-09-26 · 이 칸의 id 가 <b>__more → tools</b> 로 바뀌었습니다.
-       서랍을 여는 단추가 <b>화면</b>이 되면서 이름도 따라 바뀐 것이고,
-       <b>켜지는 칸은 그대로 🧰 도구</b>입니다 — pdel·org 를 실제로 열어
-       확인했습니다. 화면이 달라진 것이 아니라 <b>이름이 바뀐 것</b>입니다. */
-                  settings: 'tools', finance: 'tools', pdel: 'tools', org: 'tools' };
-    const wrong = Object.keys(own).filter(k => tbOnOf(k) !== own[k])
-                        .map(k => k + '→' + (tbOnOf(k) || '(없음)') + '(' + own[k] + ' 이어야)');
-    return { n: ids.length, dark: dark, twin: twin, wrong: wrong };
+    /* 칸마다 <b>제 화면</b>을 켜는가 — pin 이 갈래보다 먼저여야 한다.
+       ★ 기다리는 값을 손으로 적지 않고 <b>앱의 표(TB)</b> 에서 읽습니다 —
+         「콘텐츠는 도구」 라고 적어 두었다가 사장님이 ✍️ 콘텐츠 칸을 시키시자(판 X1116)
+         앱이 아니라 이 자가 울었습니다 (8번). 표가 바뀌면 기다리는 값도 같이 바뀝니다. */
+    const wrong = [];
+    TB.forEach(t => {
+      if (tbOnOf(t.id) !== t.id) wrong.push(t.id + '→' + (tbOnOf(t.id) || '(없음)') + '(제 칸 ' + t.id + ' 이어야)');
+      (t.pin || []).forEach(k => {
+        if (tbOnOf(k) !== t.id) wrong.push(k + '→' + (tbOnOf(k) || '(없음)') + '(' + t.id + ' 이어야)');
+      });
+    });
+    /* 메뉴에 선 화면은 <b>켜지는 칸이 있어야</b> 합니다 — 어디에도 안 붙은 화면은 길을 잃습니다 */
+    const 길잃음 = ['home', 'clients', 'fact_find', 'crm', 'mycal', 'airep', 'content', 'news_live',
+                   'blog', 'sinip', 'manual', 'bohum', 'settings', 'finance', 'pdel', 'org']
+                   .filter(k => !tbOnOf(k));
+    return { n: ids.length, dark: dark, twin: twin, wrong: wrong, 길잃음: 길잃음 };
   });
   is(L.dark.length === 0,
      '  <b>어두운 화면이 없다</b> — ' + L.n + '개 중 ' + L.dark.length + '개' +
      (L.dark.length ? (' ← ' + L.dark.slice(0, 8).join(' ')) : ''));
   is(L.twin.length === 0,
      '  켜지는 칸이 <b>꼭 하나</b>다' + (L.twin.length ? (' ← ' + L.twin.slice(0, 6).join(' ')) : ''));
+  is((L.길잃음 || []).length === 0,
+     '  메뉴에 선 화면은 <b>켜지는 칸이 있다</b>' + ((L.길잃음 || []).length ? (' ← ' + L.길잃음.join(' ')) : ''));
   is(L.wrong.length === 0,
-     '  <b>제 칸이 있는 화면은 제 칸</b>이 켜진다 (고객 · 콘텐츠 · 달력)' +
+     '  <b>제 칸이 있는 화면은 제 칸</b>이 켜진다 · <b>pin 이 갈래보다 먼저</b>다 (표에서 읽습니다)' +
      (L.wrong.length ? (' ← ' + L.wrong.join(' · ')) : ''));
   /* 실제로 열어 보고도 켜지는가 — 함수만 맞고 화면이 안 따라가면 소용없다 */
   const live = await A.p.evaluate(async () => {

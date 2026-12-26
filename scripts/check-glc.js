@@ -62,7 +62,7 @@ const head = (t) => console.log('\n' + t);
     const r = { cards, want, cnt, tiles, bars: bars ? bars.outerHTML : '', want_bars: tmp.firstChild.outerHTML, wk: wkSl ? wkSl.html.indexOf(tmp.firstChild.outerHTML) >= 0 : false,
       days, dTxt: dEl ? dEl.textContent : '', head: (o.querySelector('.glc-hero .wk-h') || {}).textContent || '', first: F.first && F.first.t };
     glcClose(); return r; });
-  is(g1.cards.length === g1.want.length && g1.cards.length >= 4 && !g1.cards.some((c) => /^(fam|me)$/.test(c.k)), '카드 수 = fsPlan 고칠 순서 수 · 보장 두 칸(fam · me)은 판 X664 에서 뺌 (' + g1.cards.length + ' / ' + g1.want.length + ')');
+  is(g1.cards.length === g1.want.length && g1.cards.length >= 6, '카드 수 = fsPlan 고칠 순서 수 (' + g1.cards.length + ' / ' + g1.want.length + ')');
   const miss = g1.want.filter((w, i) => !g1.cards[i] || g1.cards[i].k !== w.k || g1.cards[i].pill !== w.pill || g1.cards[i].why !== w.why || g1.cards[i].one !== w.one);
   is(!miss.length, '카드마다 순서 · 딱지 · 이유 글 · 「먼저」 가 fsPlan 과 글자 그대로' + (miss.length ? ' — 어긋남: ' + miss.map((x) => x.k).join(', ') : ''));
   is(g1.tiles.join() === [g1.cnt.good, g1.cnt.warn, g1.cnt.bad].join(), '위의 세 칸(괜찮아요 · 주의 · 점검 필요) = fsPlan 판정 수 — ' + g1.tiles.join(' · '));
@@ -73,7 +73,7 @@ const head = (t) => console.log('\n' + t);
   head('다. 칸을 고치면 같이 바뀐다');
   /* 폰에서는 입력 칸이 접혀 있습니다 — 설계사처럼 「✏️ 고객정보 입력」 을 눌러 펼치고 손으로 적습니다 */
   const fillOpen = async (sel, v) => {
-    await pg.evaluate((s) => { const e = document.querySelector(s), sec = e && e.closest('.sb-section'); if (sec) sec.classList.add('on'); }, sel);
+    await pg.evaluate((s) => { const e = document.querySelector(s), sec = e && e.closest('.sb-section'); if (sec) sec.classList.add('on'); if (typeof fqOpenFor === 'function') fqOpenFor(e); }, sel); /* 판 X872 — 「＋ 더 적기」 안의 칸이면 설계사처럼 펴고 적습니다 */
     if (!(await pg.isVisible(sel))) { await pg.evaluate(() => { if (typeof sbmToggle === 'function') sbmToggle(); }); await pg.waitForTimeout(150); }
     await pg.fill(sel, v); };
   await fillOpen('#s_emerg_acc', '3000'); await pg.waitForTimeout(250);
@@ -82,18 +82,24 @@ const head = (t) => console.log('\n' + t);
   is(g2.why === g2.want && /쌓인 비상금 3,000만/.test(g2.why), '쌓인 비상금 3,000만을 적으면 비상금 카드가 같이 바뀐다 — ' + g2.why);
 
   head('라. 「자세히 보기」 는 그 칸을 셈한 탭으로');
-  const TAB = { cash: 'cashflow', emerg: 'factcheck', debt: 'realestate', retire: 'pension' };   /* 판 X664 — fam · me(보험 대시보드)는 뺌 */
+  /* 판 X962 — 사장님 말씀 (2026-12-16) 「연금시뮬레이션은 빼도 될거 같아, 발표덱으로 하나로」 → 연금 탭이 메뉴에서 빠져
+     노후 칸은 <b>연금 발표덱(track=w)</b>을 엽니다. 다섯 칸은 그대로 제 탭으로. */
+  const TAB = { cash: 'cashflow', emerg: 'factcheck', fam: 'insurance', me: 'insurance', debt: 'realestate' };
   const wrong = [];
   for (const k of Object.keys(TAB)) {
     await pg.evaluate(() => glcOpen());
     await pg.click('#glcOv .glc-i[data-k="' + k + '"] .glc-go'); await pg.waitForTimeout(150);
-    /* 판 X753 — 진단 셋 · 부동산과 교육은 한 칸에 함께 섭니다(「페이지가 너무 많아서 함축시켜」). 그 탭이 켜진 화면들 안에 있고,
-       메뉴에서는 그 칸을 품은 머리 칸(finHeadOf)이 켜지면 됩니다 */
-    const r = await pg.evaluate((t) => { const on = [...document.querySelectorAll('.tab-pane.on')].map(x => x.id), h = (typeof finHeadOf === 'function') ? finHeadOf(t) : t;
-      return { pane: on.indexOf('tab-' + t) >= 0 ? 'tab-' + t : on.join('+'), btn: !!document.querySelector('.report-tab.on[onclick*="\'' + h + '\'"]'), ov: !!document.getElementById('glcOv') }; }, TAB[k]);
+    const r = await pg.evaluate((t) => ({ pane: (document.querySelector('.tab-pane.on') || {}).id, btn: !!document.querySelector('.report-tab.on[onclick*="\'' + t + '\'"]'), ov: !!document.getElementById('glcOv') }), TAB[k]);
     if (r.pane !== 'tab-' + TAB[k] || !r.btn || r.ov) wrong.push(k + '→' + r.pane);
   }
-  is(!wrong.length, '네 칸 모두 제 탭으로 가고 위 띠 단추도 켜진다' + (wrong.length ? ' — ' + wrong.join(', ') : ''));
+  is(!wrong.length, '다섯 칸 모두 제 탭으로 가고 위 띠 단추도 켜진다' + (wrong.length ? ' — ' + wrong.join(', ') : ''));
+  await pg.evaluate(() => glcOpen());
+  const rt = await pg.evaluate(() => new Promise(res => { let got = null; const om = window.apexOpenModal;
+    window.apexOpenModal = u => { got = u; };
+    document.querySelector('#glcOv .glc-i[data-k="retire"] .glc-go').click();
+    setTimeout(() => { window.apexOpenModal = om; res({ url: got || '', pane: (document.querySelector('.tab-pane.on') || {}).id }); }, 300); }));
+  is(/[?&]track=w\b/.test(rt.url) && rt.pane !== 'tab-pension', '노후 칸 「자세히 보기」 는 연금 발표덱(track=w)을 연다 — ' + (rt.url ? rt.url.slice(0, 60) : '안 열림') + ' · ' + rt.pane);
+  await pg.evaluate(() => { try { apexCloseModal(); } catch (e) {} const o = document.getElementById('glcOv'); if (o) o.remove(); });
 
   head('마. 여는 문 셋');
   const doors = await pg.evaluate(() => {

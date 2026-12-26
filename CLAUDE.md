@@ -19,20 +19,25 @@ node scripts/check-sane.js       # 화면에 말이 안 되는 숫자가 찍혔�
 node scripts/smoke.js            # 63개 화면이 실제로 열리나
 
 node scripts/lane.js             # 밀기 전 — 다른 세션과 부딪히나 (11번)
+node scripts/clock-rot.js        # 몇 분 — 날짜만 지나도 울 자가 있나 (8번)
 
 node scripts/scan.js --fast      # 본체가 지금 어떤 꼴인가 — 몇 초 (0-2번)
 ```
 
 앞의 둘은 브라우저를 안 띄워 **몇 초**면 끝납니다. 고치는 중에 계속 돌리십시오.
 
-CI 전체는 **5~7분** 걸립니다 — `scripts/checks.tsv` 에 적힌 점검을 여섯 갈래로
-나눠 동시에 돕니다. **몇 가지인지는 여기 안 적습니다** — 점검을 하나 넣을 때마다
-이 줄이 낡아 거짓말이 됩니다. 세시려면 `node scripts/run-checks.js --list`.
+CI 전체는 **15분 안팎** 걸립니다 — `scripts/checks.tsv` 에 적힌 점검을 여러 갈래로
+나눠 동시에 돕니다. **몇 가지인지도, 몇 갈래인지도 여기 안 적습니다** — 점검을 하나 넣을
+때마다 이 줄이 낡아 거짓말이 됩니다. 세시려면 `node scripts/run-checks.js --list`,
+갈래 수는 `--plan`. ★ 갈래 수는 `run-checks.js` 의 `PER_SHARD`(한 갈래에 몇 개까지) 한 줄이
+정하고, CI 가 그것을 물어 그만큼 띄웁니다 — 여섯으로 못 박아 두었다가 한 갈래가 93개가 되어
+25분 제한에 잘린 적이 있습니다 (2026-12-22 · 판 X1131 · `check-cilist` 가 지킵니다).
 문법이 깨졌으면 **30초** 만에 빨간불이 뜹니다(빠른 갈래가 먼저 돕니다).
 
 ```bash
 node scripts/run-checks.js --group fast     # 브라우저 없는 것만 — 몇 초
-node scripts/run-checks.js --shard 3/6      # CI 의 3번 갈래만 그대로
+node scripts/run-checks.js --plan           # CI 가 몇 갈래로 나누나
+node scripts/run-checks.js --shard 3/14     # CI 의 3번 갈래만 그대로 (뒤 수는 --plan 의 답)
 node scripts/run-checks.js --only nav,공지   # 이름에 그 글자가 든 것만
 ```
 
@@ -301,6 +306,15 @@ node scripts/scan.js --live      # 라이브 전송량까지 (바깥을 한 번)
 - 새 점검은 **`scripts/checks.tsv` 맨 끝에 한 줄**만 붙인다.
   `갈래<탭>이름<탭>명령` — 갈래는 `fast`(브라우저 없음) 나 `web`.
   **`.github/workflows/check.yml` 은 안 건드린다** — 거기서 매번 부딪혔다.
+- ★ **날짜를 걸개로 삼지 마십시오 — 그 자는 어느 날 아침 저절로 터집니다.**
+  2026-12-25 에 main 이 빨간불이었는데 **앱은 한 글자도 안 바뀌었습니다.** `check-teamboard` 의
+  견본 통화가 `2026-12-18` 로 못 박혀 있고, 그리기 시험만 본체의 `Date.now()`(진짜 오늘)를 타서
+  날이 지나자 그 통화가 7일 밖으로 밀렸습니다 (기다린 「7일 통화 0 · 1명」 → 진짜 「· 2명」).
+  자가 지키려던 것은 「7일 안에 통화가 없는 사람을 세는가」 이지 「오늘이 며칠인가」 가 아닙니다.
+  **상자(vm)를 쓰면 그 안 시계까지 못 박으십시오** — `check-teamboard` 의 `PinnedDate` 를 보십시오.
+  터지기 전에 찾는 자리를 만들었습니다 — `node scripts/clock-rot.js` (점검 아님 · 길잡이).
+  ⚠ 그 자를 쓸 때 **바깥 시계만 돌리면 헛것을 잡습니다** — 상자는 제 realm 의 Date 를 써
+  둘이 어긋나고, 멀정한 `check-homev2` 가 그렇게 한 번 걸렸습니다(상자까지 돌리니 400일 뒤까지 초록).
 - **이미 있는 파일 이름을 확인하고 만든다.** `check-tofin.js` 를 덮어써
   기존 점검을 지운 적이 있습니다.
 - ★ **자는 「무엇을 지키는가」 를 재야 합니다 — 「지금 어떻게 생겼는가」 가 아닙니다.**
@@ -458,8 +472,8 @@ node scripts/check-twins.js && node scripts/check-sane.js        # ⑤ 붙인 �
 
 ### 값
 
-PR 하나에 CI **5~7분**(전에는 22분이었습니다 — 점검을 여섯 갈래로 나눴습니다).
-세 세션이면 PR 셋이 **동시에** 돌아 시계로는 그대로 5~7분입니다.
+PR 하나에 CI **15분 안팎**(한 줄로 세우면 한 시간이 넘습니다 — 점검을 여러 갈래로 나눕니다).
+세 세션이면 PR 셋이 **동시에** 돌아 시계로는 그대로 15분 안팎입니다.
 다만 병합은 한 줄로 서므로, 두 번째부터는 `git merge origin/main` 뒤 CI 를
 한 판 더 돕니다 — 그래도 예전 한 판보다 짧습니다.
 

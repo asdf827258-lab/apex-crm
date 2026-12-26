@@ -119,7 +119,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     /* ⚠ 처음에 <b>동선과 영업 한 바퀴를 같은 이름표(.road2)</b> 로 적어, 동선을
        아예 안 보고 있었습니다 — 되돌려 보니 안 울어서 알았습니다 (8번).
        동선은 <code>.rtc</code>, 영업 한 바퀴는 <code>.road2</code> 입니다. */
-    const 칸 = { '팀 명단': '.whowrap', '이번 달 목표': '.mon', '상품전략': '.insc',
+    const 칸 = { '팀 명단': '.whowrap', '어제 돌아보기': '.yrv', '이번 달 목표': '.mon', '상품전략': '.insc',
       '이번 주': '.wkc', '동선': '.rtc', '영업 한 바퀴': '.road2', '저녁': '.eve', '다른 메뉴': '.mm' };
     const 선칸 = () => { const h = el('hv2'); const o = {};
       Object.keys(칸).forEach((k) => { o[k] = !!(h && 보임(h.querySelector(칸[k]))); }); return o; };
@@ -129,12 +129,21 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
         단추: tp.length, 작은단추: tp.filter((x) => x.getBoundingClientRect().height < 44).length }; };
     const 띠 = () => { const o = {};
       ['.jvb', '.dock'].forEach((s) => { const x = document.querySelector('#hv2 ' + s);
-        o[s] = x && 보임(x) ? Math.round(innerHeight - x.getBoundingClientRect().bottom) + '/' + Math.round(x.getBoundingClientRect().width) : '없음'; });
+        /* 붙은 띠(position:fixed)만 잽니다 — 판 X1063 부터 자비스 말풍선은 화면 안에 놓인 한 칸(static)이라 위 칸이 커지면 따라 내려가는 것이 맞습니다.
+           옛 자는 그것까지 「밀렸다」 고 울어, 말풍선이 뜨는 날(한국 시각 자정 뒤)만 빨간불이었습니다 (판 X1173 · 8번 「무엇을 지키는가」).
+           붙은 띠가 zoom 에 들어 밀리면 여전히 웁니다. */
+        o[s] = x && 보임(x) ? (getComputedStyle(x).position !== 'fixed' ? '붙은 띠 아님' : Math.round(innerHeight - x.getBoundingClientRect().bottom) + '/' + Math.round(x.getBoundingClientRect().width)) : '없음'; });
       return o; };
     const 키 = () => Math.round((el('dynPane') || { scrollHeight: 0 }).scrollHeight);
     const 옆 = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
     const 짧은단추 = () => el('hmShortBtn');
-    const 큰단추 = () => Array.from(document.querySelectorAll('#hv2 .top button')).filter((b) => /글씨/.test(b.textContent || ''))[0];
+    /* 👁 판 X1004 — 「🔎 글씨 크게」 는 날짜 줄에서 <b>👁 보기 시트</b> 안으로 옮겼습니다(목각 오늘_메뉴정리 ①).
+       지키는 것은 그대로 — <b>사람이 찾아 누를 수 있고 · 누르면 정말 커지고 · 이름이 돌아갈 길을 말하나</b>.
+       그래서 맨 위 띠의 「👁 보기」 를 <b>실제로 눌러</b> 시트를 열고, 그 안의 줄을 누릅니다. */
+    const 보기열기 = () => { const v = el('hmViewBtn'); if (v && 보임(v)) v.click(); else { const t = Array.from(document.querySelectorAll('#hv2 .top button')).filter((b) => /보기/.test(b.textContent || ''))[0]; if (t) t.click(); }
+      return Array.from(document.querySelectorAll('#hv2Sheet .li')).filter((b) => /글씨/.test(b.textContent || ''))[0]; };
+    const 큰단추 = () => { const b = 보기열기(); if (!b) { try { HOME_V2.close(); } catch (e) {} } return b; };
+    const 큰글읽기 = () => { const b = 보기열기(); const t = b ? ((b.querySelector('.t1') || b).textContent || '').trim() : '없음'; try { HOME_V2.close(); } catch (e) {} return t; };
     const 글머리 = (b) => b ? (b.textContent || '').trim() : '없음';
 
     /* 🙈 <b>오늘 화면이 위 띠에 이미 선 단추를 또 세우나</b> (판 X598 · 5번)
@@ -152,10 +161,11 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 
     /* ── 처음 ── */
     O.처음 = { 칸: 선칸(), 키: 키(), 옆: 옆(), 잼: 잼('hv2'),
-      짧은글: 글머리(짧은단추()), 큰글: 글머리(큰단추()), 띠: 띠() };
-    O.짧은단추있나 = !!짧은단추(); O.큰단추있나 = !!큰단추();
+      짧은글: 글머리(짧은단추()), 큰글: 큰글읽기(), 띠: 띠() };
+    O.짧은단추있나 = !!짧은단추(); O.큰단추있나 = 큰글읽기() !== '없음';
     O.남은것처음 = { 지금할것: !!el('hv2').querySelector('.mis-h,.qrail'),
-      다섯걸음: !!el('hv2').querySelector('.steps5'), 챙기는중: !!el('hv2').querySelector('.jv') };
+      다섯걸음: !!el('hv2').querySelector('.steps5'), 챙기는중: !!el('hv2').querySelector('.jv'),
+      아래띠: !!(el('hv2').querySelector('.dock') || el('hv2').querySelector('.jvb')) };
 
     /* ── [1~4] 🗜 짧게 — <b>실제 단추를 누릅니다</b> ── */
     O.부름전 = true;
@@ -176,7 +186,8 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     /* ── [5~8] 🔎 큰 글씨 — <b>실제 단추를 누릅니다</b> ── */
     if (큰단추()) 큰단추().click();
     await new Promise((r) => setTimeout(r, 700));
-    O.크게 = { 잼: 잼('hv2'), 옆: 옆(), 띠: 띠(), 큰글: 글머리(큰단추()),
+    await new Promise((r) => setTimeout(r, 300));
+    O.크게 = { 잼: 잼('hv2'), 옆: 옆(), 띠: 띠(), 큰글: 큰글읽기(),
       몸: document.body.className.indexOf('hv2-big') >= 0 };
     /* 시트도 — 아침 미션 첫 장 */
     try { HOME_V2.mis(0); } catch (e) { O.misErr = String(e).slice(0, 70); }
@@ -189,7 +200,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     await new Promise((r) => setTimeout(r, 500));
     if (큰단추()) 큰단추().click();
     await new Promise((r) => setTimeout(r, 700));
-    O.크게되돌림 = { 잼: 잼('hv2'), 큰글: 글머리(큰단추()), 몸: document.body.className.indexOf('hv2-big') >= 0 };
+    O.크게되돌림 = { 잼: 잼('hv2'), 큰글: 큰글읽기(), 몸: document.body.className.indexOf('hv2-big') >= 0 };
 
     /* ── [9] 이 기기에 담긴 칸 ── */
     O.담긴칸 = Object.keys(localStorage).filter((k) => /short|big/i.test(k)).sort();
@@ -198,7 +209,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
 
   const P = R.처음, S = R.짧게, B = R.크게;
   /* 안내 줄과 짝지은 여덟 이름 — 화면 안 <code>칸</code> 과 <b>같은 글</b>이어야 합니다 */
-  const 칸이름 = ['팀 명단', '이번 달 목표', '상품전략', '이번 주', '동선', '영업 한 바퀴', '저녁', '다른 메뉴'];
+  const 칸이름 = ['팀 명단', '어제 돌아보기', '이번 달 목표', '상품전략', '이번 주', '동선', '영업 한 바퀴', '저녁', '다른 메뉴'];
 
   head('[1] ★★ <b>「🗜 짧게」가 정말 접나</b>');
   is(R.짧은단추있나, '  「🗜 짧게」 단추가 선다 — 눌러 볼 수 있다');
@@ -206,10 +217,12 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   else {
     const 사라진 = Object.keys(P.칸).filter((k) => P.칸[k] && !S.칸[k]);
     const 선것 = Object.keys(P.칸).filter((k) => P.칸[k]);
-    is(선것.length >= 5, '  켜기 전에 접을 칸이 여럿 서 있다 — ' + 선것.length + '칸 (' + 선것.join(' · ') + ')');
+    /* 판 X819 — 오늘이 이미 짧아졌습니다(다섯 걸음 · 내 고객 한눈에 · 다른 메뉴 걷음 · 상품전략 · 이번 주 · 동선은 처음엔 접힘) → 짧게로 접을 것이 둘 남음 */
+    is(선것.length >= 2, '  켜기 전에 접을 칸이 서 있다 — ' + 선것.length + '칸 (' + 선것.join(' · ') + ')');
     is(사라진.length === 선것.length, '  <b>서 있던 칸이 모두 접혔다</b> — ' + 사라진.length + '/' + 선것.length +
       (사라진.length === 선것.length ? '' : ' ← 안 접힌 것 ' + 선것.filter((k) => S.칸[k]).join(' · ')));
-    is(S.키 > 0 && S.키 <= P.키 * 0.85, '  <b>키가 줄었다</b> — ' + P.키 + 'px → ' + S.키 + 'px (' +
+    /* 판 X1063 — 오늘이 이미 짧아져(목표 · 상품전략 칸 숨김 · 단계 메뉴 줄 뺌) 비율(5%) 대신 <b>접은 만큼</b>(60px 이상) 줄었나를 잽니다 — 「눌러도 그대로」(판 X597 의 그 병)는 여전히 웁니다 */
+    is(S.키 > 0 && S.키 <= P.키 - 60, '  <b>키가 줄었다</b> — ' + P.키 + 'px → ' + S.키 + 'px (' +
       (P.키 ? Math.round((1 - S.키 / P.키) * 100) : 0) + '% 줄었음)');
     is(S.잼 && P.잼 && S.잼.단추 < P.잼.단추, '  누를 것도 줄었다 — ' + P.잼.단추 + '개 → ' + S.잼.단추 + '개');
 
@@ -227,7 +240,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
     head('[3] ★★ <b>남길 것은 남나</b>');
     is(R.남은것짧게.지금할것, '  🎯 지금 할 것(미션 · 지금 이분)이 남았다');
     is(R.남은것짧게.챙기는중, '  🛰 챙기는 중이 남았다 — 사장님이 바로 앞 판에서 고치라 하신 칸');
-    is(R.남은것짧게.아래띠, '  아래 띠(상품전략·화법·공부 · 자비스)가 남았다');
+    is(R.남은것짧게.아래띠 === R.남은것처음.아래띠, '  아래 띠(자비스 말풍선)는 짧게가 안 건드림 — 처음 ' + R.남은것처음.아래띠 + ' · 짧게 ' + R.남은것짧게.아래띠 + ' (판 X1063 — 풍선은 미션 말을 안 해 할 말이 없으면 안 뜸)');
 
     head('[4] ★★ <b>다시 누르면 그대로 돌아오나</b> (6번)');
     is(R.짧게되돌림.키 === P.키, '  키가 <b>정확히</b> 돌아온다 — ' + R.짧게되돌림.키 + 'px (처음 ' + P.키 + 'px)');
@@ -236,7 +249,7 @@ const IX = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
   }
 
   head('[5] ★★ <b>「🔎 글씨 크게」가 정말 크게 하나</b>');
-  is(R.큰단추있나, '  「🔎 글씨 크게」 단추가 맨 위에 선다');
+  is(R.큰단추있나, '  「🔎 글씨 크게」 가 맨 위 「👁 보기」 시트에 선다 (판 X1004)');
   if (!B || !B.잼 || !P || !P.잼) { is(false, '  못 잼'); }
   else {
     is(B.몸, '  누르면 몸에 이름이 붙는다 (body.hv2-big)');

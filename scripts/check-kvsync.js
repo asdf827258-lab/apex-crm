@@ -36,12 +36,18 @@ const KV = fs.readFileSync(path.join(ROOT, 'app/apex-kv-sync.js'), 'utf8');
 /* ⬆ 2026-11-15 (판 X457) · 안올림선 43 → <b>44</b>. 늘린 것은 <b>apex_vault_v1</b>(🔐 금고) 하나입니다.
      금고 안은 주민번호라, 사장님 규칙 「주민번호는 <b>서버 호출 0번</b>」(CLAUDE.md 3번) 그대로
      <b>일부러</b> 막았습니다. 명단이 낡아서가 아닙니다 — 까닭 없이 올리지 마십시오 (8번). */
-const 올림선 = 127, 안올림선 = 44;
+/* ⬆ 2026-12-25 (판 X1191) · 안올림선 44 → <b>45</b>. 늘린 것은 <b>apex_cls_hand_v1</b>(📱 그 폰에서 팩스 앱으로 넘긴 청구) 하나입니다.
+     다른 기기에 「✅ 보냈어요」 단추가 서면 헷갈려 그 폰에만 둡니다. 이름 · 주민번호 · 서류 그림은 안 담습니다. */
+const 올림선 = 127, 안올림선 = 45;
 let bad = 0;
 const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) bad++; };
 
 console.log('[1] 메뉴 다섯 자리');
-is(/\{id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈'\}/.test(SRC), 'TABS 「하루 시작」 에 myperf (ak 홈 — 홈과 같은 문)');
+/* 판 X883 — 하루 시작을 묶으며 내 업적 입력은 「🗂 하루 도구」 판으로 들어갔습니다(목록에서만 숨김 · hide:true). 지키려던 것은
+   「누구나(문 = 홈) 메뉴에서 갈 길이 있나」 — 숨겼다면 그 판(HUB_MAP.day_hub)에 서 있어야 합니다 (CLAUDE.md 8번). */
+is(/\{id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈'\}/.test(SRC) ||
+   (/\{id:'myperf',icon:'✍️',title:'내 업적 입력',cnt:'',ak:'홈',hide:true\}/.test(SRC) && /\n day_hub:\{band:1[\s\S]{0,1200}\{id:'myperf',/.test(SRC)),
+   'TABS 「하루 시작」 에 myperf (ak 홈 — 홈과 같은 문 · 숨겼으면 🗂 하루 도구 판에)');
 is(/\n myperf:\{tag:'MY',title:'내 업적 입력',desc:'[^']{1,80}'\}/.test(SRC), 'TAB_META.myperf');
 is(/airep:'today', myperf:'today'/.test(SRC), "NAV_WHEN.myperf = 'today'");
 is(/var T_SKIN=\{myperf:1,/.test(SRC), 'T_SKIN.myperf');

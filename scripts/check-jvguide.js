@@ -50,7 +50,9 @@ const srv = http.createServer((q, s) => {
 const QA = [
   ['고객 등록은 어디서 해?',                 ['clients']],
   ['청구 서류 어떻게 받아?',                 ['claims']],
-  ['보장분석 어떻게 해?',                     ['bojang']],
+  /* 판 X887 — 메뉴에서 「보장분석」 이라는 이름은 이제 「🛡 보장분석」 묶음 판(an_hub)입니다. 그 판으로 가도 맞는 답이라
+     <b>둘 중 하나</b>([…] 안)만 받습니다 — 다른 화면은 안 받습니다 */
+  ['보장분석 어떻게 해?',                     [['bojang', 'an_hub']]],
   ['증권 PDF 를 받았어',                      ['bojang']],
   ['고객이 보험을 정리하고 싶대',             ['frmake', 'contracts']],
   ['아침에 뭐부터 해?',                       ['home']],
@@ -155,14 +157,17 @@ const SEED = () => {
              txt: [r.answer || ''].concat((r.steps || []).map(s => s.do || ''), r.next || [], r.real || '', r.tip || '').join(' ') };
   }), QA);
   R.forEach(x => {
-    const ok = x.want.every(id => x.head.indexOf(id) >= 0 || (x.want.length > 1 && x.all.indexOf(id) >= 0));
+    const has = (L, id) => Array.isArray(id) ? id.some(k => L.indexOf(k) >= 0) : L.indexOf(id) >= 0;
+    const ok = x.want.every(id => has(x.head, id) || (x.want.length > 1 && has(x.all, id)));
     is(ok, '「' + x.q + '」 → ' + (x.head.join(' · ') || '(걸음 없음)') + ' [' + x.how + ']' +
-       (ok ? '' : ' ← 들어야 할 것 ' + x.want.join(', ')));
+       (ok ? '' : ' ← 들어야 할 것 ' + x.want.map(id => Array.isArray(id) ? id.join(' 또는 ') : id).join(', ')));
   });
   const ST = await f.evaluate(() => { const r = offline('보장분석 하고 제안서까지 만들고 싶어');
     return { how: r.how, ids: (r.steps || []).map(s => s.id) }; });
-  is(ST.how === 'stitch' && ST.ids.indexOf('bojang') >= 0 && ST.ids.indexOf('ai_prop') >= 0 &&
-     ST.ids.indexOf('bojang') < ST.ids.indexOf('ai_prop'),
+  /* 판 X887 — 보장분석 자리는 옛 AI 보장분석(bojang) 또는 「🛡 보장분석」 묶음 판(an_hub) 둘 중 하나 */
+  const ST0 = ['bojang', 'an_hub'].map(k => ST.ids.indexOf(k)).filter(i => i >= 0)[0];
+  is(ST.how === 'stitch' && ST0 >= 0 && ST.ids.indexOf('ai_prop') >= 0 &&
+     ST0 < ST.ids.indexOf('ai_prop'),
      '두 가지를 한 번에 물으면 <b>이어 붙인다</b> — 보장분석 → 제안서 (' + ST.how + ' · ' + ST.ids.join(' ') + ')');
 
   sec('[3] 🙅 모르는 것은 <b>모른다</b>고 한다 (1번)');
@@ -240,7 +245,11 @@ const SEED = () => {
   await f.evaluate(() => { const a = [].slice.call(document.querySelectorAll('#jLog .st-b a[data-id]')).pop(); a.click(); });
   await p.waitForTimeout(600);
   const now = await p.evaluate(() => currentTab());
-  is(now === 'ref_kcd', '눌렀더니 앱이 <b>그 화면</b>으로 갔다 — ' + now);
+  /* 판 X854 — 질병코드는 🔎 찾아보기의 한 탭이 되었습니다(TAB_MOVED 'ref_find:kcd'). 옮겨 간 곳은 앱의 tabMovedTo 한 곳에 묻고,
+     <b>그 탭이 열려 있나</b>까지 봅니다 — 찾아보기에만 닿고 보험사 탭이 열려 있으면 「그 화면」 이 아닙니다 */
+  const land = await p.evaluate(() => ({ to: (typeof tabMovedTo === 'function') ? tabMovedTo('ref_kcd') : 'ref_kcd',
+    k: (document.getElementById('fdPane') || { getAttribute: () => '' }).getAttribute('data-k') }));
+  is(now === land.to && (land.to === 'ref_kcd' || land.k === 'kcd'), '눌렀더니 앱이 <b>그 화면</b>으로 갔다 — ' + now + (land.k ? ' · ' + land.k + ' 탭' : ''));
 
   sec('[7] 🤖 AI 에게도 <b>앱 안내(근거)</b>를 쥐여 보낸다 — 이번 물음에만');
   await p.evaluate(() => go('apexmap'));
