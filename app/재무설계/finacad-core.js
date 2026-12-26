@@ -1696,3 +1696,85 @@
     G.forEach(function(g,i){var col=i%3,row=Math.floor(i/3),x=40+col*356,y=116+row*96;
       s+='<g data-r="'+g[4]+'">'+R(x,y,340,84,g[3],{rx:16,st:g[2],sw:3})+T(x+18,y+34,g[0],{s:18,w:900,c:C.ink})+T(x+18,y+62,g[1],{s:14,w:700,c:C.sub})+'</g>';});
     put('usEtfMap',sv(1136,420,s));})();
+
+  /* ══ 연금, 니가 가진 매력이 뭔데? — 2시간 교육 (판 X1218 · 사장님 말씀 2026-12-25 「1월달에 내가 연금 니가 가진 매력이 뭔데? 로 정말 재미있게 조크를 넣어서 쉽되, 몰입이 되는 변액과 연금에 대한 이해 … 결론은 연금 = 보험 노후를 지키는건 연금이 아닌 보험이다, 분배 에 대해서도」)
+     새 숫자는 없습니다 — KU · NP · RT · PX · BASE 표를 읽어 계산만 합니다 (5번). 모양만 보이는 그림은 그림 안에 「모양은 설명용」 (1번).
+     덱의 글 속 숫자는 [data-pa] 가 paTok 으로 읽습니다 — 덱에 손으로 옮겨 적지 않습니다. 지키는 자: scripts/check-pawhy.js ══ */
+  function paCum(arr,f){return arr.reduce(function(a,v){return a*(1+f(v)/100);},1);}
+  var PA=(function(){var i0=RT.yr.indexOf(2016),cpi=RT.cpi.slice(i0),dep=RT.dep.slice(i0),y0=RT.yr[i0]-1,y1=RT.yr[RT.yr.length-1];
+    var c=paCum(cpi,function(v){return v;}),d=paCum(dep,function(v){return v*(1-RT.tax/100);});
+    return {y0:y0,y1:y1,n:y1-y0,cpi:c,dep:d,buy:10000/c};})();
+  function paTok(k){var n=NP.need,m=RT.med,t=RT.tfrAdd.filter(function(x){return x.y===2025;})[0];return ({
+    life:KU.life.kr+'세',lifeUs:KU.life.us+'세',
+    need2:'월 '+n.two.ok+'만원',need1:'월 '+n.one.ok+'만원',needSrc:n.src,
+    medAll:m.pAll+'만원',medOld:m.pOld+'만원',medX:'약 '+(m.pOld/m.pAll).toFixed(1)+'배',
+    rr:NP.rr[NP.rr.length-1].v+'%',rr0:NP.rr[0].v+'%',pr:NP.pr.to+'%',pr0:NP.pr.from+'%',tfr:t?t.v.toFixed(2)+'명':null,
+    cpiY:PA.y0+' → '+PA.y1,cpiCum:'약 '+((PA.cpi-1)*100).toFixed(1)+'%',depCum:'약 '+((PA.dep-1)*100).toFixed(1)+'%',buy:(Math.round(PA.buy/10)*10).toLocaleString()+'원어치',
+    gapFund:PX.gap.fund+'%',gapInv:PX.gap.inv+'%',kuReal:KU.real.kr+'%',
+    hi:BASE.hi.v+'%',intTax:BASE.intTax.v+'%',sep:BASE.sep.v+'%',penTax:BASE.penTax.v+'%',credit:BASE.credit.v+'%',brk:BASE.brk.v+'%',
+    evPub:BASE.evPub.v+'%',evBiz:BASE.evBiz.v+'%'})[k];}
+  if(typeof window!=='undefined'){window.paTok=paTok;window.PA=PA;}
+
+  /* 노후 소개팅 — 참가자 넷 (첫마디 → 스페이스로 「그런데…」) */
+  (function(){var P=[['bank','예금 씨','「저는 절대 안 잃어요」','그런데 — 물가 앞에선 조금씩 녹아요',C.gray,C.bg],
+      ['chart','주식 씨','「저랑 있으면 심심할 틈이 없어요」','그런데 — 밤에 잠을 못 자요',C.warn,C.warnL],
+      ['house','부동산 씨','「저 집 있어요, 든든하죠?」','그런데 — 생활비는 안 줘요 · 건보료는 같이 내요',C.neg,C.negL],
+      ['hourglass','연금 씨','「저는… 매달 와요」','그런데 — 다들 지루하대요',C.blue,C.blueL]],s='';
+    P.forEach(function(p,i){var x=24+i*276;s+=R(x,20,260,340,p[5],{rx:24,st:p[4],sw:3})+ICO(p[0],x+130,92,92)+T(x+130,182,p[1],{s:30,w:900,c:C.ink,a:'middle'})+
+      T(x+130,222,p[2],{s:16,w:800,c:C.ink2,a:'middle'})+'<g data-r="'+(i+1)+'">'+R(x+16,252,228,86,'#fff',{rx:16})+T(x+130,288,p[3].split(' — ')[0]+' —',{s:15,w:900,c:C.sub,a:'middle'})+
+      T(x+130,316,p[3].split(' — ')[1],{s:p[3].length>22?13:15,w:900,c:i===3?C.blueT:C.negT,a:'middle'})+'</g>';});
+    s+=T(568,394,'구조 그림 · 오늘의 참가자는 모두 가상 인물이에요',{s:13,w:700,c:C.mute,a:'middle'});
+    put('paCast',sv(1136,404,s));})();
+
+  /* 모은 돈을 꺼내 쓰면 바닥이 오지만 · 평생 연금은 끝까지 — 모양은 설명용 */
+  (function(){var s='',x0=110,x1=1080,y0=300,top=70,A=function(a){return x0+(a-65)*(x1-x0)/35;},life=KU.life.kr;
+    s+='<line x1="'+x0+'" x2="'+x1+'" y1="'+y0+'" y2="'+y0+'" stroke="'+C.gray2+'" stroke-width="3"/>';
+    [65,70,75,80,85,90,95,100].forEach(function(a){s+=T(A(a),y0+30,a+'세',{s:15,w:800,c:C.sub,a:'middle'});});
+    s+='<path d="M'+A(65)+','+top+' C'+A(72)+','+(top+20)+' '+A(80)+','+(y0-60)+' '+A(84)+','+y0+'" fill="none" stroke="'+C.neg+'" stroke-width="6"/>'+
+      T(A(70),top-14,'모아 둔 돈을 꺼내 쓰면',{s:18,w:900,c:C.negT})+'<circle cx="'+A(84)+'" cy="'+y0+'" r="11" fill="'+C.neg+'"/>'+T(A(84)+20,y0-14,'통장이 먼저 끝나요',{s:17,w:900,c:C.negT});
+    s+='<g data-r="1"><path d="M'+A(65)+','+(y0-110)+' L'+A(100)+','+(y0-110)+'" fill="none" stroke="'+C.blue+'" stroke-width="7"/>'+
+      T(A(98),y0-126,'평생 연금 — 살아 있는 동안 매달',{s:18,w:900,c:C.blueT,a:'end'})+'</g>';
+    s+='<g data-r="2"><line x1="'+A(life)+'" x2="'+A(life)+'" y1="'+(top-10)+'" y2="'+y0+'" stroke="'+C.ink2+'" stroke-width="2.5" stroke-dasharray="7 7"/>'+
+      R(A(life)+10,top+30,250,56,C.bg,{rx:12})+T(A(life)+24,top+54,'기대수명 '+life+'세는 「평균」',{s:16,w:900,c:C.ink2})+T(A(life)+24,top+76,'절반은 그보다 더 오래 살아요',{s:14,w:800,c:C.sub})+'</g>';
+    s+=T(1100,36,'모양은 설명용 · 기대수명은 국가데이터처 「2025년 생명표」',{s:13,w:700,c:C.mute,a:'end'});
+    put('paLong',sv(1136,350,s));})();
+
+  /* 10년 동안 — 물가 vs 세금 뗀 예금 (RT 표로 계산) */
+  (function(){var s='',base=320,c=PA.cpi,d=PA.dep,L=[[PA.y0+'년 1만원',1,C.gray,C.sub],['물가만큼 늘려면',c,C.neg,C.negT],['예금에 둔 1만원 (세금 뗀 뒤)',d,C.blue,C.blueT]];
+    s+=T(40,40,PA.y0+'년 1만원이 '+PA.y1+'년에는 — '+PA.n+'년 동안',{s:20,w:800,c:C.ink2})+T(1096,40,'정기예금 금리 · 소비자물가 해마다 · 이자 원천징수 '+RT.tax+'% 뗌 · 단순 계산',{s:13,w:700,c:C.mute,a:'end'});
+    L.forEach(function(l,i){var x=110+i*330,h=(l[1]-0.95)*560+50;s+='<g data-r="'+i+'">'+R(x,base-h,200,h,l[2],{rx:16,op:i?1:.7})+
+      T(x+100,base-h-18,Math.round(l[1]*10000).toLocaleString()+'원',{s:30,w:900,c:l[3],a:'middle'})+T(x+100,base+34,l[0],{s:17,w:800,c:C.ink2,a:'middle'})+'</g>';});
+    s+='<g data-r="3">'+R(110,base+56,860,48,c>d?C.negL:C.posL,{rx:12})+T(540,base+88,c>d?'통장 숫자는 늘었는데 — 살 수 있는 물건은 오히려 줄었어요':'세금 뗀 예금이 물가를 겨우 따라갔어요',{s:18,w:900,c:c>d?C.negT:C.posT,a:'middle'})+'</g>';
+    put('paInfl',sv(1136,440,s));})();
+
+  /* 종합과세 · 분리과세 · 비과세 — 계산대 세 줄 (구조 그림) */
+  (function(){var L=[['종합과세','다 합쳐서 한 바구니에','근로 · 사업 · 임대 · 국민연금 + 기준을 넘은 연금 · 이자 — 많을수록 위 칸 세율 '+BASE.brk.v+'%',C.neg,C.negL,'계단을 올라가요'],
+      ['분리과세','따로 떼어 정한 세율로 끝','이자 · 배당 '+BASE.intTax.v+'% 원천징수 · 사적연금은 기준을 넘으면 '+BASE.sep.v+'% 를 고를 수 있어요',C.warn,C.warnL,'그 자리에서 끝나요'],
+      ['비과세','아예 계산대에 안 가요','요건을 지킨 연금보험의 보험차익 — 세금 0 · 다른 소득과 안 합쳐짐 · 건보료 소득에도 안 잡혀요 (요건 충족 시)',C.pos,C.posL,'바구니 밖이에요']],s='';
+    s+=T(30,36,'같은 100만원이라도 — 어느 줄에 서느냐가 세금을 정해요',{s:20,w:800,c:C.ink2})+T(1106,36,'구조 그림 · 기준 금액은 그해 국세청 · 공단 값으로',{s:13,w:700,c:C.mute,a:'end'});
+    L.forEach(function(l,i){var y=60+i*112;s+='<g data-r="'+(i+1)+'">'+R(30,y,1076,98,l[4],{rx:18,st:l[3],sw:3})+T(60,y+44,l[0],{s:30,w:900,c:l[3]})+T(60,y+76,l[1],{s:16,w:900,c:C.ink2})+
+      T(300,y+44,l[5],{s:21,w:900,c:C.ink})+T(300,y+76,l[2],{s:15,w:700,c:C.sub})+'</g>';});
+    put('paLanes',sv(1136,400,s));})();
+
+  /* 노후의 집 — 바닥은 보장, 층은 연금, 지붕은 평생 (구조 그림) */
+  (function(){var s='',x=230,w=680;
+    s+='<g data-r="5"><path d="M'+(x-30)+',112 L'+(x+w/2)+',26 L'+(x+w+30)+',112 Z" fill="'+C.blueT+'"/>'+T(x+w/2,92,'지붕 · 평생 — 종신형으로 받는 몫',{s:19,w:900,c:'#fff',a:'middle'})+'</g>';
+    var F=[['3층 · 개인연금','연금저축 · IRP (넣을 때 세액공제) + 비과세 변액연금 (키우는 몫 · 요건 충족 시)',C.blue,C.blueL,4],
+      ['2층 · 퇴직연금','퇴직금은 한 번에 찾지 말고 연금으로',C.pos,C.posL,3],
+      ['1층 · 국민연금','물가만큼 오르고 평생 — 바닥이에요',C.warn,C.warnL,2]];
+    F.forEach(function(f,i){var y=120+i*68;s+='<g data-r="'+f[4]+'">'+R(x,y,w,60,f[3],{rx:10,st:f[2],sw:3})+T(x+20,y+38,f[0],{s:20,w:900,c:C.ink})+T(x+w-20,y+38,f[1],{s:14,w:800,c:C.sub,a:'end'})+'</g>';});
+    s+='<g data-r="1">'+R(x-50,326,w+100,62,C.negL,{rx:12,st:C.neg,sw:3})+T(x+w/2,354,'바닥 · 보장 (실손 · 건강 · 간병) — 이게 없으면 연금이 병원비로 새요',{s:18,w:900,c:C.negT,a:'middle'})+
+      T(x+w/2,378,'노후를 받치는 건 연금보다 먼저 보험이에요',{s:14,w:800,c:C.negT,a:'middle'})+'</g>';
+    s+=T(1106,24,'구조 그림 · 층의 크기는 사람마다 달라요',{s:13,w:700,c:C.mute,a:'end'});
+    put('paHouse',sv(1136,400,s));})();
+
+  /* 반전 — 연금 씨의 본명 (구조 그림) */
+  (function(){var s='';
+    s+=R(60,60,330,250,C.blueL,{rx:26,st:C.blue,sw:4})+ICO('hourglass',225,140,96)+T(225,228,'연금 씨',{s:34,w:900,c:C.blueT,a:'middle'})+T(225,266,'「저는 매달 와요」',{s:17,w:800,c:C.sub,a:'middle'});
+    s+='<g data-r="1"><path d="M410,185 L506,185" stroke="'+C.ink2+'" stroke-width="6"/><path d="M500,170 L526,185 L500,200 Z" fill="'+C.ink2+'"/>'+
+      T(465,160,'가면을 벗으면',{s:16,w:900,c:C.ink2,a:'middle'})+'</g>';
+    s+='<g data-r="2">'+R(540,40,540,290,C.posL,{rx:26,st:C.pos,sw:4})+ICO('shield',640,130,96)+T(700,120,'본명 · 보험',{s:38,w:900,c:C.posT})+T(700,156,'「오래 사는 위험」 을 대신 짊어지는 보험',{s:17,w:800,c:C.ink2})+
+      T(580,218,'· 평생 연금 = 오래 살수록 받는 생존 보험',{s:17,w:800,c:C.ink2})+T(580,250,'· 비과세 그릇 = 보험이라서 갖는 자리 (요건 충족 시)',{s:17,w:800,c:C.ink2})+
+      T(580,282,'· 먼저 떠나도 · 아파도 — 보험이 함께 지켜요',{s:17,w:800,c:C.ink2})+'</g>';
+    s+='<g data-r="3">'+R(60,340,1020,50,C.ink,{rx:14})+T(570,373,'노후를 지키는 건 「연금」 이라는 이름이 아니라 — 「보험」 이라는 그릇이에요',{s:19,w:900,c:'#fff',a:'middle'})+'</g>';
+    put('paMask',sv(1136,400,s));})();
