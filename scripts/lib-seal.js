@@ -124,6 +124,19 @@ function dress(pw) {
     return false;
   }
 
+  /* ★ <b>막을 때는 끊지 않고 빈 응답을 돌려줍니다.</b> 바깥으로는 한 바이트도 안 나가지만,
+     끊으면 <b>앱이 다시 부릅니다</b> — 그 되부르기가 check-cusrrn 의 「주민번호를 담고 지우는 동안
+     바깥으로 나간 요청이 없다」 창 안으로 들어와, 멀정한 자가 새는 것처럼 보였습니다 (8번).
+     ⚠ 빈 목록([])은 「0건」 이지 「모름」 이 아닙니다 (1번) — 그게 중한 자는 제 손으로
+     견본 서버를 세우고, 그쪽이 앞서므로 이 빈 응답은 그 자에겐 닿지 않습니다. */
+  function deny(r) {
+    try {
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' });
+    } catch (e) {
+      try { return r.abort('blockedbyclient'); } catch (e2) { try { return r.abort(); } catch (e3) {} }
+    }
+  }
+
   function arm(obj) {
     if (SKIP) return Promise.resolve(obj);
     if (!obj || typeof obj.route !== 'function' || obj.__sealArmed === 'x') return Promise.resolve(obj);
@@ -143,12 +156,12 @@ function dress(pw) {
         if (others > 0) {
           try {
             var c0 = r.continue.bind(r);
-            r.continue = function () { try { return r.abort('blockedbyclient'); } catch (e) { return c0.apply(null, arguments); } };
+            r.continue = function () { try { return deny(r); } catch (e) { return c0.apply(null, arguments); } };
             void c0;
           } catch (e) {}
           try { return r.fallback(); } catch (e) {}
         }
-        try { return r.abort('blockedbyclient'); } catch (e) { try { return r.abort(); } catch (e2) {} }
+        return deny(r);
       });
     }
     if (!obj.__sealWrapped) {

@@ -97,10 +97,10 @@ const { chromium } = require('playwright');
   const BASE = 'http://127.0.0.1:' + srv.address().port;
   const br = await chromium.launch();
   const out = { out: false, route: false, home: false, stub: false };
-  try { const p = await br.newPage(); const r = await p.goto('https://example.com', { timeout: 15000 }); out.out = !!(r && r.status()); } catch (e) {}
+  try { const p = await br.newPage(); const r = await p.goto('https://example.com', { timeout: 15000 }); out.out = !!(r && r.status()) && /Example Domain/i.test(await p.content()); } catch (e) {}
   try {
     const c = await br.newContext(); await c.route('**://**', r => r.continue());
-    const p = await c.newPage(); const r = await p.goto('https://example.com', { timeout: 15000 }); out.route = !!(r && r.status());
+    const p = await c.newPage(); const r = await p.goto('https://example.com', { timeout: 15000 }); out.route = !!(r && r.status()) && /Example Domain/i.test(await p.content());
   } catch (e) {}
   try {
     const c = await br.newContext();
