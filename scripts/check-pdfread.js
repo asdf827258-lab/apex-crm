@@ -16,6 +16,9 @@
 
    여기서 그 넷을 다 지킨다. 특히 1번은 <b>실제로 PDF 를 뽑아 다시 읽는
    왕복 시험</b>으로 본다 — 눈으로 짐작하지 않는다.                   */
+/* 바깥봄OK: cdn.jsdelivr.net cdnjs.cloudflare.com — pdf.js 읽기 프로그램이 있어야 
+   「뽑아 낸 PDF 를 다시 읽는」 왜복 시험을 합니다 (CLAUDE.md 4-1번). 그 둘만 열리고
+   사장님 서버(*.supabase.co)는 여전히 막힙니다 — 안 막을 때는 20번 불렀습니다 (판 X1210). */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 
