@@ -31,7 +31,15 @@ const is = (ok, m) => { console.log((ok ? '  ✓ ' : '  ✗ ') + m); if (!ok) ba
 const head = (t) => console.log('\n' + t);
 const 읽기 = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return ''; } };
 
-const SCAN = 읽기('scripts/scan.js');
+const SCAN0 = 읽기('scripts/scan.js');
+/* ★ scan.js 가 <code>require</code> 로 불러 쓰는 자까지 함께 읽습니다 (판 X1219).
+   여태는 「<code>createClient:</code> 가 scan.js <b>안에</b> 있나」 를 못 박아 두었는데,
+   가짜 client 를 <code>lib-rowbytes.js</code> 로 옮기자 <b>멀정한 자가 웬습니다</b>.
+   자가 지키려던 것은 「<b>진짜 서버를 안 부른다</b>」 이지 「그 글자가 어느 파일에 있나」 가
+   아닙니다 (CLAUDE.md 8번). 그래서 <b>부르는 자를 따라가 같이 봅니다</b> —
+   가짜 client 를 통째로 없애면 여전히 웁니다. */
+const SCAN = SCAN0 + (SCAN0.match(/require\(['"]\.\/([a-zA-Z0-9_.-]+\.js)['"]\)/g) || [])
+  .map((m) => 읽기('scripts/' + m.replace(/.*\.\//, '').replace(/['"]\)/, ''))).join('\n');
 const CLAUDE = 읽기('CLAUDE.md');
 const DOC = 읽기('docs/구독_5000명_시뮬레이션.md');
 const TSV = 읽기('scripts/checks.tsv');

@@ -1,0 +1,189 @@
+# 표 한 줄이 몇 바이트인가 — 사장님 진짜 표에서 잰 값입니다 (판 X1219 · 2026-12-26)
+#
+# 왜 있나 — scan.js 가 제 입으로 「아직 못 재는 것: 바이트」 라고 적어 두었습니다.
+#   「표를 몇 번 읽나」 는 재는데 「몇 바이트 받나」 를 못 재, 구독 요금을 셈할 수 없었습니다.
+#   가짜 client 가 빈 배열을 돌려주기 때문입니다. 그래서 값을 밖에서 재어 여기 둡니다.
+#
+# 어떻게 쟀나 — Supabase 에 이 두 가지를 물었습니다 (읽기만 합니다):
+#   · pg_stats.avg_width       칸마다 실제 평균 너비
+#   · pg_column_size(칸)       통계가 없는 표는 칸을 직접 재었습니다
+#   ⚠ 압축 전 바이트입니다. 오가는 길에서는 gzip 으로 줄어듭니다 — 특히 JSON 의 칸 이름.
+#   ⚠ 잰 날의 사장님 자료입니다. 자료가 늘면 값도 달라집니다 — 다시 재려면 머리글의 질의를 쓰십시오.
+#
+# 칸이 셋입니다:  표<탭>칸<탭>바이트
+# 「*」 는 그 표의 한 줄 전부입니다.
+#
+saved_reports	id	16
+saved_reports	advisor_id	16
+saved_reports	client_id	16
+saved_reports	kind	11
+saved_reports	title	23
+saved_reports	created_at	8
+saved_reports	content	1099
+saved_reports	content@ai_report	1867
+saved_reports	content@client_meta	304
+saved_reports	content@daily_digest	1611
+saved_reports	content@ba_state	9507
+saved_reports	content@bojang	18435
+saved_reports	*	1189
+dbs	id	16
+dbs	assigned_to	16
+dbs	created_by	16
+dbs	updated_by	16
+dbs	client_id	16
+dbs	customer_name	10
+dbs	phone	12
+dbs	region	11
+dbs	region_code	11
+dbs	sigungu	11
+dbs	sido	8
+dbs	dong	9
+dbs	addr	42
+dbs	memo	24
+dbs	source	13
+dbs	stage	6
+dbs	followup	6
+dbs	closed_reason	7
+dbs	assigned_date	4
+dbs	contracted_at	8
+dbs	policy_sent_at	8
+dbs	next_appt	8
+dbs	next_appt_place	37
+dbs	next_appt_lat	8
+dbs	next_appt_lng	8
+dbs	lat	8
+dbs	lng	8
+dbs	expect_premium	4
+dbs	contract_premium	4
+dbs	target_premium	4
+dbs	touch_count	4
+dbs	intro_count	4
+dbs	policy_no	12
+dbs	referrer	12
+dbs	report_name	16
+dbs	created_at	8
+dbs	updated_at	8
+dbs	*	423
+clients	id	16
+clients	advisor_id	16
+clients	name_masked	8
+clients	phone	13
+clients	birth_year	4
+clients	gender	2
+clients	consent_status	4
+clients	household_notes	193
+clients	monthly_income	8
+clients	monthly_fixed_expense	8
+clients	affordability_limit	8
+clients	retirement_age	4
+clients	next_appt	8
+clients	created_at	8
+clients	updated_at	8
+clients	*	308
+calls	id	16
+calls	db_id	16
+calls	created_by	16
+calls	updated_by	16
+calls	call_at	8
+calls	appointment_at	8
+calls	created_at	8
+calls	updated_at	8
+calls	result	7
+calls	stage	3
+calls	memo	26
+calls	appt_place	37
+calls	appt_lat	8
+calls	appt_lng	8
+calls	recording_url	151
+calls	*	347
+os_notices	id	16
+os_notices	text	24
+os_notices	active	1
+os_notices	created_at	8
+os_notices	author	10
+os_notices	must_ack	1
+os_notices	img_len	4
+os_notices	img	1173356
+os_notices	*	1173455
+attendance	member_id	16
+attendance	att_date	4
+attendance	first_seen	8
+attendance	*	28
+daily_checks	member_id	16
+daily_checks	check_date	4
+daily_checks	scope	4
+daily_checks	items	229
+daily_checks	updated_at	8
+daily_checks	*	261
+profiles	id	16
+profiles	name	10
+profiles	role	7
+profiles	plan	4
+profiles	active	1
+profiles	workspace	4
+profiles	team_id	16
+profiles	status	8
+profiles	created_at	8
+profiles	*	82
+org_members	id	29
+org_members	member_id	16
+org_members	name	10
+org_members	rank	9
+org_members	team	17
+org_members	parent	8
+org_members	*	132
+night_briefs	id	16
+night_briefs	member_id	16
+night_briefs	kind	9
+night_briefs	title	55
+night_briefs	body	419
+night_briefs	meta	48
+night_briefs	ref_id	32
+night_briefs	ref_date	4
+night_briefs	*	607
+health_checks	member_id	16
+health_checks	detail	1330
+health_checks	*	1370
+app_config	key	10
+app_config	value	74
+app_config	*	92
+suggestions	*	287
+legal_consents	*	102
+teams	*	71
+team_members	*	64
+coach_logs	*	200
+bohum_scores	*	125
+#
+# ⚠ 아래 셋은 「지금 전부 비어 있는 칸」 이라 0 입니다 — 자료가 들어오면 늘어납니다 (모름이 아니라 0 입니다 · 1번)
+os_notices	targets	0
+profiles	plan_until	0
+teams	leader_id	0
+dbs	concept	0
+dbs	family_intro	0
+clients	occupation	0
+#
+teams	id	16
+teams	name	12
+team_members	team_id	16
+team_members	member_id	16
+legal_consents	kind	8
+legal_consents	version	4
+legal_consents	agreed	1
+legal_consents	agreed_at	8
+audit_logs	id	16
+audit_logs	actor_id	16
+audit_logs	entity	8
+audit_logs	entity_id	16
+audit_logs	action	6
+audit_logs	meta	23
+audit_logs	created_at	8
+audit_logs	*	93
+tool_access	group_key	15
+tool_access	min_tier	6
+tool_access	roles	87
+tool_access	updated_at	8
+tool_access	*	116
+#
+# ⚠ 아래 표는 사장님 서버에 아직 한 줄도 없어 <b>잴 것이 없습니다</b> — 적지 않습니다 (지어내지 않습니다 · 1번).
+#    자료가 들어오면 머리글의 질의로 다시 재어 여기에 보태십시오.
+#    coach_notes · stage_says · recruits · my_plans · os_notice_acks

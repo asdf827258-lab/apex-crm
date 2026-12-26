@@ -143,24 +143,11 @@ async function 브라우저() {
   const br = await chromium.launch({ args: ['--no-sandbox'] });
 
   /* 가짜 supabase — 「몇 번 부르려 했나」 만 셉니다 (사장님 서버는 안 부릅니다) */
-  const STUB = () => {
-    window.__SB = { from: {}, rpc: {} };
-    const chain = () => { const o = {};
-      ['select','eq','neq','in','is','gt','gte','lt','lte','order','limit','range','single','maybeSingle',
-       'or','not','filter','match','ilike','contains','overlaps','csv','insert','update','upsert','delete',
-       'returns','abortSignal','throwOnError'].forEach(k => o[k] = function () { return o; });
-      o.then = (res) => Promise.resolve({ data: [], error: null }).then(res);
-      o.catch = () => o; return o; };
-    window.supabase = { createClient: () => ({
-      from: (t) => { window.__SB.from[t] = (window.__SB.from[t] || 0) + 1; return chain(); },
-      rpc: (n) => { window.__SB.rpc[n] = (window.__SB.rpc[n] || 0) + 1; return chain(); },
-      auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: 'u1', email: 'a@b.c' } } }, error: null }),
-              getUser: () => Promise.resolve({ data: { user: { id: 'u1', email: 'a@b.c' } }, error: null }),
-              onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-              signOut: () => Promise.resolve({}) },
-      channel: () => ({ on() { return this; }, subscribe() { return this; } }), removeChannel() {} }) };
-    window.fetch = () => Promise.reject(new Error('끊음'));
-  };
+  /* ★ 셀는 자도 가짜 서버도 <b>scripts/lib-rowbytes.js 한 곩</b>에 있습니다 (5번 · 판 X1219).
+     check-bytes 가 같은 것을 부릅니다 — 둘이 제각 세면 어느 날 답이 달라집니다. */
+  const RB = require('./lib-rowbytes.js');
+  const STUB = RB.STUB;
+
   const 열기 = async (init) => {
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(STUB);
@@ -180,10 +167,17 @@ async function 브라우저() {
     const A = await pg.evaluate(`(()=>{const o=JSON.parse(JSON.stringify(window.__SB));
       const vv=${보임}; const b=Array.from(document.querySelectorAll('button,a[href],[onclick]')).filter(vv);
       const p=document.getElementById('dynPane')||document.body;
-      return {from:o.from, 누를것:b.length, 키:Math.round(p.scrollHeight)};})()`);
+      return {from:o.from, q:(o.q||[]), 누를것:b.length, 키:Math.round(p.scrollHeight)};})()`);
     const f = Object.values(A.from); 칸('열때표', f.reduce((a, b) => a + b, 0)); 칸('표종류', f.length);
+    /* ★ <b>한 번 열 때 몇 바이트를 받나</b> (판 X1219) — 고른 칸 × <b>진짜 너비</b>.
+       너비는 docs/표한줄바이트.tsv 에 있습니다 — 사장님 표에서 재어 적어 둔 것입니다.
+       ⚠ <b>지어내지 않습니다</b> (1번) — 너비를 모르는 표·칸은 셀지 않고 <b>모른다고 적습니다</b>.
+       ⚠ 압축 전입니다. ⚠ 코드가 건 <b>줄 상한</b>(limit·range) 기준입니다 — 진짜 줄 수는 사람마다 다릅니다. */
+    const 바 = RB.calc(A.q || []);
+    칸('열때KB상한', 바.kb); 칸('모르는표', 바.모름);
+    R.__큰자리 = 바.큰자리; R.__모름이름 = 바.모름표;
     칸('첫화면누를것', A.누를것); 칸('첫화면px', A.키);
-    await pg.evaluate('window.__SB={from:{},rpc:{}}');
+    await pg.evaluate('window.__SB={from:{},rpc:{},q:[]}');
     process.stdout.write('   (가만히 45초 두고 다시 셉니다…)\n');
     await pg.waitForTimeout(45000);
     const B = await pg.evaluate('Object.values(window.__SB.from).reduce((a,b)=>a+b,0)');
@@ -271,7 +265,7 @@ function 결제열쇠() {
 
 /* ── 적기 ──────────────────────────────────────────────────────── */
 const COLS = ['날짜','판','날것KB','눌러서KB','라이브받은KB','판7일','화면수','HTML파일','서버표자리','서버함수','되풀이',
-  '열때표','표종류','가만히45초','첫화면누를것','첫화면px','오늘px','오늘누를것','작은글자','짧게px','짧게누를것','크게작은글자',
+  '열때표','표종류','가만히45초','열때KB상한','모르는표','첫화면누를것','첫화면px','오늘px','오늘누를것','작은글자','짧게px','짧게누를것','크게작은글자',
   '요금제화면','플랜','값','빌링서버함수','자동결제크론','열쇠가코드에','결제열쇠','돈받을준비','점검','말씀','됨','반만','안됨','보류'];
 
 /* ★ 칸이 늘면 <b>줄머리도 한 벌 더</b> 붙습니다 (아래 남기기). 그래서 「마지막 줄에
@@ -309,6 +303,12 @@ function 보이기() {
   if (!FAST) {
     console.log('\n  ③ 서버 — 한 번 열 때 / 가만히 둘 때 (가짜 client 로 셈 · 진짜 서버 안 부름)');
     줄('열때표', '번'); 줄('표종류', '가지'); 줄('가만히45초', '번');
+    줄('열때KB상한', 'KB'); 줄('모르는표', '곳');
+    if (R.__큰자리 && R.__큰자리.length) {
+      console.log('      └ 제일 큰 자리 — ' + R.__큰자리.join(' · '));
+      if (R.__모름이름 && R.__모름이름.length) console.log('      └ 너비를 모르는 표 — ' + R.__모름이름.join(' · ') + '  (셈에 안 넣었습니다 · 1번)');
+      console.log('        ⚠ 압축 전 · 코드가 건 <b>줄 상한</b> 기준입니다 (진짜 줄 수는 사람마다 다릅니다)');
+    }
     console.log('\n  ④ 첫 화면 — 로그인 전');
     줄('첫화면누를것', '개'); 줄('첫화면px', 'px');
     console.log('\n  ⑤ 오늘 화면 (폰 390px · 고객 5분)');
