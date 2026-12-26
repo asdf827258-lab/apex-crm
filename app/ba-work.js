@@ -765,7 +765,7 @@
        작업대(.bwk) 폰에서만 — 결론 · 꼬리표 · 풀이 글을 13px 아래로 내리지 않습니다. 동그라미 안 숫자(걸음 번호 · 점수)와
        ▲▼ 세모처럼 <b>그림 자리</b>는 그대로 둡니다. 지키는 자: check-bwkfont */
     '@media screen and (max-width:640px){',
-    ' body.bwk-on .bwk .bsg-t .tn{font-size:13.5px}body.bwk-on .bwk .bsg-t small,body.bwk-on .bwk .bsg-t small b{font-size:13px;line-height:1.3}',
+    ' body.bwk-on .bwk .bsg-t .tn{font-size:13.5px;word-break:keep-all}body.bwk-on .bwk .bsg-t{padding:8px 2px}body.bwk-on .bwk .bsg-t small,body.bwk-on .bwk .bsg-t small b{font-size:13px;line-height:1.3;letter-spacing:-.3px;word-break:keep-all}',
     ' body.bwk-on .bwk .bsg-th,body.bwk-on .bwk .bsg-r{grid-template-columns:minmax(0,2fr) minmax(0,.85fr) 8px minmax(0,.85fr) 64px}',
     ' body.bwk-on .bwk .bsg-r em{font-size:13px}body.bwk-on .bwk .bsg-k .tg,body.bwk-on .bwk .bwk-tag{font-size:13px}',
     ' body.bwk-on .bwk .bsg-bh span,body.bwk-on .bwk .bsg-bar small,body.bwk-on .bwk .bsg-fine,body.bwk-on .bwk .bsg-fine b,body.bwk-on .bwk .cv em{font-size:13px}',
