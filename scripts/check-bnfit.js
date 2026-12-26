@@ -18,7 +18,10 @@
          「꽉 찬 사진」 으로 거절하지 않고 · 머리 폭을 바르게 재고 · 어두운 바탕과 빛줄기를 사람으로 남기지 않는다
    ⚠ 되돌려 본 것: 빛깔 두 배를 빼면 [1] · 아래 끝에서도 바탕 찾기를 시작하면 [2] ·
      맞춤(ctrl)을 비우면 [3] · 어깨 바깥 지우기를 빼면 [4] 가 빨간불입니다.
-     짙은 바탕의 빛깔 비율 셈을 빼면 [6] 셋 · 몸 · 머리만 남기기를 빼면 [6] 빛줄기가 빨간불입니다.  */
+     짙은 바탕의 빛깔 비율 셈을 빼면 [6] 셋 · 몸 · 머리만 남기기를 빼면 [6] 빛줄기가 빨간불입니다.
+   [7] ★★ (판 X1220 · 「여러 이미지로 팔짱 끼는 사진을 시뮬레이션해봐」) 어둡게 찍혀 흰 셔츠가 밝기 150 인 사진 — V 쪽을 읽고 빌린 V 를 댄다
+   ⚠ 되돌려 본 것: 셔츠 문턱을 그 사진 안에서 재지 않고 170 으로 두면 [7] 둘이 빨간불입니다.
+     기울인 사진에서 V 재는 줄을 이음 줄로 맞춘 것은 그린 견본으로 그 끊김이 재현되지 않아 실제 사진 육안으로만 확인했습니다.  */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), PORT = 9293;
@@ -58,7 +61,7 @@ const srv = http.createServer((q, s) => {
       x.fillStyle = 'rgb(240,218,206)'; x.fillRect(262, 500, 76, 140);
       x.fillStyle = '#1f1d26'; x.beginPath(); x.moveTo(300 - o.sh, 900); x.lineTo(300 - o.sh, 700); x.quadraticCurveTo(300 - o.sh*0.6, 610, 240, 600);
       x.lineTo(360, 600); x.quadraticCurveTo(300 + o.sh*0.6, 610, 300 + o.sh, 700); x.lineTo(300 + o.sh, 900); x.fill();
-      x.fillStyle = 'rgb(247,247,247)'; x.beginPath(); x.moveTo(o.vx - 34, 610); x.lineTo(o.vx + 34, 610); x.lineTo(o.vx + 12, 900); x.lineTo(o.vx - 12, 900); x.fill();
+      x.fillStyle = o.shirt || 'rgb(247,247,247)'; x.beginPath(); x.moveTo(o.vx - 34, 610); x.lineTo(o.vx + 34, 610); x.lineTo(o.vx + 12, 900); x.lineTo(o.vx - 12, 900); x.fill();
     }
     async function img(o){ const c = document.createElement('canvas'); c.width = 600; c.height = 900; draw(c.getContext('2d'), o);
       const im = new Image(); await new Promise(r => { im.onload = r; im.src = c.toDataURL('image/png'); }); return im; }
@@ -76,7 +79,8 @@ const srv = http.createServer((q, s) => {
     /* [3] [4] 이음 줄 — 사진 한 장을 0.5배로 사람만 그려 셔츠 V 토막을 센다 */
     async function person(o){
       const c = bnCutout(await img(o), 14); c.auto = bnAuto(c);
-      const P = bnPerson({ mode: 'body', flip: false, size: 100, dx: 0, dy: 0 }, 0.5, c);
+      const flip = !!(c.auto && c.auto.vSide === 'left');   /* 화면과 같이 — V 가 왼쪽이면 빌린 몸을 뒤집습니다 */
+      const P = bnPerson({ mode: 'body', flip: flip, size: 100, dx: 0, dy: 0 }, 0.5, c);
       const w = P.w, h = P.h;
       /* 사진 틀 아래 끝(배너 좌표) — bnPerson 과 같은 셈 */
       const S = BN_ANCHOR.headW/c.auto.headW, TY = BN_ANCHOR.top - S*c.auto.top, TX = BN_ANCHOR.x - S*c.auto.cx;
@@ -94,7 +98,13 @@ const srv = http.createServer((q, s) => {
       const pxL = Math.round((TX + (300 - o.sh)*c.w/600*S)*0.5);
       let ghost = 0, gn = 0;
       for (let y = yb - 80; y < yb - 30; y++) for (let x = Math.max(x0 + 4, pxL - 40); x < pxL - 8; x++){ const i = y*w + x; ghost += P.A[i]; gn++; }
-      return { fit: P.fit || 0, maxRuns, worstY: worstY - yb, ghost: gn ? ghost/gn : 0, real: pxL - x0 };
+      /* 이음 줄 아래 빌린 몸의 흰 V 가운데가 사진 V 가운데에서 얼마나 비켜 섰나 — 사진 V 는 이음 줄 조금 위 그림에서 직접 찾습니다 */
+      let pvs = 0, pvn = 0;
+      for (let y = yb - 40; y < yb - 24; y++) for (let x = 0; x < w; x++){ const i = y*w + x; const lu = (P.R[i] + P.G[i] + P.B[i])/3, sa = Math.max(P.R[i], P.G[i], P.B[i]) - Math.min(P.R[i], P.G[i], P.B[i]); if (P.A[i] > 0.9 && lu > 110 && sa < 30){ pvs += x; pvn++; } }
+      const pvc = pvn ? Math.round(pvs/pvn) : -999;
+      let sx = 0, sn = 0;
+      for (let y = yb + 15; y < Math.min(h, yb + 45); y++) for (let x = Math.max(0, pvc - 110); x < Math.min(w, pvc + 110); x++){ const i = y*w + x; if (P.A[i] > 0.6 && (P.R[i] + P.G[i] + P.B[i])/3 > 170){ sx += x; sn++; } }
+      return { fit: P.fit || 0, maxRuns, worstY: worstY - yb, ghost: gn ? ghost/gn : 0, real: pxL - x0, side: c.auto && c.auto.vSide, flip, vOff: sn > 20 ? Math.round(Math.abs(sx/sn - pvc)) : -1 };
     }
     /* [6] 빛깔 짙은 바탕 — 왼쪽 밝은 빨강 → 오른쪽 어두운 빨강 · 바탕을 가로지르는 가는 빛줄기 둘 (배너에서 오린 얼굴 같은 사진) */
     {
@@ -120,6 +130,8 @@ const srv = http.createServer((q, s) => {
     out.shift = await person({ bg: '#dedee2', vx: 360, sh: 300 });
     out.narrow = await person({ bg: '#dedee2', vx: 300, sh: 200 });
     out.normal = await person({ bg: '#dedee2', vx: 300, sh: 300 });
+    /* [7] 어둡게 찍힌 사진 — 흰 셔츠가 밝기 150 쯤으로 찍힘 · V 는 왼쪽 */
+    out.dim = await person({ bg: '#d8d8dc', vx: 240, sh: 300, shirt: 'rgb(150,150,153)' });
     return out;
   });
 
@@ -141,6 +153,9 @@ const srv = http.createServer((q, s) => {
   is(R.colored.hw > 0.5 && R.colored.hw < 0.65, '머리 폭을 바탕 무늬까지 넣어 재지 않는다 — 사진 폭의 ' + R.colored.hw.toFixed(2) + ' (진짜 0.57)');
   is(R.colored.dark < 0.1, '어두운 쪽 바탕이 사람으로 남지 않는다 — 평균 알파 ' + R.colored.dark.toFixed(3));
   is(R.colored.streak < 0.1, '빛줄기가 사람으로 남지 않는다 — 평균 알파 ' + R.colored.streak.toFixed(3));
+  sec('[7] ★★ (판 X1220) 어둡게 찍힌 사진 — 흰 셔츠가 어둡게 찍혀도 V 쪽을 읽고 빌린 몸 V 를 사진 V 에 댄다');
+  is(R.dim.side === 'left' && R.dim.flip, 'V 가 왼쪽이라 빌린 몸을 뒤집는다 — 읽은 쪽 ' + R.dim.side);
+  is(R.dim.vOff >= 0 && R.dim.vOff <= 22, '이음 줄 아래 빌린 V 가 사진 V 에서 비켜 서지 않는다 — ' + R.dim.vOff + 'px (22 아래)');
   sec('[5] 보통 사진');
   is(R.normal.maxRuns <= 1, '보통 사진도 V 하나 — ' + R.normal.maxRuns);
   is(errs.length === 0, '화면 오류 0 — ' + errs.join(' | '));
