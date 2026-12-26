@@ -193,7 +193,7 @@
       '@media (max-width:760px){.bfw.stk .bfw-h{display:none}.bfw.stk .bfw-b{margin-top:2px}.bfw{top:calc(var(--barh,56px) + 4px);padding:8px 10px 10px;border-radius:14px}.bfw-tag{display:none}.bfw-say{font-size:13.5px;line-height:1.5;margin:2px 0 6px}.bfw-t{font-size:15px}.bfw-a{padding:0 12px;font-size:13.5px}.bfw-st{flex-basis:100%}}',
       /* 📱 판 X1212 — 폰에서 붙으면 <b>한 줄</b>: 걸음 이름(넘치면 …) + 첫 단추 하나. 나머지 단추 · 물음은 처음 자리에서 (bfwTop) */
       '@media (max-width:760px){.bfw.stk{padding:6px 8px 6px 12px}.bfw.stk .bfw-b{display:flex;align-items:center;gap:8px;margin-top:0}' +
-      '.bfw.stk .bfw-t{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.bfw.stk .bfw-t i{display:none}' +
+      '.bfw.stk .bfw-t{flex:1;min-width:0;margin:0;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.bfw.stk .bfw-t i{display:none}' +
       '.bfw.stk .bfw-acts{flex:none;flex-wrap:nowrap;max-width:48%}.bfw.stk .bfw-acts>*{display:none}' +
       '.bfw.stk .bfw-acts>.pri:not(.pri~.pri),.bfw.stk .bfw-acts:not(:has(.pri))>.bfw-a:first-of-type{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px;font-size:13px}}',
       '@media print{.bfw{display:none!important}}'

@@ -760,6 +760,21 @@
     ' #bmkOv .bmk-p{font-size:11px;padding:2px 5px;white-space:nowrap}#bmkOv .bmk-t tr.bmk-gp td{padding:7px 8px;font-size:13px}#bmkOv .bmk-t tr.bmk-pm td{white-space:nowrap;font-size:12.5px}',
     ' .bwk-cmpm .bwk-b{flex:none;background:var(--e-ora,#5025FF);border-color:var(--e-ora,#5025FF);color:#fff}',
     '}',
+    /* 📱 판 X1217 — 폰 작은 글씨 13px 바닥 (사장님 말씀 2026-12-26 「응」 — 폰 작은 글씨 키우기)
+       고객 앞에서 폰을 같이 보는데 「부족 · 충분」 11px · 「색 = …」 10.8px 같은 글씨가 79곳이었습니다.
+       작업대(.bwk) 폰에서만 — 결론 · 꼬리표 · 풀이 글을 13px 아래로 내리지 않습니다. 동그라미 안 숫자(걸음 번호 · 점수)와
+       ▲▼ 세모처럼 <b>그림 자리</b>는 그대로 둡니다. 지키는 자: check-bwkfont */
+    '@media screen and (max-width:640px){',
+    ' body.bwk-on .bwk .bsg-t .tn{font-size:13.5px}body.bwk-on .bwk .bsg-t small,body.bwk-on .bwk .bsg-t small b{font-size:13px;line-height:1.3}',
+    ' body.bwk-on .bwk .bsg-th,body.bwk-on .bwk .bsg-r{grid-template-columns:minmax(0,2fr) minmax(0,.85fr) 8px minmax(0,.85fr) 64px}',
+    ' body.bwk-on .bwk .bsg-r em{font-size:13px}body.bwk-on .bwk .bsg-k .tg,body.bwk-on .bwk .bwk-tag{font-size:13px}',
+    ' body.bwk-on .bwk .bsg-bh span,body.bwk-on .bwk .bsg-bar small,body.bwk-on .bwk .bsg-fine,body.bwk-on .bwk .bsg-fine b,body.bwk-on .bwk .cv em{font-size:13px}',
+    ' body.bwk-on .bwk .bct-t,body.bwk-on .bwk .bct-t small,body.bwk-on .bwk .bct-c b,body.bwk-on .bwk .bct-cs small{font-size:13px}',
+    ' body.bwk-on .bwk .bwk-fine,body.bwk-on .bwk .bwk-fine b,body.bwk-on .bwk .hh small,body.bwk-on .bwk .bwk-go small,body.bwk-on .bwk button small{font-size:13px}',
+    ' body.bwk-on .bwk .bwk-gapl span small{font-size:13px}body.bwk-on .bwk-cmpm span,body.bwk-on .bwk .bwk-cnt span,body.bwk-on .bwk .bct-k span{font-size:13px}',
+    ' body.bwk-on .bwk-dock .v span,body.bwk-on .bwk-dock .v em{font-size:13px}',
+    ' body.bwk-on .bwk .bmk-p,body.bwk-on #bmkOv .bmk-p,body.bwk-on #bmkOv .bmk-t td.n small{font-size:13px}',
+    '}',
     /* ══ 판 X826 — 🧼 토스 한 벌 (사장님 말씀 2026-12-11 「너무 테마가 복잡해서 어렵다」 → 고르신 3번
          「카드 테두리 · 색 띠 · 아이콘 장식을 줄이고, 흰 바탕에 파랑 하나만 쓰는 토스 테마 한 가지」)
        ★ 작업대(body.bwk-on)에서만 — 고객에게 보여주기(.show) · 예전 네 걸음은 손대지 않습니다.
