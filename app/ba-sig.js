@@ -142,7 +142,7 @@
     var PL = g.BMK_PL || {};
     return '<div class="bsg-r s-' + o.s + '" data-k="' + E(o.rw.k) + '"><span class="n">' + E((g.SNAME && g.SNAME[o.rw.k]) || o.rw.n) + '</span>' +
       '<span class="b">' + amt(o.b, o.rw.k) + '</span><span class="ar" aria-hidden="true"></span><span class="a">' + amt(o.a, o.rw.k) + '</span>' +
-      '<em>' + E(PL[o.s] || '') + '</em></div>';
+      '<em>' + (g.bmkPlHtml ? g.bmkPlHtml(o.s) : E(PL[o.s] || '')) + '</em></div>';   /* 판 X1207 — ▲▼ 는 세모 그대로(전 · 후 한눈에와 같은 모양) */
   }
   function tabs(D) {
     var cur = TABS.filter(function (t) { return t.k === TAB; })[0] || TABS[0];

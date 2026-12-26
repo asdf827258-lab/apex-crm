@@ -24,6 +24,9 @@
      나쁩니다 (8번). 대신 바깥으로 나가는 것은 <b>없어도 되게</b> 두고
      (Pretendard 는 못 받아도 이 점검이 재는 값과 무관합니다) 기다립니다.
    ══════════════════════════════════════════════════════════════════ */
+/* 막지말기: 이 자는 인쇄 창을 about:blank 로 열어, 그 칸에 route 를 걸면 app/ui.css 가
+   안 실린 것처럼 보여 멀정한데도 깨집니다(위 머리글 ⚠ 그대로). 그래서 막는 자를 비컵니다 —
+   대신 check-seal 이 이 자를 직접 돌려 사장님 서버(*.supabase.co)를 부르는지 재어 봅니다 (판 X1210). */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 const ROOT = process.cwd(), PORT = 8761;
