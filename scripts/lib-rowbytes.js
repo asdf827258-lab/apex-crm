@@ -1,4 +1,4 @@
-/* ═══ 표 한 줄이 몇 바이트인가 — 셈하는 곳은 여기 하나입니다 (5번 · 판 X1220) ═══
+/* ═══ 표 한 줄이 몇 바이트인가 — 셈하는 곳은 여기 하나입니다 (5번 · 판 X1221) ═══
 
    사장님 말씀 (2026-11-29) 「다른 세션에서 계속 메인세션을 분석할 수 있도록 만들어」.
 
@@ -26,7 +26,7 @@ const STUB = () => {
     ['neq','is','gt','gte','lt','lte','order','single','maybeSingle',
      'or','not','filter','match','ilike','contains','overlaps','csv','insert','update','upsert','delete',
      'returns','abortSignal','throwOnError'].forEach(k => o[k] = function () { return o; });
-    /* ★ <b>어느 갈래를 골랐나</b>도 적습니다 (판 X1220).
+    /* ★ <b>어느 갈래를 골랐나</b>도 적습니다 (판 X1221).
        saved_reports.content 은 갈래마다 두께가 크게 다릅니다 —
        client_meta 304B · ai_report 1,867B · bojang 18,435B. 갈래를 모르고
        평균(1,099B)으로 셀었더니 1,000줄짜리 한 자리가 <b>세 배로 부풀어</b>
