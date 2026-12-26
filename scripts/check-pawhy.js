@@ -3,7 +3,9 @@
    연금에 대한 이해를 처음엔 재밌게 마지막엔, 분리과세와 종합과세, 그리고 비과세에 대한 정말 매력을 풀어놓는 매력과, 계약을 받을수 밖에
    없는 국민연금 화법과 물가상승에 대한 이해를 풀고 싶어 2시간 가량 교육이고, 이 부분에서 몰입과 스토리를 넣어줘, 가장 중요한건 연금은
    계산도 중요하지만 스토리텔링이 중요해. 그래서 결론은 연금 = 보험 노후를 지키는건 연금이 아닌 보험이다, 분배 에 대해서도 이야기해주고」
-   몸: app/재무설계/연금의_매력_2시간.html · 숫자와 새 그림(paCast · paLong · paInfl · paLanes · paHouse · paMask)은 finacad-core.js 한 곳
+   몸: app/재무설계/연금의_매력_2시간.html · 숫자와 큰 그림(pax*)은 finacad-core.js 한 곳
+   ★ 판 X1222 · 사장님 말씀 2026-12-26 「큰 거 뉴스 이미지 디자인 그래프 그리고 애니메이션 전부 다 넣어서 다시 만들어야 하지. 이렇게 글만
+     있어서는 교육이 안돼.」 → 「밝은 무대로 50장 전부 다시 만들어줘」 — 이야기는 그대로, 화면을 크게 다시 그렸습니다. [7] 이 그것을 봅니다
 
    ── 보는 것 (브라우저 없음 · 몇 초) ───────────────────────────
      [1] 50장 · 120분 — 대본 시각이 맞물림 · 표지의 「50장 · 120분」 · 인쇄 쪽수 · 목차 일곱(열기 → 매력 다섯 → 최종 선택)
@@ -14,6 +16,8 @@
      [5] 지어내지 않는다 — 「비과세」 가 나오는 장마다 「요건 충족 시」 · 「비과세 상품이에요」 는 ❌ 예시 안에서만 · 기준 금액(○천만원) · 나이 · 기간
          문턱 숫자 0 · 변액 그림이 있는 장에 원금 비보장 · 보험 결론 장에 「심사 결과에 따릅니다」 (1 · 2번)
      [6] 출처 — 표지 뺀 장마다 출처 줄 · 지은 인물은 「가상」 이라 밝힌다 · 발표자 창 이름이 다른 덱과 안 겹친다
+     [7] 크게 (판 X1222) — 글만 있는 장 0(장마다 그림 · 3D 아이콘 · 기사 · 표 · 계산기 중 하나) · 큰 그림 15가지 이상 · 실제 기사 오림 10장 이상
+         (언론사 · 날짜 · 원문 주소가 다 붙고, 같은 기사는 한 주소) · 장에 들어오면 움직이고(html:not(.still) 안에서만) 인쇄에서는 멈춘다
    되돌려 볼 때: PA_FILE · PA_CORE 로 다른 파일을 물립니다 */
 const fs = require('fs');
 const vm = require('vm');
@@ -71,9 +75,9 @@ const badKey = keys.filter(k => { let v; try { v = tok && tok(k); } catch (e) { 
 is(keys.length >= 15 && badKey.length === 0, '[data-pa] ' + keys.length + '가지가 전부 core 에서 값이 나온다' + (badKey.length ? ' — 빈 것: ' + badKey.join(', ') : ''));
 const figs = [...new Set((h.match(/data-fig="([^"]+)"/g) || []).map(x => x.slice(10, -1)))];
 const noFig = figs.filter(f => !FIGS[f]);
-is(figs.length >= 20 && noFig.length === 0, '덱이 부르는 그림 ' + figs.length + '개가 core 에 다 있다' + (noFig.length ? ' — 없는 것: ' + noFig.join(', ') : ''));
-const NEW = ['paCast', 'paLong', 'paInfl', 'paLanes', 'paHouse', 'paMask'];
-is(NEW.every(f => figs.includes(f) && FIGS[f]), '이 덱의 새 그림 여섯(' + NEW.join(' · ') + ')이 core 에 있고 덱이 부른다');
+is(figs.length >= 15 && noFig.length === 0, '덱이 부르는 그림 ' + figs.length + '개가 core 에 다 있다' + (noFig.length ? ' — 없는 것: ' + noFig.join(', ') : ''));
+const NEW = ['paxLong', 'paxInfl', 'paxHouse', 'paxKinds', 'paxNpRate', 'paxGlide'];
+is(NEW.every(f => figs.includes(f) && FIGS[f]), '이 덱의 큰 그림(' + NEW.join(' · ') + ')이 core 에 있고 덱이 부른다');
 is(!/<svg[\s>]/.test(h), '덱 안에 손으로 그린 svg 0 — 그림은 core 한 곳에서');
 
 console.log('[4] 이야기 — 웃으며 시작해 보험으로 끝난다');
@@ -86,10 +90,10 @@ is(jokes >= 10 && jokesFront >= 6, '대본에 😂 웃음 줄 ' + jokes + '장 (
 const np = secs.filter(s => /국민연금/.test(kick(s) + h2(s)) && /화법/.test(kick(s)));
 is(np.length >= 3 && /칭찬/.test(np.map(kick).join(' ')) && /빈칸/.test(np.map(kick).join(' ')) && /거절/.test(np.map(kick).join(' ')), '국민연금 화법 — 칭찬 → 빈칸 → 거절 (' + np.length + '장)');
 is(secs.some(s => /롤플레이/.test(kick(s) + h2(s)) && /질문/.test(all(s))), '짝 롤플레이 — 질문 하나로 끝내기');
-is(secs.some(s => /data-fig="paLanes"/.test(s) && /종합과세/.test(all(s)) && /분리과세/.test(all(s)) && /비과세/.test(all(s))), '세 줄 — 종합과세 · 분리과세 · 비과세가 한 장에');
-is(secs.some(s => /data-step="infl"/.test(s)) && secs.some(s => /data-fig="paInfl"/.test(s)), '물가 — 10년 전 1만원 그림 · 물가 계산기');
-is(secs.some(s => /data-fig="paHouse"/.test(s)) && secs.some(s => /분배/.test(h2(s)) && /홍길동/.test(h2(s))), '분배 — 노후의 집 · 홍길동 님의 분배 순서');
-const iMask = secs.findIndex(s => /data-fig="paMask"/.test(s));
+is(secs.some(s => /class="lane3"/.test(s) && /종합과세/.test(all(s)) && /분리과세/.test(all(s)) && /비과세/.test(all(s))), '세 줄 — 종합과세 · 분리과세 · 비과세가 한 장에');
+is(secs.some(s => /data-step="infl"/.test(s)) && secs.some(s => /data-fig="paxInfl"/.test(s)), '물가 — 10년 전 1만원 그림 · 물가 계산기');
+is(secs.some(s => /data-fig="paxHouse"/.test(s)) && secs.some(s => /분배/.test(h2(s)) && /홍길동/.test(h2(s))), '분배 — 노후의 집 · 홍길동 님의 분배 순서');
+const iMask = secs.findIndex(s => /class="mask"/.test(s) && /본명/.test(txt(s)));
 const iEnd = secs.findIndex(s => /연금이 아니라/.test(h2(s)) && /보험/.test(h2(s)));
 is(iMask > 40 && iEnd > iMask, '반전(가면 → 본명 보험) 다음에 결론 「노후를 지키는 건 연금이 아니라 — 보험」');
 is(/연금 = 보험/.test(txt(secs[N_SL - 1] || '')), '마지막 장 — 「연금 = 보험」 으로 닫는다');
@@ -103,7 +107,7 @@ is(claim.length === 0, '「비과세 상품이에요」 결론은 ❌ 예시 안
 const plain = secs.map(s => txt(s)).join(' ');
 const thr = plain.split(/[.!?」]/).filter(x => /비과세|과세|공제|한도|건보|피부양|연금소득|분리/.test(x)).join(' ').match(/[0-9][0-9,]*(천)?만원 ?(이하|이상|초과|넘|까지)|[0-9]+세 ?(이후|부터|까지|이상)|[0-9]+년 ?(이상|유지)|[0-9]+개월/g) || [];
 is(thr.length === 0, '문턱 숫자(기준 금액 · 나이 · 기간) 0 — 그해 국세청 · 공단 값으로' + (thr.length ? ' — ' + thr.slice(0, 4).join(' / ') : ''));
-const vaFig = ['vaWhat', 'vaVsFixed', 'cvTime', 'scDca', 'cvWhyLoss', 'cvFit'];
+const vaFig = ['vaWhat', 'vaVsFixed', 'cvTime', 'scDca', 'cvWhyLoss', 'cvFit', 'paxTime', 'paxDca'];
 const vaNo = secs.map((s, i) => [i + 1, s]).filter(([, s]) => vaFig.some(f => s.includes('data-fig="' + f + '"'))).filter(([, s]) => !/원금이? ?보장되지 않|원금 비보장/.test(txt(s))).map(x => x[0]);
 is(vaNo.length === 0, '변액 그림이 있는 장마다 원금 비보장' + (vaNo.length ? ' — ' + vaNo.join(', ') + '장' : ''));
 const ins = secs.slice(iEnd >= 0 ? iEnd : N_SL - 3);
@@ -116,6 +120,21 @@ is(noSrc.length === 0, '표지 뺀 장마다 출처 줄' + (noSrc.length ? ' —
 const chan = (h.match(/chan:'([^']+)'/) || [])[1], winn = (h.match(/win:'([^']+)'/) || [])[1];
 const others = fs.readdirSync(D).filter(f => /\.html$/.test(f) && D + f !== F).map(f => rd(D + f));
 is(!!chan && !!winn && others.every(o => !o.includes("chan:'" + chan + "'") && !o.includes("win:'" + winn + "'")), '발표자 창 이름(' + chan + ' · ' + winn + ')이 다른 덱과 안 겹친다');
+
+console.log('[7] 크게 — 글만 있는 장 0 · 큰 그림 · 실제 기사 · 움직임');
+const visual = s => /data-fig="|data-ic="|class="clip|<table|data-sc="|data-step="/.test(s.replace(/<aside class="note">[\s\S]*?<\/aside>/, ''));
+const textOnly = secs.map((s, i) => [i + 1, s]).filter(([, s]) => !visual(s)).map(x => x[0]);
+is(textOnly.length === 0, '장마다 그림 · 3D 아이콘 · 기사 · 표 · 계산기 중 하나 — 글만 있는 장 0' + (textOnly.length ? ' — ' + textOnly.join(', ') + '장' : ''));
+const pax = figs.filter(f => /^pax/.test(f) && FIGS[f]);
+is(pax.length >= 15, '글씨까지 크게 새로 그린 그림(pax*) ' + pax.length + '가지 — 15가지 이상');
+const clips = h.match(/<div class="clip[^"]*"[\s\S]*?<\/a><\/div>/g) || [];
+const clipOk = clips.filter(c => /<div class="cl-h"><b>[^<]{2,}<\/b><span>20[0-9]{2}\.[0-9]{2}\.[0-9]{2}<\/span>/.test(c) && /href="https?:\/\/[^"]+"/.test(c));
+const urls = clips.map(c => (c.match(/href="([^"]+)"/) || [])[1]);
+const ttl = {}; clips.forEach(c => { const u = (c.match(/href="([^"]+)"/) || [])[1], t = txt((c.match(/<h3>([\s\S]*?)<\/h3>/) || [])[1] || ''); (ttl[u] = ttl[u] || new Set()).add(t); });
+is(clips.length >= 10 && clipOk.length === clips.length && Object.values(ttl).every(x => x.size === 1), '실제 기사 오림 ' + clips.length + '장 · 언론사 · 날짜 · 원문 주소가 다 붙고 같은 주소는 같은 제목 (9번)' + (clipOk.length < clips.length ? ' — 빠진 것 ' + (clips.length - clipOk.length) : ''));
+const css = (h.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+const anim = (css.match(/animation:[^;}]*[a-z]/g) || []).length, loose = css.split('}').filter(r => /animation:\s*(?!none)[a-z]/.test(r) && !/html:not\(\.still\)|\.shown|\.go /.test(r) && !/@media print/.test(r) && !/animation-delay/.test(r.split('{')[1] || '')).map(r => r.split('{')[0].trim()).filter(x => !/^\.(hero|scene) \.f[2-6]|^\.scene \.b2/.test(x));
+is(anim >= 20 && /@media print\{\.s\.x \*\{animation:none!important\}\}/.test(css) && loose.length === 0, '장에 들어오면 움직여요 — 움직임 ' + anim + '곳은 html:not(.still) 안에서만 · 인쇄에서는 멈춤' + (loose.length ? ' — 밖에 있는 것: ' + loose.slice(0, 3).join(' / ') : ''));
 
 console.log(bad ? '\n✗ ' + bad + '가지 어긋남' : '\n✓ 연금, 니가 가진 매력이 뭔데? — 전부 맞아요');
 process.exit(bad ? 1 : 0);

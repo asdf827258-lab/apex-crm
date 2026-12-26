@@ -1778,3 +1778,165 @@
       T(580,282,'· 먼저 떠나도 · 아파도 — 보험이 함께 지켜요',{s:17,w:800,c:C.ink2})+'</g>';
     s+='<g data-r="3">'+R(60,340,1020,50,C.ink,{rx:14})+T(570,373,'노후를 지키는 건 「연금」 이라는 이름이 아니라 — 「보험」 이라는 그릇이에요',{s:19,w:900,c:'#fff',a:'middle'})+'</g>';
     put('paMask',sv(1136,400,s));})();
+
+  /* ═══ 「연금, 니가 가진 매력이 뭔데?」 크게 다시 — 큰 그림 (판 X1222 · 사장님 말씀 2026-12-26 「큰 거 뉴스 이미지 디자인 그래프 그리고 애니메이션 전부 다 넣어서 다시 만들어야 하지」)
+     글씨까지 크게(24~44) 새로 그린 한 벌 · 숫자는 위 표(RT · NP · KU · PX · PA · PF) 그대로 읽고 덱에 옮겨 적지 않습니다 (CLAUDE.md 5번)
+     모양만 설명하는 그림은 그림 안에 「설명용」 이라고 적습니다 (1번) · 지키는 자 scripts/check-pawhy.js */
+  (function(){
+    var W=1152,H=440,W2=760;function big(id,s){put(id,sv(W,H,s));}function half(id,s){put(id,sv(W2,H,s));}
+    function fx(v,d){return (+v).toFixed(d==null?1:d);}
+    function dash(x1,y1,x2,y2,c,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||3)+'" stroke-dasharray="10 8"/>';}
+    function ln(x1,y1,x2,y2,c,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||2)+'"/>';}
+    function key(x,y,c,t){return R(x,y-18,22,22,c,{rx:6})+T(x+32,y,t,{s:21,w:800,c:C.ink2});}
+
+    /* 예금 씨 — 해마다 세금 뗀 예금 이자 vs 물가 (RT.yr · dep · cpi · tax) */
+    (function(){var s='',n=RT.yr.length,x0=80,x1=1132,base=320,top=86,mx=6,bw=(x1-x0)/n;function Y(v){return base-(base-top)*v/mx;}
+      s+=key(80,34,C.blue,'예금 이자 (세금 '+RT.tax+'% 뗀 뒤)')+key(470,34,C.neg,'물가가 오른 만큼')+T(1132,34,'빨간 칸 = 물가가 이긴 해',{s:20,w:800,c:C.negT,a:'end'});
+      for(var v=0;v<=mx;v+=2)s+=ln(x0,Y(v),x1,Y(v),C.line,v?1.5:3)+T(x0-12,Y(v)+8,v+'%',{s:19,w:700,c:C.mute,a:'end'});
+      RT.yr.forEach(function(y,i){var x=x0+i*bw,d=RT.dep[i]*(1-RT.tax/100),c=RT.cpi[i],r=d-c;
+        if(r<0)s+=R(x+3,top-8,bw-6,base-top+8,C.negL,{rx:12});
+        s+=R(x+bw*.16,Y(d),bw*.32,base-Y(d),C.blue,{rx:6})+R(x+bw*.52,Y(c),bw*.32,base-Y(c),C.neg,{rx:6})+
+          T(x+bw/2,base+32,y+'',{s:20,w:800,c:C.ink2,a:'middle'})+T(x+bw/2,base+66,(r>=0?'+':'−')+fx(Math.abs(r),2),{s:22,w:900,c:r>=0?C.posT:C.negT,a:'middle'});});
+      s+=T(x0-12,base+66,'남은 %p',{s:16,w:800,c:C.mute,a:'end'});
+      big('paxDep',s);})();
+
+    /* 주식 씨 — 펀드가 번 것 vs 투자자가 가져간 것 (PX.gap) */
+    (function(){var g=PX.gap,s='',x0=360,sc=62;
+      s+=T(40,48,'같은 펀드 · 같은 '+g.yrs+' · 한 해 평균',{s:24,w:800,c:C.sub});
+      [['펀드가 번 것',g.fund,C.blue,C.blueT],['투자자가 가져간 것',g.inv,C.warn,'#B86E00']].forEach(function(r,i){var y=110+i*130;
+        s+=T(x0-28,y+58,r[0],{s:30,w:900,c:C.ink,a:'end'})+R(x0,y+10,r[1]*sc,76,r[2],{rx:14})+T(x0+r[1]*sc+20,y+64,'연 '+r[1]+'%',{s:44,w:900,c:r[3]});});
+      s+=R(x0,386,700,46,C.negL,{rx:12})+T(x0+350,417,'사람이 해마다 '+fx(g.fund-g.inv)+'%p 덜 가져갔어요 — 무서울 때 팔고, 오를 때 샀거든요',{s:22,w:900,c:C.negT,a:'middle'});
+      big('paxGap',s);})();
+
+    /* 부동산 씨 — 가계 자산 중 집 · 땅 vs 금융 (KU.real) */
+    (function(){var s='',x0=210,w=880;
+      [['한국',KU.real.kr],['미국',KU.real.us]].forEach(function(r,i){var y=70+i*170,a=w*r[1]/100;
+        s+=T(x0-30,y+70,r[0],{s:40,w:900,c:C.ink,a:'end'})+R(x0,y+10,a,100,C.gray,{rx:16})+R(x0+a+6,y+10,w-a-6,100,i?C.warn:C.blue,{rx:16})+
+          T(x0+24,y+72,'집 · 땅 '+r[1]+'%',{s:32,w:900,c:'#fff'})+T(x0+w-24,y+72,'금융 '+fx(100-r[1])+'%',{s:32,w:900,c:'#fff',a:'end'});});
+      s+=T(x0+w/2,420,'집은 든든하지만 — 매달 생활비를 꺼내 주지는 않아요',{s:26,w:900,c:C.ink2,a:'middle'});
+      big('paxAsset',s);})();
+
+    /* 오래 사는 위험 — 꺼내 쓰는 통장 vs 평생 연금 (모양은 설명용 · 기대수명은 KU.life) */
+    (function(){var s='',x0=90,x1=1110,base=340,X=function(a){return x0+(x1-x0)*(a-65)/35;},L=KU.life.kr,xl=X(L);
+      s+=ln(x0,base,x1,base,C.ink2,3);for(var a=65;a<=100;a+=5)s+=T(X(a),base+38,a+'세',{s:22,w:800,c:C.sub,a:'middle'});
+      s+='<path d="M'+X(65)+',70 C'+X(74)+',80 '+X(80)+',170 '+xl+','+base+'" fill="none" stroke="'+C.neg+'" stroke-width="9" stroke-linecap="round"/>';
+      s+='<path d="M'+X(65)+',220 L'+X(100)+',220" fill="none" stroke="'+C.blue+'" stroke-width="10" stroke-linecap="round"/>';
+      s+=dash(xl,40,xl,base,C.ink2,3)+'<circle cx="'+xl+'" cy="'+base+'" r="14" fill="'+C.neg+'"/>';
+      s+=T(X(66),56,'모아 둔 돈을 꺼내 쓰면',{s:28,w:900,c:C.negT})+T(X(66),300,'↘ 통장이 먼저 끝나요',{s:26,w:900,c:C.negT});
+      s+=T(X(100),202,'평생 연금 — 살아 있는 동안 매달',{s:28,w:900,c:C.blueT,a:'end'});
+      s+=T(xl+16,70,'기대수명 '+L+'세 = 「평균」',{s:24,w:900,c:C.ink})+T(xl+16,100,'절반은 그보다 더 오래 살아요',{s:21,w:800,c:C.sub});
+      s+=T(x1,428,'모양은 설명용 · 기대수명은 국가데이터처 생명표',{s:16,w:700,c:C.mute,a:'end'});
+      big('paxLong',s);})();
+
+    /* 병원비 — 노인 인구 비율 vs 진료비 비율 (RT.med) · 오림 옆 반폭 */
+    (function(){var m=RT.med,sh=m.old/m.all*100,s='',x0=20,sc=11;
+      [['65세 이상 사람 수 · 적용 인구 중',m.pop,'#8FA3BF','#4A5B78'],['65세 이상 병원비 · 전체 진료비 중',sh,C.neg,C.negT]].forEach(function(r,i){var y=20+i*140;
+        s+=T(x0,y+30,r[0],{s:26,w:900,c:C.ink})+R(x0,y+50,r[1]*sc,76,r[2],{rx:14})+T(x0+r[1]*sc+18,y+108,fx(r[1])+'%',{s:50,w:900,c:r[3]});});
+      s+=R(20,312,720,116,C.negL,{rx:18})+T(380,352,'한 사람이 1년에 쓴 진료비',{s:24,w:800,c:C.negT,a:'middle'})+
+        T(380,402,'전체 '+m.pAll+'만 · 65세 이상 '+m.pOld+'만원',{s:32,w:900,c:C.negT,a:'middle'});
+      half('paxMed',s);})();
+
+    /* 물가 — 10년 전 1만원 (PA · RT) · 반폭 */
+    (function(){var s='',base=310,c=PA.cpi,d=PA.dep,L=[[PA.y0+'년 1만원',1,C.gray,C.sub],['물가만큼 늘려면',c,C.neg,C.negT],['예금 (세금 뗀 뒤)',d,C.blue,C.blueT]];
+      L.forEach(function(l,i){var x=30+i*245,h=(l[1]-0.95)*620+60;s+=R(x,base-h,210,h,l[2],{rx:18,op:i?1:.7})+
+        T(x+105,base-h-20,Math.round(l[1]*10000).toLocaleString()+'원',{s:40,w:900,c:l[3],a:'middle'})+T(x+105,base+40,l[0],{s:24,w:800,c:C.ink2,a:'middle'});});
+      s+=R(20,base+66,720,58,c>d?C.negL:C.posL,{rx:14})+T(380,base+104,c>d?'통장 숫자는 늘었는데 — 살 물건은 줄었어요':'세금 뗀 예금이 물가를 겨우 따라갔어요',{s:25,w:900,c:c>d?C.negT:C.posT,a:'middle'});
+      half('paxInfl',s);})();
+
+    /* 1억을 예금에 — 물가가 크게 오른 해 (RT 2022) · 반폭 */
+    (function(){var i=RT.yr.indexOf(2022),dep=RT.dep[i],cpi=RT.cpi[i],a=Math.round(dep*100),b=Math.round(dep*100*(1-RT.tax/100)),c=Math.round(cpi*100),s='',x0=20,sc=0.86;
+      s+=T(20,34,'2022년, 1억을 1년 맡겼다면',{s:27,w:900,c:C.ink2});
+      [['붙은 이자 · 금리 '+dep+'%',a,C.blue2,C.blueT,''],['세금 '+RT.tax+'% 떼고',b,C.blue,C.blueT,' (−'+(a-b)+'만)'],['물가 '+cpi+'%를 따라잡으려면',c,C.neg,C.negT,' 필요']].forEach(function(r,k){var y=56+k*100;
+        s+=T(x0,y+26,r[0],{s:22,w:800,c:C.sub})+R(x0,y+38,r[1]*sc,50,r[2],{rx:12})+T(x0+r[1]*sc+14,y+76,r[1]+'만원'+r[4],{s:30,w:900,c:r[3]});});
+      s+=R(x0+b*sc,368,(c-b)*sc,58,'#fff',{rx:12,st:C.neg,sw:4})+T(x0+(b+c)/2*sc,407,'모자라요 '+(c-b)+'만원',{s:28,w:900,c:C.negT,a:'middle'});
+      half('paxReal',s);})();
+
+    /* 시간의 힘 — 한 해 평균의 흔들림 (모양은 설명용) */
+    (function(){var s='',mid=210,Hs=[128,96,66,42],K=['1년','5년','10년','20년'];
+      s+=dash(90,mid,1010,mid,C.blueT,4)+T(1024,mid-6,'평균',{s:22,w:900,c:C.blueT})+T(1024,mid+22,'근처',{s:22,w:900,c:C.blueT});
+      K.forEach(function(k,i){var x=150+i*225,h=Hs[i];s+=R(x,mid-h,130,h*2,i?C.blueL:C.negL,{rx:20})+R(x+40,mid-h,50,h*2,i?C.blue:C.neg,{rx:14})+
+        T(x+65,mid-h-14,'좋은 해',{s:19,w:800,c:C.posT,a:'middle'})+T(x+65,mid+h+30,'나쁜 해',{s:19,w:800,c:C.negT,a:'middle'})+T(x+65,412,k+' 둔 사람',{s:26,w:900,c:C.ink,a:'middle'});});
+      s+=T(1132,30,'모양은 설명용 · 오래 둬도 손실은 날 수 있어요',{s:17,w:700,c:C.mute,a:'end'});
+      big('paxTime',s);})();
+
+    /* 매달 같은 돈 — 쌀 때 더 많이 (예시 숫자 · 설명용) */
+    (function(){var s='',M=[['1월',1,10],['2월',0.5,20],['3월',1,10]],base=372;
+      var px=function(i){return 230+i*345;},py=function(p){return 60+(1-p)*120;};
+      s+='<path d="M'+px(0)+','+py(1)+' L'+px(1)+','+py(.5)+' L'+px(2)+','+py(1)+'" fill="none" stroke="'+C.neg+'" stroke-width="6"/>';
+      M.forEach(function(m,i){var x=px(i);s+='<circle cx="'+x+'" cy="'+py(m[1])+'" r="12" fill="'+C.neg+'"/>'+T(x,py(m[1])-24,'1좌 '+(m[1]===1?'1만원':'5천원'),{s:24,w:900,c:C.negT,a:'middle'});
+        for(var k=0;k<m[2];k++)s+=R(x-70,base-12-k*10.5,140,9,k%2?'#F5B700':'#FFC933',{rx:5});
+        s+=T(x,base+40,m[0]+' 10만원 → '+m[2]+'좌',{s:26,w:900,c:C.ink,a:'middle'});});
+      s+=T(1132,30,'예시 숫자 · 설명용',{s:17,w:700,c:C.mute,a:'end'});
+      big('paxDca',s);})();
+
+    /* 국민연금 — 받는 쪽(소득대체율)은 줄고 내는 쪽(보험료율)은 늘었어요 (NP.rr · NP.pr) */
+    (function(){var s='',r=NP.rr,p=NP.pr,x0=70,x1=640,y=function(v){return 340-(v-30)*5.2;},X=function(yr){return x0+(x1-x0)*(yr-1988)/(2026-1988);};
+      s+=T(x0,40,'받는 쪽 · 소득대체율',{s:26,w:900,c:C.blueT})+T(760,40,'내는 쪽 · 보험료율',{s:26,w:900,c:C.negT});
+      var d='';r.forEach(function(q,i){d+=(i?' L':'M')+X(q.y)+','+y(q.v);});s+='<path d="'+d+'" fill="none" stroke="'+C.blue+'" stroke-width="7" stroke-linejoin="round"/>';
+      r.forEach(function(q,i){var last=i===r.length-1;s+='<circle cx="'+X(q.y)+'" cy="'+y(q.v)+'" r="11" fill="'+(last?C.neg:C.blue)+'"/>'+T(X(q.y)+(i===r.length-2?-14:last?14:0),y(q.v)+(i===r.length-2?44:-22),q.v+'%',{s:i===0||last?38:28,w:900,c:last?C.negT:C.blueT,a:i===r.length-2?'end':last?'start':'middle'})+(i<2||last?T(X(q.y),380,q.y+'',{s:20,w:800,c:C.sub,a:last?'end':'middle'}):'');});
+      var B=[['지금까지',p.from,C.gray],[p.y0+'년',p.first,C.blue2],['8년 뒤',p.to,C.neg]];
+      B.forEach(function(b,i){var x=780+i*120,h=b[1]*20;s+=R(x,350-h,90,h,b[2],{rx:12})+T(x+45,350-h-16,b[1]+'%',{s:32,w:900,c:i===2?C.negT:C.ink2,a:'middle'})+T(x+45,384,b[0],{s:20,w:800,c:C.sub,a:'middle'});});
+      s+=T(900,424,'해마다 '+p.step+'%p씩',{s:22,w:900,c:C.negT,a:'middle'});
+      big('paxNpRate',s);})();
+
+    /* 아이가 줄어요 — 합계출산율 (NP.tfr · RT.tfrAdd · RT.tfrQ) · 반폭 */
+    (function(){var A=NP.tfr.concat(RT.tfrAdd).sort(function(a,b){return a.y-b.y;}),q=RT.tfrQ,s='',base=340,sc=210,n=A.length+1,bw=96,gap=(720-n*bw)/(n-1);
+      var y1=base-sc;s+=dash(16,y1,744,y1,C.ink2,3)+T(20,y1-12,'1명',{s:24,w:900,c:C.ink2});
+      A.forEach(function(a,i){var x=20+i*(bw+gap),h=a.v*sc;s+=R(x,base-h,bw,h,i?C.neg:C.gray,{rx:14})+T(x+bw/2,base-h-16,a.v.toFixed(2),{s:32,w:900,c:i?C.negT:C.ink2,a:'middle'})+T(x+bw/2,base+34,a.y+'',{s:24,w:800,c:C.sub,a:'middle'});});
+      var x=20+A.length*(bw+gap),h=q.v*sc;s+=R(x,base-h,bw,h,'#fff',{rx:14,st:C.pos,sw:4})+T(x+bw/2,base-h-16,q.v.toFixed(2),{s:32,w:900,c:C.posT,a:'middle'})+T(x+bw/2,base+34,q.k.split(' ')[0],{s:22,w:800,c:C.sub,a:'middle'})+T(x+bw/2,base+62,q.k.split(' ')[1]+' · 잠정',{s:18,w:700,c:C.mute,a:'middle'});
+      half('paxTfr',s);})();
+
+    /* 기금이 바닥나는 해 — 누가 · 어떤 가정으로 (NP.fund · RT.npOut) · 반폭 */
+    (function(){var F=NP.fund,A=[['개혁 전 · 5차 재정계산',F.outY,'보험료율 9% 그대로',true]].concat(RT.npOut.map(function(r){return [r[0],r[1],r[2],false];})),s='',x0=20,X=function(y){return x0+(y-2025)*8.4;};
+      A.forEach(function(a,i){var yy=8+i*106;s+=T(x0,yy+28,a[0],{s:24,w:900,c:C.ink})+T(744,yy+28,a[2],{s:18,w:700,c:C.mute,a:'end'})+
+        R(x0,yy+40,X(a[1])-x0,50,a[3]?C.gray:C.blue,{rx:12})+'<circle cx="'+X(a[1])+'" cy="'+(yy+65)+'" r="14" fill="'+C.neg+'"/>'+T(X(a[1])+22,yy+78,a[1]+'년',{s:36,w:900,c:a[3]?C.ink2:C.blueT});});
+      half('paxNpOut',s);})();
+
+    /* 기금이 비면 — 그해 걷어 그해 주는 방식 (구조 그림) */
+    (function(){var s='';function man(x,y,c,old){return '<circle cx="'+x+'" cy="'+y+'" r="22" fill="'+c+'"/>'+R(x-26,y+28,52,70,c,{rx:20})+(old?ln(x+34,y+40,x+40,y+100,'#8A6A4A',6):'');}
+      s+=R(276,20,600,64,C.negL,{rx:16})+T(576,62,'기금이 비면 → 그해 걷은 만큼만 줄 수 있어요',{s:28,w:900,c:C.negT,a:'middle'});
+      for(var i=0;i<6;i++)s+=man(90+i*80,170,C.blue);
+      s+=T(290,320,'일하는 세대 — 그해 보험료',{s:26,w:900,c:C.blueT,a:'middle'});
+      s+='<path d="M600,210 L700,210" stroke="'+C.ink2+'" stroke-width="8"/><path d="M700,190 L740,210 L700,230 Z" fill="'+C.ink2+'"/>'+R(610,140,120,44,C.blueL,{rx:10})+T(670,170,'보험료',{s:22,w:900,c:C.blueT,a:'middle'});
+      for(var j=0;j<4;j++)s+=man(800+j*86,170,'#B9A38A',true);
+      s+=T(930,320,'받는 세대',{s:26,w:900,c:'#7A5E40',a:'middle'});
+      s+=R(160,350,832,62,'#fff',{rx:14,st:C.neg,sw:3})+T(576,391,'아이가 줄면 — 일하는 사람 한 명이 짊어질 몫이 커져요',{s:26,w:900,c:C.negT,a:'middle'});
+      big('paxPayGo',s);})();
+
+    /* 세금은 꺼낼 때 — 소득마다 들어가는 바구니 (구조 그림) */
+    (function(){var s='',K=[['이자',C.blue],['배당',C.blue],['사업',C.warn],['근로',C.blue],['연금',C.pos],['기타',C.blue]];
+      K.forEach(function(k,i){var x=40+i*112;s+=R(x,30,100,80,k[1],{rx:14})+T(x+50,80,k[0],{s:28,w:900,c:'#fff',a:'middle'})+'<path d="M'+(x+50)+',112 L360,210" stroke="'+C.mute+'" stroke-width="3" fill="none"/>';});
+      s+=R(110,210,500,110,C.ink,{rx:20})+T(360,258,'종합소득 — 한 바구니에',{s:32,w:900,c:'#fff',a:'middle'})+T(360,298,'합쳐서 누진세 '+BASE.brk.v+'%',{s:24,w:800,c:'#C8CCEA',a:'middle'});
+      [['퇴직',760],['양도',900]].forEach(function(r){s+=R(r[1],30,120,80,'#E5E8EB',{rx:14})+T(r[1]+60,80,r[0],{s:28,w:900,c:C.sub,a:'middle'});});
+      s+=T(890,140,'따로 · 바구니에 안 들어가요',{s:20,w:800,c:C.sub,a:'middle'});
+      s+=R(690,200,420,124,C.posL,{rx:20,st:C.pos,sw:4})+T(900,250,'비과세 소득',{s:32,w:900,c:C.posT,a:'middle'})+T(900,292,'요건 충족 시 — 어느 바구니에도 안 잡혀요',{s:21,w:800,c:C.posT,a:'middle'});
+      s+=T(576,400,'세금은 넣을 때가 아니라 — 꺼낼 때, 어느 바구니에 들어가느냐로 정해져요',{s:26,w:900,c:C.ink2,a:'middle'});
+      big('paxKinds',s);})();
+
+    /* 종합소득세 계단 (구간 금액은 그해 국세청 표 · 여기 안 적음) · 반폭 */
+    (function(){var r=[6,15,24,35,38,40,42,45],s='',base=318;
+      r.forEach(function(v,i){var x=20+i*92,h=40+i*30;s+=R(x,base-h,80,h,i<2?C.blue2:(i<4?C.blue:C.blueT),{rx:12})+T(x+40,base-h-14,v+'%',{s:28,w:900,c:C.blueT,a:'middle'})+T(x+40,base+30,(i+1)+'칸',{s:20,w:800,c:C.mute,a:'middle'});});
+      s+=R(20,372,720,62,'#fff',{rx:16,st:C.line,sw:2})+T(40,412,'지방소득세 더하면 6.6~49.5%',{s:26,w:900,c:C.negT})+T(724,412,'구간 금액은 그해 국세청 표로',{s:19,w:800,c:C.blueT,a:'end'});
+      half('paxStairs',s);})();
+
+    /* 노후의 집 — 바닥은 보장, 층은 연금, 지붕은 평생 (구조 그림) */
+    (function(){var s='',x=200,w=752;
+      s+='<g data-r="5"><path d="M'+(x-36)+',104 L'+(x+w/2)+',14 L'+(x+w+36)+',104 Z" fill="'+C.blueT+'"/>'+T(x+w/2,86,'지붕 · 평생 — 종신형으로 받는 몫',{s:26,w:900,c:'#fff',a:'middle'})+'</g>';
+      [['3층 · 개인연금','연금저축 · IRP + 비과세 변액연금(요건 충족 시)',C.blue,C.blueL,4],['2층 · 퇴직연금','퇴직금은 한 번에 찾지 말고 연금으로',C.pos,C.posL,3],['1층 · 국민연금','물가만큼 오르고 평생 — 바닥이에요',C.warn,C.warnL,2]].forEach(function(f,i){var y=112+i*78;
+        s+='<g data-r="'+f[4]+'">'+R(x,y,w,70,f[3],{rx:12,st:f[2],sw:3})+T(x+24,y+45,f[0],{s:28,w:900,c:C.ink})+T(x+w-24,y+45,f[1],{s:20,w:800,c:C.sub,a:'end'})+'</g>';});
+      s+='<g data-r="1">'+R(x-60,352,w+120,78,C.negL,{rx:14,st:C.neg,sw:4})+T(x+w/2,386,'바닥 · 보장 (실손 · 건강 · 간병)',{s:28,w:900,c:C.negT,a:'middle'})+T(x+w/2,418,'이게 없으면 연금이 병원비로 새요',{s:21,w:800,c:C.negT,a:'middle'})+'</g>';
+      big('paxHouse',s);})();
+
+    /* 나이 따라 — 변액 안 펀드 비율 (PF.glide · 예시) */
+    (function(){var s='',G=PF.glide,x0=230,bw=150,gap=34,Hb=300,y0=50;
+      [['주식',C.blue],['채권',C.pos],['단기 자금',C.gray]].forEach(function(l,j){s+=key(40,110+j*46,l[1],l[0]);});
+      G.forEach(function(g,i){var x=x0+i*(bw+gap),y=y0;s+='<g data-r="'+(i<2?1:i<4?2:3)+'">';
+        [[g[1],C.blue],[g[2],C.pos],[g[3],C.gray]].forEach(function(p){var h=Hb*p[0]/100;if(h>0){s+=R(x,y,bw,h-4,p[1],{rx:10})+(h>36?T(x+bw/2,y+h/2+10,p[0]+'%',{s:28,w:900,c:'#fff',a:'middle'}):'');}y+=h;});
+        s+=T(x+bw/2,y0+Hb+38,g[0],{s:26,w:900,c:C.ink,a:'middle'})+'</g>';});
+      s+=T(1132,428,'예시 · 성향과 상품의 펀드 목록에 따라 달라요',{s:17,w:700,c:C.mute,a:'end'});
+      big('paxGlide',s);})();
+
+    /* 소개팅 무대 — 조명 (꾸밈 그림) */
+    put('paxSpot','<svg viewBox="0 0 1280 720" preserveAspectRatio="none"><defs><radialGradient id="paxsp" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+
+      '<polygon class="beam" points="250,0 330,0 470,720 90,720" fill="url(#paxsp)"/><polygon class="beam b2" points="900,0 980,0 1200,720 700,720" fill="url(#paxsp)"/></svg>');
+  })();
