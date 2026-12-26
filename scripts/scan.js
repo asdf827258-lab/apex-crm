@@ -37,10 +37,10 @@
      ⛔ 둘 다 <b>읽기만</b> 합니다 — charge-due 는 절대 안 부릅니다(진짜 결제가 납니다).
    ★ <b>모르는 것은 모른다고 적습니다</b> (1번) — 재다 실패하면 그 칸은 「?」 입니다.
 
-   ── 아직 못 재는 것 (다음 세션이 이어서 할 자리) ──────────────────────
-   ⚠ <b>바이트</b>. 지금 재는 것은 「표를 몇 번 읽나」 이지 <b>「몇 바이트 받나」</b> 가
-     아닙니다. 구독 요금을 셈하려면 바이트가 있어야 합니다 —
-     check-egress 머리글의 식 그대로 <b>한 번에 몇 바이트 × 하루 몇 번 × 몇 사람</b>.
+   ── 아직 못 재는 것 (다음 세션이 이어서 할 자리) ────────────────────
+   ⚠ <b>하루에 몇 번 여는가</b>. 바이트는 재었습니다(③ 칸 · 판 X1221) 만,
+     「한 번에 몇 바이트 × <b>하루 몇 번</b> × 몇 사람」 의 가운데 칸이 아직 비어
+     5,000명 셀은 「열 번」 을 <b>가정</b>하고 있습니다 (docs/구독_5000명_시뮬레이션.md).
      가짜 client 가 빈 배열을 돌려주므로 여기서는 잴 수 없고, <b>진짜 줄을 흉내 낸
      답을 돌려주도록</b> 고쳐야 잽니다. 그것이 다음 한 걸음입니다.                */
 'use strict';
@@ -143,24 +143,11 @@ async function 브라우저() {
   const br = await chromium.launch({ args: ['--no-sandbox'] });
 
   /* 가짜 supabase — 「몇 번 부르려 했나」 만 셉니다 (사장님 서버는 안 부릅니다) */
-  const STUB = () => {
-    window.__SB = { from: {}, rpc: {} };
-    const chain = () => { const o = {};
-      ['select','eq','neq','in','is','gt','gte','lt','lte','order','limit','range','single','maybeSingle',
-       'or','not','filter','match','ilike','contains','overlaps','csv','insert','update','upsert','delete',
-       'returns','abortSignal','throwOnError'].forEach(k => o[k] = function () { return o; });
-      o.then = (res) => Promise.resolve({ data: [], error: null }).then(res);
-      o.catch = () => o; return o; };
-    window.supabase = { createClient: () => ({
-      from: (t) => { window.__SB.from[t] = (window.__SB.from[t] || 0) + 1; return chain(); },
-      rpc: (n) => { window.__SB.rpc[n] = (window.__SB.rpc[n] || 0) + 1; return chain(); },
-      auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: 'u1', email: 'a@b.c' } } }, error: null }),
-              getUser: () => Promise.resolve({ data: { user: { id: 'u1', email: 'a@b.c' } }, error: null }),
-              onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-              signOut: () => Promise.resolve({}) },
-      channel: () => ({ on() { return this; }, subscribe() { return this; } }), removeChannel() {} }) };
-    window.fetch = () => Promise.reject(new Error('끊음'));
-  };
+  /* ★ 셀는 자도 가짜 서버도 <b>scripts/lib-rowbytes.js 한 곩</b>에 있습니다 (5번 · 판 X1221).
+     check-bytes 가 같은 것을 부릅니다 — 둘이 제각 세면 어느 날 답이 달라집니다. */
+  const RB = require('./lib-rowbytes.js');
+  const STUB = RB.STUB;
+
   const 열기 = async (init) => {
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(STUB);
@@ -180,10 +167,17 @@ async function 브라우저() {
     const A = await pg.evaluate(`(()=>{const o=JSON.parse(JSON.stringify(window.__SB));
       const vv=${보임}; const b=Array.from(document.querySelectorAll('button,a[href],[onclick]')).filter(vv);
       const p=document.getElementById('dynPane')||document.body;
-      return {from:o.from, 누를것:b.length, 키:Math.round(p.scrollHeight)};})()`);
+      return {from:o.from, q:(o.q||[]), 누를것:b.length, 키:Math.round(p.scrollHeight)};})()`);
     const f = Object.values(A.from); 칸('열때표', f.reduce((a, b) => a + b, 0)); 칸('표종류', f.length);
+    /* ★ <b>한 번 열 때 몇 바이트를 받나</b> (판 X1221) — 고른 칸 × <b>진짜 너비</b>.
+       너비는 docs/표한줄바이트.tsv 에 있습니다 — 사장님 표에서 재어 적어 둔 것입니다.
+       ⚠ <b>지어내지 않습니다</b> (1번) — 너비를 모르는 표·칸은 셀지 않고 <b>모른다고 적습니다</b>.
+       ⚠ 압축 전입니다. ⚠ 코드가 건 <b>줄 상한</b>(limit·range) 기준입니다 — 진짜 줄 수는 사람마다 다릅니다. */
+    const 바 = RB.calc(A.q || []);
+    칸('열때KB상한', 바.kb); 칸('모르는표', 바.모름);
+    R.__큰자리 = 바.큰자리; R.__모름이름 = 바.모름표;
     칸('첫화면누를것', A.누를것); 칸('첫화면px', A.키);
-    await pg.evaluate('window.__SB={from:{},rpc:{}}');
+    await pg.evaluate('window.__SB={from:{},rpc:{},q:[]}');
     process.stdout.write('   (가만히 45초 두고 다시 셉니다…)\n');
     await pg.waitForTimeout(45000);
     const B = await pg.evaluate('Object.values(window.__SB.from).reduce((a,b)=>a+b,0)');
@@ -271,7 +265,7 @@ function 결제열쇠() {
 
 /* ── 적기 ──────────────────────────────────────────────────────── */
 const COLS = ['날짜','판','날것KB','눌러서KB','라이브받은KB','판7일','화면수','HTML파일','서버표자리','서버함수','되풀이',
-  '열때표','표종류','가만히45초','첫화면누를것','첫화면px','오늘px','오늘누를것','작은글자','짧게px','짧게누를것','크게작은글자',
+  '열때표','표종류','가만히45초','열때KB상한','모르는표','첫화면누를것','첫화면px','오늘px','오늘누를것','작은글자','짧게px','짧게누를것','크게작은글자',
   '요금제화면','플랜','값','빌링서버함수','자동결제크론','열쇠가코드에','결제열쇠','돈받을준비','점검','말씀','됨','반만','안됨','보류'];
 
 /* ★ 칸이 늘면 <b>줄머리도 한 벌 더</b> 붙습니다 (아래 남기기). 그래서 「마지막 줄에
@@ -309,6 +303,12 @@ function 보이기() {
   if (!FAST) {
     console.log('\n  ③ 서버 — 한 번 열 때 / 가만히 둘 때 (가짜 client 로 셈 · 진짜 서버 안 부름)');
     줄('열때표', '번'); 줄('표종류', '가지'); 줄('가만히45초', '번');
+    줄('열때KB상한', 'KB'); 줄('모르는표', '곳');
+    if (R.__큰자리 && R.__큰자리.length) {
+      console.log('      └ 제일 큰 자리 — ' + R.__큰자리.join(' · '));
+      if (R.__모름이름 && R.__모름이름.length) console.log('      └ 너비를 모르는 표 — ' + R.__모름이름.join(' · ') + '  (셈에 안 넣었습니다 · 1번)');
+      console.log('        ⚠ 압축 전 · 코드가 건 <b>줄 상한</b> 기준입니다 (진짜 줄 수는 사람마다 다릅니다)');
+    }
     console.log('\n  ④ 첫 화면 — 로그인 전');
     줄('첫화면누를것', '개'); 줄('첫화면px', 'px');
     console.log('\n  ⑤ 오늘 화면 (폰 390px · 고객 5분)');
@@ -320,9 +320,9 @@ function 보이기() {
   줄('자동결제크론'); 줄('열쇠가코드에'); if (LIVE) 줄('결제열쇠'); 줄('돈받을준비');
   console.log('\n  ⑦ 대장 · 점검');
   줄('점검', '가지'); 줄('말씀', '가지'); 줄('됨', ''); 줄('반만', ''); 줄('안됨', ''); 줄('보류', '');
-  console.log('\n  ⚠ 아직 못 재는 것 — <b>바이트</b>. 「몇 번」 은 재지만 「몇 바이트」 는 못 잽니다.');
-  console.log('     가짜 client 가 빈 배열을 돌려주기 때문입니다. 구독 요금을 셈하려면 그것이 있어야 합니다');
-  console.log('     (check-egress 머리글의 식 — 한 번에 몇 바이트 × 하루 몇 번 × 몇 사람).');
+  console.log('\n  ⚠ 아직 못 재는 것 — <b>하루에 몇 번 여는가</b>. 바이트는 위 ③ 칸에 재어 적었습니다(판 X1221) 만,\n'
+    + '     「한 번에 몇 바이트 × <b>하루 몇 번</b> × 몇 사람」 의 가운데 칸이 아직 비어,\n'
+    + '     5,000명 셈은 「열 번」 을 <b>가정</b>하고 있습니다 (1번 · 그렇다고 문서에 밝혔습니다).');
   console.log('\n  이 수가 무엇을 뜻하는지는 docs/구독_5000명_시뮬레이션.md 를 보십시오.');
   if (!SAVE) console.log('  남기시려면  node scripts/scan.js --save');
 }
