@@ -574,11 +574,13 @@ let TEAM='';
 function draw(){if(!HS.ok)return;chips();document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',!!S.on[b.dataset.st]));
  $('#who').textContent=S.age+'세 '+(S.sex==='F'?'여성':'남성');$('#ret').value=S.ret;if(document.activeElement!==$('#inc'))$('#inc').value=S.inc||'';
  $('#hint').hidden=!(HS.uw==='simple'&&HS.medAuto);setClear();setFix();std();lackDraw();sets();sim();roadmap();sheet();if(HOST&&HOST.onDraw)HOST.onDraw();}
+/* 「설계 기준」 을 연다 — 대표 · 관리자는 고치기 칸, 팀원은 카드 */
+function openStd(){if(LOCK())return $('#std');E.tab='std';E.open='';$('#edit').hidden=false;$('#eb').setAttribute('aria-pressed',true);edit();return $('#edit');}
 function askTeam(){const t=pack();if(!confirm('고친 기준을 팀 전체에 적용할까요? 다른 분은 앱을 새로 열면 이 기준으로 보여요.'))return;saveMsg('저장하는 중이에요');HOST.saveCfg(t,ok=>{if(ok){TEAM=t;saveMsg('팀 전체에 적용했어요. 다른 분은 앱을 새로 열면 보여요');std();stState();}else saveMsg('저장하지 못했어요. 인터넷과 권한을 확인해 주세요');});}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(b.id==='eb'){$('#edit').hidden=!$('#edit').hidden;b.setAttribute('aria-pressed',!$('#edit').hidden);edit();return;}
  if(b.id==='ab'){if(LOCK())return;E.tab='amt';E.sc=S.sim;E.open='';$('#edit').hidden=false;$('#eb').setAttribute('aria-pressed',true);edit();$('#edit').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
- if(b.id==='sb'){if(LOCK())return;E.tab='std';E.open='';$('#edit').hidden=false;$('#eb').setAttribute('aria-pressed',true);edit();$('#edit').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
+ if(b.id==='sb'){if(LOCK())return;openStd().scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
  if(!LOCK()&&eclick(b))return;
  if(D.st){S.on[D.st]=S.on[D.st]?0:1;S.pick={};HS.medAuto=0;if(HEALTH.includes(D.st)){const w=hOn()?'simple':'std';if(HOST&&HOST.setUw&&w!==HS.uw){HS.uw=w;HOST.setUw(w);}}draw();if(HOST&&HOST.onChange)HOST.onChange();return;}
  if(D.set){S.set=D.set;S.pick={};draw();if(HOST&&HOST.onChange)HOST.onChange();return;}
@@ -609,6 +611,10 @@ window.BASIS={
  road:()=>{setClear();return road().filter(r=>!r.have&&!skip(r.i)).map(r=>r.i);},
  label:setNm,
  low:lowLine,
+ /* 부모의 목표 칸이 쓰는 팀 기준(만원) — base 는 상황을 뺀 기본 값(가족 한 장의 다른 식구) */
+ need:base=>{const o={},N=base?null:stdNow();LKS.forEach(k=>{const v=base?CFG.std.all[k]:N[k]&&N[k].v;if(v!=null)o[k]=v;});return o;},
+ std:()=>{const N=stdNow(),o={};for(const k in N)o[k]=N[k].v;return{sum:stSum(o),edit:!LOCK(),draft:!LOCK()&&stDiff()};},
+ openStd,
  reset(){S.on={};S.pick={};S.fee={};S.nw={};S.set=CFG.sets[0].k;S.inc=0;S.ret=60;HS.last='';SH.open={0:1};},
  _t:{S,rec,fit,cur,sheetData,sheetText,based,no,road,SG,get CFG(){return CFG;},CFG0,pack,unpack,PD,wear,setList,setOf,run,amtOf,stdNow,lack,SIM,setClear,cands6}};
 </script></body></html>
