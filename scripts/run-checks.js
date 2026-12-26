@@ -22,6 +22,18 @@
    자르면 느린 것끼리 한 갈래에 몰려 그 갈래만 오래 걸립니다.           */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 
+/* 🚫 판 X1210 — 점검은 <b>바깥을 못 봅니다</b>. 사장님 규칙 「점검이 진짜 서버를 읽지 않는다」.
+   재어 보니 브라우저를 띄우는 자 580개 중 114개가 안 막고 있었고, 그 가운데 여럿이
+   <b>진짜 Supabase</b>(miakdhxtqofpndtlyzxa)를 불렀습니다 — 한 판이 745가지라 돌 때마다 한도를 깎습니다 (7번).
+   ★ 막는 고은 <b>여기 하나</b>입니다 — 점검 114개를 하나씩 고치지 않습니다 (5번).
+   빠져나가는 길은 점검 파일 안에 「바깥봄OK」 주석 한 줄 (scripts/lib-seal.js 머리글). */
+const SEAL = (process.env.APEX_SEAL === 'off') ? {} : {
+  APEX_SEAL: process.env.APEX_SEAL || 'block',
+  /* ⚠ <b>절대 경로로 적습니다.</b> 상대 경로로 적었더니, 임시 저장소를 지어
+     거기서 자식 node 를 띄우는 점검(check-planno)이 그 파일을 못 찾아 <b>시작도 못 하고</b> 끊겼습니다. */
+  NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + require('path').join(__dirname, 'lib-seal.js')).trim(),
+};
+
 const ROOT = path.resolve(__dirname, '..');
 const LIST = path.join(__dirname, 'checks.tsv');
 
@@ -110,7 +122,7 @@ pick.forEach((x, i) => {
     /* ⏱ 자 하나가 <b>8분을 넘기면 그 자의 빨간불</b>로 적습니다 (판 X399). 여태는 하나가 멈추면
        갈래 전체가 25분에 잘려 「취소됨」 만 남고 <b>어느 자가 멈췄는지</b> 안 남았습니다 (8번). */
     const out = cp.execSync(x.cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 480000,
-      env: Object.assign({}, process.env, { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }) });
+      env: Object.assign({}, process.env, { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }, SEAL) });
     console.log('✓ ' + head + '  (' + Math.round((Date.now() - s) / 1000) + '초)');
     void out;
   } catch (e) {

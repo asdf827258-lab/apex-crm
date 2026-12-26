@@ -19,6 +19,8 @@
 
    그리고 손은 <b>한 번만</b> 단다. 그릴 때마다 달면 겹겹이 쌓여
    → 를 한 번 눌러도 여러 장이 넘어간다.                             */
+/* 바깥봄OK: cdn.jsdelivr.net thumb.wikimedia.org upload.wikimedia.org — 덱에 실린 사진을
+   받아야 「인쇄가 전부 나오나」 를 재어 봅니다. 그 셋만 열리고 사장님 서버는 막힙니다 (판 X1210). */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 
